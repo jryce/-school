@@ -18,7 +18,6 @@
     --text-main: #0f172a;
     --text-body: #1e293b;
     --text-muted: #475569;
-    --text-dim: #64748b;
     --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
     --shadow-pop: 0 12px 28px rgba(15, 23, 42, 0.16);
 
@@ -48,13 +47,8 @@
     --gamma-bg: #f5f3ff;
     --gamma-border: #c4b5fd;
 
-    --warn-bg: #fff7ed;
-    --warn-border: #fdba74;
-    --warn-text: #c2410c;
-
     --accent: #2563eb;
     --accent-soft: #eff6ff;
-    --float-bg: rgba(255, 255, 255, 0.90);
   }
 
   /* =========================================================================
@@ -70,7 +64,6 @@
     --text-main: #f8fafc;
     --text-body: #e2e8f0;
     --text-muted: #94a3b8;
-    --text-dim: #64748b;
     --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
     --shadow-pop: 0 14px 32px rgba(0, 0, 0, 0.55);
 
@@ -99,13 +92,8 @@
     --gamma-bg: rgba(168, 85, 247, 0.16);
     --gamma-border: rgba(192, 132, 252, 0.55);
 
-    --warn-bg: rgba(245, 158, 11, 0.16);
-    --warn-border: rgba(251, 191, 36, 0.45);
-    --warn-text: #fde68a;
-
     --accent: #38bdf8;
     --accent-soft: rgba(56, 189, 248, 0.14);
-    --float-bg: rgba(17, 24, 39, 0.88);
   }
 
   * {
@@ -122,13 +110,21 @@
     color: var(--text-main);
     font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
-    user-select: none;
   }
 
   button {
     font-family: inherit;
     color: inherit;
+    user-select: none;
   }
+
+  /* Shared Semantic Tone Utilities */
+  .tone-bm { background: var(--beta-minus-bg); border-color: var(--beta-minus-border); color: var(--beta-minus-strong); }
+  .tone-bp { background: var(--beta-plus-bg); border-color: var(--beta-plus-border); color: var(--beta-plus-strong); }
+  .tone-al { background: var(--alpha-bg); border-color: var(--alpha-border); color: var(--alpha-strong); }
+  .tone-st { background: var(--stable-bg); border-color: var(--stable-border); color: var(--stable-strong); }
+  .tone-gm { background: var(--gamma-bg); border-color: var(--gamma-border); color: var(--gamma-strong); }
+  .tone-rn { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
 
   .app-shell {
     display: flex;
@@ -254,13 +250,6 @@
     border-radius: 999px;
   }
 
-  .tag-bm { background: var(--beta-minus-bg); color: var(--beta-minus-strong); }
-  .tag-bp { background: var(--beta-plus-bg); color: var(--beta-plus-strong); }
-  .tag-al { background: var(--alpha-bg); color: var(--alpha-strong); }
-  .tag-st { background: var(--stable-bg); color: var(--stable-strong); }
-  .tag-gm { background: var(--gamma-bg); color: var(--gamma-strong); }
-  .tag-rn { background: var(--accent-soft); color: var(--accent); }
-
   .dropdown-divider {
     height: 1px;
     background: var(--border);
@@ -298,51 +287,28 @@
     border: 1px solid var(--border);
     border-radius: 12px;
     box-shadow: var(--shadow-sm);
-    padding: 6px 6px 5px 6px;
+    padding: 6px;
+    gap: 5px;
     overflow: hidden;
   }
 
-  .chart-wrap {
-    position: relative;
-    flex: 1;
-    min-height: 0;
-    width: 100%;
+  /* Unobstructed Slim Chart Toolbar (Above Canvas) */
+  .chart-toolbar {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 3px 6px;
     border-radius: 8px;
-    overflow: hidden;
-    cursor: crosshair;
-    touch-action: none;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
   }
 
-  .chart-wrap.can-pan {
-    cursor: grab;
-  }
-
-  .chart-wrap.is-panning {
-    cursor: grabbing;
-  }
-
-  #chartCanvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-
-  /* Floating Graph Zoom Controls (Top-Left of Chart) */
   .chart-zoom-controls {
-    position: absolute;
-    top: 10px;
-    left: 50px;
     display: flex;
     align-items: center;
     gap: 3px;
-    padding: 3px 5px;
-    border-radius: 9px;
-    background: var(--float-bg);
-    border: 1px solid var(--border-bright);
-    box-shadow: var(--shadow-sm);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    z-index: 10;
   }
 
   .zoom-btn {
@@ -364,7 +330,7 @@
   }
 
   .zoom-btn:hover:not(:disabled) {
-    background: var(--bg-card-soft);
+    background: var(--bg-panel);
     border-color: var(--border-bright);
     color: var(--accent);
   }
@@ -379,61 +345,81 @@
     font-weight: 800;
     font-variant-numeric: tabular-nums;
     color: var(--text-muted);
-    min-width: 34px;
+    min-width: 36px;
     text-align: center;
     cursor: pointer;
-    padding: 3px 4px;
+    padding: 3px 5px;
     border-radius: 5px;
     border: none;
     background: transparent;
   }
 
   .zoom-readout:hover {
-    background: var(--bg-card-soft);
+    background: var(--bg-panel);
     color: var(--accent);
   }
 
-  /* Floating Translucent Chart View Toggles (Bottom-Right of Chart) */
-  .chart-float-controls {
-    position: absolute;
-    right: 10px;
-    bottom: 38px;
+  .chart-view-toggles {
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 4px 8px;
-    border-radius: 999px;
-    background: var(--float-bg);
-    border: 1px solid var(--border-bright);
-    box-shadow: var(--shadow-sm);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    z-index: 10;
+    gap: 10px;
+    padding-right: 2px;
   }
 
   .float-toggle {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: 11px;
+    font-size: 11.5px;
     font-weight: 700;
     color: var(--text-main);
     cursor: pointer;
     white-space: nowrap;
-    padding: 1px 3px;
+    user-select: none;
   }
 
   .float-toggle input {
     accent-color: var(--accent);
     cursor: pointer;
-    width: 12px;
-    height: 12px;
+    width: 13px;
+    height: 13px;
+  }
+
+  .chart-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: crosshair;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .chart-wrap.can-pan {
+    cursor: grab;
+  }
+
+  .chart-wrap.is-panning {
+    cursor: grabbing;
+  }
+
+  #chartCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    outline: none;
+  }
+
+  #chartCanvas:focus-visible {
+    box-shadow: inset 0 0 0 2.5px var(--accent);
+    border-radius: 8px;
   }
 
   /* Sleek 1-line Hover/Instruction Bar underneath Chart */
   .chart-hint {
     flex-shrink: 0;
-    padding-top: 5px;
     text-align: center;
     font-size: 12px;
     font-weight: 600;
@@ -665,36 +651,6 @@
     line-height: 1.25;
   }
 
-  .nz-pill.is-ideal {
-    background: var(--stable-bg);
-    border-color: var(--stable-border);
-    color: var(--stable-strong);
-  }
-
-  .nz-pill.is-high {
-    background: var(--beta-minus-bg);
-    border-color: var(--beta-minus-border);
-    color: var(--beta-minus-strong);
-  }
-
-  .nz-pill.is-low {
-    background: var(--beta-plus-bg);
-    border-color: var(--beta-plus-border);
-    color: var(--beta-plus-strong);
-  }
-
-  .nz-pill.is-heavy {
-    background: var(--alpha-bg);
-    border-color: var(--alpha-border);
-    color: var(--alpha-strong);
-  }
-
-  .nz-pill.is-gamma {
-    background: var(--gamma-bg);
-    border-color: var(--gamma-border);
-    color: var(--gamma-strong);
-  }
-
   /* ---------- TIER 3: Balanced Equation + Clickable "ⓘ Neutrinos?" Popover ---------- */
   .eq-card {
     flex-shrink: 0;
@@ -885,13 +841,15 @@
     border-radius: 8px;
     background: var(--bg-card);
     border: 1px solid var(--border);
+    user-select: none;
   }
 
   .nu-pop-toggle input {
     accent-color: var(--accent);
     cursor: pointer;
   }
-  /* ---------- TIER 4: Student Explanation + Gamma Callout + Temporary History ---------- */
+
+  /* ---------- TIER 4: Student Explanation + Temporary History ---------- */
   .explanation-stack {
     flex: 1;
     min-height: 0;
@@ -933,23 +891,6 @@
     font-size: 13px;
     font-weight: 700;
     color: var(--text-main);
-  }
-
-  /* Contextual Gamma Callout — STRICTLY hidden during particle decays */
-  .gamma-callout {
-    display: none;
-    background: var(--gamma-bg);
-    border: 1.5px solid var(--gamma-border);
-    border-radius: 10px;
-    padding: 10px 13px;
-    font-size: 14.5px;
-    line-height: 1.44;
-    color: var(--text-body);
-    flex-shrink: 0;
-  }
-
-  .gamma-callout strong {
-    color: var(--gamma-strong);
   }
 
   /* Temporary Decay Chain History Card — hidden when 0 steps */
@@ -1070,30 +1011,6 @@
     white-space: nowrap;
   }
 
-  .history-badge.badge-bm {
-    background: var(--beta-minus-bg);
-    border-color: var(--beta-minus-border);
-    color: var(--beta-minus-strong);
-  }
-
-  .history-badge.badge-bp {
-    background: var(--beta-plus-bg);
-    border-color: var(--beta-plus-border);
-    color: var(--beta-plus-strong);
-  }
-
-  .history-badge.badge-al {
-    background: var(--alpha-bg);
-    border-color: var(--alpha-border);
-    color: var(--alpha-strong);
-  }
-
-  .history-badge.badge-gm {
-    background: var(--gamma-bg);
-    border-color: var(--gamma-border);
-    color: var(--gamma-strong);
-  }
-
   /* ---------- TIER 5: Contextual Action Row ---------- */
   .tier-actions {
     flex-shrink: 0;
@@ -1190,6 +1107,42 @@
     border-color: var(--accent);
     color: var(--accent);
   }
+
+  /* =========================================================================
+     RESPONSIVE STACKING FOR NARROW TABLETS / SPLIT-SCREEN WINDOWS
+     ========================================================================= */
+  @media (max-width: 860px) {
+    html, body, .app-shell {
+      height: auto;
+      min-height: 100dvh;
+      overflow-y: auto;
+    }
+
+    .main-stage {
+      flex-direction: column;
+      height: auto;
+      overflow: visible;
+    }
+
+    .left-col,
+    .right-col {
+      flex: none;
+      width: 100%;
+    }
+
+    .chart-panel {
+      height: clamp(320px, 48dvh, 460px);
+    }
+
+    .right-col,
+    .explanation-stack {
+      overflow: visible;
+    }
+
+    .history-card {
+      max-height: 240px;
+    }
+  }
 </style>
 </head>
 <body>
@@ -1208,26 +1161,26 @@
         </button>
         <div class="dropdown-menu" id="examplesMenu" role="menu">
           <button class="dropdown-item" data-preset="c14" role="menuitem" type="button">
-            <span>Carbon-14</span><span class="dropdown-tag tag-bm">β⁻</span>
+            <span>Carbon-14</span><span class="dropdown-tag tone-bm">β⁻</span>
           </button>
           <button class="dropdown-item" data-preset="co60" role="menuitem" type="button">
-            <span>Cobalt-60</span><span class="dropdown-tag tag-gm">β⁻ + γ</span>
+            <span>Cobalt-60</span><span class="dropdown-tag tone-gm">β⁻ + γ</span>
           </button>
           <button class="dropdown-item" data-preset="f18" role="menuitem" type="button">
-            <span>Fluorine-18</span><span class="dropdown-tag tag-bp">β⁺</span>
+            <span>Fluorine-18</span><span class="dropdown-tag tone-bp">β⁺</span>
           </button>
           <button class="dropdown-item" data-preset="i125" role="menuitem" type="button">
-            <span>Iodine-125</span><span class="dropdown-tag tag-gm">EC + γ</span>
+            <span>Iodine-125</span><span class="dropdown-tag tone-gm">EC + γ</span>
           </button>
           <button class="dropdown-item" data-preset="u238" role="menuitem" type="button">
-            <span>Uranium-238</span><span class="dropdown-tag tag-al">α chain</span>
+            <span>Uranium-238</span><span class="dropdown-tag tone-al">α chain</span>
           </button>
           <button class="dropdown-item" data-preset="pb206" role="menuitem" type="button">
-            <span>Lead-206</span><span class="dropdown-tag tag-st">Stable</span>
+            <span>Lead-206</span><span class="dropdown-tag tone-st">Stable</span>
           </button>
           <div class="dropdown-divider"></div>
           <button class="dropdown-item" data-preset="random" role="menuitem" type="button">
-            <span>Random Unstable</span><span class="dropdown-tag tag-rn">🎲 Try</span>
+            <span>Random Unstable</span><span class="dropdown-tag tone-rn">🎲 Try</span>
           </button>
         </div>
       </div>
@@ -1243,27 +1196,33 @@
     <!-- LEFT COLUMN (48%): REAL-NUCLEI CHART -->
     <section class="left-col" aria-label="Interactive Band of Stability Chart">
       <div class="chart-panel">
-        <div class="chart-wrap" id="chartWrap">
-          <canvas id="chartCanvas"></canvas>
-
-          <!-- Floating Graph Zoom Controls (Top-Left) -->
+        <!-- Slim Unobstructed Chart Toolbar -->
+        <div class="chart-toolbar">
           <div class="chart-zoom-controls" aria-label="Chart Zoom Controls">
-            <button class="zoom-btn" id="btnZoomOut" type="button" title="Zoom Out" aria-label="Zoom Out">−</button>
-            <button class="zoom-readout" id="btnZoomReset" type="button" title="Reset Zoom to Full Chart">1.0×</button>
-            <button class="zoom-btn" id="btnZoomIn" type="button" title="Zoom In" aria-label="Zoom In">+</button>
+            <button class="zoom-btn" id="btnZoomOut" type="button" title="Zoom Out (−)" aria-label="Zoom Out">−</button>
+            <button class="zoom-readout" id="btnZoomReset" type="button" title="Reset Zoom to Full Chart (0)">1.0×</button>
+            <button class="zoom-btn" id="btnZoomIn" type="button" title="Zoom In (+)" aria-label="Zoom In">+</button>
             <button class="zoom-btn" id="btnZoomFocus" type="button" title="Center View on Selected Nucleus" aria-label="Center on Selected Nucleus">⌖</button>
           </div>
 
-          <!-- Floating View Toggles Pill (Bottom-Right) -->
-          <div class="chart-float-controls" aria-label="Chart Overlays">
+          <div class="chart-view-toggles" aria-label="Chart Overlays">
             <label class="float-toggle"><input type="checkbox" id="chkNZ" checked /> N=Z</label>
             <label class="float-toggle"><input type="checkbox" id="chkVector" checked /> Vector</label>
           </div>
         </div>
 
+        <div class="chart-wrap" id="chartWrap">
+          <canvas
+            id="chartCanvas"
+            tabindex="0"
+            role="application"
+            aria-label="Band of Stability chart of neutrons versus protons. Use arrow keys to change protons or neutrons, and plus or minus keys to zoom."
+          ></canvas>
+        </div>
+
         <!-- Sleek 1-Line Hover / Instruction Bar -->
         <div class="chart-hint" id="chartHint">
-          Click to select • Scroll or use +/− to zoom • Drag to pan when zoomed in
+          Click or use arrow keys to select • Scroll or +/− to zoom • Drag to pan
         </div>
       </div>
     </section>
@@ -1310,7 +1269,7 @@
 
         <div class="nz-strip">
           <span class="nz-readout" id="nzReadout">N / Z = 1.33</span>
-          <span class="nz-pill is-high" id="nzWarningPill">⚠ Too High (ideal ≈ 1.0 here)</span>
+          <span class="nz-pill tone-bm" id="nzWarningPill">⚠ Too High (ideal ≈ 1.0 here)</span>
         </div>
       </div>
 
@@ -1341,16 +1300,12 @@
         </div>
       </div>
 
-      <!-- TIER 4: Student-Friendly Explanation + Gamma Callout + Temporary History -->
+      <!-- TIER 4: Student-Friendly Explanation + Temporary History -->
       <div class="explanation-stack">
         <div class="lab-note-card">
           <div class="card-kicker">What Happens Inside the Nucleus</div>
           <div id="labNoteBody"></div>
           <div class="vector-pill" id="vectorPill"></div>
-        </div>
-
-        <div class="gamma-callout" id="gammaCallout">
-          <strong>What about Gamma (γ) Rays?</strong> Even when a nucleus sits on the Band of Stability, it can still hold leftover energy after an earlier decay. Releasing a <strong>gamma ray (γ)</strong> sheds that extra energy without changing protons (Z) or neutrons (N)—so the isotope stays in the exact same spot on the chart!
         </div>
 
         <!-- Temporary Decay Chain History Card (visible only when >= 1 decay step) -->
@@ -1392,6 +1347,7 @@
   // =========================================================================
   const MAX_Z = 100;
   const MAX_N = 160;
+  const DEFAULT_HINT = 'Click or use arrow keys to select • Scroll or +/− to zoom • Drag to pan';
 
   const ELEMENTS = [
     null,
@@ -1494,13 +1450,12 @@
 
   function isRealNucleus(z, n) {
     if (z < 1 || z > MAX_Z || n < 0 || n > MAX_N) return false;
-    // Exclude A = 5 mass gap
-    if (z + n === 5) return false;
+    if (z + n === 5) return false; // Exclude A = 5 mass gap
     const bounds = REAL_BOUNDS[z];
     return n >= bounds[0] && n <= bounds[1];
   }
 
-  // Real-world U-238 decay chain β⁻ steps for Z > 82 so U-238 chains accurately in 14 steps to Pb-206
+  // Real-world U-238 decay chain β⁻ steps for Z > 82
   const HEAVY_BETA_MINUS_SET = new Set([
     '90,144', // Th-234 -> Pa-234
     '91,143', // Pa-234 -> U-234
@@ -1508,9 +1463,7 @@
     '83,127'  // Bi-210 -> Po-210
   ]);
 
-  // Real-world parent nuclides whose particle decay leaves the daughter in an excited state (*)
-  // that subsequently undergoes gamma (γ) decay. (Pure ground-state emitters like C-14, H-3, F-18,
-  // P-32, S-35, Sr-90, Po-210 are intentionally excluded.)
+  // Parent nuclides whose particle decay leaves the daughter in an excited state (*)
   const GAMMA_AFTER_DECAY = new Set([
     '11,13',  // Na-24 -> Mg-24* -> Mg-24 + γ
     '25,31',  // Mn-56 -> Fe-56* -> Fe-56 + γ
@@ -1572,8 +1525,9 @@
     return { mode: 'beta_plus', dz: -1, dn: 1, ec: (z >= 35) };
   }
 
-  // Precompute all valid real nuclides & list of unstable ones for Random button
+  // Precompute valid real nuclides split into Stable and Unstable buckets
   const REAL_NUCLIDES = [];
+  const STABLE_NUCLIDES = [];
   const UNSTABLE_NUCLIDES = [];
   for (let z = 1; z <= MAX_Z; z++) {
     const [minN, maxN] = REAL_BOUNDS[z];
@@ -1582,7 +1536,8 @@
         const info = getDecayInfo(z, n);
         const entry = { z, n, mode: info.mode };
         REAL_NUCLIDES.push(entry);
-        if (info.mode !== 'stable') UNSTABLE_NUCLIDES.push(entry);
+        if (info.mode === 'stable') STABLE_NUCLIDES.push(entry);
+        else UNSTABLE_NUCLIDES.push(entry);
       }
     }
   }
@@ -1627,23 +1582,17 @@
     return null;
   }
 
-  // Dynamic N/Z context helper for 9th/10th grade students
   function getNZContext(z, n, dec) {
     if (z > 82) {
+      return { tone: 'tone-al', text: '⚠ Too Heavy (Z > 82: no stable ratio exists)' };
+    }
+    if (dec.mode === 'stable') {
       return {
-        cls: 'is-heavy',
-        text: '⚠ Too Heavy (Z > 82: no stable ratio exists)'
+        tone: 'tone-st',
+        text: z <= 20 ? '✓ Ideal (≈ 1:1 for light nuclei)' : '✓ Ideal (extra n⁰ buffer proton repulsion)'
       };
     }
 
-    if (dec.mode === 'stable') {
-      if (z <= 20) {
-        return { cls: 'is-ideal', text: '✓ Ideal (≈ 1:1 for light nuclei)' };
-      }
-      return { cls: 'is-ideal', text: '✓ Ideal (extra n⁰ buffer proton repulsion)' };
-    }
-
-    // Determine target stable N/Z text for this element
     const stables = STABLE_N[z];
     let targetStr = '1.0';
     if (z <= 20) {
@@ -1657,13 +1606,12 @@
     }
 
     if (dec.mode === 'beta_minus') {
-      return { cls: 'is-high', text: '⚠ Too High (ideal ≈ ' + targetStr + ' here)' };
+      return { tone: 'tone-bm', text: '⚠ Too High (ideal ≈ ' + targetStr + ' here)' };
     }
     if (dec.mode === 'beta_plus') {
-      return { cls: 'is-low', text: '⚠ Too Low (ideal ≈ ' + targetStr + ' here)' };
+      return { tone: 'tone-bp', text: '⚠ Too Low (ideal ≈ ' + targetStr + ' here)' };
     }
-    // Alpha below Z=82 (e.g., Be-8 or proton-rich heavy alpha)
-    return { cls: 'is-heavy', text: '⚠ Unstable Ratio (ideal ≈ ' + targetStr + ' here)' };
+    return { tone: 'tone-al', text: '⚠ Unstable Ratio (ideal ≈ ' + targetStr + ' here)' };
   }
 
   const NOTABLE_NOTES = {
@@ -1699,7 +1647,7 @@
     excited: false,
     startZ: 6,
     startN: 8,
-    trail: [],       // Array of { z, n, wasExcited, dz, dn, becomesExcited, mode, ec }
+    trail: [],
     hover: null,
     isPointerDown: false,
     isPanning: false,
@@ -1760,7 +1708,6 @@
 
     labNoteBody: document.getElementById('labNoteBody'),
     vectorPill: document.getElementById('vectorPill'),
-    gammaCallout: document.getElementById('gammaCallout'),
     historyCard: document.getElementById('historyCard'),
     historyTitle: document.getElementById('historyTitle'),
     historyList: document.getElementById('historyList'),
@@ -1776,7 +1723,7 @@
   const chartCtx = el.chartCanvas.getContext('2d');
 
   // =========================================================================
-  // 3. RIGHT-PANEL RENDERING (5-TIER HIERARCHY)
+  // 3. PHYSICS PRESENTATION & RIGHT-PANEL RENDERING
   // =========================================================================
   function nucHTML(a, z, sym, colorClass, isExcited) {
     const cls = colorClass ? ' ' + colorClass : '';
@@ -1789,7 +1736,6 @@
     );
   }
 
-  // Reusable balanced nuclear equation builder for both current display and decay history
   function buildEquationHTML(z, n, mode, ec, dz, dn, showNu, becomesExcited) {
     const a = z + n;
     const da = dz + dn;
@@ -1840,7 +1786,6 @@
       );
     }
 
-    // Alpha decay
     return (
       nucHTML(a, z, sym) +
       '<span class="eq-op">→</span>' +
@@ -1851,10 +1796,110 @@
   }
 
   function getHistoryBadge(mode, ec) {
-    if (mode === 'gamma') return { cls: 'badge-gm', label: 'γ Decay' };
-    if (mode === 'beta_minus') return { cls: 'badge-bm', label: 'β⁻ Decay' };
-    if (mode === 'beta_plus') return { cls: 'badge-bp', label: ec ? 'Electron Capture' : 'β⁺ Decay' };
-    return { cls: 'badge-al', label: 'α Decay' };
+    if (mode === 'gamma') return { tone: 'tone-gm', label: 'γ Decay' };
+    if (mode === 'beta_minus') return { tone: 'tone-bm', label: 'β⁻ Decay' };
+    if (mode === 'beta_plus') return { tone: 'tone-bp', label: ec ? 'Electron Capture' : 'β⁺ Decay' };
+    return { tone: 'tone-al', label: 'α Decay' };
+  }
+
+  function getDecayPresentation(z, n, excited) {
+    const a = z + n;
+    const [sym, name] = ELEMENTS[z];
+    const dec = getDecayInfo(z, n);
+    const key = z + ',' + n;
+    const extraNote = NOTABLE_NOTES[key]
+      ? '<p><strong>Real-World Note:</strong> ' + NOTABLE_NOTES[key] + '</p>'
+      : '';
+    const nextIsExcited = !excited && daughterIsExcited(z, n);
+    const excitedHint = nextIsExcited
+      ? '<p><strong>Excited Daughter (*):</strong> This decay leaves the new nucleus with leftover energy, marked with an asterisk (<strong>*</strong>), so it will emit a <strong>gamma ray (γ)</strong> next!</p>'
+      : '';
+
+    if (excited) {
+      return {
+        bannerMode: 'mode-gamma',
+        bannerText: 'EXCITED NUCLEUS (*) → Gamma (γ) Decay',
+        eqHTML: buildEquationHTML(z, n, 'gamma', false, z, n, state.showNeutrinos, false),
+        showNuButton: false,
+        noteHTML: '<p><strong>' + name + '-' + a + '*</strong> is in an <strong>excited nuclear state</strong> (marked with an asterisk <strong>*</strong>) from the previous decay. It releases a high-energy <strong>gamma ray (⁰₀γ)</strong> to relax to its ground state without changing its protons or neutrons.</p>',
+        vectorText: 'Chart Move: Stays in the exact same spot (ΔZ = 0, ΔN = 0)',
+        isStable: false,
+        btnMode: 'mode-gamma',
+        btnText: 'Trigger γ Decay → ' + sym + '-' + a
+      };
+    }
+
+    if (dec.mode === 'stable') {
+      return {
+        bannerMode: 'mode-stable',
+        bannerText: 'BALANCED NUCLEUS → Stable',
+        eqHTML: '<span class="eq-stable-msg">No particle decay needed — nucleus is stable</span>',
+        showNuButton: false,
+        noteHTML: '<p><strong>' + name + '-' + a + '</strong> sits right on the <strong>Band of Stability</strong>. The strong nuclear force balances proton repulsion, so it stays intact without changing into another element.</p>' + extraNote,
+        vectorText: 'Chart Move: Stays put (ΔZ = 0, ΔN = 0)',
+        isStable: true,
+        btnMode: '',
+        btnText: ''
+      };
+    }
+
+    if (dec.mode === 'beta_minus') {
+      const dz = z + 1;
+      const dn = n - 1;
+      const [dSym, dName] = ELEMENTS[dz];
+      return {
+        bannerMode: 'mode-beta-minus',
+        bannerText: 'TOO MANY NEUTRONS → Beta (β⁻) Decay',
+        eqHTML: buildEquationHTML(z, n, 'beta_minus', false, dz, dn, state.showNeutrinos, nextIsExcited),
+        showNuButton: true,
+        noteHTML: '<p><strong>' + name + '-' + a + '</strong> sits <strong>above</strong> the Band of Stability. To fix its high N/Z ratio, a <strong>neutron turns into a proton</strong> and shoots out a fast electron (<strong>β⁻ particle</strong>).</p>' + excitedHint + extraNote,
+        vectorText: 'Chart Move: → 1 proton (Z + 1), ↓ 1 neutron (N − 1) → ' + dName + '-' + a + (nextIsExcited ? '*' : ''),
+        isStable: false,
+        btnMode: 'mode-beta-minus',
+        btnText: 'Trigger β⁻ Decay → ' + dSym + '-' + a + (nextIsExcited ? '*' : '')
+      };
+    }
+
+    if (dec.mode === 'beta_plus') {
+      const dz = Math.max(1, z - 1);
+      const dn = n + 1;
+      const [dSym, dName] = ELEMENTS[dz];
+      const useEC = dec.ec;
+      const actionDesc = useEC
+        ? 'pulls in an inner electron (<strong>electron capture</strong>) to convert a <strong>proton into a neutron</strong>'
+        : 'converts a <strong>proton into a neutron</strong> by releasing a <strong>positron (β⁺)</strong> (heavier proton-rich atoms also use electron capture)';
+      return {
+        bannerMode: 'mode-beta-plus',
+        bannerText: useEC ? 'TOO MANY PROTONS → Electron Capture (EC)' : 'TOO MANY PROTONS → Positron (β⁺) / EC',
+        eqHTML: buildEquationHTML(z, n, 'beta_plus', useEC, dz, dn, state.showNeutrinos, nextIsExcited),
+        showNuButton: true,
+        noteHTML: '<p><strong>' + name + '-' + a + '</strong> sits <strong>below</strong> the Band of Stability. To raise its low N/Z ratio, it ' + actionDesc + '.</p>' + excitedHint + extraNote,
+        vectorText: 'Chart Move: ← 1 proton (Z − 1), ↑ 1 neutron (N + 1) → ' + dName + '-' + a + (nextIsExcited ? '*' : ''),
+        isStable: false,
+        btnMode: 'mode-beta-plus',
+        btnText: (useEC ? 'Trigger EC → ' : 'Trigger β⁺ Decay → ') + dSym + '-' + a + (nextIsExcited ? '*' : '')
+      };
+    }
+
+    // Alpha decay
+    const dz = Math.max(1, z - 2);
+    const dn = Math.max(0, n - 2);
+    const da = dz + dn;
+    const [dSym, dName] = ELEMENTS[dz];
+    const whyHeavy = z > 82
+      ? 'Past Lead (<strong>Z = 82</strong>), the nucleus is too big for the strong force to hold all those repelling protons together.'
+      : 'This nucleus is unstable and splits off a tightly bound cluster of 2 protons and 2 neutrons.';
+    return {
+      bannerMode: 'mode-alpha',
+      bannerText: z > 82 ? 'TOO HEAVY (Z > 82) → Alpha (α) Decay' : 'UNSTABLE CLUSTER → Alpha (α) Decay',
+      eqHTML: buildEquationHTML(z, n, 'alpha', false, dz, dn, state.showNeutrinos, nextIsExcited),
+      showNuButton: false,
+      noteHTML: '<p><strong>' + name + '-' + a + '</strong> undergoes <strong>alpha (α) decay</strong>. ' + whyHeavy + ' Ejecting an <strong>alpha particle (⁴₂He)</strong> drops 4 nucleons at once.</p>' + excitedHint + extraNote,
+      vectorText: 'Chart Move: ← 2 protons (Z − 2), ↓ 2 neutrons (N − 2) → ' + dName + '-' + da + (nextIsExcited ? '*' : ''),
+      isStable: false,
+      btnMode: 'mode-alpha',
+      btnText: 'Trigger α Decay → ' + dSym + '-' + da + (nextIsExcited ? '*' : '')
+    };
   }
 
   function stopAutoChain() {
@@ -1877,11 +1922,10 @@
     const n = state.n;
     const a = z + n;
     const [sym, name] = ELEMENTS[z];
-    const ratio = (n / z).toFixed(2);
     const dec = getDecayInfo(z, n);
-    const key = z + ',' + n;
+    const pres = getDecayPresentation(z, n, state.excited);
 
-    // --- TIER 1: Identity & Inline Steppers ---
+    // Tier 1: Identity & Inline Steppers
     el.badgeA.textContent = a;
     el.badgeZ.textContent = z;
     el.badgeSym.innerHTML = sym + (state.excited ? '<sup class="nuc-star">*</sup>' : '');
@@ -1896,174 +1940,59 @@
     el.nMinus.disabled = (nextValidN(z, n, -1) === null);
     el.nPlus.disabled = (nextValidN(z, n, 1) === null);
 
-    // --- TIER 2: Hero Banner & N/Z Context Warning ---
-    el.nzReadout.textContent = 'N / Z = ' + ratio;
+    // Tier 2: Hero Banner & N/Z Strip
+    el.heroBanner.className = 'hero-banner ' + pres.bannerMode;
+    el.heroBannerText.textContent = pres.bannerText;
+
+    el.nzReadout.textContent = 'N / Z = ' + (n / z).toFixed(2);
     const nzCtx = state.excited
-      ? { cls: 'is-gamma', text: '✦ Excited State (*) — Excess Energy' }
+      ? { tone: 'tone-gm', text: '✦ Excited State (*) — Excess Energy' }
       : getNZContext(z, n, dec);
-    el.nzWarningPill.className = 'nz-pill ' + nzCtx.cls;
+    el.nzWarningPill.className = 'nz-pill ' + nzCtx.tone;
     el.nzWarningPill.textContent = nzCtx.text;
 
-    el.heroBanner.className = 'hero-banner';
+    // Tier 3: Equation & Neutrino Trigger
+    el.eqDisplay.innerHTML = pres.eqHTML;
+    el.eqFooter.style.display = pres.showNuButton ? 'flex' : 'none';
+    if (!pres.showNuButton) closeNeutrinoPopover();
 
-    const extraNote = NOTABLE_NOTES[key]
-      ? '<p><strong>Real-World Note:</strong> ' + NOTABLE_NOTES[key] + '</p>'
-      : '';
-    const nextIsExcited = !state.excited && daughterIsExcited(z, n);
-    const excitedHint = nextIsExcited
-      ? '<p><strong>Excited Daughter (*):</strong> This decay leaves the new nucleus with leftover energy, marked with an asterisk (<strong>*</strong>), so it will emit a <strong>gamma ray (γ)</strong> next!</p>'
-      : '';
+    // Tier 4: Explanation & Decay History
+    el.labNoteBody.innerHTML = pres.noteHTML;
+    el.vectorPill.textContent = pres.vectorText;
 
-    // --- TIERS 3, 4, 5 by Decay Mode ---
-    if (state.excited) {
-      el.heroBanner.classList.add('mode-gamma');
-      el.heroBannerText.textContent = 'EXCITED NUCLEUS (*) → Gamma (γ) Decay';
-
-      el.eqDisplay.innerHTML = buildEquationHTML(z, n, 'gamma', false, z, n, state.showNeutrinos, false);
-      el.eqFooter.style.display = 'none';
-      closeNeutrinoPopover();
-
-      el.labNoteBody.innerHTML =
-        '<p><strong>' + name + '-' + a + '*</strong> is in an <strong>excited nuclear state</strong> (marked with an asterisk <strong>*</strong>) from the previous decay. It releases a high-energy <strong>gamma ray (⁰₀γ)</strong> to relax to its ground state without changing its protons or neutrons.</p>';
-      el.vectorPill.textContent = 'Chart Move: Stays in the exact same spot (ΔZ = 0, ΔN = 0)';
-
-      el.gammaCallout.style.display = 'none';
-      el.unstableActions.style.display = 'flex';
-      el.stableStatusBar.style.display = 'none';
-      el.btnStep.className = 'btn-decay-primary mode-gamma';
-      el.btnStep.textContent = 'Trigger γ Decay → ' + sym + '-' + a;
-    } else if (dec.mode === 'stable') {
-      el.heroBanner.classList.add('mode-stable');
-      el.heroBannerText.textContent = 'BALANCED NUCLEUS → Stable';
-
-      el.eqDisplay.innerHTML = '<span class="eq-stable-msg">No particle decay needed — nucleus is stable</span>';
-      el.eqFooter.style.display = 'none';
-      closeNeutrinoPopover();
-
-      el.labNoteBody.innerHTML =
-        '<p><strong>' + name + '-' + a + '</strong> sits right on the <strong>Band of Stability</strong>. The strong nuclear force balances proton repulsion, so it stays intact without changing into another element.</p>' +
-        extraNote;
-      el.vectorPill.textContent = 'Chart Move: Stays put (ΔZ = 0, ΔN = 0)';
-
-      // Hide gamma callout on ground-state stable nuclei (only show gamma for excited nuclei that undergo it)
-      el.gammaCallout.style.display = 'none';
-
-      // Contextual Action Row: hide decay buttons, show quiet green status bar
-      if (state.autoTimer !== null) stopAutoChain();
-      el.unstableActions.style.display = 'none';
-      el.stableStatusBar.style.display = 'flex';
-    } else if (dec.mode === 'beta_minus') {
-      const dz = z + 1;
-      const dn = n - 1;
-      const [dSym, dName] = ELEMENTS[dz];
-
-      el.heroBanner.classList.add('mode-beta-minus');
-      el.heroBannerText.textContent = 'TOO MANY NEUTRONS → Beta (β⁻) Decay';
-
-      el.eqDisplay.innerHTML = buildEquationHTML(z, n, 'beta_minus', false, dz, dn, state.showNeutrinos, nextIsExcited);
-      el.eqFooter.style.display = 'flex';
-
-      el.labNoteBody.innerHTML =
-        '<p><strong>' + name + '-' + a + '</strong> sits <strong>above</strong> the Band of Stability. To fix its high N/Z ratio, a <strong>neutron turns into a proton</strong> and shoots out a fast electron (<strong>β⁻ particle</strong>).</p>' +
-        excitedHint +
-        extraNote;
-      el.vectorPill.textContent = 'Chart Move: → 1 proton (Z + 1), ↓ 1 neutron (N − 1) → ' + dName + '-' + a + (nextIsExcited ? '*' : '');
-
-      el.gammaCallout.style.display = 'none';
-
-      el.unstableActions.style.display = 'flex';
-      el.stableStatusBar.style.display = 'none';
-      el.btnStep.className = 'btn-decay-primary mode-beta-minus';
-      el.btnStep.textContent = 'Trigger β⁻ Decay → ' + dSym + '-' + a + (nextIsExcited ? '*' : '');
-    } else if (dec.mode === 'beta_plus') {
-      const dz = Math.max(1, z - 1);
-      const dn = n + 1;
-      const [dSym, dName] = ELEMENTS[dz];
-      const useEC = dec.ec;
-
-      el.heroBanner.classList.add('mode-beta-plus');
-      el.heroBannerText.textContent = useEC
-        ? 'TOO MANY PROTONS → Electron Capture (EC)'
-        : 'TOO MANY PROTONS → Positron (β⁺) / EC';
-
-      el.eqDisplay.innerHTML = buildEquationHTML(z, n, 'beta_plus', useEC, dz, dn, state.showNeutrinos, nextIsExcited);
-      el.eqFooter.style.display = 'flex';
-
-      const actionDesc = useEC
-        ? 'pulls in an inner electron (<strong>electron capture</strong>) to convert a <strong>proton into a neutron</strong>'
-        : 'converts a <strong>proton into a neutron</strong> by releasing a <strong>positron (β⁺)</strong> (heavier proton-rich atoms also use electron capture)';
-
-      el.labNoteBody.innerHTML =
-        '<p><strong>' + name + '-' + a + '</strong> sits <strong>below</strong> the Band of Stability. To raise its low N/Z ratio, it ' + actionDesc + '.</p>' +
-        excitedHint +
-        extraNote;
-      el.vectorPill.textContent = 'Chart Move: ← 1 proton (Z − 1), ↑ 1 neutron (N + 1) → ' + dName + '-' + a + (nextIsExcited ? '*' : '');
-
-      el.gammaCallout.style.display = 'none';
-
-      el.unstableActions.style.display = 'flex';
-      el.stableStatusBar.style.display = 'none';
-      el.btnStep.className = 'btn-decay-primary mode-beta-plus';
-      el.btnStep.textContent = (useEC ? 'Trigger EC → ' : 'Trigger β⁺ Decay → ') + dSym + '-' + a + (nextIsExcited ? '*' : '');
-    } else {
-      // Alpha decay
-      const dz = Math.max(1, z - 2);
-      const dn = Math.max(0, n - 2);
-      const da = dz + dn;
-      const [dSym, dName] = ELEMENTS[dz];
-
-      el.heroBanner.classList.add('mode-alpha');
-      el.heroBannerText.textContent = z > 82
-        ? 'TOO HEAVY (Z > 82) → Alpha (α) Decay'
-        : 'UNSTABLE CLUSTER → Alpha (α) Decay';
-
-      el.eqDisplay.innerHTML = buildEquationHTML(z, n, 'alpha', false, dz, dn, state.showNeutrinos, nextIsExcited);
-      el.eqFooter.style.display = 'none';
-      closeNeutrinoPopover();
-
-      const whyHeavy = z > 82
-        ? 'Past Lead (<strong>Z = 82</strong>), the nucleus is too big for the strong force to hold all those repelling protons together.'
-        : 'This nucleus is unstable and splits off a tightly bound cluster of 2 protons and 2 neutrons.';
-
-      el.labNoteBody.innerHTML =
-        '<p><strong>' + name + '-' + a + '</strong> undergoes <strong>alpha (α) decay</strong>. ' + whyHeavy + ' Ejecting an <strong>alpha particle (⁴₂He)</strong> drops 4 nucleons at once.</p>' +
-        excitedHint +
-        extraNote;
-      el.vectorPill.textContent = 'Chart Move: ← 2 protons (Z − 2), ↓ 2 neutrons (N − 2) → ' + dName + '-' + da + (nextIsExcited ? '*' : '');
-
-      el.gammaCallout.style.display = 'none';
-
-      el.unstableActions.style.display = 'flex';
-      el.stableStatusBar.style.display = 'none';
-      el.btnStep.className = 'btn-decay-primary mode-alpha';
-      el.btnStep.textContent = 'Trigger α Decay → ' + dSym + '-' + da + (nextIsExcited ? '*' : '');
-    }
-
-    // --- Temporary Decay Chain History Card (hidden when 0 steps) ---
     const stepCount = state.trail.length;
     if (stepCount > 0) {
       el.historyCard.style.display = 'flex';
       el.historyTitle.textContent = 'Decay Chain History • ' + stepCount + (stepCount === 1 ? ' Step' : ' Steps');
-
-      let html = '';
-      for (let i = 0; i < stepCount; i++) {
-        const step = state.trail[i];
+      el.historyList.innerHTML = state.trail.map(function (step, i) {
         const eqMarkup = buildEquationHTML(step.z, step.n, step.mode, step.ec, step.dz, step.dn, state.showNeutrinos, step.becomesExcited);
         const badge = getHistoryBadge(step.mode, step.ec);
-        html +=
+        return (
           '<div class="history-item">' +
             '<div class="history-left">' +
               '<span class="history-step-num">' + (i + 1) + '</span>' +
               '<span class="history-eq">' + eqMarkup + '</span>' +
             '</div>' +
-            '<span class="history-badge ' + badge.cls + '">' + badge.label + '</span>' +
-          '</div>';
-      }
-      el.historyList.innerHTML = html;
+            '<span class="history-badge ' + badge.tone + '">' + badge.label + '</span>' +
+          '</div>'
+        );
+      }).join('');
       el.historyList.scrollTop = el.historyList.scrollHeight;
     } else {
       el.historyCard.style.display = 'none';
       el.historyList.innerHTML = '';
+    }
+
+    // Tier 5: Contextual Action Row
+    if (pres.isStable) {
+      if (state.autoTimer !== null) stopAutoChain();
+      el.unstableActions.style.display = 'none';
+      el.stableStatusBar.style.display = 'flex';
+    } else {
+      el.unstableActions.style.display = 'flex';
+      el.stableStatusBar.style.display = 'none';
+      el.btnStep.className = 'btn-decay-primary ' + pres.btnMode;
+      el.btnStep.textContent = pres.btnText;
     }
   }
 
@@ -2112,7 +2041,6 @@
       };
     }
 
-    // Crisp, High-Contrast Light Mode Palette (Canvas LMS & Bright Projectors)
     return {
       outerBg: '#f8fafc',
       plotBg: '#ffffff',
@@ -2216,7 +2144,7 @@
   function getPlotBox(w, h) {
     const padL = 42;
     const padR = 14;
-    const padT = 14;
+    const padT = 12;
     const padB = 32;
     return {
       x: padL,
@@ -2284,7 +2212,6 @@
     ctx.restore();
   }
 
-  // Draws a crisp pill-backed region label directly on the chart
   function drawDirectLabel(ctx, x, y, lines, textColor, pillBg) {
     ctx.save();
     ctx.font = '800 10.5px "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
@@ -2341,7 +2268,7 @@
     const zGridStep = zStep >= 20 ? 10 : zStep;
     const nGridStep = nStep;
 
-    // --- CLIP ALL PLOT CONTENTS TO THE PLOT BOX ---
+    // Clip all plot contents to plot box
     ctx.save();
     ctx.beginPath();
     ctx.rect(box.x, box.y, box.w, box.h);
@@ -2391,7 +2318,7 @@
       ctx.restore();
     }
 
-    // 3. Real Nuclides (Unstable first, then Stable Band on top)
+    // 3. Real Nuclides (Pre-bucketed Unstable first, then Stable Band on top)
     const rawCellW = box.w / vb.spanZ;
     const rawCellH = box.h / vb.spanN;
     const cellW = Math.max(2.3, rawCellW + (state.view.zoom > 2.2 ? -0.6 : 0.5));
@@ -2404,9 +2331,8 @@
     const visMinN = Math.floor(vb.minN) - 1;
     const visMaxN = Math.ceil(vb.maxN) + 1;
 
-    for (let i = 0; i < REAL_NUCLIDES.length; i++) {
-      const nuc = REAL_NUCLIDES[i];
-      if (nuc.mode === 'stable') continue;
+    for (let i = 0; i < UNSTABLE_NUCLIDES.length; i++) {
+      const nuc = UNSTABLE_NUCLIDES[i];
       if (nuc.z < visMinZ || nuc.z > visMaxZ || nuc.n < visMinN || nuc.n > visMaxN) continue;
       const p = znToPx(nuc.z, nuc.n, box, vb);
       ctx.fillStyle = pal.modes[nuc.mode];
@@ -2421,9 +2347,8 @@
     }
 
     ctx.globalAlpha = 1;
-    for (let i = 0; i < REAL_NUCLIDES.length; i++) {
-      const nuc = REAL_NUCLIDES[i];
-      if (nuc.mode !== 'stable') continue;
+    for (let i = 0; i < STABLE_NUCLIDES.length; i++) {
+      const nuc = STABLE_NUCLIDES[i];
       if (nuc.z < visMinZ || nuc.z > visMaxZ || nuc.n < visMinN || nuc.n > visMaxN) continue;
       const p = znToPx(nuc.z, nuc.n, box, vb);
       ctx.fillStyle = pal.modes.stable;
@@ -2440,7 +2365,7 @@
       }
     }
 
-    // Draw tiny element symbols inside cells when zoomed in closely
+    // Element symbols inside cells when zoomed in closely
     if (showCellSymbols) {
       ctx.save();
       const fontSize = Math.min(11, Math.max(8, Math.floor(Math.min(rawCellW, rawCellH) * 0.46)));
@@ -2492,7 +2417,7 @@
     ctx.stroke();
     ctx.restore();
 
-    // 6. Direct Region Labels on the Chart (hide when deeply zoomed in so cells stay clear)
+    // 6. Direct Region Labels on the Chart
     if (state.view.zoom < 2.2) {
       const pBM = znToPx(43, 86, box, vb);
       drawDirectLabel(ctx, pBM.x, pBM.y, ['Neutron-Rich (β⁻)'], pal.labelColors.beta_minus, pal.labelPillBg);
@@ -2541,7 +2466,7 @@
       ctx.restore();
     }
 
-    // 8. Decay Vector Arrow (hidden during excited gamma state since ΔZ=0, ΔN=0)
+    // 8. Decay Vector Arrow
     const activePt = znToPx(state.z, state.n, box, vb);
     const dec = getDecayInfo(state.z, state.n);
     if (state.showVector && !state.excited && dec.mode !== 'stable') {
@@ -2573,7 +2498,7 @@
       ctx.restore();
     }
 
-    // 10. Active Nucleus Marker (purple excited halo when state.excited === true)
+    // 10. Active Nucleus Marker
     ctx.save();
     if (showCellBorders) {
       ctx.strokeStyle = state.excited ? pal.excitedRing : pal.activeRing;
@@ -2599,8 +2524,7 @@
     }
     ctx.restore();
 
-    // End plot clip
-    ctx.restore();
+    ctx.restore(); // End plot clip
 
     // 11. Axes Border, Dynamic Ticks & Titles
     ctx.save();
@@ -2654,6 +2578,7 @@
   }
 
   function renderAll() {
+    updateRightPanel();
     renderMainChart();
   }
 
@@ -2677,12 +2602,24 @@
     }
 
     ensureActiveInView();
-    updateRightPanel();
     renderAll();
   }
 
+  function stepProtons(dir) {
+    const nz = state.z + dir;
+    if (nz >= 1 && nz <= MAX_Z) {
+      selectNuclide(nz, clampNForZ(nz, state.n), { clearTrail: true, stopAuto: true });
+    }
+  }
+
+  function stepNeutrons(dir) {
+    const nextN = nextValidN(state.z, state.n, dir);
+    if (nextN !== null) {
+      selectNuclide(state.z, nextN, { clearTrail: true, stopAuto: true });
+    }
+  }
+
   function stepDecay() {
-    // If currently in an excited nuclear state (*), emit a gamma ray to relax to ground state
     if (state.excited) {
       state.trail.push({
         z: state.z,
@@ -2695,7 +2632,6 @@
         ec: false
       });
       state.excited = false;
-      updateRightPanel();
       renderAll();
       return;
     }
@@ -2724,7 +2660,6 @@
     state.excited = becomesExcited;
 
     ensureActiveInView();
-    updateRightPanel();
     renderAll();
   }
 
@@ -2736,7 +2671,6 @@
     state.n = prev.n;
     state.excited = !!prev.wasExcited;
     ensureActiveInView();
-    updateRightPanel();
     renderAll();
   }
 
@@ -2770,7 +2704,6 @@
     state.excited = false;
     state.trail = [];
     ensureActiveInView();
-    updateRightPanel();
     renderAll();
   }
 
@@ -2787,7 +2720,7 @@
     state.view.centerN = an + (state.view.centerN - an) * ratio;
     state.view.zoom = newZoom;
     clampView();
-    renderAll();
+    renderMainChart();
   }
 
   function resetZoom() {
@@ -2795,7 +2728,7 @@
     state.view.centerZ = MAX_Z / 2;
     state.view.centerN = MAX_N / 2;
     clampView();
-    renderAll();
+    renderMainChart();
   }
 
   function focusOnActive() {
@@ -2805,7 +2738,7 @@
     state.view.centerZ = state.z;
     state.view.centerN = state.n;
     clampView();
-    renderAll();
+    renderMainChart();
   }
 
   // --- Examples Dropdown ---
@@ -2839,7 +2772,7 @@
     state.theme = state.theme === 'light' ? 'dark' : 'light';
     el.html.setAttribute('data-theme', state.theme);
     el.btnTheme.textContent = state.theme === 'light' ? '🌙 Dark' : '☀️ Light';
-    renderAll();
+    renderMainChart();
   });
 
   // --- Neutrino Info Popover ---
@@ -2857,7 +2790,6 @@
     updateRightPanel();
   });
 
-  // Close menus/popovers on outside click or Escape
   document.addEventListener('click', function (e) {
     if (!el.examplesWrap.contains(e.target)) closeExamplesMenu();
     if (!el.nuPopover.contains(e.target) && e.target !== el.btnNuInfo) closeNeutrinoPopover();
@@ -2870,17 +2802,16 @@
     }
   });
 
-  // --- Pointer Events on Chart Canvas (Zoom, Pan & Select) ---
+  // --- Pointer & Keyboard Events on Chart Canvas ---
   function getPointerZN(evt) {
     const rect = el.chartCanvas.getBoundingClientRect();
-    const px = evt.clientX - rect.left;
-    const py = evt.clientY - rect.top;
     const box = getPlotBox(rect.width, rect.height);
-    return pxToZN(px, py, box);
+    return pxToZN(evt.clientX - rect.left, evt.clientY - rect.top, box);
   }
 
   el.chartCanvas.addEventListener('pointerdown', function (evt) {
     evt.preventDefault();
+    el.chartCanvas.focus({ preventScroll: true });
     closeExamplesMenu();
     closeNeutrinoPopover();
     if (el.chartCanvas.setPointerCapture) {
@@ -2891,7 +2822,6 @@
     state.dragStartPx = { x: evt.clientX, y: evt.clientY };
     state.panStartView = { centerZ: state.view.centerZ, centerN: state.view.centerN };
 
-    // When fully zoomed out (1x), select immediately on press for snappy scrubbing
     if (state.view.zoom <= 1.01) {
       const pt = getPointerZN(evt);
       state.hover = pt;
@@ -2916,12 +2846,15 @@
         state.view.centerZ = state.panStartView.centerZ - (dx / box.w) * vb.spanZ;
         state.view.centerN = state.panStartView.centerN + (dy / box.h) * vb.spanN;
         clampView();
-        renderAll();
+        renderMainChart();
         return;
       }
     }
 
     const pt = pxToZN(evt.clientX - rect.left, evt.clientY - rect.top, box);
+    const hoverChanged = !state.hover || pt.z !== state.hover.z || pt.n !== state.hover.n;
+    if (!hoverChanged) return;
+
     state.hover = pt;
     const [, name] = ELEMENTS[pt.z];
     el.chartHint.textContent = 'Hovering: ' + name + '-' + (pt.z + pt.n) + ' (Z=' + pt.z + ', N=' + pt.n + ') • ' +
@@ -2932,13 +2865,12 @@
         selectNuclide(pt.z, pt.n, { clearTrail: true, stopAuto: true });
       }
     } else {
-      renderAll();
+      renderMainChart();
     }
   });
 
   function endDrag(evt) {
     if (state.isPointerDown) {
-      // If zoomed in and the user clicked (didn't pan), select that nucleus
       if (state.view.zoom > 1.01 && !state.isPanning && evt) {
         const pt = getPointerZN(evt);
         state.hover = pt;
@@ -2961,12 +2893,38 @@
     state.isPanning = false;
     el.chartWrap.classList.remove('is-panning');
     updateZoomControlsUI();
-    state.hover = null;
-    el.chartHint.textContent = 'Click to select • Scroll or use +/− to zoom • Drag to pan when zoomed in';
-    renderAll();
+    if (state.hover !== null) {
+      state.hover = null;
+      el.chartHint.textContent = DEFAULT_HINT;
+      renderMainChart();
+    }
   });
 
-  // Mouse wheel / trackpad zoom toward cursor
+  el.chartCanvas.addEventListener('keydown', function (evt) {
+    if (evt.key === 'ArrowLeft') {
+      evt.preventDefault();
+      stepProtons(-1);
+    } else if (evt.key === 'ArrowRight') {
+      evt.preventDefault();
+      stepProtons(1);
+    } else if (evt.key === 'ArrowDown') {
+      evt.preventDefault();
+      stepNeutrons(-1);
+    } else if (evt.key === 'ArrowUp') {
+      evt.preventDefault();
+      stepNeutrons(1);
+    } else if (evt.key === '+' || evt.key === '=') {
+      evt.preventDefault();
+      zoomAt(1.5, state.z, state.n);
+    } else if (evt.key === '-' || evt.key === '_') {
+      evt.preventDefault();
+      zoomAt(1 / 1.5);
+    } else if (evt.key === '0') {
+      evt.preventDefault();
+      resetZoom();
+    }
+  });
+
   el.chartCanvas.addEventListener('wheel', function (evt) {
     evt.preventDefault();
     const rect = el.chartCanvas.getBoundingClientRect();
@@ -2976,7 +2934,6 @@
     zoomAt(factor, raw.z, raw.n);
   }, { passive: false });
 
-  // Double-click to zoom in on a region (or reset if already deeply zoomed)
   el.chartCanvas.addEventListener('dblclick', function (evt) {
     const rect = el.chartCanvas.getBoundingClientRect();
     const box = getPlotBox(rect.width, rect.height);
@@ -2988,17 +2945,12 @@
     }
   });
 
-  // --- Zoom Control Buttons ---
-  el.btnZoomIn.addEventListener('click', function () {
-    zoomAt(1.5, state.z, state.n);
-  });
-  el.btnZoomOut.addEventListener('click', function () {
-    zoomAt(1 / 1.5);
-  });
+  // --- Toolbar, Action Buttons & Steppers ---
+  el.btnZoomIn.addEventListener('click', function () { zoomAt(1.5, state.z, state.n); });
+  el.btnZoomOut.addEventListener('click', function () { zoomAt(1 / 1.5); });
   el.btnZoomReset.addEventListener('click', resetZoom);
   el.btnZoomFocus.addEventListener('click', focusOnActive);
 
-  // --- Action Buttons & Steppers ---
   el.btnStep.addEventListener('click', function () {
     stopAutoChain();
     stepDecay();
@@ -3007,43 +2959,19 @@
   el.btnStepBack.addEventListener('click', stepBack);
   el.btnReset.addEventListener('click', resetTrail);
 
-  el.zMinus.addEventListener('click', function () {
-    if (state.z > 1) {
-      const nz = state.z - 1;
-      selectNuclide(nz, clampNForZ(nz, state.n), { clearTrail: true, stopAuto: true });
-    }
-  });
+  el.zMinus.addEventListener('click', function () { stepProtons(-1); });
+  el.zPlus.addEventListener('click', function () { stepProtons(1); });
+  el.nMinus.addEventListener('click', function () { stepNeutrons(-1); });
+  el.nPlus.addEventListener('click', function () { stepNeutrons(1); });
 
-  el.zPlus.addEventListener('click', function () {
-    if (state.z < MAX_Z) {
-      const nz = state.z + 1;
-      selectNuclide(nz, clampNForZ(nz, state.n), { clearTrail: true, stopAuto: true });
-    }
-  });
-
-  el.nMinus.addEventListener('click', function () {
-    const nextN = nextValidN(state.z, state.n, -1);
-    if (nextN !== null) {
-      selectNuclide(state.z, nextN, { clearTrail: true, stopAuto: true });
-    }
-  });
-
-  el.nPlus.addEventListener('click', function () {
-    const nextN = nextValidN(state.z, state.n, 1);
-    if (nextN !== null) {
-      selectNuclide(state.z, nextN, { clearTrail: true, stopAuto: true });
-    }
-  });
-
-  // --- Floating Chart View Toggles ---
   el.chkNZ.addEventListener('change', function () {
     state.showNZ = el.chkNZ.checked;
-    renderAll();
+    renderMainChart();
   });
 
   el.chkVector.addEventListener('change', function () {
     state.showVector = el.chkVector.checked;
-    renderAll();
+    renderMainChart();
   });
 
   // =========================================================================
@@ -3051,20 +2979,19 @@
   // =========================================================================
   function initApp() {
     clampView();
-    updateRightPanel();
     renderAll();
-    requestAnimationFrame(renderAll);
+    requestAnimationFrame(renderMainChart);
   }
 
   if (typeof ResizeObserver !== 'undefined') {
     const ro = new ResizeObserver(function () {
-      requestAnimationFrame(renderAll);
+      requestAnimationFrame(renderMainChart);
     });
     ro.observe(el.chartWrap);
   }
 
   window.addEventListener('resize', function () {
-    requestAnimationFrame(renderAll);
+    requestAnimationFrame(renderMainChart);
   });
 
   if (document.readyState === 'loading') {
@@ -3072,7 +2999,7 @@
   } else {
     initApp();
   }
-  window.addEventListener('load', renderAll);
+  window.addEventListener('load', renderMainChart);
 })();
 </script>
 </body>
