@@ -1,918 +1,2174 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Röntgen's 1895 X-Ray Discovery — Zero-Scroll Lab</title>
-<style>
-  :root {
-    --bg: #0f131a;
-    --panel: #171d27;
-    --panel-2: #1e2633;
-    --border: #2b3546;
-    --text: #e8edf5;
-    --muted: #9aa7bd;
-    --accent: #38d9a9;
-    --xray: #4ade80;
-    --amber: #f59e0b;
-    --danger: #ef4444;
-  }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Röntgen’s 1895 X-Ray Discovery Lab</title>
+  <style>
+    /* =========================================================================
+       THEME TOKENS — ZERO EXTERNAL DEPENDENCIES (LIGHT DEFAULT / DARK TOGGLE)
+       ========================================================================= */
+    :root {
+      --bg-app: #f4f6fb;
+      --bg-panel: #ffffff;
+      --bg-card: #f8fafc;
+      --bg-card-soft: #eef2f7;
+      --border: #d8e0ec;
+      --border-bright: #b8c4d9;
+      --text-main: #0f172a;
+      --text-body: #1e293b;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 26px rgba(15, 23, 42, 0.09);
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+      /* Semantic State Tuples */
+      --xray: #059669;
+      --xray-strong: #047857;
+      --xray-bg: #ecfdf5;
+      --xray-border: #6ee7b7;
 
-  html, body {
-    height: 100dvh;
-    width: 100vw;
-    overflow: hidden;
-    background: var(--bg);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    font-size: 13px;
-    user-select: none;
-  }
+      --plate: #0284c7;
+      --plate-strong: #0369a1;
+      --plate-bg: #f0f9ff;
+      --plate-border: #7dd3fc;
 
-  .app {
-    display: flex;
-    flex-direction: column;
-    height: 100dvh;
-    width: 100%;
-    padding: 8px 10px;
-    gap: 8px;
-  }
+      --amber: #d97706;
+      --amber-strong: #b45309;
+      --amber-bg: #fffbeb;
+      --amber-border: #fcd34d;
 
-  /* Top Bar */
-  .topbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 6px 12px;
-    flex-shrink: 0;
-  }
-  .title-wrap { display: flex; align-items: baseline; gap: 8px; }
-  .title-wrap h1 { font-size: 15px; font-weight: 700; letter-spacing: 0.2px; }
-  .title-wrap span { font-size: 11px; color: var(--muted); }
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
 
-  .presets { display: flex; gap: 6px; flex-wrap: wrap; }
-  .btn {
-    background: var(--panel-2);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 5px 9px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.15s, border-color 0.15s;
-    white-space: nowrap;
-  }
-  .btn:hover { background: #263142; border-color: #415069; }
-  .btn.active { background: #14382d; border-color: var(--accent); color: var(--accent); }
-  .btn.amber { background: #3b2a10; border-color: var(--amber); color: #fcd34d; }
-  .btn.danger { background: #3b1518; border-color: var(--danger); color: #fca5a5; }
+      --err-bg: #fef2f2;
+      --err-border: #fca5a5;
+      --err-text: #b91c1c;
+    }
 
-  /* Main 2-Column Stage */
-  .stage {
-    flex: 1;
-    min-height: 0;
-    display: grid;
-    grid-template-columns: 1fr 285px;
-    gap: 8px;
-  }
+    [data-theme="dark"] {
+      --bg-app: #090e1a;
+      --bg-panel: #111827;
+      --bg-card: #172033;
+      --bg-card-soft: #1e2942;
+      --border: #28354f;
+      --border-bright: #3b4d70;
+      --text-main: #f8fafc;
+      --text-body: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 14px 32px rgba(0, 0, 0, 0.45);
 
-  /* Left: Bench + Bottom Control Dock */
-  .left-col {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    gap: 8px;
-  }
+      --xray: #10b981;
+      --xray-strong: #34d399;
+      --xray-bg: rgba(16, 185, 129, 0.15);
+      --xray-border: rgba(52, 211, 153, 0.5);
 
-  .bench-wrap {
-    flex: 1;
-    min-height: 0;
-    position: relative;
-    background: radial-gradient(circle at 25% 50%, #17202e 0%, #0b0e14 85%);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    overflow: hidden;
-  }
+      --plate: #0ea5e9;
+      --plate-strong: #38bdf8;
+      --plate-bg: rgba(14, 165, 233, 0.15);
+      --plate-border: rgba(56, 189, 248, 0.55);
 
-  #benchCanvas {
-    width: 100%;
-    height: 100%;
-    display: block;
-    cursor: grab;
-  }
-  #benchCanvas:active { cursor: grabbing; }
+      --amber: #f59e0b;
+      --amber-strong: #fbbf24;
+      --amber-bg: rgba(245, 158, 11, 0.15);
+      --amber-border: rgba(251, 191, 36, 0.55);
 
-  .bench-hint {
-    position: absolute;
-    top: 8px;
-    left: 10px;
-    font-size: 11px;
-    color: var(--muted);
-    background: rgba(15, 19, 26, 0.78);
-    padding: 4px 8px;
-    border-radius: 5px;
-    border: 1px solid var(--border);
-    pointer-events: none;
-  }
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --accent-soft: rgba(56, 189, 248, 0.14);
 
-  /* Bottom Dock */
-  .dock {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 7px 10px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-    flex-shrink: 0;
-  }
-  .dock-group {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .dock-label {
-    font-size: 11px;
-    color: var(--muted);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-  }
-  input[type="range"] {
-    width: 82px;
-    accent-color: var(--accent);
-    cursor: pointer;
-  }
+      --err-bg: rgba(239, 68, 68, 0.16);
+      --err-border: rgba(248, 113, 113, 0.5);
+      --err-text: #fca5a5;
+    }
 
-  /* Right Sidebar */
-  .sidebar {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    gap: 8px;
-  }
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
 
-  .card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 8px 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
 
-  .mode-tabs {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
-  }
+    button {
+      font-family: inherit;
+    }
 
-  .detector-card {
-    flex: 1;
-    min-height: 0;
-  }
+    input, select, textarea {
+      font-family: inherit;
+      font-size: 16px;
+    }
 
-  .detector-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 12px;
-    font-weight: 700;
-  }
-  .badge {
-    font-size: 10px;
-    padding: 2px 6px;
-    border-radius: 4px;
-    background: var(--panel-2);
-    color: var(--muted);
-    border: 1px solid var(--border);
-  }
+    .hidden {
+      display: none !important;
+    }
 
-  .detector-screen-wrap {
-    flex: 1;
-    min-height: 0;
-    position: relative;
-    background: #070a0d;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    overflow: hidden;
-  }
+    .surface-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
 
-  #detectorCanvas {
-    width: 100%;
-    height: 100%;
-    display: block;
-  }
+    .surface-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
 
-  .plate-controls {
-    display: none;
-    align-items: center;
-    gap: 6px;
-  }
-  .plate-controls.visible { display: flex; }
-  .progress-bar {
-    flex: 1;
-    height: 6px;
-    background: #0b0f14;
-    border-radius: 3px;
-    overflow: hidden;
-    border: 1px solid var(--border);
-  }
-  .progress-fill {
-    height: 100%;
-    width: 0%;
-    background: var(--amber);
-    transition: width 0.08s linear;
-  }
+    /* =========================================================================
+       COMPACT TOP BAR
+       ========================================================================= */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      border-top: 0;
+      border-left: 0;
+      border-right: 0;
+    }
 
-  .note-card {
-    flex-shrink: 0;
-    background: #141a24;
-  }
-  .note-title {
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--accent);
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-  }
-  .note-text {
-    font-size: 12px;
-    line-height: 1.4;
-    color: #cbd5e1;
-  }
+    .top-bar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
 
-  @media (max-width: 820px) {
-    .stage { grid-template-columns: 1fr 230px; }
-    .title-wrap span { display: none; }
-  }
-</style>
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--xray);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.55);
+      flex-shrink: 0;
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .status-dot.off {
+      background: var(--text-dim);
+      box-shadow: none;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--xray-bg);
+      color: var(--xray-strong);
+      border: 1px solid var(--xray-border);
+      white-space: nowrap;
+    }
+
+    .preset-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      max-width: 100%;
+      padding: 2px 0;
+    }
+
+    .preset-pill {
+      position: relative;
+      border: 1px solid var(--border-bright);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      min-height: 36px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      transition: all 0.15s ease;
+    }
+
+    .preset-pill::after {
+      content: "";
+      position: absolute;
+      inset: -4px 0;
+    }
+
+    .preset-pill:hover {
+      border-color: var(--accent);
+      color: var(--text-main);
+    }
+
+    .preset-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-subtle {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 0.75rem;
+      font-weight: 700;
+      min-height: 38px;
+      padding: 6px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-subtle::after {
+      content: "";
+      position: absolute;
+      inset: -3px 0;
+    }
+
+    .btn-subtle:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+
+    .btn-subtle:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-subtle.active-xray {
+      background: var(--xray-bg);
+      border-color: var(--xray-border);
+      color: var(--xray-strong);
+    }
+
+    .btn-subtle.active-amber {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber-strong);
+    }
+
+    .btn-subtle.active-plate {
+      background: var(--plate-bg);
+      border-color: var(--plate-border);
+      color: var(--plate-strong);
+    }
+
+    .btn-primary {
+      background: var(--amber);
+      border: 1px solid var(--amber);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      min-height: 40px;
+      padding: 7px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      box-shadow: var(--shadow-sm);
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--amber-strong);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* =========================================================================
+       MAIN WORKSPACE CONTAINER
+       ========================================================================= */
+    .main-stage {
+      flex: 1;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 12px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Tier 1: Scenario & Lab Observation Clue Strip */
+    .clue-strip {
+      border-radius: 16px;
+      padding: 11px 15px;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 10px;
+    }
+
+    .clue-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .clue-card.obs-card {
+      background: var(--xray-bg);
+      border-color: var(--xray-border);
+    }
+
+    .clue-kicker {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--amber-strong);
+    }
+
+    .clue-card.obs-card .clue-kicker {
+      color: var(--xray-strong);
+    }
+
+    .clue-heading {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+
+    .clue-desc {
+      font-size: 0.8rem;
+      line-height: 1.4;
+      color: var(--text-body);
+    }
+
+    /* Workspace Grid: Interactive Bench Stage + Detector Readout Column */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 305px;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .stage-column {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    /* Tier 2: Interactive Optical/X-Ray Bench Canvas */
+    .canvas-panel {
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .canvas-header {
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stage-kicker {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .gesture-hint {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .canvas-holder {
+      position: relative;
+      width: 100%;
+      height: clamp(310px, 44dvh, 410px);
+      background: var(--bg-card);
+    }
+
+    #benchCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+
+    #benchCanvas:active {
+      cursor: grabbing;
+    }
+
+    #benchCanvas:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: -3px;
+    }
+
+    /* Tier 3: Inline Beam Geometry & Attenuation Ledger */
+    .ledger-bar {
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.77rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ledger-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ledger-label {
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .ledger-val {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 7px;
+      color: var(--text-muted);
+    }
+
+    .ledger-val strong {
+      color: var(--text-main);
+    }
+
+    .status-badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      border: 1px solid var(--xray-border);
+      background: var(--xray-bg);
+      color: var(--xray-strong);
+      white-space: nowrap;
+    }
+
+    .status-badge.blocked {
+      border-color: var(--amber-border);
+      background: var(--amber-bg);
+      color: var(--amber-strong);
+    }
+
+    .status-badge.off {
+      border-color: var(--border);
+      background: var(--bg-panel);
+      color: var(--text-muted);
+    }
+
+    /* Tier 4: Apparatus & Specimen Control Dock */
+    .control-dock {
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .slider-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 10px;
+      min-height: 38px;
+    }
+
+    input[type="range"] {
+      width: 96px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .tilt-readout {
+      min-width: 34px;
+      text-align: right;
+      font-size: 0.76rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+    }
+
+    .specimen-tray {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Right Readout Column: Detector Viewport & Key */
+    .readout-column {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .detector-card {
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .detector-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .pill-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--xray-border);
+      background: var(--xray-bg);
+      color: var(--xray-strong);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pill-badge.plate-tone {
+      border-color: var(--plate-border);
+      background: var(--plate-bg);
+      color: var(--plate-strong);
+    }
+
+    .detector-screen-wrap {
+      position: relative;
+      width: 100%;
+      height: 225px;
+      border-radius: 12px;
+      border: 2px solid var(--border-bright);
+      background: #060c08;
+      overflow: hidden;
+    }
+
+    #detectorCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .plate-controls {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .progress-bar {
+      flex: 1;
+      min-width: 60px;
+      height: 8px;
+      background: var(--bg-card-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--amber);
+      transition: width 0.06s linear;
+    }
+
+    /* Visual Key Card */
+    .key-card {
+      border-radius: 16px;
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .key-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      line-height: 1.3;
+      color: var(--text-body);
+    }
+
+    .key-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      border: 1.5px solid rgba(0, 0, 0, 0.2);
+    }
+
+    .key-swatch.square {
+      border-radius: 3px;
+    }
+
+    /* =========================================================================
+       INLINE STUDENT CHECK-IN DRAWER (NON-BLOCKING & IFRAME SAFE)
+       ========================================================================= */
+    .quiz-drawer {
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .quiz-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .quiz-title {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .q-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .q-prompt {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.35;
+    }
+
+    .q-opts {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .opt-btn {
+      text-align: left;
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border);
+      color: var(--text-body);
+      min-height: 44px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      line-height: 1.3;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .opt-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .opt-btn.correct {
+      background: var(--xray-bg);
+      border-color: var(--xray);
+      color: var(--xray-strong);
+      font-weight: 700;
+    }
+
+    .opt-btn.wrong {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    .q-feedback {
+      font-size: 0.75rem;
+      line-height: 1.35;
+      font-weight: 600;
+      padding: 7px 9px;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .q-feedback.show {
+      display: block;
+    }
+
+    .q-feedback.ok {
+      background: var(--xray-bg);
+      color: var(--xray-strong);
+      border: 1px solid var(--xray-border);
+    }
+
+    .q-feedback.no {
+      background: var(--err-bg);
+      color: var(--err-text);
+      border: 1px solid var(--err-border);
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.96); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* =========================================================================
+       RESPONSIVE BREAKPOINTS (TABLETS, CANVAS LMS IFRAMES & SMARTPHONES)
+       ========================================================================= */
+    @media (max-width: 880px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+      .readout-column {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+      }
+      .quiz-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .clue-strip {
+        grid-template-columns: 1fr;
+      }
+      .readout-column {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .top-bar-inner {
+        padding: 6px 10px;
+      }
+      .main-stage {
+        padding: 8px 10px 16px;
+        gap: 10px;
+      }
+      .canvas-holder {
+        height: 285px;
+      }
+      .detector-screen-wrap {
+        height: 195px;
+      }
+      .preset-pill, .btn-subtle, .btn-primary {
+        min-height: 44px;
+      }
+    }
+  </style>
 </head>
 <body>
-<div class="app">
-  <!-- Top Bar -->
-  <header class="topbar">
-    <div class="title-wrap">
-      <h1>Röntgen's 1895 X-Ray Lab</h1>
-      <span>Würzburg, Nov 8, 1895 • Crookes Tube Simulation</span>
-    </div>
-    <div class="presets">
-      <button class="btn" onclick="applyPreset('glow')">1. Accidental Glow</button>
-      <button class="btn" onclick="applyPreset('materials')">2. Material Penetration</button>
-      <button class="btn" onclick="applyPreset('hand')">3. Bertha's Hand</button>
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <!-- COMPACT TOP BAR -->
+  <header class="surface-panel top-bar">
+    <div class="top-bar-inner">
+      <div class="brand">
+        <span id="statusDot" class="status-dot" aria-hidden="true"></span>
+        <h1 class="brand-title">Röntgen’s 1895 X-Ray Lab</h1>
+        <span class="brand-sub">Nov 8, 1895 • Würzburg</span>
+      </div>
+
+      <nav class="preset-nav" aria-label="Historical Experiment Presets">
+        <button type="button" class="preset-pill active" data-preset="glow">1. Accidental Glow</button>
+        <button type="button" class="preset-pill" data-preset="materials">2. Material Penetration</button>
+        <button type="button" class="preset-pill" data-preset="hand">3. Bertha’s Hand</button>
+      </nav>
+
+      <div class="top-actions">
+        <button id="btnQuizToggle" type="button" class="btn-subtle">✓ Quiz (0/3)</button>
+        <button id="btnTheme" type="button" class="btn-subtle">🌙 Dark</button>
+      </div>
     </div>
   </header>
 
-  <!-- Main Stage -->
-  <main class="stage">
-    <!-- Left: Interactive Bench + Bottom Dock -->
-    <section class="left-col">
-      <div class="bench-wrap">
-        <canvas id="benchCanvas"></canvas>
-        <div class="bench-hint">Drag the <b>Aim Handle</b>, <b>Test Object</b>, or <b>Detector</b> directly on the bench</div>
+  <!-- MAIN WORKSPACE -->
+  <main class="main-stage">
+    <!-- TIER 1: EXPERIMENT GOAL & 1895 LAB OBSERVATION -->
+    <section class="surface-panel clue-strip" aria-label="Experiment Context and Live Observation">
+      <div class="clue-card">
+        <div class="clue-kicker" id="scenarioKicker">Experiment 1 of 3 • Proof of Invisible Rays</div>
+        <div class="clue-heading" id="scenarioHeading">Block Visible Cathode Glow with Black Cardboard</div>
+        <div class="clue-desc" id="scenarioDesc">
+          Cover the Crookes tube with light-tight black cardboard. Even with zero visible light escaping, the screen across the bench still glows!
+        </div>
       </div>
 
-      <div class="dock">
-        <div class="dock-group">
-          <button id="powerBtn" class="btn active" onclick="togglePower()">Coil: ON</button>
-          <button id="coverBtn" class="btn" onclick="toggleCover()">Cardboard: OFF</button>
-        </div>
-
-        <div class="dock-group">
-          <span class="dock-label">Tilt</span>
-          <input id="tiltSlider" type="range" min="-25" max="25" value="0" oninput="setTilt(this.value)" />
-          <span id="tiltVal" style="width:28px;font-size:11px;color:var(--muted);">0°</span>
-        </div>
-
-        <div class="dock-group" id="objectBtns">
-          <span class="dock-label">Object</span>
-          <button class="btn active" data-obj="none" onclick="setObject('none')">None</button>
-          <button class="btn" data-obj="book" onclick="setObject('book')">Book</button>
-          <button class="btn" data-obj="box" onclick="setObject('box')">Box+Weights</button>
-          <button class="btn" data-obj="aluminum" onclick="setObject('aluminum')">Al Plate</button>
-          <button class="btn" data-obj="lead" onclick="setObject('lead')">Lead</button>
-          <button class="btn" data-obj="hand" onclick="setObject('hand')">Bertha's Hand</button>
+      <div class="clue-card obs-card" aria-live="polite">
+        <div class="clue-kicker">1895 Lab Observation</div>
+        <div class="clue-heading" id="obsHeading">Unknown “X-Rays” Penetrate Cardboard</div>
+        <div class="clue-desc" id="obsText">
+          Switch on the Ruhmkorff coil and toggle Black Cardboard ON. Ordinary cathode rays stop in a few centimeters of air, yet an invisible ray crosses the bench.
         </div>
       </div>
     </section>
 
-    <!-- Right: Detector View + History Note -->
-    <aside class="sidebar">
-      <div class="card">
-        <div class="mode-tabs">
-          <button id="modeScreenBtn" class="btn active" onclick="setMode('screen')">Fluorescent Screen</button>
-          <button id="modePlateBtn" class="btn" onclick="setMode('plate')">Photo Plate</button>
-        </div>
+    <!-- TIER 2–4: INTERACTIVE BENCH + LEDGER + CONTROLS + DETECTOR -->
+    <div class="workspace-grid">
+      <div class="stage-column">
+        <!-- TIER 2: INTERACTIVE CROOKES TUBE BENCH -->
+        <section class="surface-panel canvas-panel" aria-label="Interactive Physics Lab Bench">
+          <div class="canvas-header">
+            <span class="stage-kicker">Würzburg Optical &amp; Vacuum Bench</span>
+            <span id="gestureHint" class="gesture-hint">↔ Drag Aim Handle, Test Object, or Detector</span>
+          </div>
+          <div class="canvas-holder">
+            <canvas
+              id="benchCanvas"
+              tabindex="0"
+              role="application"
+              aria-label="Röntgen X-Ray Lab Bench — drag the green aim handle, test object, or detector, or use Up/Down arrows to tilt beam and Left/Right arrows to move detector"
+            ></canvas>
+          </div>
+        </section>
+
+        <!-- TIER 3: INLINE GEOMETRY & ATTENUATION LEDGER -->
+        <section class="surface-card ledger-bar" aria-label="X-Ray Beam Geometry and Attenuation">
+          <div class="ledger-group">
+            <span class="ledger-label">Detector Distance:</span>
+            <span class="ledger-val">d = <strong id="ledgerDist">68 cm</strong></span>
+            <span class="ledger-label">Shadow Mag:</span>
+            <span class="ledger-val"><strong id="ledgerMag">1.00×</strong></span>
+          </div>
+
+          <div class="ledger-group">
+            <span id="ledgerStatus" class="status-badge">Detector Hit: 100%</span>
+          </div>
+        </section>
+
+        <!-- TIER 4: APPARATUS & SPECIMEN CONTROL DOCK -->
+        <section class="surface-panel control-dock" aria-label="Apparatus and Specimen Controls">
+          <div class="control-row">
+            <div class="control-group">
+              <button id="btnPower" type="button" class="btn-subtle active-xray">⚡ Coil: ON</button>
+              <button id="btnCover" type="button" class="btn-subtle">⬛ Cardboard: OFF</button>
+            </div>
+
+            <div class="control-group">
+              <div class="slider-wrap">
+                <label for="tiltSlider" class="stage-kicker">Beam Tilt</label>
+                <input id="tiltSlider" type="range" min="-25" max="25" value="0" />
+                <span id="tiltVal" class="tilt-readout">0°</span>
+              </div>
+              <button id="btnReset" type="button" class="btn-subtle">Reset</button>
+            </div>
+          </div>
+
+          <div class="specimen-tray" id="objectBtns" role="group" aria-label="Test Specimen">
+            <span class="stage-kicker" style="margin-right: 2px;">Specimen:</span>
+            <button type="button" class="btn-subtle active-xray" data-obj="none">None</button>
+            <button type="button" class="btn-subtle" data-obj="book">1,000-Page Book</button>
+            <button type="button" class="btn-subtle" data-obj="box">Box + Weights</button>
+            <button type="button" class="btn-subtle" data-obj="aluminum">Al Plate (15mm)</button>
+            <button type="button" class="btn-subtle" data-obj="lead">Lead (Pb)</button>
+            <button type="button" class="btn-subtle" data-obj="hand">Bertha’s Hand</button>
+          </div>
+        </section>
       </div>
 
-      <div class="card detector-card">
-        <div class="detector-header">
-          <span id="detectorTitle">Barium Platinocyanide</span>
-          <span id="intensityBadge" class="badge">100%</span>
-        </div>
-        <div class="detector-screen-wrap">
-          <canvas id="detectorCanvas"></canvas>
-        </div>
-        <div id="plateControls" class="plate-controls">
-          <button id="exposeBtn" class="btn amber" onclick="startExposure()">Expose Plate (3s)</button>
-          <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
-          <button class="btn" onclick="clearPlate()">Clear</button>
-        </div>
-      </div>
+      <!-- RIGHT READOUT COLUMN: DETECTOR VIEWPORT + KEY -->
+      <aside class="readout-column" aria-label="Detector Output and Legend">
+        <div class="surface-panel detector-card">
+          <div class="mode-tabs" role="group" aria-label="Detector Type">
+            <button id="btnModeScreen" type="button" class="btn-subtle active-xray">Fluorescent Screen</button>
+            <button id="btnModePlate" type="button" class="btn-subtle">Photo Plate</button>
+          </div>
 
-      <div class="card note-card">
-        <div class="note-title">1895 Lab Note</div>
-        <div id="noteText" class="note-text">
-          Switch on the Ruhmkorff coil and cover the Crookes tube with black cardboard. Even when visible glass glow is blocked, the screen across the bench still fluoresces!
+          <div class="detector-header">
+            <span id="detectorTitle">Barium Platinocyanide</span>
+            <span id="intensityBadge" class="pill-badge">100% Glow</span>
+          </div>
+
+          <div class="detector-screen-wrap">
+            <canvas id="detectorCanvas"></canvas>
+          </div>
+
+          <div id="plateControls" class="plate-controls hidden">
+            <button id="btnExpose" type="button" class="btn-primary">Expose Plate (3s)</button>
+            <div class="progress-bar" aria-label="Exposure progress">
+              <div id="progressFill" class="progress-fill"></div>
+            </div>
+            <button id="btnClearPlate" type="button" class="btn-subtle">Clear</button>
+          </div>
         </div>
+
+        <div class="surface-panel key-card">
+          <div class="stage-kicker" style="margin-bottom: 2px;">What You’re Seeing</div>
+          <div class="key-row">
+            <span class="key-swatch" style="background: #10b981;"></span>
+            <span><strong>Green Cone:</strong> Invisible X-rays crossing the lab</span>
+          </div>
+          <div class="key-row">
+            <span class="key-swatch square" style="background: #f59e0b;"></span>
+            <span><strong>Black Cardboard:</strong> Blocks visible light, not X-rays</span>
+          </div>
+          <div class="key-row">
+            <span class="key-swatch square" style="background: #334155;"></span>
+            <span><strong>High-Z Metals / Bone:</strong> Absorb X-rays &amp; cast shadows</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- INLINE STUDENT CHECK-IN DRAWER (NON-BLOCKING) -->
+    <section id="quizDrawer" class="surface-panel quiz-drawer hidden" aria-label="Student Check-In Quiz">
+      <div class="quiz-head">
+        <h2 class="quiz-title">Student Check-In: Röntgen’s 1895 Discovery</h2>
+        <button id="btnQuizClose" type="button" class="btn-subtle">Hide Quiz ✕</button>
       </div>
-    </aside>
+      <div id="quizBody" class="quiz-grid"></div>
+    </section>
   </main>
-</div>
 
-<script>
-const benchCanvas = document.getElementById('benchCanvas');
-const bctx = benchCanvas.getContext('2d');
-const detCanvas = document.getElementById('detectorCanvas');
-const dctx = detCanvas.getContext('2d');
+  <script>
+    (function () {
+      'use strict';
 
-// Simulation State (normalized 0..1 coordinates on bench)
-const state = {
-  power: true,
-  cardboard: false,
-  tiltDeg: 0,
-  object: 'none',
-  mode: 'screen', // 'screen' | 'plate'
-  tubeX: 0.16,
-  tubeY: 0.52,
-  objX: 0.50,
-  objY: 0.52,
-  detX: 0.84,
-  detY: 0.52,
-  dragging: null, // 'aim' | 'obj' | 'det'
-  exposing: false,
-  exposureProgress: 0,
-  developedPlate: null // snapshot of parameters when exposed
-};
-
-const OBJECTS = {
-  none: { label: 'None', opacity: 0 },
-  book: { label: '1,000-Page Book', opacity: 0.18 },
-  box: { label: 'Wooden Box + Brass Weights', opacity: 0.25 },
-  aluminum: { label: 'Aluminum Plate (15mm)', opacity: 0.35 },
-  lead: { label: 'Lead Sheet (Pb)', opacity: 0.96 },
-  hand: { label: "Anna Bertha's Hand", opacity: 0.30 }
-};
-
-function resize() {
-  const br = benchCanvas.parentElement.getBoundingClientRect();
-  benchCanvas.width = br.width * devicePixelRatio;
-  benchCanvas.height = br.height * devicePixelRatio;
-  bctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-
-  const dr = detCanvas.parentElement.getBoundingClientRect();
-  detCanvas.width = dr.width * devicePixelRatio;
-  detCanvas.height = dr.height * devicePixelRatio;
-  dctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-}
-window.addEventListener('resize', resize);
-resize();
-
-// Controls
-function togglePower() {
-  state.power = !state.power;
-  const btn = document.getElementById('powerBtn');
-  btn.textContent = state.power ? 'Coil: ON' : 'Coil: OFF';
-  btn.classList.toggle('active', state.power);
-  updateNote();
-}
-
-function toggleCover() {
-  state.cardboard = !state.cardboard;
-  const btn = document.getElementById('coverBtn');
-  btn.textContent = state.cardboard ? 'Cardboard: ON' : 'Cardboard: OFF';
-  btn.classList.toggle('amber', state.cardboard);
-  updateNote();
-}
-
-function setTilt(val) {
-  state.tiltDeg = Number(val);
-  document.getElementById('tiltSlider').value = state.tiltDeg;
-  document.getElementById('tiltVal').textContent = state.tiltDeg + '°';
-}
-
-function setObject(obj) {
-  state.object = obj;
-  document.querySelectorAll('#objectBtns .btn').forEach(b => {
-    b.classList.toggle('active', b.dataset.obj === obj);
-  });
-  updateNote();
-}
-
-function setMode(mode) {
-  state.mode = mode;
-  document.getElementById('modeScreenBtn').classList.toggle('active', mode === 'screen');
-  document.getElementById('modePlateBtn').classList.toggle('active', mode === 'plate');
-  document.getElementById('plateControls').classList.toggle('visible', mode === 'plate');
-  document.getElementById('detectorTitle').textContent =
-    mode === 'screen' ? 'Barium Platinocyanide' : 'Photographic Plate (1895)';
-  updateNote();
-}
-
-function clearPlate() {
-  state.exposing = false;
-  state.exposureProgress = 0;
-  state.developedPlate = null;
-  document.getElementById('progressFill').style.width = '0%';
-}
-
-function startExposure() {
-  if (!state.power || state.exposing) return;
-  state.exposing = true;
-  state.exposureProgress = 0;
-  state.developedPlate = null;
-  const start = performance.now();
-  const duration = 3000;
-
-  function step(now) {
-    if (!state.exposing) return;
-    if (!state.power) {
-      state.exposing = false;
-      return;
-    }
-    const p = Math.min(1, (now - start) / duration);
-    state.exposureProgress = p;
-    document.getElementById('progressFill').style.width = (p * 100) + '%';
-    if (p < 1) {
-      requestAnimationFrame(step);
-    } else {
-      state.exposing = false;
-      state.developedPlate = {
-        object: state.object,
-        intensity: getBeamHit().intensity,
-        offsetY: getBeamHit().offsetY,
-        mag: getMagnification()
+      // =======================================================================
+      // 1. SPECIMENS, PRESETS & CHECK-IN QUIZ DATA
+      // =======================================================================
+      const OBJECTS = {
+        none: { label: 'None', opacity: 0 },
+        book: { label: '1,000-Page Book', opacity: 0.18 },
+        box: { label: 'Wooden Box + Brass Weights', opacity: 0.25 },
+        aluminum: { label: 'Aluminum Plate (15 mm)', opacity: 0.35 },
+        lead: { label: 'Lead Sheet (Pb)', opacity: 0.96 },
+        hand: { label: 'Anna Bertha’s Hand', opacity: 0.30 }
       };
-      updateNote();
-    }
-  }
-  requestAnimationFrame(step);
-}
 
-function applyPreset(name) {
-  clearPlate();
-  if (name === 'glow') {
-    state.power = true;
-    state.cardboard = true;
-    setTilt(0);
-    setObject('none');
-    setMode('screen');
-    state.detX = 0.84;
-  } else if (name === 'materials') {
-    state.power = true;
-    state.cardboard = true;
-    setTilt(0);
-    setObject('box');
-    setMode('screen');
-    state.objX = 0.50;
-    state.detX = 0.84;
-  } else if (name === 'hand') {
-    state.power = true;
-    state.cardboard = true;
-    setTilt(0);
-    setObject('hand');
-    setMode('plate');
-    state.objX = 0.72;
-    state.detX = 0.85;
-  }
-  document.getElementById('powerBtn').textContent = state.power ? 'Coil: ON' : 'Coil: OFF';
-  document.getElementById('powerBtn').classList.toggle('active', state.power);
-  document.getElementById('coverBtn').textContent = state.cardboard ? 'Cardboard: ON' : 'Cardboard: OFF';
-  document.getElementById('coverBtn').classList.toggle('amber', state.cardboard);
-  updateNote();
-}
+      const PRESET_INFO = {
+        glow: {
+          kicker: 'Experiment 1 of 3 • Proof of Invisible Rays',
+          heading: 'Block Visible Cathode Glow with Black Cardboard',
+          desc: 'Cover the Crookes tube with light-tight black cardboard. Even with zero visible light escaping, the barium platinocyanide screen still glows!'
+        },
+        materials: {
+          kicker: 'Experiment 2 of 3 • Differential Absorption',
+          heading: 'See Inside a Closed Wooden Box with Brass Weights',
+          desc: 'Low-density wood lets X-rays pass right through, while dense metal weights inside absorb the beam and cast dark shadows.'
+        },
+        hand: {
+          kicker: 'Experiment 3 of 3 • First Medical Radiograph (Dec 22, 1895)',
+          heading: 'Expose a Photographic Plate of Anna Bertha’s Hand',
+          desc: 'Click "Expose Plate (3s)" to record a permanent silver-halide negative revealing living bones and her gold wedding ring.'
+        }
+      };
 
-function updateNote() {
-  const el = document.getElementById('noteText');
-  if (!state.power) {
-    el.textContent = 'The Ruhmkorff induction coil is OFF. High-voltage discharge inside the evacuated Crookes tube is required to generate X-rays.';
-    return;
-  }
-  if (state.mode === 'plate' && state.developedPlate) {
-    if (state.developedPlate.object === 'hand') {
-      el.textContent = 'Dec 22, 1895: Anna Bertha saw her own skeleton and wedding ring and exclaimed, "I have seen my death!" Dense bone and gold absorb X-rays far more than soft tissue.';
-    } else {
-      el.textContent = 'Plate developed! Areas hit by X-rays darken the silver-halide emulsion; dense materials cast pale shadows.';
-    }
-    return;
-  }
-  if (state.cardboard && state.object === 'none') {
-    el.textContent = 'Black cardboard blocks all visible cathode-ray glow, yet the barium platinocyanide screen still glows—proving an invisible, penetrating ray ("X-ray") is escaping.';
-  } else if (state.object === 'book') {
-    el.textContent = 'Röntgen held a 1,000-page book in the beam and saw the screen barely dim—paper is nearly transparent to X-rays.';
-  } else if (state.object === 'box') {
-    el.textContent = 'Inside a closed wooden box, the brass weights cast dark shadows while the wood nearly vanishes.';
-  } else if (state.object === 'aluminum') {
-    el.textContent = 'A 15mm aluminum plate weakens the beam noticeably, but still lets X-rays pass through.';
-  } else if (state.object === 'lead') {
-    el.textContent = 'Lead (Pb) has a high atomic number (82) and density—it stops almost all X-rays, casting a solid black shadow.';
-  } else if (state.object === 'hand') {
-    el.textContent = 'Move Bertha\'s hand closer to the detector to sharpen the shadow, or switch to Photo Plate and click Expose Plate (3s).';
-  } else {
-    el.textContent = 'Try covering the tube with black cardboard, sweeping the beam tilt, or dragging objects closer to the tube to see geometric magnification.';
-  }
-}
+      const QUIZ_QUESTIONS = [
+        {
+          q: '1. How did Röntgen prove the glowing screen was NOT caused by ordinary visible light or cathode rays?',
+          options: [
+            'He turned off the induction coil completely and the screen kept glowing.',
+            'He wrapped the Crookes tube in light-tight black cardboard, yet the screen across the room still fluoresced.',
+            'He placed a thick lead wall between the tube and the screen.'
+          ],
+          answer: 1,
+          rightFeedback: 'Exact! Black cardboard blocked all visible tube glow and short-range cathode rays, proving a new penetrating radiation ("X-rays") was escaping.',
+          wrongFeedback: 'Try Preset 1 ("Accidental Glow")—cardboard blocks visible light, while lead blocks X-rays too!'
+        },
+        {
+          q: '2. Why do bones, brass weights, and a gold ring appear clearly inside soft tissue or a wooden box?',
+          options: [
+            'Dense, higher-atomic-number materials absorb far more X-rays than low-density soft tissue or wood.',
+            'Bones and metals emit their own green X-ray light.',
+            'Soft tissue and wood reflect X-rays back into the Crookes tube.'
+          ],
+          answer: 0,
+          rightFeedback: 'Spot on! Differential absorption lets X-rays pass through low-density tissue/wood while calcium, brass, gold, and lead cast sharp shadows.',
+          wrongFeedback: 'Compare the 1,000-Page Book and Lead Sheet in the Specimen tray—higher atomic number and density absorb more X-rays.'
+        },
+        {
+          q: '3. What happens to the shadow on the detector when you drag a test object closer to the Crookes tube?',
+          options: [
+            'The shadow shrinks and becomes sharper.',
+            'The shadow disappears completely.',
+            'The shadow enlarges (geometric magnification) because the X-ray beam diverges in a cone.'
+          ],
+          answer: 2,
+          rightFeedback: 'Yes! Because X-rays spread outward from the tube anode, placing an object closer to the source enlarges its projected shadow.',
+          wrongFeedback: 'Drag any specimen left toward the Crookes tube and watch the Shadow Mag readout in the bar below the bench!'
+        }
+      ];
 
-// Physics helpers
-function getBeamHit() {
-  if (!state.power) return { intensity: 0, offsetY: 0 };
-  const dx = Math.max(0.15, state.detX - state.tubeX);
-  const rad = (state.tiltDeg * Math.PI) / 180;
-  const beamYAtDet = state.tubeY + Math.tan(rad) * dx;
-  const offsetY = beamYAtDet - state.detY;
-  // Inverse-square falloff relative to baseline distance 0.68
-  const distFactor = Math.min(1.35, Math.pow(0.68 / dx, 1.4));
-  // Angular falloff if aimed off detector
-  const angularFactor = Math.max(0, 1 - Math.abs(offsetY) / 0.34);
-  return {
-    intensity: Math.max(0, Math.min(1, distFactor * angularFactor)),
-    offsetY
-  };
-}
+      // =======================================================================
+      // 2. IN-MEMORY STATE & DOM REFERENCES (IFRAME SAFE)
+      // =======================================================================
+      const state = {
+        theme: 'light',
+        preset: 'glow',
+        power: true,
+        cardboard: true,
+        tiltDeg: 0,
+        object: 'none',
+        mode: 'screen', // 'screen' | 'plate'
+        tubeX: 0.16,
+        tubeY: 0.50,
+        objX: 0.50,
+        objY: 0.50,
+        detX: 0.84,
+        detY: 0.50,
+        dragging: null, // 'aim' | 'obj' | 'det'
+        hasDragged: false,
+        exposing: false,
+        exposureProgress: 0,
+        developedPlate: null,
+        celebratedPlate: false,
+        celebratedQuiz: false,
+        quizOpen: false,
+        quizSolved: [false, false, false]
+      };
 
-function getMagnification() {
-  const dTubeObj = Math.max(0.08, state.objX - state.tubeX);
-  const dTubeDet = Math.max(0.15, state.detX - state.tubeX);
-  if (state.objX >= state.detX - 0.03) return 1.0;
-  return Math.min(2.1, Math.max(1.0, dTubeDet / dTubeObj));
-}
+      const el = {
+        html: document.documentElement,
+        benchCanvas: document.getElementById('benchCanvas'),
+        detCanvas: document.getElementById('detectorCanvas'),
+        confettiCanvas: document.getElementById('confettiCanvas'),
+        statusDot: document.getElementById('statusDot'),
+        presetPills: document.querySelectorAll('.preset-pill'),
+        btnQuizToggle: document.getElementById('btnQuizToggle'),
+        btnQuizClose: document.getElementById('btnQuizClose'),
+        btnTheme: document.getElementById('btnTheme'),
+        quizDrawer: document.getElementById('quizDrawer'),
+        quizBody: document.getElementById('quizBody'),
 
-// Pointer Dragging on Bench
-function getBenchPos(e) {
-  const rect = benchCanvas.getBoundingClientRect();
-  const cx = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
-  const cy = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
-  return { x: cx / rect.width, y: cy / rect.height, px: cx, py: cy, w: rect.width, h: rect.height };
-}
+        scenarioKicker: document.getElementById('scenarioKicker'),
+        scenarioHeading: document.getElementById('scenarioHeading'),
+        scenarioDesc: document.getElementById('scenarioDesc'),
+        obsHeading: document.getElementById('obsHeading'),
+        obsText: document.getElementById('obsText'),
+        gestureHint: document.getElementById('gestureHint'),
 
-benchCanvas.addEventListener('pointerdown', (e) => {
-  const p = getBenchPos(e);
-  const rad = (state.tiltDeg * Math.PI) / 180;
-  const aimX = state.tubeX + Math.cos(rad) * 0.14;
-  const aimY = state.tubeY + Math.sin(rad) * 0.14;
+        ledgerDist: document.getElementById('ledgerDist'),
+        ledgerMag: document.getElementById('ledgerMag'),
+        ledgerStatus: document.getElementById('ledgerStatus'),
 
-  if (Math.hypot(p.x - aimX, p.y - aimY) < 0.06) {
-    state.dragging = 'aim';
-  } else if (state.object !== 'none' && Math.hypot(p.x - state.objX, p.y - state.objY) < 0.08) {
-    state.dragging = 'obj';
-  } else if (Math.abs(p.x - state.detX) < 0.06 && Math.abs(p.y - state.detY) < 0.25) {
-    state.dragging = 'det';
-  }
-});
+        btnPower: document.getElementById('btnPower'),
+        btnCover: document.getElementById('btnCover'),
+        tiltSlider: document.getElementById('tiltSlider'),
+        tiltVal: document.getElementById('tiltVal'),
+        btnReset: document.getElementById('btnReset'),
+        objectBtns: document.querySelectorAll('#objectBtns [data-obj]'),
 
-window.addEventListener('pointermove', (e) => {
-  if (!state.dragging) return;
-  const p = getBenchPos(e);
-  if (state.dragging === 'aim') {
-    const angle = Math.atan2(p.y - state.tubeY, Math.max(0.05, p.x - state.tubeX));
-    const deg = Math.round(Math.max(-25, Math.min(25, (angle * 180) / Math.PI)));
-    setTilt(deg);
-  } else if (state.dragging === 'obj') {
-    state.objX = Math.max(state.tubeX + 0.14, Math.min(state.detX - 0.07, p.x));
-  } else if (state.dragging === 'det') {
-    state.detX = Math.max(Math.max(state.tubeX + 0.28, state.objX + 0.07), Math.min(0.92, p.x));
-  }
-});
+        btnModeScreen: document.getElementById('btnModeScreen'),
+        btnModePlate: document.getElementById('btnModePlate'),
+        detectorTitle: document.getElementById('detectorTitle'),
+        intensityBadge: document.getElementById('intensityBadge'),
+        plateControls: document.getElementById('plateControls'),
+        btnExpose: document.getElementById('btnExpose'),
+        progressFill: document.getElementById('progressFill'),
+        btnClearPlate: document.getElementById('btnClearPlate')
+      };
 
-window.addEventListener('pointerup', () => { state.dragging = null; });
+      const bctx = el.benchCanvas.getContext('2d');
+      const dctx = el.detCanvas.getContext('2d');
 
-// Drawing: Bench
-function drawBench() {
-  const w = benchCanvas.width / devicePixelRatio;
-  const h = benchCanvas.height / devicePixelRatio;
-  bctx.clearRect(0, 0, w, h);
+      // =======================================================================
+      // 3. DPR-SCALED CANVAS RESIZING
+      // =======================================================================
+      function resizeCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-  // Wooden lab table surface
-  const tableY = h * 0.78;
-  bctx.fillStyle = '#1b1612';
-  bctx.fillRect(0, tableY, w, h - tableY);
-  bctx.strokeStyle = '#3b2e23';
-  bctx.lineWidth = 2;
-  bctx.beginPath();
-  bctx.moveTo(0, tableY);
-  bctx.lineTo(w, tableY);
-  bctx.stroke();
+        const br = el.benchCanvas.parentElement.getBoundingClientRect();
+        el.benchCanvas.width = Math.max(1, Math.floor(br.width * dpr));
+        el.benchCanvas.height = Math.max(1, Math.floor(br.height * dpr));
+        bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  const tx = state.tubeX * w;
-  const ty = state.tubeY * h;
-  const ox = state.objX * w;
-  const oy = state.objY * h;
-  const dx = state.detX * w;
-  const dy = state.detY * h;
-  const rad = (state.tiltDeg * Math.PI) / 180;
-
-  // X-ray beam cone (subtle cyan/green dashed rays)
-  if (state.power) {
-    bctx.save();
-    bctx.translate(tx, ty);
-    bctx.rotate(rad);
-    const beamLen = w * 0.9;
-    const grad = bctx.createLinearGradient(0, 0, beamLen, 0);
-    grad.addColorStop(0, 'rgba(74, 222, 128, 0.22)');
-    grad.addColorStop(0.6, 'rgba(74, 222, 128, 0.08)');
-    grad.addColorStop(1, 'rgba(74, 222, 128, 0.01)');
-    bctx.fillStyle = grad;
-    bctx.beginPath();
-    bctx.moveTo(15, -8);
-    bctx.lineTo(beamLen, -140);
-    bctx.lineTo(beamLen, 140);
-    bctx.lineTo(15, 8);
-    bctx.closePath();
-    bctx.fill();
-
-    // Visible green glass fluorescence (blocked by cardboard!)
-    if (!state.cardboard) {
-      const glow = bctx.createRadialGradient(0, 0, 5, 0, 0, 85);
-      glow.addColorStop(0, 'rgba(134, 239, 172, 0.45)');
-      glow.addColorStop(1, 'rgba(134, 239, 172, 0)');
-      bctx.fillStyle = glow;
-      bctx.beginPath();
-      bctx.arc(0, 0, 85, 0, Math.PI * 2);
-      bctx.fill();
-    }
-    bctx.restore();
-  }
-
-  // Stand for Crookes Tube
-  bctx.strokeStyle = '#64748b';
-  bctx.lineWidth = 4;
-  bctx.beginPath();
-  bctx.moveTo(tx, ty + 22);
-  bctx.lineTo(tx, tableY);
-  bctx.stroke();
-  bctx.fillStyle = '#475569';
-  bctx.fillRect(tx - 24, tableY - 6, 48, 6);
-
-  // Crookes Tube
-  bctx.save();
-  bctx.translate(tx, ty);
-  bctx.rotate(rad);
-  bctx.fillStyle = state.power && !state.cardboard ? 'rgba(74, 222, 128, 0.35)' : 'rgba(148, 163, 184, 0.16)';
-  bctx.strokeStyle = '#94a3b8';
-  bctx.lineWidth = 2;
-  bctx.beginPath();
-  bctx.ellipse(0, 0, 42, 20, 0, 0, Math.PI * 2);
-  bctx.fill();
-  bctx.stroke();
-
-  // Cathode & Anode inside
-  bctx.strokeStyle = '#cbd5e1';
-  bctx.beginPath();
-  bctx.moveTo(-36, 0); bctx.lineTo(-18, 0);
-  bctx.moveTo(-18, -8); bctx.lineTo(-18, 8);
-  bctx.stroke();
-
-  // Cardboard Cover
-  if (state.cardboard) {
-    bctx.fillStyle = '#111318';
-    bctx.strokeStyle = '#f59e0b';
-    bctx.lineWidth = 1.5;
-    bctx.fillRect(-46, -24, 92, 48);
-    bctx.strokeRect(-46, -24, 92, 48);
-    bctx.fillStyle = '#fcd34d';
-    bctx.font = 'bold 10px sans-serif';
-    bctx.textAlign = 'center';
-    bctx.fillText('BLACK CARDBOARD', 0, 4);
-  }
-  bctx.restore();
-
-  // Aim Handle
-  const aimX = tx + Math.cos(rad) * (w * 0.14);
-  const aimY = ty + Math.sin(rad) * (w * 0.14);
-  bctx.strokeStyle = 'rgba(56, 217, 169, 0.5)';
-  bctx.setLineDash([4, 4]);
-  bctx.beginPath();
-  bctx.moveTo(tx + Math.cos(rad) * 44, ty + Math.sin(rad) * 44);
-  bctx.lineTo(aimX, aimY);
-  bctx.stroke();
-  bctx.setLineDash([]);
-  bctx.fillStyle = '#38d9a9';
-  bctx.beginPath();
-  bctx.arc(aimX, aimY, 7, 0, Math.PI * 2);
-  bctx.fill();
-
-  // Test Object on Bench
-  if (state.object !== 'none') {
-    bctx.strokeStyle = '#475569';
-    bctx.lineWidth = 3;
-    bctx.beginPath();
-    bctx.moveTo(ox, oy + 32);
-    bctx.lineTo(ox, tableY);
-    bctx.stroke();
-
-    bctx.save();
-    bctx.translate(ox, oy);
-    if (state.object === 'book') {
-      bctx.fillStyle = '#7c2d12';
-      bctx.fillRect(-10, -34, 20, 68);
-      bctx.fillStyle = '#fef3c7';
-      bctx.fillRect(-7, -30, 14, 60);
-    } else if (state.object === 'box') {
-      bctx.fillStyle = '#92400e';
-      bctx.fillRect(-14, -30, 28, 60);
-      bctx.fillStyle = '#fbbf24';
-      bctx.fillRect(-6, -16, 12, 14);
-      bctx.fillRect(-6, 4, 12, 18);
-    } else if (state.object === 'aluminum') {
-      bctx.fillStyle = '#94a3b8';
-      bctx.fillRect(-5, -36, 10, 72);
-    } else if (state.object === 'lead') {
-      bctx.fillStyle = '#334155';
-      bctx.strokeStyle = '#94a3b8';
-      bctx.fillRect(-6, -36, 12, 72);
-      bctx.strokeRect(-6, -36, 12, 72);
-    } else if (state.object === 'hand') {
-      bctx.fillStyle = '#e5b899';
-      bctx.beginPath();
-      bctx.roundRect(-8, -32, 16, 64, 6);
-      bctx.fill();
-      bctx.fillStyle = '#facc15';
-      bctx.fillRect(-9, -2, 18, 5);
-    }
-    bctx.restore();
-
-    bctx.fillStyle = '#cbd5e1';
-    bctx.font = '11px sans-serif';
-    bctx.textAlign = 'center';
-    bctx.fillText(OBJECTS[state.object].label, ox, tableY + 16);
-  }
-
-  // Detector Stand & Frame
-  const hit = getBeamHit();
-  bctx.strokeStyle = '#64748b';
-  bctx.lineWidth = 4;
-  bctx.beginPath();
-  bctx.moveTo(dx, dy + 62);
-  bctx.lineTo(dx, tableY);
-  bctx.stroke();
-  bctx.fillStyle = '#475569';
-  bctx.fillRect(dx - 22, tableY - 6, 44, 6);
-
-  bctx.fillStyle = state.mode === 'screen'
-    ? `rgba(74, 222, 128, ${0.12 + hit.intensity * 0.75})`
-    : '#292524';
-  bctx.strokeStyle = state.mode === 'screen' ? '#4ade80' : '#d97706';
-  bctx.lineWidth = 3;
-  bctx.fillRect(dx - 7, dy - 62, 14, 124);
-  bctx.strokeRect(dx - 7, dy - 62, 14, 124);
-
-  bctx.fillStyle = '#cbd5e1';
-  bctx.font = '11px sans-serif';
-  bctx.textAlign = 'center';
-  bctx.fillText(state.mode === 'screen' ? 'Fluorescent Screen' : 'Photo Plate', dx, tableY + 16);
-  bctx.fillText('Crookes Tube', tx, tableY + 16);
-}
-
-// Drawing: Detector View (Fluorescent Screen or Developed Plate)
-function drawShadowObject(ctx, cx, cy, obj, mag, isPlate) {
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.scale(mag, mag);
-
-  const shadowColor = (alpha) => isPlate
-    ? `rgba(245, 232, 200, ${alpha})` // pale bone/metal on dark sepia negative
-    : `rgba(5, 14, 8, ${alpha})`;     // dark shadow on glowing green screen
-
-  if (obj === 'book') {
-    ctx.fillStyle = shadowColor(0.22);
-    ctx.fillRect(-38, -50, 76, 100);
-  } else if (obj === 'box') {
-    ctx.fillStyle = shadowColor(0.22);
-    ctx.fillRect(-48, -42, 96, 84);
-    // Dense hidden brass weights
-    ctx.fillStyle = shadowColor(0.92);
-    ctx.beginPath();
-    ctx.arc(-20, -10, 14, 0, Math.PI * 2);
-    ctx.arc(18, 12, 18, 0, Math.PI * 2);
-    ctx.fill();
-  } else if (obj === 'aluminum') {
-    ctx.fillStyle = shadowColor(0.45);
-    ctx.fillRect(-44, -44, 88, 88);
-  } else if (obj === 'lead') {
-    ctx.fillStyle = shadowColor(0.96);
-    ctx.fillRect(-44, -44, 88, 88);
-  } else if (obj === 'hand') {
-    // Soft tissue silhouette
-    ctx.fillStyle = shadowColor(0.28);
-    ctx.beginPath();
-    ctx.roundRect(-24, -6, 48, 52, 16);
-    ctx.fill();
-    const fingers = [
-      { x: -24, y: -42, w: 9, h: 42 },
-      { x: -11, y: -54, w: 10, h: 52 },
-      { x: 2,   y: -50, w: 10, h: 48 },
-      { x: 15,  y: -38, w: 9, h: 38 },
-      { x: -36, y: 4,   w: 16, h: 10 }
-    ];
-    fingers.forEach(f => {
-      ctx.beginPath();
-      ctx.roundRect(f.x, f.y, f.w, f.h, 5);
-      ctx.fill();
-    });
-
-    // Bones (much denser)
-    ctx.strokeStyle = shadowColor(0.86);
-    ctx.lineCap = 'round';
-    ctx.lineWidth = 4;
-    [[-19, -38, -12, 22], [-6, -49, -4, 24], [7, -45, 5, 24], [19, -34, 13, 22], [-32, 9, -14, 24]].forEach(b => {
-      ctx.beginPath();
-      ctx.moveTo(b[0], b[1]);
-      ctx.lineTo(b[2], b[3]);
-      ctx.stroke();
-    });
-
-    // Gold Wedding Ring on ring finger
-    ctx.fillStyle = shadowColor(0.98);
-    ctx.fillRect(1, -24, 12, 6);
-  }
-  ctx.restore();
-}
-
-function drawDetector() {
-  const w = detCanvas.width / devicePixelRatio;
-  const h = detCanvas.height / devicePixelRatio;
-  dctx.clearRect(0, 0, w, h);
-
-  const hit = getBeamHit();
-  document.getElementById('intensityBadge').textContent =
-    state.mode === 'screen'
-      ? Math.round(hit.intensity * 100) + '% Glow'
-      : (state.developedPlate ? 'Developed' : (state.exposing ? 'Exposing...' : 'Unexposed'));
-
-  if (state.mode === 'screen') {
-    dctx.fillStyle = '#060c08';
-    dctx.fillRect(0, 0, w, h);
-
-    if (hit.intensity > 0.01) {
-      const cy = h / 2 + hit.offsetY * h * 1.1;
-      const grad = dctx.createRadialGradient(w / 2, cy, 8, w / 2, cy, Math.max(w, h) * 0.72);
-      grad.addColorStop(0, `rgba(74, 222, 128, ${hit.intensity * 0.92})`);
-      grad.addColorStop(0.65, `rgba(34, 197, 94, ${hit.intensity * 0.45})`);
-      grad.addColorStop(1, 'rgba(6, 12, 8, 0)');
-      dctx.fillStyle = grad;
-      dctx.fillRect(0, 0, w, h);
-
-      if (state.object !== 'none') {
-        drawShadowObject(dctx, w / 2, cy, state.object, getMagnification(), false);
+        const dr = el.detCanvas.parentElement.getBoundingClientRect();
+        el.detCanvas.width = Math.max(1, Math.floor(dr.width * dpr));
+        el.detCanvas.height = Math.max(1, Math.floor(dr.height * dpr));
+        dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
-    }
-  } else {
-    // Photographic Plate Mode
-    if (!state.developedPlate) {
-      dctx.fillStyle = '#181410';
-      dctx.fillRect(0, 0, w, h);
-      dctx.fillStyle = '#78716c';
-      dctx.font = '12px sans-serif';
-      dctx.textAlign = 'center';
-      dctx.fillText(
-        state.exposing ? 'Exposing silver-halide emulsion...' : 'Click "Expose Plate (3s)" below',
-        w / 2,
-        h / 2
-      );
-    } else {
-      const p = state.developedPlate;
-      dctx.fillStyle = '#1c1610';
-      dctx.fillRect(0, 0, w, h);
-      const cy = h / 2 + p.offsetY * h * 1.1;
-      const grad = dctx.createRadialGradient(w / 2, cy, 10, w / 2, cy, Math.max(w, h) * 0.75);
-      grad.addColorStop(0, `rgba(28, 20, 12, ${0.95})`);
-      grad.addColorStop(1, `rgba(60, 46, 30, 0.85)`);
-      dctx.fillStyle = grad;
-      dctx.fillRect(0, 0, w, h);
 
-      if (p.object !== 'none' && p.intensity > 0.05) {
-        drawShadowObject(dctx, w / 2, cy, p.object, p.mag, true);
+      window.addEventListener('resize', resizeCanvases);
+      resizeCanvases();
+
+      // =======================================================================
+      // 4. CONFETTI CELEBRATION (POINTER-EVENTS: NONE)
+      // =======================================================================
+      let confettiParticles = [];
+      let confettiRaf = null;
+
+      function launchConfetti() {
+        const canvas = el.confettiCanvas;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(window.innerWidth * dpr);
+        canvas.height = Math.floor(window.innerHeight * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const colors = ['#10b981', '#0ea5e9', '#f59e0b', '#3b82f6', '#34d399', '#fbbf24'];
+
+        confettiParticles = [];
+        for (let i = 0; i < 70; i++) {
+          const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.4;
+          const speed = 6 + Math.random() * 8;
+          confettiParticles.push({
+            x: w * (0.3 + Math.random() * 0.4),
+            y: h * 0.45,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 2,
+            size: 6 + Math.random() * 5,
+            color: colors[i % colors.length],
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.25,
+            life: 1.0
+          });
+        }
+
+        if (confettiRaf) cancelAnimationFrame(confettiRaf);
+
+        function tick() {
+          ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+          let alive = 0;
+          for (let i = 0; i < confettiParticles.length; i++) {
+            const p = confettiParticles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.28;
+            p.rot += p.vrot;
+            p.life -= 0.015;
+            if (p.life > 0) {
+              alive++;
+              ctx.save();
+              ctx.globalAlpha = Math.max(0, p.life);
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.rot);
+              ctx.fillStyle = p.color;
+              ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+              ctx.restore();
+            }
+          }
+          if (alive > 0) {
+            confettiRaf = requestAnimationFrame(tick);
+          } else {
+            ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+            confettiRaf = null;
+          }
+        }
+        confettiRaf = requestAnimationFrame(tick);
       }
-    }
-  }
-}
 
-function loop() {
-  drawBench();
-  drawDetector();
-  requestAnimationFrame(loop);
-}
-loop();
-</script>
+      // =======================================================================
+      // 5. PHYSICS & GEOMETRY HELPERS
+      // =======================================================================
+      function getBeamHit() {
+        if (!state.power) return { intensity: 0, offsetY: 0, objOffsetY: 0 };
+        const dx = Math.max(0.15, state.detX - state.tubeX);
+        const rad = (state.tiltDeg * Math.PI) / 180;
+        const beamYAtDet = state.tubeY + Math.tan(rad) * dx;
+        const offsetY = beamYAtDet - state.detY;
+
+        const dObj = Math.max(0.08, state.objX - state.tubeX);
+        const beamYAtObj = state.tubeY + Math.tan(rad) * dObj;
+        const objOffsetY = beamYAtObj - state.objY;
+
+        // Inverse-square falloff relative to 0.68 baseline distance
+        const distFactor = Math.min(1.35, Math.pow(0.68 / dx, 1.4));
+        const angularFactor = Math.max(0, 1 - Math.abs(offsetY) / 0.34);
+
+        return {
+          intensity: Math.max(0, Math.min(1, distFactor * angularFactor)),
+          offsetY,
+          objOffsetY
+        };
+      }
+
+      function getMagnification() {
+        if (state.object === 'none') return 1.0;
+        const dTubeObj = Math.max(0.08, state.objX - state.tubeX);
+        const dTubeDet = Math.max(0.15, state.detX - state.tubeX);
+        if (state.objX >= state.detX - 0.03) return 1.0;
+        return Math.min(2.1, Math.max(1.0, dTubeDet / dTubeObj));
+      }
+
+      function getTransmittedFraction() {
+        const hit = getBeamHit();
+        if (!state.power || hit.intensity <= 0.01) return 0;
+        if (state.object === 'none') return hit.intensity;
+        // If beam misses the object vertically, full beam hits detector
+        if (Math.abs(hit.objOffsetY) > 0.16) return hit.intensity;
+        const opacity = OBJECTS[state.object].opacity;
+        return hit.intensity * (1 - opacity * 0.85);
+      }
+
+      // =======================================================================
+      // 6. STATE MUTATORS & UI SYNC
+      // =======================================================================
+      function togglePower(forceVal) {
+        state.power = typeof forceVal === 'boolean' ? forceVal : !state.power;
+        if (!state.power && state.exposing) {
+          state.exposing = false;
+          state.exposureProgress = 0;
+          el.progressFill.style.width = '0%';
+        }
+        updateUI();
+      }
+
+      function toggleCover(forceVal) {
+        state.cardboard = typeof forceVal === 'boolean' ? forceVal : !state.cardboard;
+        updateUI();
+      }
+
+      function setTilt(val) {
+        state.tiltDeg = Math.round(Math.max(-25, Math.min(25, Number(val))));
+        el.tiltSlider.value = state.tiltDeg;
+        el.tiltVal.textContent = state.tiltDeg + '°';
+        updateUI();
+      }
+
+      function setObject(obj) {
+        state.object = obj;
+        if (obj !== 'none' && state.objX >= state.detX - 0.08) {
+          state.objX = Math.max(state.tubeX + 0.16, state.detX - 0.12);
+        }
+        updateUI();
+      }
+
+      function setMode(mode) {
+        state.mode = mode;
+        updateUI();
+      }
+
+      function clearPlate() {
+        state.exposing = false;
+        state.exposureProgress = 0;
+        state.developedPlate = null;
+        el.progressFill.style.width = '0%';
+        updateUI();
+      }
+
+      function startExposure() {
+        if (!state.power || state.exposing) return;
+        state.exposing = true;
+        state.exposureProgress = 0;
+        state.developedPlate = null;
+        updateUI();
+
+        const start = performance.now();
+        const duration = 3000;
+
+        function step(now) {
+          if (!state.exposing) return;
+          if (!state.power) {
+            state.exposing = false;
+            updateUI();
+            return;
+          }
+          const p = Math.min(1, (now - start) / duration);
+          state.exposureProgress = p;
+          el.progressFill.style.width = (p * 100) + '%';
+
+          if (p < 1) {
+            requestAnimationFrame(step);
+          } else {
+            state.exposing = false;
+            const hit = getBeamHit();
+            state.developedPlate = {
+              object: state.object,
+              intensity: hit.intensity,
+              offsetY: hit.offsetY,
+              objOffsetY: hit.objOffsetY,
+              mag: getMagnification()
+            };
+            if (state.object === 'hand' && hit.intensity > 0.25 && !state.celebratedPlate) {
+              state.celebratedPlate = true;
+              launchConfetti();
+            }
+            updateUI();
+          }
+        }
+        requestAnimationFrame(step);
+      }
+
+      function applyPreset(name) {
+        state.preset = name;
+        clearPlate();
+        if (name === 'glow') {
+          state.power = true;
+          state.cardboard = true;
+          state.tiltDeg = 0;
+          state.object = 'none';
+          state.mode = 'screen';
+          state.objX = 0.50;
+          state.detX = 0.84;
+        } else if (name === 'materials') {
+          state.power = true;
+          state.cardboard = true;
+          state.tiltDeg = 0;
+          state.object = 'box';
+          state.mode = 'screen';
+          state.objX = 0.50;
+          state.detX = 0.84;
+        } else if (name === 'hand') {
+          state.power = true;
+          state.cardboard = true;
+          state.tiltDeg = 0;
+          state.object = 'hand';
+          state.mode = 'plate';
+          state.objX = 0.72;
+          state.detX = 0.85;
+        }
+        el.tiltSlider.value = state.tiltDeg;
+        el.tiltVal.textContent = state.tiltDeg + '°';
+        updateUI();
+      }
+
+      function updateObservation() {
+        if (!state.power) {
+          el.obsHeading.textContent = 'High-Voltage Induction Coil is OFF';
+          el.obsText.textContent = 'Without high-voltage discharge accelerating electrons inside the evacuated Crookes tube, no X-rays are produced.';
+          return;
+        }
+
+        const hit = getBeamHit();
+        if (hit.intensity < 0.08) {
+          el.obsHeading.textContent = 'X-Ray Beam Aimed Off the Detector';
+          el.obsText.textContent = 'The beam is tilted past the edge of the screen. Drag the green Aim Handle or adjust Beam Tilt back toward 0°.';
+          return;
+        }
+
+        if (state.mode === 'plate' && state.developedPlate) {
+          if (state.developedPlate.object === 'hand') {
+            el.obsHeading.textContent = 'Dec 22, 1895: First Human Radiograph!';
+            el.obsText.textContent = 'Anna Bertha saw her skeleton and gold wedding ring and exclaimed, “I have seen my death!” Dense bone and gold absorb far more X-rays than soft tissue.';
+          } else {
+            el.obsHeading.textContent = 'Silver-Halide Photographic Negative Developed';
+            el.obsText.textContent = 'Areas struck by X-rays darken the emulsion; dense materials block the beam and leave pale silhouettes.';
+          }
+          return;
+        }
+
+        if (state.cardboard && state.object === 'none') {
+          el.obsHeading.textContent = 'Invisible “X-Rays” Penetrate Black Cardboard';
+          el.obsText.textContent = 'Light-tight cardboard blocks all visible cathode-ray glow, yet the barium platinocyanide screen still fluoresces across the bench.';
+        } else if (state.object === 'book') {
+          el.obsHeading.textContent = '1,000-Page Book: Nearly Transparent';
+          el.obsText.textContent = 'Röntgen held a thick book in the beam and saw the screen barely dim—low-density paper absorbs very few X-rays.';
+        } else if (state.object === 'box') {
+          el.obsHeading.textContent = 'Hidden Brass Weights Revealed Inside Wood';
+          el.obsText.textContent = 'X-rays pass effortlessly through the closed wooden box while the dense brass weights cast sharp dark shadows.';
+        } else if (state.object === 'aluminum') {
+          el.obsHeading.textContent = 'Aluminum Plate (15 mm): Partial Attenuation';
+          el.obsText.textContent = 'Aluminum has a low atomic number (Z = 13)—it dims the beam noticeably, yet substantial X-ray energy still passes through.';
+        } else if (state.object === 'lead') {
+          el.obsHeading.textContent = 'Lead Sheet (Pb): Nearly Complete Shielding';
+          el.obsText.textContent = 'Lead has a high atomic number (Z = 82) and high density—it stops almost all X-rays, casting a solid shadow.';
+        } else if (state.object === 'hand') {
+          el.obsHeading.textContent = 'Living Bone & Gold Ring Absorbing X-Rays';
+          el.obsText.textContent = 'Drag Bertha’s hand closer to the tube to magnify the shadow, or switch to Photo Plate and click Expose Plate (3s).';
+        } else {
+          el.obsHeading.textContent = 'Visible Glass Glow + Invisible X-Ray Cone';
+          el.obsText.textContent = 'Toggle Cardboard ON to prove the fluorescent screen is excited by invisible X-rays rather than visible tube light.';
+        }
+      }
+
+      function updateUI() {
+        // Preset pills
+        el.presetPills.forEach((pill) => {
+          pill.classList.toggle('active', pill.dataset.preset === state.preset);
+        });
+
+        // Tier 1 scenario info
+        const info = PRESET_INFO[state.preset] || PRESET_INFO.glow;
+        el.scenarioKicker.textContent = info.kicker;
+        el.scenarioHeading.textContent = info.heading;
+        el.scenarioDesc.textContent = info.desc;
+
+        // Status dot & buttons
+        el.statusDot.classList.toggle('off', !state.power);
+        el.btnPower.textContent = state.power ? '⚡ Coil: ON' : '⚡ Coil: OFF';
+        el.btnPower.classList.toggle('active-xray', state.power);
+
+        el.btnCover.textContent = state.cardboard ? '⬛ Cardboard: ON' : '⬛ Cardboard: OFF';
+        el.btnCover.classList.toggle('active-amber', state.cardboard);
+
+        el.objectBtns.forEach((btn) => {
+          btn.classList.toggle('active-xray', btn.dataset.obj === state.object);
+        });
+
+        // Gesture hint
+        if (state.hasDragged) {
+          el.gestureHint.textContent = 'Drag handles or use Arrow keys (↑↓ tilt, ←→ move)';
+        }
+
+        // Tier 3 inline geometry & attenuation ledger
+        const distCm = Math.round((state.detX - state.tubeX) * 100);
+        const mag = getMagnification();
+        const transPct = Math.round(getTransmittedFraction() * 100);
+
+        el.ledgerDist.textContent = `${distCm} cm`;
+        el.ledgerMag.textContent = state.object === 'none' ? '—' : `${mag.toFixed(2)}×`;
+
+        if (!state.power) {
+          el.ledgerStatus.textContent = 'Beam: OFF (0%)';
+          el.ledgerStatus.className = 'status-badge off';
+        } else if (state.object === 'lead' && getBeamHit().intensity > 0.1) {
+          el.ledgerStatus.textContent = `Transmitted: ${transPct}% (Shielded by Pb)`;
+          el.ledgerStatus.className = 'status-badge blocked';
+        } else {
+          el.ledgerStatus.textContent = `Detector Hit: ${transPct}%`;
+          el.ledgerStatus.className = 'status-badge';
+        }
+
+        // Detector mode tabs & plate controls
+        const isScreen = state.mode === 'screen';
+        el.btnModeScreen.classList.toggle('active-xray', isScreen);
+        el.btnModePlate.classList.toggle('active-plate', !isScreen);
+        el.detectorTitle.textContent = isScreen ? 'Barium Platinocyanide' : 'Photographic Plate (1895)';
+        el.plateControls.classList.toggle('hidden', isScreen);
+        el.btnExpose.disabled = !state.power || state.exposing;
+        el.btnExpose.textContent = state.exposing ? 'Exposing...' : 'Expose Plate (3s)';
+
+        updateObservation();
+      }
+
+      // =======================================================================
+      // 7. UNIFIED POINTER & KEYBOARD BENCH INTERACTIONS
+      // =======================================================================
+      function getBenchMetrics() {
+        const rect = el.benchCanvas.getBoundingClientRect();
+        const w = Math.max(1, rect.width);
+        const h = Math.max(1, rect.height);
+        const rad = (state.tiltDeg * Math.PI) / 180;
+        const tx = state.tubeX * w;
+        const ty = state.tubeY * h;
+        const handleDist = Math.min(115, w * 0.14);
+        const aimPxX = tx + Math.cos(rad) * handleDist;
+        const aimPxY = ty + Math.sin(rad) * handleDist;
+        const objPxX = state.objX * w;
+        const objPxY = state.objY * h;
+        const detPxX = state.detX * w;
+        const detPxY = state.detY * h;
+        return { rect, w, h, tx, ty, aimPxX, aimPxY, objPxX, objPxY, detPxX, detPxY };
+      }
+
+      el.benchCanvas.addEventListener('pointerdown', (e) => {
+        const m = getBenchMetrics();
+        const px = e.clientX - m.rect.left;
+        const py = e.clientY - m.rect.top;
+
+        if (Math.hypot(px - m.aimPxX, py - m.aimPxY) < 28) {
+          state.dragging = 'aim';
+          state.hasDragged = true;
+          el.benchCanvas.setPointerCapture(e.pointerId);
+        } else if (state.object !== 'none' && Math.hypot(px - m.objPxX, py - m.objPxY) < 38) {
+          state.dragging = 'obj';
+          state.hasDragged = true;
+          el.benchCanvas.setPointerCapture(e.pointerId);
+        } else if (Math.abs(px - m.detPxX) < 30 && Math.abs(py - m.detPxY) < 75) {
+          state.dragging = 'det';
+          state.hasDragged = true;
+          el.benchCanvas.setPointerCapture(e.pointerId);
+        }
+      });
+
+      el.benchCanvas.addEventListener('pointermove', (e) => {
+        if (!state.dragging) return;
+        const m = getBenchMetrics();
+        const px = e.clientX - m.rect.left;
+        const py = e.clientY - m.rect.top;
+
+        if (state.dragging === 'aim') {
+          const angle = Math.atan2(py - m.ty, Math.max(20, px - m.tx));
+          const deg = Math.round(Math.max(-25, Math.min(25, (angle * 180) / Math.PI)));
+          setTilt(deg);
+        } else if (state.dragging === 'obj') {
+          const nx = px / m.w;
+          state.objX = Math.max(state.tubeX + 0.16, Math.min(state.detX - 0.08, nx));
+          updateUI();
+        } else if (state.dragging === 'det') {
+          const nx = px / m.w;
+          const minDet = state.object !== 'none' ? Math.max(state.tubeX + 0.28, state.objX + 0.08) : state.tubeX + 0.28;
+          state.detX = Math.max(minDet, Math.min(0.91, nx));
+          updateUI();
+        }
+      });
+
+      function endBenchDrag(e) {
+        if (state.dragging) {
+          state.dragging = null;
+          try {
+            el.benchCanvas.releasePointerCapture(e.pointerId);
+          } catch (_) {}
+        }
+      }
+
+      el.benchCanvas.addEventListener('pointerup', endBenchDrag);
+      el.benchCanvas.addEventListener('pointercancel', endBenchDrag);
+
+      // Keyboard navigation on bench
+      el.benchCanvas.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          const step = e.key === 'ArrowUp' ? -2 : 2;
+          setTilt(state.tiltDeg + step);
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          const delta = e.key === 'ArrowLeft' ? -0.025 : 0.025;
+          if (state.object !== 'none') {
+            state.objX = Math.max(state.tubeX + 0.16, Math.min(state.detX - 0.08, state.objX + delta));
+          } else {
+            state.detX = Math.max(state.tubeX + 0.28, Math.min(0.91, state.detX + delta));
+          }
+          updateUI();
+        }
+      });
+
+      // =======================================================================
+      // 8. THEME-AWARE CANVAS RENDERING (BENCH & DETECTOR)
+      // =======================================================================
+      function getPalette() {
+        const isDark = state.theme === 'dark';
+        return isDark ? {
+          bgTop: '#151e2c',
+          bgBot: '#0b0e14',
+          tableFill: '#1b1612',
+          tableLine: '#4a3a2c',
+          standStroke: '#64748b',
+          standBase: '#475569',
+          textPrimary: '#e2e8f0',
+          textSecondary: '#94a3b8',
+          tubeStroke: '#94a3b8',
+          tubeGlassOff: 'rgba(148, 163, 184, 0.16)',
+          tubeGlassOn: 'rgba(74, 222, 128, 0.34)',
+          aimHandle: '#10b981'
+        } : {
+          bgTop: '#f8fafc',
+          bgBot: '#e2e8f0',
+          tableFill: '#d6c7b2',
+          tableLine: '#9c8265',
+          standStroke: '#475569',
+          standBase: '#334155',
+          textPrimary: '#0f172a',
+          textSecondary: '#475569',
+          tubeStroke: '#334155',
+          tubeGlassOff: 'rgba(100, 116, 139, 0.15)',
+          tubeGlassOn: 'rgba(16, 185, 129, 0.34)',
+          aimHandle: '#059669'
+        };
+      }
+
+      function drawBench() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = el.benchCanvas.width / dpr;
+        const h = el.benchCanvas.height / dpr;
+        const pal = getPalette();
+
+        // Room backdrop
+        const bgGrad = bctx.createLinearGradient(0, 0, 0, h);
+        bgGrad.addColorStop(0, pal.bgTop);
+        bgGrad.addColorStop(1, pal.bgBot);
+        bctx.fillStyle = bgGrad;
+        bctx.fillRect(0, 0, w, h);
+
+        // Wooden lab bench surface
+        const tableY = h * 0.77;
+        bctx.fillStyle = pal.tableFill;
+        bctx.fillRect(0, tableY, w, h - tableY);
+        bctx.strokeStyle = pal.tableLine;
+        bctx.lineWidth = 2;
+        bctx.beginPath();
+        bctx.moveTo(0, tableY);
+        bctx.lineTo(w, tableY);
+        bctx.stroke();
+
+        const tx = state.tubeX * w;
+        const ty = state.tubeY * h;
+        const ox = state.objX * w;
+        const oy = state.objY * h;
+        const dx = state.detX * w;
+        const dy = state.detY * h;
+        const rad = (state.tiltDeg * Math.PI) / 180;
+        const sc = Math.max(0.72, Math.min(1.0, w / 680));
+
+        // X-Ray Beam Cone (crosses cardboard even when visible light is blocked)
+        if (state.power) {
+          bctx.save();
+          bctx.translate(tx, ty);
+          bctx.rotate(rad);
+          const beamLen = w * 0.92;
+          const grad = bctx.createLinearGradient(0, 0, beamLen, 0);
+          grad.addColorStop(0, 'rgba(16, 185, 129, 0.28)');
+          grad.addColorStop(0.6, 'rgba(16, 185, 129, 0.11)');
+          grad.addColorStop(1, 'rgba(16, 185, 129, 0.01)');
+          bctx.fillStyle = grad;
+          bctx.beginPath();
+          bctx.moveTo(14 * sc, -8 * sc);
+          bctx.lineTo(beamLen, -135 * sc);
+          bctx.lineTo(beamLen, 135 * sc);
+          bctx.lineTo(14 * sc, 8 * sc);
+          bctx.closePath();
+          bctx.fill();
+
+          // Subtle directional ray lines inside cone
+          bctx.strokeStyle = 'rgba(16, 185, 129, 0.25)';
+          bctx.lineWidth = 1;
+          bctx.setLineDash([5, 6]);
+          [-0.12, 0, 0.12].forEach((angOffset) => {
+            bctx.beginPath();
+            bctx.moveTo(20 * sc, 0);
+            bctx.lineTo(beamLen * 0.9, Math.sin(angOffset) * beamLen * 0.9);
+            bctx.stroke();
+          });
+          bctx.setLineDash([]);
+
+          // Visible green glass fluorescence (blocked when Cardboard is ON)
+          if (!state.cardboard) {
+            const glow = bctx.createRadialGradient(0, 0, 5, 0, 0, 82 * sc);
+            glow.addColorStop(0, 'rgba(52, 211, 153, 0.45)');
+            glow.addColorStop(1, 'rgba(52, 211, 153, 0)');
+            bctx.fillStyle = glow;
+            bctx.beginPath();
+            bctx.arc(0, 0, 82 * sc, 0, Math.PI * 2);
+            bctx.fill();
+          }
+          bctx.restore();
+        }
+
+        // Stand for Crookes Tube
+        bctx.strokeStyle = pal.standStroke;
+        bctx.lineWidth = 4 * sc;
+        bctx.beginPath();
+        bctx.moveTo(tx, ty + 20 * sc);
+        bctx.lineTo(tx, tableY);
+        bctx.stroke();
+        bctx.fillStyle = pal.standBase;
+        bctx.fillRect(tx - 22 * sc, tableY - 6, 44 * sc, 6);
+
+        // Crookes Tube
+        bctx.save();
+        bctx.translate(tx, ty);
+        bctx.rotate(rad);
+        bctx.fillStyle = state.power && !state.cardboard ? pal.tubeGlassOn : pal.tubeGlassOff;
+        bctx.strokeStyle = pal.tubeStroke;
+        bctx.lineWidth = 2;
+        bctx.beginPath();
+        bctx.ellipse(0, 0, 40 * sc, 19 * sc, 0, 0, Math.PI * 2);
+        bctx.fill();
+        bctx.stroke();
+
+        // Cathode & Anode electrodes
+        bctx.strokeStyle = pal.tubeStroke;
+        bctx.lineWidth = 1.8;
+        bctx.beginPath();
+        bctx.moveTo(-34 * sc, 0);
+        bctx.lineTo(-17 * sc, 0);
+        bctx.moveTo(-17 * sc, -7 * sc);
+        bctx.lineTo(-17 * sc, 7 * sc);
+        bctx.moveTo(14 * sc, -6 * sc);
+        bctx.lineTo(22 * sc, 6 * sc);
+        bctx.stroke();
+
+        // Black Cardboard Enclosure
+        if (state.cardboard) {
+          bctx.fillStyle = '#0f172a';
+          bctx.strokeStyle = '#f59e0b';
+          bctx.lineWidth = 1.8;
+          bctx.beginPath();
+          bctx.roundRect(-44 * sc, -23 * sc, 88 * sc, 46 * sc, 4);
+          bctx.fill();
+          bctx.stroke();
+
+          bctx.fillStyle = '#fbbf24';
+          bctx.font = `bold ${Math.max(8, Math.round(9.5 * sc))}px system-ui, sans-serif`;
+          bctx.textAlign = 'center';
+          bctx.fillText('BLACK CARDBOARD', 0, 3.5 * sc);
+        }
+        bctx.restore();
+
+        // Draggable Aim Handle
+        const handleDist = Math.min(115, w * 0.14);
+        const aimX = tx + Math.cos(rad) * handleDist;
+        const aimY = ty + Math.sin(rad) * handleDist;
+
+        bctx.strokeStyle = pal.aimHandle;
+        bctx.lineWidth = 1.6;
+        bctx.setLineDash([4, 4]);
+        bctx.beginPath();
+        bctx.moveTo(tx + Math.cos(rad) * 42 * sc, ty + Math.sin(rad) * 42 * sc);
+        bctx.lineTo(aimX, aimY);
+        bctx.stroke();
+        bctx.setLineDash([]);
+
+        bctx.fillStyle = pal.aimHandle;
+        bctx.beginPath();
+        bctx.arc(aimX, aimY, 7.5 * sc, 0, Math.PI * 2);
+        bctx.fill();
+        bctx.strokeStyle = '#ffffff';
+        bctx.lineWidth = 1.8;
+        bctx.stroke();
+
+        // Test Object on Bench
+        if (state.object !== 'none') {
+          bctx.strokeStyle = pal.standStroke;
+          bctx.lineWidth = 3 * sc;
+          bctx.beginPath();
+          bctx.moveTo(ox, oy + 30 * sc);
+          bctx.lineTo(ox, tableY);
+          bctx.stroke();
+          bctx.fillStyle = pal.standBase;
+          bctx.fillRect(ox - 16 * sc, tableY - 5, 32 * sc, 5);
+
+          bctx.save();
+          bctx.translate(ox, oy);
+          bctx.scale(sc, sc);
+          if (state.object === 'book') {
+            bctx.fillStyle = '#7c2d12';
+            bctx.fillRect(-10, -32, 20, 64);
+            bctx.fillStyle = '#fef3c7';
+            bctx.fillRect(-7, -28, 14, 56);
+          } else if (state.object === 'box') {
+            bctx.fillStyle = '#92400e';
+            bctx.fillRect(-14, -28, 28, 56);
+            bctx.fillStyle = '#fbbf24';
+            bctx.fillRect(-6, -15, 12, 13);
+            bctx.fillRect(-6, 4, 12, 16);
+          } else if (state.object === 'aluminum') {
+            bctx.fillStyle = '#94a3b8';
+            bctx.strokeStyle = '#475569';
+            bctx.lineWidth = 1.2;
+            bctx.fillRect(-5, -34, 10, 68);
+            bctx.strokeRect(-5, -34, 10, 68);
+          } else if (state.object === 'lead') {
+            bctx.fillStyle = '#334155';
+            bctx.strokeStyle = '#94a3b8';
+            bctx.lineWidth = 1.5;
+            bctx.fillRect(-6, -34, 12, 68);
+            bctx.strokeRect(-6, -34, 12, 68);
+          } else if (state.object === 'hand') {
+            bctx.fillStyle = '#e5b899';
+            bctx.strokeStyle = '#a16207';
+            bctx.lineWidth = 1;
+            bctx.beginPath();
+            bctx.roundRect(-8, -30, 16, 60, 6);
+            bctx.fill();
+            bctx.stroke();
+            bctx.fillStyle = '#facc15';
+            bctx.fillRect(-9, -2, 18, 5);
+          }
+          bctx.restore();
+
+          bctx.fillStyle = pal.textPrimary;
+          bctx.font = 'bold 10.5px system-ui, sans-serif';
+          bctx.textAlign = 'center';
+          bctx.fillText(OBJECTS[state.object].label, ox, tableY + 17);
+        }
+
+        // Detector Stand & Frame
+        const hit = getBeamHit();
+        bctx.strokeStyle = pal.standStroke;
+        bctx.lineWidth = 4 * sc;
+        bctx.beginPath();
+        bctx.moveTo(dx, dy + 58 * sc);
+        bctx.lineTo(dx, tableY);
+        bctx.stroke();
+        bctx.fillStyle = pal.standBase;
+        bctx.fillRect(dx - 20 * sc, tableY - 6, 40 * sc, 6);
+
+        bctx.fillStyle = state.mode === 'screen'
+          ? `rgba(16, 185, 129, ${0.14 + hit.intensity * 0.78})`
+          : '#292524';
+        bctx.strokeStyle = state.mode === 'screen' ? '#059669' : '#d97706';
+        bctx.lineWidth = 3;
+        bctx.fillRect(dx - 7 * sc, dy - 58 * sc, 14 * sc, 116 * sc);
+        bctx.strokeRect(dx - 7 * sc, dy - 58 * sc, 14 * sc, 116 * sc);
+
+        // Floor Labels
+        bctx.fillStyle = pal.textPrimary;
+        bctx.font = 'bold 10.5px system-ui, sans-serif';
+        bctx.textAlign = 'center';
+        bctx.fillText('Crookes Tube', tx, tableY + 17);
+        bctx.fillText(state.mode === 'screen' ? 'Fluorescent Screen' : 'Photo Plate', dx, tableY + 17);
+      }
+
+      function drawShadowObject(ctx, cx, cy, obj, mag, objOffsetY, isPlate) {
+        ctx.save();
+        // Shift shadow vertically if beam is angled relative to object
+        ctx.translate(cx, cy - objOffsetY * 140);
+        ctx.scale(mag, mag);
+
+        // Slight penumbra softness when magnified closer to source
+        if (mag > 1.15 && typeof ctx.filter !== 'undefined') {
+          ctx.filter = `blur(${((mag - 1.1) * 2.2).toFixed(1)}px)`;
+        }
+
+        const shadowColor = (alpha) => isPlate
+          ? `rgba(245, 232, 200, ${alpha})` // Pale bone/metal on dark sepia negative
+          : `rgba(5, 14, 8, ${alpha})`;     // Dark shadow on glowing green screen
+
+        if (obj === 'book') {
+          ctx.fillStyle = shadowColor(0.22);
+          ctx.fillRect(-38, -50, 76, 100);
+        } else if (obj === 'box') {
+          ctx.fillStyle = shadowColor(0.22);
+          ctx.fillRect(-48, -42, 96, 84);
+          // Dense hidden brass weights
+          ctx.fillStyle = shadowColor(0.92);
+          ctx.beginPath();
+          ctx.arc(-20, -10, 14, 0, Math.PI * 2);
+          ctx.arc(18, 12, 18, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (obj === 'aluminum') {
+          ctx.fillStyle = shadowColor(0.45);
+          ctx.fillRect(-44, -44, 88, 88);
+        } else if (obj === 'lead') {
+          ctx.fillStyle = shadowColor(0.96);
+          ctx.fillRect(-44, -44, 88, 88);
+        } else if (obj === 'hand') {
+          // Soft tissue silhouette
+          ctx.fillStyle = shadowColor(0.28);
+          ctx.beginPath();
+          ctx.roundRect(-24, -6, 48, 52, 16);
+          ctx.fill();
+
+          const fingers = [
+            { x: -24, y: -42, w: 9, h: 42 },
+            { x: -11, y: -54, w: 10, h: 52 },
+            { x: 2,   y: -50, w: 10, h: 48 },
+            { x: 15,  y: -38, w: 9, h: 38 },
+            { x: -36, y: 4,   w: 16, h: 10 }
+          ];
+          fingers.forEach((f) => {
+            ctx.beginPath();
+            ctx.roundRect(f.x, f.y, f.w, f.h, 5);
+            ctx.fill();
+          });
+
+          // Skeleton bones (higher calcium density)
+          ctx.strokeStyle = shadowColor(0.86);
+          ctx.lineCap = 'round';
+          ctx.lineWidth = 4;
+          [
+            [-19, -38, -12, 22],
+            [-6, -49, -4, 24],
+            [7, -45, 5, 24],
+            [19, -34, 13, 22],
+            [-32, 9, -14, 24]
+          ].forEach((b) => {
+            ctx.beginPath();
+            ctx.moveTo(b[0], b[1]);
+            ctx.lineTo(b[2], b[3]);
+            ctx.stroke();
+          });
+
+          // Gold wedding ring on ring finger
+          ctx.fillStyle = shadowColor(0.98);
+          ctx.fillRect(1, -24, 12, 6);
+        }
+
+        ctx.filter = 'none';
+        ctx.restore();
+      }
+
+      function drawDetector() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = el.detCanvas.width / dpr;
+        const h = el.detCanvas.height / dpr;
+        dctx.clearRect(0, 0, w, h);
+
+        const hit = getBeamHit();
+        const isScreen = state.mode === 'screen';
+
+        el.intensityBadge.classList.toggle('plate-tone', !isScreen);
+        el.intensityBadge.textContent = isScreen
+          ? Math.round(hit.intensity * 100) + '% Glow'
+          : (state.developedPlate ? 'Developed' : (state.exposing ? 'Exposing...' : 'Unexposed'));
+
+        if (isScreen) {
+          dctx.fillStyle = '#060c08';
+          dctx.fillRect(0, 0, w, h);
+
+          if (hit.intensity > 0.01) {
+            const cy = h / 2 + hit.offsetY * h * 1.1;
+            const grad = dctx.createRadialGradient(w / 2, cy, 8, w / 2, cy, Math.max(w, h) * 0.72);
+            grad.addColorStop(0, `rgba(74, 222, 128, ${hit.intensity * 0.92})`);
+            grad.addColorStop(0.65, `rgba(34, 197, 94, ${hit.intensity * 0.45})`);
+            grad.addColorStop(1, 'rgba(6, 12, 8, 0)');
+            dctx.fillStyle = grad;
+            dctx.fillRect(0, 0, w, h);
+
+            if (state.object !== 'none' && Math.abs(hit.objOffsetY) < 0.24) {
+              drawShadowObject(dctx, w / 2, cy, state.object, getMagnification(), hit.objOffsetY, false);
+            }
+          }
+        } else {
+          // Photographic Plate Mode
+          if (!state.developedPlate) {
+            dctx.fillStyle = '#181410';
+            dctx.fillRect(0, 0, w, h);
+
+            if (state.exposing) {
+              dctx.fillStyle = `rgba(245, 158, 11, ${0.08 + state.exposureProgress * 0.14})`;
+              dctx.fillRect(0, 0, w, h);
+            }
+
+            dctx.fillStyle = '#a8a29e';
+            dctx.font = 'bold 12px system-ui, sans-serif';
+            dctx.textAlign = 'center';
+            dctx.fillText(
+              state.exposing
+                ? `Exposing silver-halide emulsion (${Math.round(state.exposureProgress * 100)}%)...`
+                : 'Click "Expose Plate (3s)" below',
+              w / 2,
+              h / 2
+            );
+          } else {
+            const p = state.developedPlate;
+            dctx.fillStyle = '#1c1610';
+            dctx.fillRect(0, 0, w, h);
+
+            const cy = h / 2 + p.offsetY * h * 1.1;
+            const grad = dctx.createRadialGradient(w / 2, cy, 10, w / 2, cy, Math.max(w, h) * 0.75);
+            grad.addColorStop(0, 'rgba(28, 20, 12, 0.95)');
+            grad.addColorStop(1, 'rgba(60, 46, 30, 0.85)');
+            dctx.fillStyle = grad;
+            dctx.fillRect(0, 0, w, h);
+
+            if (p.object !== 'none' && p.intensity > 0.05 && Math.abs(p.objOffsetY) < 0.24) {
+              drawShadowObject(dctx, w / 2, cy, p.object, p.mag, p.objOffsetY, true);
+            }
+          }
+        }
+      }
+
+      // =======================================================================
+      // 9. INLINE STUDENT CHECK-IN QUIZ
+      // =======================================================================
+      function buildQuiz() {
+        el.quizBody.innerHTML = '';
+        QUIZ_QUESTIONS.forEach((item, qi) => {
+          const card = document.createElement('div');
+          card.className = 'q-card';
+
+          const prompt = document.createElement('div');
+          prompt.className = 'q-prompt';
+          prompt.textContent = item.q;
+          card.appendChild(prompt);
+
+          const opts = document.createElement('div');
+          opts.className = 'q-opts';
+
+          const fb = document.createElement('div');
+          fb.className = 'q-feedback';
+
+          item.options.forEach((optText, oi) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.textContent = optText;
+            btn.addEventListener('click', () => {
+              opts.querySelectorAll('.opt-btn').forEach((b) => b.classList.remove('correct', 'wrong'));
+              if (oi === item.answer) {
+                btn.classList.add('correct');
+                fb.className = 'q-feedback show ok animate-pop';
+                fb.textContent = item.rightFeedback;
+                state.quizSolved[qi] = true;
+                updateQuizBadge();
+              } else {
+                btn.classList.add('wrong');
+                fb.className = 'q-feedback show no animate-pop';
+                fb.textContent = item.wrongFeedback;
+              }
+            });
+            opts.appendChild(btn);
+          });
+
+          card.appendChild(opts);
+          card.appendChild(fb);
+          el.quizBody.appendChild(card);
+        });
+      }
+
+      function updateQuizBadge() {
+        const count = state.quizSolved.filter(Boolean).length;
+        el.btnQuizToggle.textContent = count === 3 ? '★ Quiz (3/3)' : `✓ Quiz (${count}/3)`;
+        el.btnQuizToggle.classList.toggle('active-xray', count === 3);
+        if (count === 3 && !state.celebratedQuiz) {
+          state.celebratedQuiz = true;
+          launchConfetti();
+        }
+      }
+
+      function toggleQuiz(open) {
+        state.quizOpen = typeof open === 'boolean' ? open : !state.quizOpen;
+        el.quizDrawer.classList.toggle('hidden', !state.quizOpen);
+        if (state.quizOpen) {
+          el.quizDrawer.classList.add('animate-pop');
+          el.quizDrawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+
+      // =======================================================================
+      // 10. EVENT BINDINGS & ANIMATION LOOP
+      // =======================================================================
+      el.presetPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          applyPreset(pill.dataset.preset);
+        });
+      });
+
+      el.btnPower.addEventListener('click', () => togglePower());
+      el.btnCover.addEventListener('click', () => toggleCover());
+      el.tiltSlider.addEventListener('input', (e) => setTilt(e.target.value));
+      el.btnReset.addEventListener('click', () => applyPreset('glow'));
+
+      el.objectBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setObject(btn.dataset.obj);
+        });
+      });
+
+      el.btnModeScreen.addEventListener('click', () => setMode('screen'));
+      el.btnModePlate.addEventListener('click', () => setMode('plate'));
+      el.btnExpose.addEventListener('click', startExposure);
+      el.btnClearPlate.addEventListener('click', clearPlate);
+
+      el.btnQuizToggle.addEventListener('click', () => toggleQuiz());
+      el.btnQuizClose.addEventListener('click', () => toggleQuiz(false));
+
+      el.btnTheme.addEventListener('click', () => {
+        state.theme = state.theme === 'light' ? 'dark' : 'light';
+        el.html.setAttribute('data-theme', state.theme);
+        el.btnTheme.textContent = state.theme === 'light' ? '🌙 Dark' : '☀️ Light';
+      });
+
+      function loop() {
+        drawBench();
+        drawDetector();
+        requestAnimationFrame(loop);
+      }
+
+      buildQuiz();
+      updateUI();
+      loop();
+    })();
+  </script>
 </body>
 </html>
