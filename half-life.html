@@ -1,0 +1,2229 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Half-Life &amp; Radioactive Decay Explorer</title>
+  <style>
+    /* =========================================================================
+       THEME TOKENS — ZERO EXTERNAL DEPENDENCIES (LIGHT DEFAULT / DARK TOGGLE)
+       ========================================================================= */
+    :root {
+      --bg-app: #f4f6fb;
+      --bg-panel: #ffffff;
+      --bg-card: #f8fafc;
+      --bg-card-soft: #eef2f7;
+      --border: #d8e0ec;
+      --border-bright: #b8c4d9;
+      --text-main: #0f172a;
+      --text-body: #1e293b;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 26px rgba(15, 23, 42, 0.09);
+
+      /* Semantic Decay & Nuclide Tokens */
+      --stable: #059669;
+      --stable-strong: #047857;
+      --stable-bg: #ecfdf5;
+      --stable-border: #6ee7b7;
+
+      --beta-minus: #d97706;
+      --beta-minus-strong: #b45309;
+      --beta-minus-bg: #fffbeb;
+      --beta-minus-border: #fcd34d;
+
+      --alpha: #a21caf;
+      --alpha-strong: #86198f;
+      --alpha-bg: #fdf4ff;
+      --alpha-border: #e879f9;
+
+      --sky: #0284c7;
+      --sky-strong: #0369a1;
+      --sky-bg: #f0f9ff;
+      --sky-border: #7dd3fc;
+
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --err-bg: #fef2f2;
+      --err-border: #fca5a5;
+      --err-text: #b91c1c;
+
+      /* Canvas Palette */
+      --canvas-bg: #f8fafc;
+      --canvas-grid: #e2e8f0;
+      --canvas-axis: #94a3b8;
+      --canvas-text: #334155;
+      --canvas-subtext: #64748b;
+      --daughter-fill: #10b981;
+      --daughter-stroke: #047857;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #090e1a;
+      --bg-panel: #111827;
+      --bg-card: #172033;
+      --bg-card-soft: #1e2942;
+      --border: #28354f;
+      --border-bright: #3b4d70;
+      --text-main: #f8fafc;
+      --text-body: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 14px 32px rgba(0, 0, 0, 0.45);
+
+      --stable: #10b981;
+      --stable-strong: #34d399;
+      --stable-bg: rgba(16, 185, 129, 0.15);
+      --stable-border: rgba(52, 211, 153, 0.5);
+
+      --beta-minus: #f59e0b;
+      --beta-minus-strong: #fbbf24;
+      --beta-minus-bg: rgba(245, 158, 11, 0.15);
+      --beta-minus-border: rgba(251, 191, 36, 0.55);
+
+      --alpha: #c026d3;
+      --alpha-strong: #e879f9;
+      --alpha-bg: rgba(192, 38, 211, 0.17);
+      --alpha-border: rgba(232, 121, 249, 0.55);
+
+      --sky: #0ea5e9;
+      --sky-strong: #38bdf8;
+      --sky-bg: rgba(14, 165, 233, 0.15);
+      --sky-border: rgba(56, 189, 248, 0.55);
+
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --err-bg: rgba(239, 68, 68, 0.16);
+      --err-border: rgba(248, 113, 113, 0.5);
+      --err-text: #fca5a5;
+
+      --canvas-bg: #131c2e;
+      --canvas-grid: #23304a;
+      --canvas-axis: #475569;
+      --canvas-text: #e2e8f0;
+      --canvas-subtext: #94a3b8;
+      --daughter-fill: #10b981;
+      --daughter-stroke: #34d399;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font-family: inherit;
+    }
+
+    input, select, textarea {
+      font-family: inherit;
+      font-size: 16px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .surface-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* =========================================================================
+       COMPACT TOP BAR (~44px)
+       ========================================================================= */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      border-top: 0;
+      border-left: 0;
+      border-right: 0;
+    }
+
+    .top-bar-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 5px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: #10b981;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .isotope-nav {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .iso-pill {
+      position: relative;
+      border: 1px solid var(--border-bright);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      min-height: 34px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .iso-pill::after,
+    .btn-subtle::after,
+    .ms-btn::after,
+    .seg-btn::after {
+      content: "";
+      position: absolute;
+      inset: -5px -2px;
+    }
+
+    .iso-pill:hover {
+      border-color: var(--accent);
+      color: var(--text-main);
+    }
+
+    .iso-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+
+    .iso-pill .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .iso-pill.active .pill-dot {
+      background: #ffffff !important;
+    }
+
+    .iso-pill .pill-rate {
+      opacity: 0.88;
+      font-weight: 600;
+      font-size: 0.68rem;
+    }
+
+    .btn-subtle {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 0.74rem;
+      font-weight: 700;
+      min-height: 34px;
+      padding: 4px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-subtle:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+
+    .btn-subtle:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border: 1px solid var(--accent);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      min-height: 36px;
+      padding: 5px 15px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      box-shadow: var(--shadow-sm);
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary.ambient-invite {
+      animation: pulseInvite 2.4s ease-in-out infinite;
+    }
+
+    @keyframes pulseInvite {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.35); }
+      50% { box-shadow: 0 0 0 5px rgba(37, 99, 235, 0); }
+    }
+
+    /* =========================================================================
+       LAPTOP-FITTED MAIN WORKSPACE (NO SCROLL NEEDED ON >= 768PX VIEWPORTS)
+       ========================================================================= */
+    .main-stage {
+      flex: 1;
+      max-width: 1140px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 8px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* =========================================================================
+       TIER 1: COMPACT ISOTOPE STORY + INLINE 19-ORDER SPEED SCALE
+       ========================================================================= */
+    .intro-card {
+      border-radius: 13px;
+      padding: 8px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .intro-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .intro-title-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .iso-heading {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--text-main);
+    }
+
+    .pill-badge {
+      font-size: 0.71rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .eq-inline {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--text-main);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 7px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .formula-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px 9px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-body);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .formula-pill strong {
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .intro-paragraph {
+      margin: 0;
+      font-size: 0.81rem;
+      line-height: 1.4;
+      color: var(--text-body);
+    }
+
+    /* Slim Inline Speed Scale Bar */
+    .speed-strip {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 4px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .speed-kicker {
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .ruler-inline {
+      position: relative;
+      flex: 1;
+      min-width: 260px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+    }
+
+    .ruler-line {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #c026d3 0%, #d97706 36%, #0284c7 68%, #059669 100%);
+      opacity: 0.35;
+    }
+
+    .ruler-chip {
+      position: absolute;
+      transform: translateX(-50%);
+      border: 1px solid var(--border-bright);
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.14s ease;
+    }
+
+    .ruler-chip:hover {
+      border-color: var(--accent);
+      color: var(--text-main);
+    }
+
+    .ruler-chip.active {
+      background: var(--text-main);
+      border-color: var(--text-main);
+      color: var(--bg-panel);
+      z-index: 2;
+    }
+
+    .ruler-chip .rc-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+    }
+
+    .speed-note {
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       TIER 2: DUAL HERO STAGE (ATOM SAMPLE + SYNCHRONIZED DECAY CURVE)
+       ========================================================================= */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(290px, 0.94fr) minmax(350px, 1.36fr);
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .stage-card {
+      border-radius: 13px;
+      padding: 9px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .card-kicker {
+      font-size: 0.69rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      position: relative;
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      font-weight: 700;
+      min-height: 26px;
+      padding: 2px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      font-variant-numeric: tabular-nums;
+      transition: all 0.14s ease;
+    }
+
+    .seg-btn:hover {
+      color: var(--text-main);
+    }
+
+    .seg-btn.active {
+      background: var(--bg-panel);
+      color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--canvas-bg);
+      overflow: hidden;
+    }
+
+    #atomCanvas {
+      display: block;
+      width: 100%;
+      height: 222px;
+    }
+
+    #graphCanvas {
+      display: block;
+      width: 100%;
+      height: 222px;
+      cursor: ew-resize;
+      touch-action: none;
+    }
+
+    .graph-hover-pill {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-bright);
+      box-shadow: var(--shadow-sm);
+      border-radius: 7px;
+      padding: 3px 8px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      color: var(--text-body);
+      pointer-events: none;
+      font-variant-numeric: tabular-nums;
+      z-index: 4;
+    }
+
+    .stage-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 0.74rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .legend-pair {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-body);
+    }
+
+    .swatch-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .swatch-ring {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      border: 2px dashed var(--stable);
+      flex-shrink: 0;
+    }
+
+    .overlay-legend {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .overlay-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+
+    .line-sample {
+      width: 13px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    /* =========================================================================
+       TIER 3: COMPACT PLAYBACK, READOUTS & TIMELINE SCRUBBER
+       ========================================================================= */
+    .control-bar {
+      border-radius: 13px;
+      padding: 8px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .control-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .transport-btns {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .readout-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .readout-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px 10px;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .readout-lbl {
+      font-size: 0.64rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .readout-val {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .scrubber-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .scrubber-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .slider-track-col {
+      flex: 1;
+      min-width: 200px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    #timeSlider {
+      width: 100%;
+      height: 24px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .slider-subticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+      padding: 0 2px;
+    }
+
+    .milestone-chips {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .ms-btn {
+      position: relative;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      font-weight: 800;
+      min-height: 30px;
+      min-width: 36px;
+      padding: 2px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      touch-action: manipulation;
+      font-variant-numeric: tabular-nums;
+      transition: all 0.14s ease;
+    }
+
+    .ms-btn:hover {
+      border-color: var(--accent);
+      color: var(--text-main);
+    }
+
+    .ms-btn.active-ms {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* =========================================================================
+       TIER 4: COMPACT LESSON PRACTICE CHECKPOINTS
+       ========================================================================= */
+    .challenge-panel {
+      border-radius: 13px;
+      padding: 8px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .challenge-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .challenge-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .challenge-prompt {
+      margin: 0;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-body);
+      line-height: 1.38;
+    }
+
+    .challenge-bottom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .challenge-options {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .choice-btn {
+      position: relative;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-bright);
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-weight: 800;
+      min-height: 34px;
+      padding: 4px 13px;
+      border-radius: 9px;
+      cursor: pointer;
+      touch-action: manipulation;
+      font-variant-numeric: tabular-nums;
+      transition: all 0.15s ease;
+    }
+
+    .choice-btn::after {
+      content: "";
+      position: absolute;
+      inset: -5px 0;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .choice-btn.correct {
+      background: var(--stable-bg);
+      border-color: var(--stable);
+      color: var(--stable-strong);
+    }
+
+    .choice-btn.wrong {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    .hint-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .hint-box {
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.77rem;
+      color: var(--text-body);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+
+    .feedback-box {
+      border-radius: 9px;
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.38;
+      border: 1px solid transparent;
+    }
+
+    /* Semantic Tone Utilities */
+    .tone-alpha { background: var(--alpha-bg); border-color: var(--alpha-border); color: var(--alpha-strong); }
+    .tone-beta_minus { background: var(--beta-minus-bg); border-color: var(--beta-minus-border); color: var(--beta-minus-strong); }
+    .tone-sky { background: var(--sky-bg); border-color: var(--sky-border); color: var(--sky-strong); }
+    .tone-stable { background: var(--stable-bg); border-color: var(--stable-border); color: var(--stable-strong); }
+    .tone-error { background: var(--err-bg); border-color: var(--err-border); color: var(--err-text); }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.97); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .animate-pop {
+      animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 860px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+      #atomCanvas {
+        height: 220px;
+      }
+      #graphCanvas {
+        height: 235px;
+      }
+      .speed-note {
+        display: none;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .top-bar-inner {
+        padding: 6px 10px;
+      }
+      .main-stage {
+        padding: 8px 10px 16px;
+        gap: 8px;
+      }
+      .stage-card, .control-bar, .challenge-panel, .intro-card {
+        padding: 9px 11px;
+      }
+      #atomCanvas {
+        height: 205px;
+      }
+      #graphCanvas {
+        height: 220px;
+      }
+      .ruler-chip {
+        font-size: 0.6rem;
+        padding: 1px 5px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- COMPACT TOP BAR -->
+  <header class="surface-panel top-bar">
+    <div class="top-bar-inner">
+      <div class="brand">
+        <span class="status-dot" aria-hidden="true"></span>
+        <h1 class="brand-title">Half-Life &amp; Decay Curve Explorer</h1>
+      </div>
+
+      <nav class="isotope-nav" aria-label="Select Radioactive Isotope">
+        <button type="button" class="iso-pill" data-iso="rn216">
+          <span class="pill-dot" style="background:#a21caf;"></span>
+          <span>²¹⁶Rn</span>
+          <span class="pill-rate">(45 ms)</span>
+        </button>
+        <button type="button" class="iso-pill active" data-iso="i131">
+          <span class="pill-dot" style="background:#d97706;"></span>
+          <span>¹³¹I</span>
+          <span class="pill-rate">(8 d)</span>
+        </button>
+        <button type="button" class="iso-pill" data-iso="c14">
+          <span class="pill-dot" style="background:#0284c7;"></span>
+          <span>¹⁴C</span>
+          <span class="pill-rate">(5,730 yr)</span>
+        </button>
+        <button type="button" class="iso-pill" data-iso="u238">
+          <span class="pill-dot" style="background:#059669;"></span>
+          <span>²³⁸U</span>
+          <span class="pill-rate">(4.5 B yr)</span>
+        </button>
+      </nav>
+
+      <button id="btnTheme" type="button" class="btn-subtle">🌙 Dark</button>
+    </div>
+  </header>
+
+  <!-- MAIN STAGE (FITS CLEANLY ON LAPTOP WITHOUT SCROLLING) -->
+  <main class="main-stage">
+    <!-- TIER 1: ISOTOPE STORY + INLINE 19-ORDER SPEED SCALE -->
+    <section class="surface-panel intro-card" aria-label="Isotope Background and Speed Scale">
+      <div class="intro-header">
+        <div class="intro-title-row">
+          <h2 id="isoTitle" class="iso-heading">Iodine-131 (¹³¹I)</h2>
+          <span id="isoBadge" class="pill-badge tone-beta_minus">t₁/₂ = 8 days</span>
+          <span id="isoEquation" class="eq-inline">¹³¹₅₃I → ¹³¹₅₄Xe + ⁰₋₁e (β⁻)</span>
+        </div>
+
+        <div class="formula-pill" title="Fraction remaining after n half-lives">
+          <span>Remaining = (½)ⁿ =</span>
+          <strong id="formulaReadout">(½)⁰·⁰⁰ = 100.0%</strong>
+        </div>
+      </div>
+
+      <p id="isoStory" class="intro-paragraph"></p>
+
+      <div class="speed-strip" aria-label="Relative Half-Life Timescale">
+        <span class="speed-kicker">Speed Scale:</span>
+        <div class="ruler-inline">
+          <div class="ruler-line"></div>
+          <button type="button" class="ruler-chip" data-ruler-iso="rn216" style="left: 11%;" title="Radon-216: 45 milliseconds">
+            <span class="rc-dot" style="background:#a21caf;"></span>²¹⁶Rn • 45 ms
+          </button>
+          <button type="button" class="ruler-chip active" data-ruler-iso="i131" style="left: 39%;" title="Iodine-131: 8 days">
+            <span class="rc-dot" style="background:#d97706;"></span>¹³¹I • 8 d
+          </button>
+          <button type="button" class="ruler-chip" data-ruler-iso="c14" style="left: 65%;" title="Carbon-14: 5,730 years">
+            <span class="rc-dot" style="background:#0284c7;"></span>¹⁴C • 5,730 yr
+          </button>
+          <button type="button" class="ruler-chip" data-ruler-iso="u238" style="left: 90%;" title="Uranium-238: 4.5 billion years">
+            <span class="rc-dot" style="background:#059669;"></span>²³⁸U • 4.5 B yr
+          </button>
+        </div>
+        <span id="speedCallout" class="speed-note">Medical clock (8 days)</span>
+      </div>
+    </section>
+
+    <!-- TIER 2: DUAL HERO STAGE (ATOM SAMPLE + DECAY GRAPH) -->
+    <section class="hero-grid" aria-label="Atom Decay Simulation and Half-Life Graph">
+      <!-- LEFT STAGE: ATOM SAMPLE -->
+      <div class="surface-panel stage-card">
+        <div class="card-header">
+          <span class="card-kicker">Radioactive Atom Sample</span>
+          <div class="seg-group" role="group" aria-label="Initial Atom Sample Size">
+            <button type="button" class="seg-btn" data-n="20">20</button>
+            <button type="button" class="seg-btn active" data-n="100">100</button>
+            <button type="button" class="seg-btn" data-n="400">400</button>
+            <button type="button" class="seg-btn" data-n="1000">1,000</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="atomCanvas" aria-label="Grid of radioactive parent atoms decaying into daughter atoms"></canvas>
+        </div>
+
+        <div class="stage-footer">
+          <div class="legend-pair">
+            <span class="legend-item">
+              <span id="parentSwatch" class="swatch-dot" style="background: var(--beta-minus);"></span>
+              <span id="parentCountText">¹³¹I Parent: 100 (100%)</span>
+            </span>
+            <span class="legend-item">
+              <span class="swatch-ring"></span>
+              <span id="daughterCountText">¹³¹Xe Daughter: 0 (0%)</span>
+            </span>
+          </div>
+          <button id="btnResample" type="button" class="btn-subtle" title="Generate a fresh random sample and keep your previous run as a dotted comparison trace">
+            ↻ New Sample
+          </button>
+        </div>
+      </div>
+
+      <!-- RIGHT STAGE: HALF-LIFE DECAY CURVE -->
+      <div class="surface-panel stage-card">
+        <div class="card-header">
+          <span class="card-kicker">Decay Curve <span style="font-weight:500;text-transform:none;">(drag or hover graph)</span></span>
+          <div class="seg-group" role="group" aria-label="X-Axis Time Scale Mode">
+            <button type="button" class="seg-btn active" data-xmode="auto">Isotope Time</button>
+            <button type="button" class="seg-btn" data-xmode="halflives">Half-Lives (n)</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <div id="graphHoverPill" class="graph-hover-pill hidden"></div>
+          <canvas id="graphCanvas" aria-label="Interactive half-life decay curve chart"></canvas>
+        </div>
+
+        <div class="stage-footer">
+          <div id="graphLegendDefault" class="overlay-legend">
+            <span class="overlay-chip">
+              <span id="simLineSwatch" class="line-sample" style="background: var(--beta-minus);"></span>
+              <span>Current Sample</span>
+            </span>
+            <span class="overlay-chip">
+              <span class="line-sample" style="border-top: 2px dashed var(--accent); height: 0;"></span>
+              <span>Ideal (½)ⁿ Curve</span>
+            </span>
+            <span id="ghostLegendChip" class="overlay-chip hidden" title="Dotted trace from your previous sample run">
+              <span class="line-sample" style="border-top: 2px dotted var(--text-dim); height: 0;"></span>
+              <span id="ghostLegendLabel">Previous Run</span>
+            </span>
+          </div>
+
+          <div id="graphLegendOverlay" class="overlay-legend hidden">
+            <span class="overlay-chip"><span class="line-sample" style="background:#a21caf;"></span>²¹⁶Rn</span>
+            <span class="overlay-chip"><span class="line-sample" style="background:#d97706;"></span>¹³¹I</span>
+            <span class="overlay-chip"><span class="line-sample" style="background:#0284c7;"></span>¹⁴C</span>
+            <span class="overlay-chip"><span class="line-sample" style="background:#059669;"></span>²³⁸U</span>
+            <span style="font-weight:600;">— Identical (½)ⁿ curve across all timescales</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TIER 3: UNIFIED PLAYBACK, READOUTS & TIMELINE SCRUBBER -->
+    <section class="surface-panel control-bar" aria-label="Time Controls and Live Readouts">
+      <div class="control-row">
+        <div class="transport-btns">
+          <button id="btnPlay" type="button" class="btn-primary ambient-invite" title="Play or Pause decay (Space)">▶ Start Decay</button>
+          <button id="btnStepHalf" type="button" class="btn-subtle" title="Advance by +1 Half-Life ( ] )">+1 Half-Life</button>
+          <button id="btnReset" type="button" class="btn-subtle" title="Reset to t = 0">⟲ Reset</button>
+        </div>
+
+        <div class="readout-strip">
+          <div class="readout-box">
+            <span class="readout-lbl">Time (t)</span>
+            <span id="readoutTime" class="readout-val">0 days</span>
+          </div>
+          <div class="readout-box">
+            <span class="readout-lbl">Half-Lives (n)</span>
+            <span id="readoutN" class="readout-val">0.00</span>
+          </div>
+          <div class="readout-box">
+            <span class="readout-lbl">Sample Left</span>
+            <span id="readoutSimPct" class="readout-val">100.0%</span>
+          </div>
+          <div class="readout-box">
+            <span class="readout-lbl">Ideal (½)ⁿ</span>
+            <span id="readoutIdealPct" class="readout-val">100.0%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="scrubber-row">
+        <span class="scrubber-label">Timeline</span>
+        <div class="slider-track-col">
+          <input id="timeSlider" type="range" min="0" max="500" value="0" aria-label="Scrub elapsed half-lives" />
+          <div class="slider-subticks" aria-hidden="true">
+            <span>0 (100%)</span>
+            <span>1 t₁/₂ (50%)</span>
+            <span>2 t₁/₂ (25%)</span>
+            <span>3 t₁/₂ (12.5%)</span>
+            <span>4 t₁/₂ (6.25%)</span>
+            <span>5 t₁/₂ (3.1%)</span>
+          </div>
+        </div>
+        <div class="milestone-chips" aria-label="Jump to Half-Life Milestone">
+          <button type="button" class="ms-btn active-ms" data-jump="0">0</button>
+          <button type="button" class="ms-btn" data-jump="1">1 t₁/₂</button>
+          <button type="button" class="ms-btn" data-jump="2">2 t₁/₂</button>
+          <button type="button" class="ms-btn" data-jump="3">3 t₁/₂</button>
+          <button type="button" class="ms-btn" data-jump="4">4 t₁/₂</button>
+          <button type="button" class="ms-btn" data-jump="5">5 t₁/₂</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TIER 4: COMPACT LESSON PRACTICE CHECKPOINTS -->
+    <section class="surface-panel challenge-panel" aria-label="Lesson Checkpoints">
+      <div class="challenge-top">
+        <div class="challenge-title-group">
+          <span id="challengeBadge" class="pill-badge tone-sky" style="flex-shrink:0;">Check 1 / 5</span>
+          <p id="challengePrompt" class="challenge-prompt"></p>
+        </div>
+
+        <div class="transport-btns" style="flex-shrink:0;">
+          <button id="btnChallengeHint" type="button" class="btn-subtle">💡 Hint (0/3)</button>
+          <button id="btnNextChallenge" type="button" class="btn-subtle">Next →</button>
+        </div>
+      </div>
+
+      <div class="challenge-bottom-row">
+        <div id="challengeChoices" class="challenge-options"></div>
+      </div>
+
+      <div id="challengeHints" class="hint-list hidden"></div>
+      <div id="challengeFeedback" class="feedback-box hidden" role="alert"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =======================================================================
+      // 1. ISOTOPE DEFINITIONS (CONCISE 2-SENTENCE STORIES + DECAY CONSTANTS)
+      // =======================================================================
+      const ISOTOPES = {
+        i131: {
+          id: 'i131',
+          symbol: '¹³¹I',
+          name: 'Iodine-131',
+          fullTitle: 'Iodine-131 (¹³¹I)',
+          daughterSymbol: '¹³¹Xe',
+          equation: '¹³¹₅₃I → ¹³¹₅₄Xe + ⁰₋₁e (β⁻)',
+          decayType: 'beta_minus',
+          tHalfVal: 8,
+          unitSingular: 'day',
+          unitPlural: 'days',
+          badgeText: 't₁/₂ = 8 days',
+          toneClass: 'tone-beta_minus',
+          colorLight: '#d97706',
+          colorDark: '#fbbf24',
+          speedNote: 'Medical clock (8 days)',
+          storyText: 'Because the thyroid gland naturally absorbs iodine, doctors administer Iodine-131 so its beta particles selectively destroy overactive or cancerous thyroid cells. Its 8-day half-life means radioactivity drops rapidly enough that patients only need brief outpatient precautions.'
+        },
+        rn216: {
+          id: 'rn216',
+          symbol: '²¹⁶Rn',
+          name: 'Radon-216',
+          fullTitle: 'Radon-216 (²¹⁶Rn)',
+          daughterSymbol: '²¹²Po',
+          equation: '²¹⁶₈₆Rn → ²¹²₈₄Po + ⁴₂He (α)',
+          decayType: 'alpha',
+          tHalfVal: 45,
+          unitSingular: 'ms',
+          unitPlural: 'ms',
+          badgeText: 't₁/₂ = 45 ms',
+          toneClass: 'tone-alpha',
+          colorLight: '#a21caf',
+          colorDark: '#e879f9',
+          speedNote: 'Blink-of-an-eye clock (0.045 s)',
+          storyText: 'Radon-216 is a synthetic heavy isotope created inside particle accelerators and alpha-decay chains. With a half-life of just 45 milliseconds (0.045 s), nearly the entire sample vanishes in less than a single human eye blink.'
+        },
+        c14: {
+          id: 'c14',
+          symbol: '¹⁴C',
+          name: 'Carbon-14',
+          fullTitle: 'Carbon-14 (¹⁴C)',
+          daughterSymbol: '¹⁴N',
+          equation: '¹⁴₆C → ¹⁴₇N + ⁰₋₁e (β⁻)',
+          decayType: 'beta_minus',
+          tHalfVal: 5730,
+          unitSingular: 'year',
+          unitPlural: 'years',
+          badgeText: 't₁/₂ = 5,730 years',
+          toneClass: 'tone-sky',
+          colorLight: '#0284c7',
+          colorDark: '#38bdf8',
+          speedNote: 'Archaeological clock (5,730 yr)',
+          storyText: 'Cosmic rays form trace Carbon-14 in Earth’s upper atmosphere, which living organisms absorb through CO₂ and food. When an organism dies, it stops taking in ¹⁴C, turning its 5,730-year half-life into a stopwatch for dating ancient wood, bone, and textiles.'
+        },
+        u238: {
+          id: 'u238',
+          symbol: '²³⁸U',
+          name: 'Uranium-238',
+          fullTitle: 'Uranium-238 (²³⁸U)',
+          daughterSymbol: '²³⁴Th',
+          equation: '²³⁸₉₂U → ²³⁴₉₀Th + ⁴₂He (α)',
+          decayType: 'alpha',
+          tHalfVal: 4.5,
+          unitSingular: 'billion yr',
+          unitPlural: 'billion yr',
+          badgeText: 't₁/₂ = 4.5 billion years',
+          toneClass: 'tone-stable',
+          colorLight: '#059669',
+          colorDark: '#34d399',
+          speedNote: 'Geological clock (4.5 B yr)',
+          storyText: 'Uranium-238 heads a 14-step decay chain ending in stable Lead-206. Because its 4.5-billion-year half-life matches the age of our solar system, geologists measure ²³⁸U-to-²⁰⁶Pb ratios in ancient zircon crystals and meteorites to date the Earth.'
+        }
+      };
+
+      // =======================================================================
+      // 2. LESSON PRACTICE CHECKPOINTS (COVERING ALL 4 ISOTOPES)
+      // =======================================================================
+      const CHALLENGES = [
+        {
+          iso: 'i131',
+          xMode: 'auto',
+          prompt: 'Iodine-131 (t₁/₂ = 8 days) is used to treat thyroid cancer. Step or scrub the timeline to 24 days — what theoretical percentage of ¹³¹I remains?',
+          choices: ['50%', '25%', '12.5%', '6.25%'],
+          correctIndex: 2,
+          hints: [
+            'Divide elapsed time by one half-life: 24 days ÷ 8 days = 3 half-lives (n = 3).',
+            'Cut the sample in half three times: 100% → 50% (8 d) → 25% (16 d) → ? (24 d).',
+            'Click the "3 t₁/₂" jump button — at 24 days, (½)³ = 1/8 = 12.5% remains.'
+          ],
+          explanation: '24 days is 3 half-lives of Iodine-131 (8 d × 3 = 24 d), leaving (½)³ = 1/8 = 12.5%.'
+        },
+        {
+          iso: 'c14',
+          xMode: 'auto',
+          prompt: 'An archaeological artifact has only 25% of its original Carbon-14 (t₁/₂ = 5,730 years) remaining. How old is that artifact?',
+          choices: ['2,865 years', '5,730 years', '11,460 years', '17,190 years'],
+          correctIndex: 2,
+          hints: [
+            'Count how many times 100% is cut in half to reach 25%: 100% → 50% → 25%.',
+            'That is n = 2 half-lives. Multiply 2 half-lives × 5,730 years per half-life.',
+            'Click "2 t₁/₂" on the Carbon-14 timeline to read the age: 2 × 5,730 = 11,460 years.'
+          ],
+          explanation: '100% → 50% → 25% equals 2 half-lives. Multiplying 2 × 5,730 years gives 11,460 years.'
+        },
+        {
+          iso: 'c14',
+          xMode: 'auto',
+          prompt: 'If the Shroud of Turin contains about 91.98% of its original Carbon-14 remaining, roughly how old does carbon dating indicate it is?',
+          choices: ['~690 years old', '~2,865 years old', '~5,730 years old', '~11,460 years old'],
+          correctIndex: 0,
+          hints: [
+            'Since 91.98% is still close to 100%, far less than 1 full half-life (5,730 years) has passed.',
+            'Using n = log(0.9198) / log(0.5) ≈ 0.1206 half-lives. Multiply 0.1206 × 5,730 years.',
+            '0.1206 × 5,730 years ≈ 690 years old (drag the Carbon-14 curve to ~0.12 half-lives to check!).'
+          ],
+          explanation: 'At 91.98% remaining, only n ≈ 0.1206 half-lives have passed: 0.1206 × 5,730 yr ≈ 690 years old.'
+        },
+        {
+          iso: 'rn216',
+          xMode: 'halflives',
+          prompt: 'Switch the graph X-Axis to "Half-Lives (n)" to overlay all four isotopes. Even though ²¹⁶Rn decays in milliseconds and ²³⁸U takes billions of years, how much remains at n = 4?',
+          choices: ['25% for fast, 50% for slow', '6.25% (1/16) for ALL four isotopes', '0% for ²¹⁶Rn, 6.25% for ²³⁸U', '12.5% (1/8) for ALL four isotopes'],
+          correctIndex: 1,
+          hints: [
+            'Click "Half-Lives (n)" at the top right of the graph to plot all 4 isotopes against n = t / t₁/₂.',
+            'Notice every isotope follows the exact same exponential curve: Fraction = (½)ⁿ.',
+            'At n = 4 half-lives, (½)⁴ = 1/16 = 6.25% for every radioactive isotope.'
+          ],
+          explanation: 'Every radioactive isotope obeys the exact same fractional curve: at n = 4 half-lives, (½)⁴ = 6.25% remains.'
+        },
+        {
+          iso: 'u238',
+          xMode: 'auto',
+          prompt: 'Geologists analyze an ancient zircon crystal and find that 50% of its original Uranium-238 (t₁/₂ = 4.5 billion years) has decayed into Lead-206. How old is the crystal?',
+          choices: ['2.25 billion years', '4.5 billion years', '9.0 billion years', '13.5 billion years'],
+          correctIndex: 1,
+          hints: [
+            'If 50% has decayed into Lead-206, then 50% of the parent Uranium-238 remains.',
+            '50% remaining means exactly n = 1 half-life has elapsed.',
+            'Click "1 t₁/₂" on the Uranium-238 timeline: 1 × 4.5 billion years = 4.5 billion years.'
+          ],
+          explanation: 'A 50% parent / 50% daughter split marks 1 full half-life — 4.5 billion years, roughly the age of the Earth.'
+        }
+      ];
+
+      // =======================================================================
+      // 3. STATE & DOM REFERENCES (IN-MEMORY ONLY — IFRAME SAFE)
+      // =======================================================================
+      const MAX_N = 5.0; // 5 half-lives = 3.125% remaining
+
+      const state = {
+        theme: 'light',
+        isoKey: 'i131',
+        atomCount: 100,
+        xMode: 'auto', // 'auto' | 'halflives'
+        nElapsed: 0,
+        isPlaying: false,
+        hasInteracted: false,
+        atoms: [],
+        ghostCurve: null,
+        lastFrameTs: null,
+        isDraggingGraph: false,
+        hoverN: null,
+        challengeIdx: 0,
+        challengeHints: 0,
+        challengeSolved: false
+      };
+
+      const el = {
+        html: document.documentElement,
+        btnTheme: document.getElementById('btnTheme'),
+        isoPills: document.querySelectorAll('.iso-pill'),
+        rulerChips: document.querySelectorAll('.ruler-chip'),
+        isoTitle: document.getElementById('isoTitle'),
+        isoBadge: document.getElementById('isoBadge'),
+        isoEquation: document.getElementById('isoEquation'),
+        isoStory: document.getElementById('isoStory'),
+        speedCallout: document.getElementById('speedCallout'),
+        formulaReadout: document.getElementById('formulaReadout'),
+
+        sizeBtns: document.querySelectorAll('[data-n]'),
+        xModeBtns: document.querySelectorAll('[data-xmode]'),
+        atomCanvas: document.getElementById('atomCanvas'),
+        graphCanvas: document.getElementById('graphCanvas'),
+        graphHoverPill: document.getElementById('graphHoverPill'),
+
+        parentSwatch: document.getElementById('parentSwatch'),
+        parentCountText: document.getElementById('parentCountText'),
+        daughterCountText: document.getElementById('daughterCountText'),
+        btnResample: document.getElementById('btnResample'),
+
+        graphLegendDefault: document.getElementById('graphLegendDefault'),
+        graphLegendOverlay: document.getElementById('graphLegendOverlay'),
+        simLineSwatch: document.getElementById('simLineSwatch'),
+        ghostLegendChip: document.getElementById('ghostLegendChip'),
+        ghostLegendLabel: document.getElementById('ghostLegendLabel'),
+
+        btnPlay: document.getElementById('btnPlay'),
+        btnStepHalf: document.getElementById('btnStepHalf'),
+        btnReset: document.getElementById('btnReset'),
+        readoutTime: document.getElementById('readoutTime'),
+        readoutN: document.getElementById('readoutN'),
+        readoutSimPct: document.getElementById('readoutSimPct'),
+        readoutIdealPct: document.getElementById('readoutIdealPct'),
+        timeSlider: document.getElementById('timeSlider'),
+        jumpBtns: document.querySelectorAll('[data-jump]'),
+
+        challengeBadge: document.getElementById('challengeBadge'),
+        btnChallengeHint: document.getElementById('btnChallengeHint'),
+        btnNextChallenge: document.getElementById('btnNextChallenge'),
+        challengePrompt: document.getElementById('challengePrompt'),
+        challengeChoices: document.getElementById('challengeChoices'),
+        challengeHints: document.getElementById('challengeHints'),
+        challengeFeedback: document.getElementById('challengeFeedback')
+      };
+
+      // =======================================================================
+      // 4. STOCHASTIC ATOM SAMPLE ENGINE
+      // =======================================================================
+      function buildSampleCurvePoints(atoms) {
+        const steps = 120;
+        const pts = [];
+        const total = atoms.length;
+        for (let i = 0; i <= steps; i++) {
+          const n = (i / steps) * MAX_N;
+          let alive = 0;
+          for (let j = 0; j < total; j++) {
+            if (atoms[j].decayN > n) alive++;
+          }
+          pts.push({ n, pct: (alive / total) * 100 });
+        }
+        return pts;
+      }
+
+      function generateAtoms(saveGhost) {
+        if (saveGhost && state.atoms.length > 0 && state.nElapsed > 0.05) {
+          state.ghostCurve = {
+            pts: buildSampleCurvePoints(state.atoms),
+            count: state.atoms.length
+          };
+        } else if (!saveGhost) {
+          state.ghostCurve = null;
+        }
+
+        const list = [];
+        for (let i = 0; i < state.atomCount; i++) {
+          const u = Math.min(0.999999, Math.random());
+          const decayN = -Math.log(1 - u) / Math.LN2;
+          list.push({
+            decayN,
+            jitterX: (Math.random() - 0.5) * 0.13,
+            jitterY: (Math.random() - 0.5) * 0.13
+          });
+        }
+        state.atoms = list;
+      }
+
+      function countAliveAt(n) {
+        let alive = 0;
+        for (let i = 0; i < state.atoms.length; i++) {
+          if (state.atoms[i].decayN > n) alive++;
+        }
+        return alive;
+      }
+
+      // =======================================================================
+      // 5. TIME FORMATTING HELPERS
+      // =======================================================================
+      function formatNumber(val) {
+        if (val >= 1000) return Math.round(val).toLocaleString('en-US');
+        if (val >= 100) return val.toFixed(0);
+        if (val >= 10) return val.toFixed(1);
+        return val.toFixed(2);
+      }
+
+      function formatElapsedTime(iso, n) {
+        const raw = n * iso.tHalfVal;
+        const unit = Math.abs(raw - 1) < 0.02 ? iso.unitSingular : iso.unitPlural;
+        if (raw === 0) return `0 ${iso.unitPlural}`;
+        return `${formatNumber(raw)} ${unit}`;
+      }
+
+      function formatShortTick(iso, n) {
+        const raw = n * iso.tHalfVal;
+        if (raw === 0) return '0';
+        if (raw >= 1000) return Math.round(raw).toLocaleString('en-US');
+        if (raw >= 10) return raw.toFixed(0);
+        if (raw >= 1) return raw.toFixed(1).replace(/\.0$/, '');
+        return raw.toFixed(2);
+      }
+
+      function getIsoColor(iso) {
+        return state.theme === 'dark' ? iso.colorDark : iso.colorLight;
+      }
+
+      function getCssVar(name) {
+        return getComputedStyle(el.html).getPropertyValue(name).trim();
+      }
+
+      // =======================================================================
+      // 6. DPR-SCALED CANVAS RENDERING: ATOM GRID (SUPPORTS 20, 100, 400, 1000)
+      // =======================================================================
+      function setupCanvasDPR(canvas) {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(10, Math.floor(rect.width));
+        const h = Math.max(10, Math.floor(rect.height));
+        if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+          canvas.width = Math.floor(w * dpr);
+          canvas.height = Math.floor(h * dpr);
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      function drawAtomGrid() {
+        const { ctx, w, h } = setupCanvasDPR(el.atomCanvas);
+        const iso = ISOTOPES[state.isoKey];
+        const activeColor = getIsoColor(iso);
+        const daughterFill = getCssVar('--daughter-fill');
+        const daughterStroke = getCssVar('--daughter-stroke');
+
+        ctx.clearRect(0, 0, w, h);
+
+        const total = state.atoms.length;
+        const cols = total === 20 ? 5 : total === 100 ? 10 : total === 400 ? 20 : 40;
+        const rows = Math.ceil(total / cols);
+
+        const padX = total === 1000 ? 8 : 16;
+        const padY = total === 1000 ? 8 : 14;
+        const cellW = (w - padX * 2) / cols;
+        const cellH = (h - padY * 2) / rows;
+        const radius = Math.max(2.3, Math.min(cellW, cellH) * 0.35);
+
+        for (let i = 0; i < total; i++) {
+          const atom = state.atoms[i];
+          const col = i % cols;
+          const row = Math.floor(i / cols);
+          const cx = padX + (col + 0.5 + atom.jitterX) * cellW;
+          const cy = padY + (row + 0.5 + atom.jitterY) * cellH;
+
+          const isAlive = atom.decayN > state.nElapsed;
+          const ageSinceDecay = state.nElapsed - atom.decayN;
+
+          if (isAlive) {
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+            ctx.fillStyle = activeColor;
+            ctx.fill();
+
+            if (total <= 400) {
+              ctx.beginPath();
+              ctx.arc(cx - radius * 0.3, cy - radius * 0.3, radius * 0.28, 0, Math.PI * 2);
+              ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+              ctx.fill();
+            }
+          } else {
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius * 0.88, 0, Math.PI * 2);
+            ctx.fillStyle = state.theme === 'dark' ? 'rgba(16, 185, 129, 0.22)' : 'rgba(16, 185, 129, 0.16)';
+            ctx.fill();
+            ctx.lineWidth = total >= 400 ? 0.9 : 1.6;
+            ctx.strokeStyle = daughterStroke;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius * 0.36, 0, Math.PI * 2);
+            ctx.fillStyle = daughterFill;
+            ctx.fill();
+
+            if (ageSinceDecay >= 0 && ageSinceDecay < 0.16) {
+              const p = ageSinceDecay / 0.16;
+              const ringR = radius * (1.0 + p * 1.15);
+              ctx.beginPath();
+              ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+              ctx.strokeStyle = activeColor;
+              ctx.globalAlpha = 1 - p;
+              ctx.lineWidth = total === 1000 ? 1.2 : 1.8;
+              ctx.stroke();
+              ctx.globalAlpha = 1;
+            }
+          }
+        }
+      }
+
+      // =======================================================================
+      // 7. DPR-SCALED CANVAS RENDERING: HALF-LIFE DECAY GRAPH
+      // =======================================================================
+      const graphGeometry = {
+        padL: 46,
+        padR: 18,
+        padT: 14,
+        padB: 34,
+        plotW: 300,
+        plotH: 170
+      };
+
+      function drawDecayGraph() {
+        const { ctx, w, h } = setupCanvasDPR(el.graphCanvas);
+        const iso = ISOTOPES[state.isoKey];
+        const activeColor = getIsoColor(iso);
+        const gridColor = getCssVar('--canvas-grid');
+        const axisColor = getCssVar('--canvas-axis');
+        const textColor = getCssVar('--canvas-text');
+        const subtextColor = getCssVar('--canvas-subtext');
+        const accentColor = getCssVar('--accent');
+
+        ctx.clearRect(0, 0, w, h);
+
+        const padL = 46;
+        const padR = 18;
+        const padT = 14;
+        const padB = 34;
+        const plotW = Math.max(40, w - padL - padR);
+        const plotH = Math.max(40, h - padT - padB);
+
+        graphGeometry.padL = padL;
+        graphGeometry.padR = padR;
+        graphGeometry.padT = padT;
+        graphGeometry.padB = padB;
+        graphGeometry.plotW = plotW;
+        graphGeometry.plotH = plotH;
+
+        const xToPx = (frac) => padL + frac * plotW;
+        const yToPx = (pct) => padT + (1 - pct / 100) * plotH;
+
+        // Horizontal Y-axis gridlines (0%, 25%, 50%, 75%, 100%)
+        const yTicks = [0, 25, 50, 75, 100];
+        ctx.font = '700 10.5px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+
+        yTicks.forEach((pct) => {
+          const y = yToPx(pct);
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(padL + plotW, y);
+          ctx.strokeStyle = gridColor;
+          ctx.lineWidth = pct === 50 ? 1.5 : 1;
+          ctx.stroke();
+
+          ctx.fillStyle = pct === 50 ? textColor : subtextColor;
+          ctx.fillText(pct + '%', padL - 6, y);
+        });
+
+        // Subtle 12.5% guide line
+        ctx.save();
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(padL, yToPx(12.5));
+        ctx.lineTo(padL + plotW, yToPx(12.5));
+        ctx.strokeStyle = gridColor;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.restore();
+
+        // X-axis vertical gridlines (0 to 5 half-lives)
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+
+        for (let n = 0; n <= 5; n++) {
+          const x = xToPx(n / MAX_N);
+          ctx.beginPath();
+          ctx.moveTo(x, padT);
+          ctx.lineTo(x, padT + plotH);
+          ctx.strokeStyle = gridColor;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          ctx.fillStyle = textColor;
+          const tickLabel = state.xMode === 'halflives'
+            ? `${n} t₁/₂`
+            : formatShortTick(iso, n);
+          ctx.fillText(tickLabel, x, padT + plotH + 5);
+        }
+
+        ctx.fillStyle = subtextColor;
+        ctx.font = '700 10.5px system-ui, -apple-system, sans-serif';
+        const axisLabel = state.xMode === 'halflives'
+          ? 'Elapsed Half-Lives (n) — All Isotopes Follow Identical Curve'
+          : `Elapsed Time (${iso.unitPlural})`;
+        ctx.fillText(axisLabel, padL + plotW / 2, padT + plotH + 19);
+
+        // 1. Theoretical Exponential Curve (dashed)
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        for (let s = 0; s <= 120; s++) {
+          const n = (s / 120) * MAX_N;
+          const pct = 100 * Math.pow(0.5, n);
+          const x = xToPx(n / MAX_N);
+          const y = yToPx(pct);
+          if (s === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = accentColor;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+
+        // In 'halflives' mode, overlay faint curves for the other 3 isotopes
+        if (state.xMode === 'halflives') {
+          ['rn216', 'i131', 'c14', 'u238'].forEach((k) => {
+            if (k === state.isoKey) return;
+            const other = ISOTOPES[k];
+            ctx.save();
+            ctx.globalAlpha = 0.35;
+            ctx.beginPath();
+            for (let s = 0; s <= 80; s++) {
+              const n = (s / 80) * MAX_N;
+              const pct = 100 * Math.pow(0.5, n);
+              const x = xToPx(n / MAX_N);
+              const y = yToPx(pct);
+              if (s === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = getIsoColor(other);
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.restore();
+          });
+        }
+
+        // 2. Ghost "Previous Run" Curve (if present)
+        if (state.ghostCurve && state.xMode === 'auto') {
+          ctx.save();
+          ctx.setLineDash([2, 3]);
+          ctx.beginPath();
+          state.ghostCurve.pts.forEach((pt, idx) => {
+            const x = xToPx(pt.n / MAX_N);
+            const y = yToPx(pt.pct);
+            if (idx === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+          ctx.strokeStyle = subtextColor;
+          ctx.globalAlpha = 0.72;
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 3. Simulated Sample Curve up to current nElapsed
+        const maxSampleStep = Math.max(1, Math.round((state.nElapsed / MAX_N) * 180));
+        ctx.beginPath();
+        for (let s = 0; s <= maxSampleStep; s++) {
+          const n = (s / 180) * state.nElapsed;
+          const alive = countAliveAt(n);
+          const pct = (alive / state.atomCount) * 100;
+          const x = xToPx(n / MAX_N);
+          const y = yToPx(pct);
+          if (s === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = activeColor;
+        ctx.lineWidth = 2.8;
+        ctx.stroke();
+
+        // Milestone dots on theoretical curve (1, 2, 3, 4 half-lives)
+        for (let m = 1; m <= 4; m++) {
+          const mx = xToPx(m / MAX_N);
+          const my = yToPx(100 * Math.pow(0.5, m));
+          ctx.beginPath();
+          ctx.arc(mx, my, 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = accentColor;
+          ctx.fill();
+        }
+
+        // Hover Crosshair Guide
+        if (state.hoverN !== null && !state.isDraggingGraph) {
+          const hx = xToPx(state.hoverN / MAX_N);
+          ctx.save();
+          ctx.setLineDash([2, 3]);
+          ctx.beginPath();
+          ctx.moveTo(hx, padT);
+          ctx.lineTo(hx, padT + plotH);
+          ctx.strokeStyle = subtextColor;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Interactive Playhead Vertical Line + Handle
+        const curX = xToPx(state.nElapsed / MAX_N);
+        const curAlive = countAliveAt(state.nElapsed);
+        const curPct = (curAlive / state.atomCount) * 100;
+        const curY = yToPx(curPct);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(curX, padT);
+        ctx.lineTo(curX, padT + plotH);
+        ctx.strokeStyle = activeColor;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.beginPath();
+        ctx.arc(curX, curY, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = activeColor;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        // Crisp L-shaped axes border
+        ctx.beginPath();
+        ctx.moveTo(padL, padT);
+        ctx.lineTo(padL, padT + plotH);
+        ctx.lineTo(padL + plotW, padT + plotH);
+        ctx.strokeStyle = axisColor;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      // =======================================================================
+      // 8. UI SYNCHRONIZATION
+      // =======================================================================
+      function updateReadoutsAndUI() {
+        const iso = ISOTOPES[state.isoKey];
+        const activeColor = getIsoColor(iso);
+
+        el.isoTitle.textContent = iso.fullTitle;
+        el.isoBadge.textContent = iso.badgeText;
+        el.isoBadge.className = 'pill-badge ' + iso.toneClass;
+        el.isoEquation.textContent = iso.equation;
+        el.isoStory.textContent = iso.storyText;
+        el.speedCallout.textContent = iso.speedNote;
+
+        el.rulerChips.forEach((chip) => {
+          chip.classList.toggle('active', chip.dataset.rulerIso === state.isoKey);
+        });
+
+        el.parentSwatch.style.background = activeColor;
+        el.simLineSwatch.style.background = activeColor;
+
+        const alive = countAliveAt(state.nElapsed);
+        const decayed = state.atomCount - alive;
+        const simPct = (alive / state.atomCount) * 100;
+        const decayedPct = (decayed / state.atomCount) * 100;
+        const idealPct = 100 * Math.pow(0.5, state.nElapsed);
+
+        el.parentCountText.textContent = `${iso.symbol} Parent: ${alive.toLocaleString('en-US')} (${simPct.toFixed(0)}%)`;
+        el.daughterCountText.textContent = `${iso.daughterSymbol} Daughter: ${decayed.toLocaleString('en-US')} (${decayedPct.toFixed(0)}%)`;
+
+        el.readoutTime.textContent = formatElapsedTime(iso, state.nElapsed);
+        el.readoutN.textContent = state.nElapsed.toFixed(2);
+        el.readoutSimPct.textContent = simPct.toFixed(1) + '%';
+        el.readoutIdealPct.textContent = idealPct.toFixed(1) + '%';
+        el.formulaReadout.textContent = `(½)^${state.nElapsed.toFixed(2)} = ${idealPct.toFixed(1)}%`;
+
+        el.timeSlider.value = Math.round((state.nElapsed / MAX_N) * 500);
+        el.jumpBtns.forEach((btn) => {
+          const j = Number(btn.dataset.jump);
+          btn.classList.toggle('active-ms', Math.abs(state.nElapsed - j) < 0.03);
+        });
+
+        if (state.ghostCurve && state.xMode === 'auto') {
+          el.ghostLegendChip.classList.remove('hidden');
+          el.ghostLegendLabel.textContent = `Previous Run (${state.ghostCurve.count.toLocaleString('en-US')} atoms)`;
+        } else {
+          el.ghostLegendChip.classList.add('hidden');
+        }
+
+        if (state.xMode === 'halflives') {
+          el.graphLegendDefault.classList.add('hidden');
+          el.graphLegendOverlay.classList.remove('hidden');
+        } else {
+          el.graphLegendDefault.classList.remove('hidden');
+          el.graphLegendOverlay.classList.add('hidden');
+        }
+
+        if (state.isPlaying) {
+          el.btnPlay.textContent = '⏸ Pause';
+          el.btnPlay.classList.remove('ambient-invite');
+        } else {
+          el.btnPlay.textContent = state.nElapsed >= MAX_N ? '▶ Replay' : '▶ Start Decay';
+          if (!state.hasInteracted) {
+            el.btnPlay.classList.add('ambient-invite');
+          } else {
+            el.btnPlay.classList.remove('ambient-invite');
+          }
+        }
+
+        drawAtomGrid();
+        drawDecayGraph();
+      }
+
+      function markInteracted() {
+        if (!state.hasInteracted) {
+          state.hasInteracted = true;
+          el.btnPlay.classList.remove('ambient-invite');
+        }
+      }
+
+      // =======================================================================
+      // 9. ANIMATION LOOP (PLAY / PAUSE)
+      // =======================================================================
+      function animationTick(ts) {
+        if (!state.isPlaying) {
+          state.lastFrameTs = null;
+          return;
+        }
+        if (state.lastFrameTs === null) state.lastFrameTs = ts;
+        const dtSec = Math.min(0.1, (ts - state.lastFrameTs) / 1000);
+        state.lastFrameTs = ts;
+
+        state.nElapsed = Math.min(MAX_N, state.nElapsed + dtSec / 1.6);
+        if (state.nElapsed >= MAX_N) {
+          state.isPlaying = false;
+        }
+        updateReadoutsAndUI();
+        if (state.isPlaying) {
+          requestAnimationFrame(animationTick);
+        }
+      }
+
+      function togglePlay() {
+        markInteracted();
+        if (state.isPlaying) {
+          state.isPlaying = false;
+          updateReadoutsAndUI();
+        } else {
+          if (state.nElapsed >= MAX_N) {
+            state.nElapsed = 0;
+          }
+          state.isPlaying = true;
+          state.lastFrameTs = null;
+          updateReadoutsAndUI();
+          requestAnimationFrame(animationTick);
+        }
+      }
+
+      // =======================================================================
+      // 10. POINTER EVENTS SCRUBBING & HOVER INSPECTOR ON GRAPH CANVAS
+      // =======================================================================
+      function getPointerFraction(e) {
+        const rect = el.graphCanvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        return Math.max(0, Math.min(1, (x - graphGeometry.padL) / graphGeometry.plotW));
+      }
+
+      function scrubFromPointerEvent(e) {
+        state.nElapsed = getPointerFraction(e) * MAX_N;
+        updateReadoutsAndUI();
+      }
+
+      function updateHoverPill(e) {
+        const frac = getPointerFraction(e);
+        const iso = ISOTOPES[state.isoKey];
+        const nHover = frac * MAX_N;
+        state.hoverN = nHover;
+        const idealPct = 100 * Math.pow(0.5, nHover);
+        const simPct = (countAliveAt(nHover) / state.atomCount) * 100;
+        el.graphHoverPill.textContent = `${formatElapsedTime(iso, nHover)} (n=${nHover.toFixed(2)}) • Sample ${simPct.toFixed(1)}% | Ideal ${idealPct.toFixed(1)}%`;
+        el.graphHoverPill.classList.remove('hidden');
+        drawDecayGraph();
+      }
+
+      el.graphCanvas.addEventListener('pointerdown', (e) => {
+        markInteracted();
+        state.isPlaying = false;
+        state.isDraggingGraph = true;
+        el.graphCanvas.setPointerCapture(e.pointerId);
+        scrubFromPointerEvent(e);
+        updateHoverPill(e);
+      });
+
+      el.graphCanvas.addEventListener('pointermove', (e) => {
+        if (state.isDraggingGraph) {
+          scrubFromPointerEvent(e);
+        }
+        updateHoverPill(e);
+      });
+
+      el.graphCanvas.addEventListener('pointerleave', () => {
+        state.hoverN = null;
+        el.graphHoverPill.classList.add('hidden');
+        drawDecayGraph();
+      });
+
+      el.graphCanvas.addEventListener('pointerup', (e) => {
+        if (state.isDraggingGraph) {
+          state.isDraggingGraph = false;
+          try { el.graphCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+        }
+      });
+
+      // =======================================================================
+      // 11. LESSON CHECKPOINT CONTROLLER
+      // =======================================================================
+      function renderChallenge() {
+        const ch = CHALLENGES[state.challengeIdx];
+        el.challengeBadge.textContent = `Check ${state.challengeIdx + 1} / ${CHALLENGES.length}`;
+        el.challengePrompt.textContent = ch.prompt;
+
+        el.btnChallengeHint.textContent = `💡 Hint (${state.challengeHints}/${ch.hints.length})`;
+        el.btnChallengeHint.disabled = state.challengeHints >= ch.hints.length || state.challengeSolved;
+
+        if (state.challengeHints === 0) {
+          el.challengeHints.classList.add('hidden');
+          el.challengeHints.innerHTML = '';
+        } else {
+          el.challengeHints.classList.remove('hidden');
+          el.challengeHints.innerHTML = ch.hints.slice(0, state.challengeHints).map((h, i) => `
+            <div class="hint-box animate-pop"><strong>Hint ${i + 1}:</strong> ${h}</div>
+          `).join('');
+        }
+
+        el.challengeChoices.innerHTML = ch.choices.map((label, idx) => `
+          <button type="button" class="choice-btn" data-choice="${idx}">${label}</button>
+        `).join('');
+
+        el.challengeChoices.querySelectorAll('.choice-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const picked = Number(btn.dataset.choice);
+            if (picked === ch.correctIndex) {
+              state.challengeSolved = true;
+              el.challengeChoices.querySelectorAll('.choice-btn').forEach((b, i) => {
+                b.disabled = true;
+                if (i === ch.correctIndex) b.classList.add('correct');
+              });
+              el.challengeFeedback.textContent = '✓ Spot on! ' + ch.explanation;
+              el.challengeFeedback.className = 'feedback-box animate-pop tone-stable';
+              el.btnChallengeHint.disabled = true;
+            } else {
+              btn.classList.add('wrong');
+              el.challengeFeedback.textContent = 'Not quite — use the graph cursor or jump buttons above to inspect the curve, or open a Hint.';
+              el.challengeFeedback.className = 'feedback-box animate-pop tone-error';
+            }
+          });
+        });
+
+        el.challengeFeedback.classList.add('hidden');
+      }
+
+      function selectIsotope(isoKey, resetTime) {
+        state.isoKey = isoKey;
+        state.isPlaying = false;
+        if (resetTime) state.nElapsed = 0;
+        generateAtoms(false);
+
+        el.isoPills.forEach((pill) => {
+          pill.classList.toggle('active', pill.dataset.iso === isoKey);
+        });
+        updateReadoutsAndUI();
+      }
+
+      function setXMode(mode) {
+        state.xMode = mode;
+        el.xModeBtns.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.xmode === mode);
+        });
+        updateReadoutsAndUI();
+      }
+
+      // =======================================================================
+      // 12. EVENT LISTENERS, KEYBOARD SHORTCUTS & INIT
+      // =======================================================================
+      el.isoPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          markInteracted();
+          selectIsotope(pill.dataset.iso, true);
+        });
+      });
+
+      el.rulerChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          markInteracted();
+          selectIsotope(chip.dataset.rulerIso, true);
+        });
+      });
+
+      el.sizeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          markInteracted();
+          const newN = Number(btn.dataset.n);
+          if (newN === state.atomCount) return;
+          state.atomCount = newN;
+          el.sizeBtns.forEach((b) => b.classList.toggle('active', Number(b.dataset.n) === newN));
+          generateAtoms(true);
+          updateReadoutsAndUI();
+        });
+      });
+
+      el.xModeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          markInteracted();
+          setXMode(btn.dataset.xmode);
+        });
+      });
+
+      el.btnResample.addEventListener('click', () => {
+        markInteracted();
+        state.isPlaying = false;
+        generateAtoms(true);
+        state.nElapsed = 0;
+        updateReadoutsAndUI();
+      });
+
+      el.btnPlay.addEventListener('click', togglePlay);
+
+      el.btnStepHalf.addEventListener('click', () => {
+        markInteracted();
+        state.isPlaying = false;
+        const nextWhole = Math.floor(state.nElapsed + 0.001) + 1;
+        state.nElapsed = Math.min(MAX_N, nextWhole);
+        updateReadoutsAndUI();
+      });
+
+      el.btnReset.addEventListener('click', () => {
+        markInteracted();
+        state.isPlaying = false;
+        state.nElapsed = 0;
+        updateReadoutsAndUI();
+      });
+
+      el.timeSlider.addEventListener('input', () => {
+        markInteracted();
+        state.isPlaying = false;
+        state.nElapsed = (Number(el.timeSlider.value) / 500) * MAX_N;
+        updateReadoutsAndUI();
+      });
+
+      el.jumpBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          markInteracted();
+          state.isPlaying = false;
+          state.nElapsed = Number(btn.dataset.jump);
+          updateReadoutsAndUI();
+        });
+      });
+
+      el.btnChallengeHint.addEventListener('click', () => {
+        const ch = CHALLENGES[state.challengeIdx];
+        if (state.challengeHints < ch.hints.length && !state.challengeSolved) {
+          state.challengeHints += 1;
+          renderChallenge();
+        }
+      });
+
+      el.btnNextChallenge.addEventListener('click', () => {
+        state.challengeIdx = (state.challengeIdx + 1) % CHALLENGES.length;
+        state.challengeHints = 0;
+        state.challengeSolved = false;
+        const nextCh = CHALLENGES[state.challengeIdx];
+        selectIsotope(nextCh.iso, true);
+        setXMode(nextCh.xMode);
+        renderChallenge();
+      });
+
+      el.btnTheme.addEventListener('click', () => {
+        state.theme = state.theme === 'light' ? 'dark' : 'light';
+        el.html.setAttribute('data-theme', state.theme);
+        el.btnTheme.textContent = state.theme === 'light' ? '🌙 Dark' : '☀️ Light';
+        updateReadoutsAndUI();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
+
+        if (e.code === 'Space') {
+          e.preventDefault();
+          togglePlay();
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          markInteracted();
+          state.isPlaying = false;
+          state.nElapsed = Math.min(MAX_N, state.nElapsed + 0.05);
+          updateReadoutsAndUI();
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          markInteracted();
+          state.isPlaying = false;
+          state.nElapsed = Math.max(0, state.nElapsed - 0.05);
+          updateReadoutsAndUI();
+        } else if (e.key === ']') {
+          markInteracted();
+          state.isPlaying = false;
+          state.nElapsed = Math.min(MAX_N, Math.floor(state.nElapsed + 0.001) + 1);
+          updateReadoutsAndUI();
+        } else if (e.key === '[') {
+          markInteracted();
+          state.isPlaying = false;
+          state.nElapsed = Math.max(0, Math.ceil(state.nElapsed - 0.001) - 1);
+          updateReadoutsAndUI();
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        drawAtomGrid();
+        drawDecayGraph();
+      });
+
+      // Boot into Iodine-131 flagship example
+      generateAtoms(false);
+      renderChallenge();
+      updateReadoutsAndUI();
+    })();
+  </script>
+</body>
+</html>
