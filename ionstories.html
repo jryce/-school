@@ -4,12 +4,9 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Formula Isolator — Chemistry &amp; Physics Equation Lab</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
 <style>
   /* =========================================================================
-     THEME TOKENS — CALM, AIRY LIGHT DEFAULT / CRISP DARK MODE
+     THEME TOKENS — 100% SELF-CONTAINED (LIGHT DEFAULT / DARK TOGGLE)
      ========================================================================= */
   :root {
     --bg-app: #f1f5f9;
@@ -55,8 +52,8 @@
     --err-bg: #fef2f2;
     --err-border: #fca5a5;
 
-    --font-ui: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    --font-eq: "Outfit", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-eq: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
   }
 
   [data-theme="dark"] {
@@ -103,7 +100,7 @@
     --err-border: rgba(248, 113, 113, 0.45);
   }
 
-  * {
+  *, *::before, *::after {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
@@ -122,6 +119,12 @@
     font-family: inherit;
     color: inherit;
     user-select: none;
+    touch-action: manipulation;
+  }
+
+  input, select, textarea {
+    font-family: inherit;
+    font-size: 16px;
   }
 
   /* Rock-solid Superscripts & Subscripts */
@@ -160,17 +163,17 @@
   }
 
   /* =========================================================================
-     MINIMAL TOP BAR
+     COMPACT TOP BAR (44PX MINIMUM TOUCH TARGETS)
      ========================================================================= */
   .top-bar {
-    height: 44px;
+    min-height: 48px;
     background: var(--bg-panel);
     border-bottom: 1px solid var(--border);
-    padding: 0 18px;
+    padding: 4px 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
     position: sticky;
     top: 0;
     z-index: 40;
@@ -197,7 +200,9 @@
   .top-right {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
   }
 
   .dropdown-wrap {
@@ -209,7 +214,7 @@
     position: absolute;
     top: calc(100% + 6px);
     right: 0;
-    width: 255px;
+    width: 265px;
     max-height: 390px;
     overflow-y: auto;
     background: var(--bg-panel);
@@ -221,7 +226,7 @@
   }
 
   .dropdown-menu.wide {
-    width: 310px;
+    width: 315px;
   }
 
   .dropdown-menu.open {
@@ -234,18 +239,19 @@
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--text-muted);
-    padding: 7px 8px 3px 8px;
+    padding: 8px 10px 4px 10px;
   }
 
   .dropdown-item {
     width: 100%;
+    min-height: 44px;
     border: none;
     background: transparent;
     color: var(--text-main);
     text-align: left;
-    padding: 7px 9px;
+    padding: 8px 10px;
     border-radius: 8px;
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
     display: flex;
@@ -254,9 +260,11 @@
     gap: 8px;
   }
 
-  .dropdown-item:hover {
+  .dropdown-item:hover,
+  .dropdown-item:focus-visible {
     background: var(--target-bg);
     color: var(--target-strong);
+    outline: none;
   }
 
   .dropdown-item.is-selected {
@@ -268,7 +276,7 @@
   .picker-target-chip {
     font-size: 11px;
     font-weight: 700;
-    padding: 1px 7px;
+    padding: 2px 8px;
     border-radius: 999px;
     background: var(--bg-card-soft);
     color: var(--text-muted);
@@ -276,30 +284,44 @@
   }
 
   .score-pill {
+    min-height: 36px;
     background: var(--solved-bg);
     border: 1px solid var(--solved-border);
-    padding: 3px 10px;
+    padding: 4px 11px;
     border-radius: 999px;
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
     display: inline-flex;
     align-items: center;
     gap: 4px;
     color: var(--solved-strong);
+    white-space: nowrap;
   }
 
   .top-btn {
+    position: relative;
+    min-height: 38px;
     border: 1px solid var(--border);
     background: var(--bg-card);
     color: var(--text-body);
-    font-size: 12px;
-    font-weight: 600;
-    padding: 4px 10px;
-    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 6px 11px;
+    border-radius: 9px;
     cursor: pointer;
     white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
     transition: all 0.14s ease;
+  }
+
+  .top-btn::after {
+    content: "";
+    position: absolute;
+    inset: -3px 0;
   }
 
   .top-btn:hover {
@@ -313,10 +335,10 @@
      ========================================================================= */
   .workspace {
     flex: 1;
-    max-width: 1180px;
+    max-width: 1140px;
     width: 100%;
     margin: 0 auto;
-    padding: 14px 18px 18px 18px;
+    padding: 14px 16px 18px 16px;
     display: flex;
     flex-direction: column;
     gap: 14px;
@@ -338,7 +360,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
+    gap: 12px;
     flex-wrap: wrap;
   }
 
@@ -355,14 +377,14 @@
     gap: 6px;
     background: var(--bg-card);
     border: 1px solid var(--border);
-    padding: 5px 8px 5px 12px;
+    padding: 4px 6px 4px 11px;
     border-radius: 11px;
   }
 
   .solve-selector-label {
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 800;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
     color: var(--text-muted);
     margin-right: 2px;
@@ -371,15 +393,20 @@
 
   .prop-pill {
     font-family: var(--font-eq);
+    min-width: 44px;
+    min-height: 40px;
     border: 1.5px solid transparent;
     background: var(--bg-panel);
     color: var(--text-body);
     font-size: 1.05rem;
     font-weight: 700;
-    padding: 4px 12px;
+    padding: 6px 12px;
     border-radius: 8px;
     cursor: pointer;
     line-height: 1.1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
     transition: all 0.14s ease;
   }
@@ -424,17 +451,18 @@
   }
 
   .primary-action-pill {
+    min-height: 44px;
     border: 1px solid var(--border);
     background: var(--bg-card);
     color: var(--text-body);
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 700;
-    padding: 6px 12px;
-    border-radius: 9px;
+    padding: 8px 14px;
+    border-radius: 10px;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     transition: all 0.14s ease;
     white-space: nowrap;
   }
@@ -484,7 +512,7 @@
     flex: 1;
     min-height: 0;
     display: grid;
-    grid-template-columns: minmax(0, 1.72fr) minmax(300px, 1fr);
+    grid-template-columns: minmax(0, 1.72fr) minmax(290px, 1fr);
     gap: 14px;
     align-items: stretch;
   }
@@ -533,29 +561,30 @@
     font-weight: 700;
     color: var(--target-strong);
     background: var(--target-bg);
-    padding: 2px 10px;
+    padding: 3px 10px;
     border-radius: 999px;
   }
 
   .aids-group {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     flex-wrap: wrap;
   }
 
   .aid-chip {
+    min-height: 44px;
     border: 1px solid var(--border);
     background: var(--bg-card);
     color: var(--text-muted);
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 700;
-    padding: 4px 10px;
+    padding: 7px 13px;
     border-radius: 999px;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 5px;
     transition: all 0.14s ease;
   }
 
@@ -565,9 +594,9 @@
   }
 
   .aid-chip-units {
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 800;
-    padding: 6px 15px;
+    padding: 7px 15px;
     border-width: 1.5px;
     border-color: var(--flip-border);
     color: var(--flip-strong);
@@ -596,10 +625,10 @@
     color: var(--target-strong);
   }
 
-  /* Open, Airy Central Equation Canvas — Outfit Font + Auto-Scaling */
+  /* Open, Airy Central Equation Canvas — Auto-Scaling + Horizontal Scroll Safety */
   .eq-stage {
     flex: 1;
-    min-height: 175px;
+    min-height: 170px;
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -628,11 +657,11 @@
 
   .eq-scroll-wrap {
     width: 100%;
-    overflow: hidden;
+    overflow-x: auto;
+    overflow-y: hidden;
     display: flex;
-    justify-content: center;
     align-items: center;
-    padding: 6px 0;
+    padding: 6px 2px;
   }
 
   .eq-line {
@@ -644,7 +673,8 @@
     justify-content: center;
     gap: 0.34em;
     min-width: max-content;
-    font-size: clamp(2.35rem, 4.1vw, 3.35rem);
+    margin: 0 auto;
+    font-size: clamp(2.3rem, 4.1vw, 3.3rem);
     font-weight: 700;
     letter-spacing: -0.01em;
     color: var(--text-main);
@@ -668,17 +698,17 @@
     user-select: none;
   }
 
-  /* "Test with Units" Strip — Enlarged Per-Property Unit Blocks (Unconsolidated) */
+  /* "Test with Units" Strip — Enlarged Per-Property Unit Blocks */
   .test-units-box {
     width: 100%;
     background: var(--flip-bg);
     border: 1.5px solid var(--flip-border);
     border-radius: 13px;
-    padding: 14px 18px;
+    padding: 12px 16px;
     display: none;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
+    gap: 12px;
     flex-wrap: wrap;
     animation: popIn 0.18s ease;
   }
@@ -690,12 +720,14 @@
   .test-units-left {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     flex-wrap: wrap;
+    overflow-x: auto;
+    max-width: 100%;
   }
 
   .test-units-label {
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -707,20 +739,20 @@
     font-family: var(--font-eq);
     display: inline-flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     flex-wrap: wrap;
-    font-size: 1.25rem;
+    font-size: 1.2rem;
     font-weight: 700;
     color: var(--text-main);
   }
 
   .test-units-sub {
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 800;
     color: var(--flip-strong);
     background: var(--bg-panel);
     border: 1.5px solid var(--flip-border);
-    padding: 5px 13px;
+    padding: 5px 12px;
     border-radius: 999px;
     white-space: nowrap;
   }
@@ -773,7 +805,7 @@
     background: var(--bg-panel);
     border: 1.5px solid var(--border-bright);
     border-radius: 10px;
-    padding: 5px 11px 4px 11px;
+    padding: 5px 10px 4px 10px;
     line-height: 1.12;
   }
 
@@ -786,7 +818,7 @@
     display: inline-flex;
     align-items: center;
     gap: 3px;
-    font-size: 1.2rem;
+    font-size: 1.15rem;
     font-weight: 700;
   }
 
@@ -844,7 +876,7 @@
     font-weight: 700;
   }
 
-  /* Symbolic Fractions (Proportional em units so auto-scaling keeps fractions crisp) */
+  /* Symbolic Fractions */
   .frac {
     display: inline-flex;
     flex-direction: column;
@@ -894,11 +926,12 @@
 
   .factor-tok {
     display: inline-block;
-    padding: 0.06em 0.2em;
+    padding: 0.08em 0.24em;
     border-radius: 0.22em;
     border: 1.5px solid transparent;
     transition: all 0.14s ease;
     line-height: 1.08;
+    touch-action: manipulation;
   }
 
   .factor-tok sup {
@@ -923,9 +956,11 @@
     cursor: pointer;
   }
 
-  .factor-tok.is-switchable-target:hover {
+  .factor-tok.is-switchable-target:hover,
+  .factor-tok.is-switchable-target:focus-visible {
     background: var(--bg-card-soft);
     border-color: var(--border-bright);
+    outline: none;
   }
 
   /* Clickable Factor when Operation is Armed */
@@ -936,9 +971,11 @@
     background: var(--warn-bg);
   }
 
-  .factor-tok.is-selectable:hover {
+  .factor-tok.is-selectable:hover,
+  .factor-tok.is-selectable:focus-visible {
     transform: translateY(-1px);
     border-style: solid;
+    outline: none;
   }
 
   /* Cancellable Pairs */
@@ -950,11 +987,13 @@
     animation: pulseCancel 1.1s ease-in-out infinite;
   }
 
-  .factor-tok.is-cancel-pair:hover {
+  .factor-tok.is-cancel-pair:hover,
+  .factor-tok.is-cancel-pair:focus-visible {
     text-decoration: line-through;
     background: var(--err-bg);
     border-color: var(--err);
     color: var(--err-strong);
+    outline: none;
   }
 
   @keyframes pulseCancel {
@@ -1041,7 +1080,7 @@
     justify-content: center;
     gap: 10px;
     flex-wrap: wrap;
-    padding: 7px 12px;
+    padding: 8px 12px;
     border-radius: 10px;
     background: var(--warn-bg);
     border: 1px solid var(--warn-border);
@@ -1056,13 +1095,14 @@
   }
 
   .btn-cancel-now {
+    min-height: 44px;
     background: var(--warn);
     color: #ffffff;
     border: none;
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 800;
-    padding: 5px 12px;
-    border-radius: 7px;
+    padding: 8px 15px;
+    border-radius: 9px;
     cursor: pointer;
   }
 
@@ -1096,13 +1136,15 @@
 
   .operand-btn {
     font-family: var(--font-eq);
+    min-width: 44px;
+    min-height: 44px;
     border: 1.5px solid var(--target-border);
     background: var(--bg-panel);
     color: var(--text-main);
-    font-size: 15.5px;
+    font-size: 16px;
     font-weight: 700;
-    padding: 4px 13px;
-    border-radius: 8px;
+    padding: 6px 14px;
+    border-radius: 9px;
     cursor: pointer;
     transition: all 0.12s ease;
   }
@@ -1113,18 +1155,19 @@
   }
 
   .operand-cancel {
+    min-height: 44px;
     border: none;
     background: transparent;
     color: var(--text-muted);
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 700;
-    padding: 4px 8px;
+    padding: 6px 12px;
     cursor: pointer;
     text-decoration: underline;
   }
 
   /* =========================================================================
-     CALM, CLEAN 6-BUTTON OPERATION TOOLBELT
+     CALM 6-BUTTON OPERATION TOOLBELT + AMBIENT FIRST-MOVE INVITATION
      ========================================================================= */
   .toolbelt-wrap {
     display: flex;
@@ -1138,9 +1181,20 @@
     display: grid;
     grid-template-columns: repeat(6, 1fr);
     gap: 8px;
+    border-radius: 13px;
+  }
+
+  .toolbelt-grid.ambient-invite .tool-btn {
+    animation: softToolInvite 2.8s ease-in-out infinite;
+  }
+
+  @keyframes softToolInvite {
+    0%, 100% { border-color: var(--border); }
+    50%      { border-color: var(--target-border); }
   }
 
   .tool-btn {
+    min-height: 56px;
     border: 1.5px solid var(--border);
     background: var(--bg-card);
     color: var(--text-main);
@@ -1241,13 +1295,14 @@
   }
 
   .btn-review-steps {
+    min-height: 44px;
     background: var(--bg-panel);
     color: var(--target-strong);
     border: 1.5px solid var(--target-border);
     font-size: 13px;
     font-weight: 800;
-    padding: 6px 13px;
-    border-radius: 9px;
+    padding: 8px 14px;
+    border-radius: 10px;
     cursor: pointer;
     transition: all 0.14s ease;
   }
@@ -1260,13 +1315,14 @@
   }
 
   .btn-next-problem {
+    min-height: 44px;
     background: var(--solved);
     color: #ffffff;
     border: none;
     font-size: 13px;
     font-weight: 800;
-    padding: 7px 15px;
-    border-radius: 9px;
+    padding: 8px 16px;
+    border-radius: 10px;
     cursor: pointer;
     transition: filter 0.14s ease;
   }
@@ -1275,7 +1331,7 @@
     filter: brightness(1.07);
   }
 
-  /* Interactive Step-by-Step Review Drawer (Shown when "Review Steps" is clicked) */
+  /* Interactive Step-by-Step Review Drawer */
   .review-box {
     display: none;
     flex-direction: column;
@@ -1313,16 +1369,19 @@
   .review-dots {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
+    flex-wrap: wrap;
   }
 
   .review-dot-btn {
+    min-width: 44px;
+    min-height: 36px;
     border: 1px solid var(--border);
     background: var(--bg-card);
     color: var(--text-muted);
-    font-size: 11px;
+    font-size: 11.5px;
     font-weight: 800;
-    padding: 2px 8px;
+    padding: 4px 10px;
     border-radius: 999px;
     cursor: pointer;
     transition: all 0.13s ease;
@@ -1336,13 +1395,14 @@
 
   .review-eq-display {
     font-family: var(--font-eq);
-    font-size: 1.6rem;
+    font-size: 1.55rem;
     font-weight: 700;
     text-align: center;
     padding: 8px 10px;
     border-radius: 9px;
     background: var(--bg-card);
     color: var(--text-main);
+    overflow-x: auto;
   }
 
   .review-explain {
@@ -1359,13 +1419,14 @@
   }
 
   .review-nav-btn {
+    min-height: 44px;
     border: 1px solid var(--border-bright);
     background: var(--bg-card);
     color: var(--text-main);
     font-size: 12.5px;
     font-weight: 700;
-    padding: 5px 12px;
-    border-radius: 8px;
+    padding: 8px 14px;
+    border-radius: 9px;
     cursor: pointer;
   }
 
@@ -1420,7 +1481,7 @@
   }
 
   /* =========================================================================
-     RIGHT PANEL: PROMINENT, HIGH-LEGIBILITY ALGEBRA COACH (NO HISTORY CLUTTER)
+     RIGHT PANEL: HIGH-LEGIBILITY ALGEBRA COACH
      ========================================================================= */
   .side-panel {
     background: var(--bg-panel);
@@ -1440,7 +1501,7 @@
     border: 1.5px solid var(--target-border);
     border-left-width: 5px;
     background: var(--target-bg);
-    padding: 18px 18px;
+    padding: 18px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -1476,15 +1537,15 @@
   }
 
   .coach-title {
-    font-size: 1.25rem;
+    font-size: 1.22rem;
     font-weight: 800;
     line-height: 1.25;
     letter-spacing: -0.015em;
   }
 
   .coach-text {
-    font-size: 1.04rem;
-    line-height: 1.6;
+    font-size: 1.02rem;
+    line-height: 1.58;
     font-weight: 500;
     color: var(--text-main);
   }
@@ -1503,13 +1564,14 @@
   }
 
   .mini-btn {
+    min-height: 44px;
     border: 1px solid var(--border-bright);
     background: var(--bg-panel);
     color: var(--text-main);
     font-size: 12.5px;
     font-weight: 700;
-    padding: 6px 12px;
-    border-radius: 8px;
+    padding: 8px 13px;
+    border-radius: 9px;
     cursor: pointer;
     transition: all 0.13s ease;
   }
@@ -1549,6 +1611,9 @@
     z-index: 100;
   }
 
+  /* =========================================================================
+     RESPONSIVE BREAKPOINTS — TABLET, CANVAS IFRAME & SMARTPHONE (360-480PX)
+     ========================================================================= */
   @media (max-width: 900px) {
     .stage-grid {
       grid-template-columns: 1fr;
@@ -1556,6 +1621,93 @@
 
     .toolbelt-grid {
       grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .dropdown-wrap {
+      position: static;
+    }
+
+    .dropdown-menu,
+    .dropdown-menu.wide {
+      left: 10px;
+      right: 10px;
+      width: auto;
+      top: calc(100% + 4px);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .top-bar {
+      padding: 6px 10px;
+      gap: 6px;
+    }
+
+    .brand {
+      font-size: 13.5px;
+    }
+
+    .top-btn {
+      min-height: 40px;
+      padding: 6px 9px;
+      font-size: 12px;
+    }
+
+    .workspace {
+      padding: 8px 10px 14px 10px;
+      gap: 10px;
+    }
+
+    .cue-panel {
+      padding: 10px 12px;
+      border-radius: 13px;
+    }
+
+    .workbench-card {
+      padding: 12px;
+      border-radius: 14px;
+      gap: 10px;
+    }
+
+    .eq-stage {
+      min-height: 135px;
+      padding: 6px 2px;
+      gap: 10px;
+    }
+
+    .eq-line {
+      font-size: 1.85rem;
+    }
+
+    .toolbelt-grid {
+      gap: 6px;
+    }
+
+    .tool-label {
+      font-size: 10.5px;
+    }
+
+    .side-panel {
+      padding: 12px;
+      border-radius: 14px;
+    }
+
+    .coach-box {
+      padding: 14px;
+      gap: 12px;
+    }
+
+    .coach-title {
+      font-size: 1.1rem;
+    }
+
+    .coach-text {
+      font-size: 0.96rem;
+    }
+
+    .review-eq-display {
+      font-size: 1.25rem;
     }
   }
 </style>
@@ -1596,7 +1748,7 @@
 
   <!-- MAIN WORKSPACE -->
   <main class="workspace">
-    <!-- TIER 1: CALM PROBLEM HEADER + PROPERTY SELECTOR -->
+    <!-- TIER 1: CALM PROBLEM HEADER & PROPERTY SELECTOR -->
     <section class="cue-panel" aria-label="Target Variable and Hints">
       <div class="cue-row">
         <div class="cue-left">
@@ -1663,7 +1815,7 @@
           <div class="onion-legend" id="onionLegend"></div>
 
           <div class="cancel-bar" id="cancelBar">
-            <span>✂️ Opposite pair ready to cancel! Click either glowing term or tap:</span>
+            <span>✂️ Opposite pair ready to cancel! Tap either glowing term or:</span>
             <button type="button" class="btn-cancel-now" id="btnCancelNow">Cancel Pair</button>
           </div>
         </div>
@@ -1685,7 +1837,7 @@
             </div>
           </div>
 
-          <!-- Interactive Step-by-Step Review Box (Toggled by "Review Steps") -->
+          <!-- Interactive Step-by-Step Review Box -->
           <div class="review-box" id="reviewBox">
             <div class="review-top">
               <span class="review-badge" id="reviewBadge">Start • Original Formula</span>
@@ -1712,7 +1864,7 @@
         <!-- Calm 6-Button Operation Toolbelt -->
         <div class="toolbelt-wrap" id="toolbeltWrap">
           <div class="kicker">Apply Operation to Both Sides</div>
-          <div class="toolbelt-grid">
+          <div class="toolbelt-grid ambient-invite" id="toolbeltGrid">
             <button type="button" class="tool-btn" data-op="add" id="toolAdd">
               <span class="tool-icon">+</span>
               <span class="tool-label">Add</span>
@@ -1731,7 +1883,7 @@
             </button>
             <button type="button" class="tool-btn flip-btn" data-op="flip" id="toolFlip" title="Turn both fractions upside down at once">
               <span class="tool-icon">⇕</span>
-              <span class="tool-label">Flip Both Sides</span>
+              <span class="tool-label">Flip Sides</span>
             </button>
             <button type="button" class="tool-btn root-btn" data-op="sqrt" id="toolSqrt" title="Take the square root of both sides">
               <span class="tool-icon">√</span>
@@ -2927,7 +3079,7 @@
   }
 
   // =========================================================================
-  // 3B. PER-PROPERTY UNIT ENGINE (KEEPS EACH PROPERTY'S UNITS DISTINCT)
+  // 3B. PER-PROPERTY UNIT ENGINE
   // =========================================================================
   function getPropUnitBlocksForTerm(term, unitMap) {
     const blocks = [];
@@ -3133,7 +3285,7 @@
   }
 
   // =========================================================================
-  // 4. APPLICATION STATE & DOM REFERENCES
+  // 4. APPLICATION STATE & DOM REFERENCES (IN-MEMORY ONLY — IFRAME SAFE)
   // =========================================================================
   const state = {
     theme: 'light',
@@ -3144,6 +3296,7 @@
     history: [],
     pendingStep: null,
     armedOp: null,
+    hasInteracted: false,
     showTestUnits: false,
     showOnion: false,
     hintsRevealed: 0,
@@ -3208,6 +3361,7 @@
     triviaText: document.getElementById('triviaText'),
 
     toolbeltWrap: document.getElementById('toolbeltWrap'),
+    toolbeltGrid: document.getElementById('toolbeltGrid'),
     toolButtons: document.querySelectorAll('.tool-btn'),
 
     coachBox: document.getElementById('coachBox'),
@@ -3221,16 +3375,15 @@
   };
 
   // =========================================================================
-  // 5. AUTOMATIC EQUATION FONT SCALING (STARTS LARGE, SCALES DOWN FOR SPACE)
+  // 5. AUTOMATIC EQUATION FONT SCALING
   // =========================================================================
   function fitEquationScale() {
     if (!el.eqLine || !el.eqScrollWrap) return;
-    // Reset inline font-size so CSS clamp(2.35rem, 4.1vw, 3.35rem) sets the natural starting size
     el.eqLine.style.fontSize = '';
-    const availableWidth = el.eqScrollWrap.clientWidth - 12;
+    const availableWidth = el.eqScrollWrap.clientWidth - 10;
     if (availableWidth <= 0) return;
 
-    const computedSize = parseFloat(window.getComputedStyle(el.eqLine).fontSize) || 44;
+    const computedSize = parseFloat(window.getComputedStyle(el.eqLine).fontSize) || 40;
     const naturalWidth = el.eqLine.scrollWidth;
 
     if (naturalWidth > availableWidth) {
@@ -3285,7 +3438,7 @@
     } else if (hasAdd) {
       h2 = 'Peel off the added or subtracted term FIRST before dividing, multiplying, or flipping!';
     } else if (inDenom) {
-      h2 = 'Use <strong>Flip Both Sides (⇕)</strong> to bring <strong>' + tHTML + '</strong> straight to the numerator—or multiply both sides by <strong>' + tHTML + '</strong>.';
+      h2 = 'Use <strong>Flip Sides (⇕)</strong> to bring <strong>' + tHTML + '</strong> straight to the numerator—or multiply both sides by <strong>' + tHTML + '</strong>.';
     } else if (hasFrac) {
       h2 = 'Clear the denominator first by multiplying both sides by what is on the bottom.';
     } else if (hasMul && hasPow) {
@@ -3296,7 +3449,7 @@
 
     let h3 = 'Choose the matching inverse operation in the toolbelt below.';
     if (isNegTarget) {
-      h3 = 'Click <strong>Add (+)</strong> and pick <strong>' + tHTML + '</strong>, then cancel the opposite pair!';
+      h3 = 'Tap <strong>Add (+)</strong> and pick <strong>' + tHTML + '</strong>, then cancel the opposite pair!';
     } else if (hasAdd) {
       const otherTerm = tSide.num.find(function (term) {
         return !term.factors.some(function (f) { return f.sym === target; });
@@ -3304,25 +3457,25 @@
       if (otherTerm) {
         const tokLabel = otherTerm.factors.length > 0 ? formatSym(otherTerm.factors[0].sym, 1) : String(Math.abs(otherTerm.coeff));
         const verb = otherTerm.coeff < 0 ? 'Add (+)' : 'Subtract (−)';
-        h3 = 'Click <strong>' + verb + '</strong> and choose <strong>' + tokLabel + '</strong>, then cancel the glowing pair!';
+        h3 = 'Tap <strong>' + verb + '</strong> and choose <strong>' + tokLabel + '</strong>, then cancel the glowing pair!';
       }
     } else if (inDenom && tSide.num.length === 1 && tSide.den.length === 1) {
       const otherSide = targetOnLHS ? eq.rhs : eq.lhs;
       if (otherSide.num.length === 1 && otherSide.den.length === 1) {
-        h3 = 'Click <strong>Flip Both Sides (⇕)</strong> to flip both fractions upside down in one move!';
+        h3 = 'Tap <strong>Flip Sides (⇕)</strong> to flip both fractions upside down in one move!';
       } else {
-        h3 = 'Click <strong>Multiply (×)</strong> and select <strong>' + tHTML + '</strong> to bring it out of the denominator!';
+        h3 = 'Tap <strong>Multiply (×)</strong> and select <strong>' + tHTML + '</strong> to bring it out of the denominator!';
       }
     } else if (hasFrac && !inDenom) {
       const denTerm = tSide.den[0];
       const dLabel = denTerm.factors.length > 0 ? formatSym(denTerm.factors[0].sym, 1) : String(Math.abs(denTerm.coeff));
-      h3 = 'Click <strong>Multiply (×)</strong> and choose <strong>' + dLabel + '</strong>, then cancel the denominator!';
+      h3 = 'Tap <strong>Multiply (×)</strong> and choose <strong>' + dLabel + '</strong>, then cancel the denominator!';
     } else if (hasMul) {
       const companion = targetTerm.factors.find(function (f) { return f.sym !== target; });
       const cLabel = companion ? formatSym(companion.sym, 1) : String(Math.abs(targetTerm.coeff));
-      h3 = 'Click <strong>Divide (÷)</strong> and pick <strong>' + cLabel + '</strong>, then cancel the matching pair!';
+      h3 = 'Tap <strong>Divide (÷)</strong> and pick <strong>' + cLabel + '</strong>, then cancel the matching pair!';
     } else if (hasPow) {
-      h3 = 'Click <strong>Square Root (√)</strong> right now to finish isolating <strong>' + tHTML + '</strong>!';
+      h3 = 'Tap <strong>Square Root (√)</strong> right now to finish isolating <strong>' + tHTML + '</strong>!';
     }
 
     return [h1, h2, h3];
@@ -3357,7 +3510,6 @@
     const tHTML = formatSym(state.target, 1);
     const frames = [];
 
-    // Filter out any detour steps so the review walks through the clean, proper steps!
     const cleanMoves = state.history.filter(function (item) { return !item.isDetour; });
 
     const startEq = cleanMoves.length > 0 ? cleanMoves[0].eq : state.eq;
@@ -3375,7 +3527,7 @@
 
       let why = 'Applied <strong>' + move.moveLabel + '</strong> equally to both sides so the opposite pair canceled out.';
       if (move.moveLabel.indexOf('Flip') !== -1) {
-        why = 'Used <strong>Flip Both Sides (⇕)</strong> to turn both fractions upside down at once, lifting <strong>' + tHTML + '</strong> into the numerator.';
+        why = 'Used <strong>Flip Sides (⇕)</strong> to turn both fractions upside down at once, lifting <strong>' + tHTML + '</strong> into the numerator.';
       } else if (move.moveLabel.indexOf('Square Root') !== -1) {
         why = 'Took the <strong>Square Root (√)</strong> of both sides to undo the exponent on <strong>' + formatSym(state.target, 2) + '</strong>.';
       } else if (move.moveLabel.indexOf('Subtract') !== -1 || move.moveLabel.indexOf('Add') !== -1) {
@@ -3499,9 +3651,15 @@
       const cStr = String(absCoeff);
       const isCancel = forceTermCancel || cancelFactorTokens.indexOf(cStr) !== -1;
       const cls = ['factor-tok'];
-      if (isCancel) cls.push('is-cancel-pair');
-      else if (selectable) cls.push('is-selectable');
-      parts.push('<span class="' + cls.join(' ') + '" data-tok="' + cStr + '">' + cStr + '</span>');
+      let interactiveAttrs = '';
+      if (isCancel) {
+        cls.push('is-cancel-pair');
+        interactiveAttrs = ' role="button" tabindex="0"';
+      } else if (selectable) {
+        cls.push('is-selectable');
+        interactiveAttrs = ' role="button" tabindex="0"';
+      }
+      parts.push('<span class="' + cls.join(' ') + '" data-tok="' + cStr + '"' + interactiveAttrs + '>' + cStr + '</span>');
     }
 
     for (let i = 0; i < term.factors.length; i++) {
@@ -3510,17 +3668,25 @@
       const isCancel = forceTermCancel || cancelFactorTokens.indexOf(f.sym) !== -1;
       const canSwitch = switchable && !isTarget && solvableVars.indexOf(f.sym) !== -1;
       const cls = ['factor-tok'];
-      if (isTarget) cls.push('is-target');
-      if (isCancel) cls.push('is-cancel-pair');
-      else if (selectable && !isTarget) cls.push('is-selectable');
-      else if (canSwitch) cls.push('is-switchable-target');
+      let interactiveAttrs = '';
 
-      const titleAttr = canSwitch ? ' title="Click to solve for ' + f.sym + '"' : '';
+      if (isTarget) cls.push('is-target');
+      if (isCancel) {
+        cls.push('is-cancel-pair');
+        interactiveAttrs = ' role="button" tabindex="0"';
+      } else if (selectable && !isTarget) {
+        cls.push('is-selectable');
+        interactiveAttrs = ' role="button" tabindex="0"';
+      } else if (canSwitch) {
+        cls.push('is-switchable-target');
+        interactiveAttrs = ' role="button" tabindex="0" title="Tap to solve for ' + f.sym + '"';
+      }
+
       const inner = formatSym(f.sym, f.exp);
       if (opts.powRingClass && isTarget && f.exp > 1) {
-        parts.push('<span class="' + opts.powRingClass + '"><span class="' + cls.join(' ') + '" data-tok="' + f.sym + '"' + titleAttr + '>' + inner + '</span></span>');
+        parts.push('<span class="' + opts.powRingClass + '"><span class="' + cls.join(' ') + '" data-tok="' + f.sym + '"' + interactiveAttrs + '>' + inner + '</span></span>');
       } else {
-        parts.push('<span class="' + cls.join(' ') + '" data-tok="' + f.sym + '"' + titleAttr + '>' + inner + '</span>');
+        parts.push('<span class="' + cls.join(' ') + '" data-tok="' + f.sym + '"' + interactiveAttrs + '>' + inner + '</span>');
       }
     }
 
@@ -3678,6 +3844,7 @@
 
   function armOperation(op) {
     if (state.solved || state.pendingStep) return;
+    state.hasInteracted = true;
 
     if (op === 'flip') {
       state.armedOp = null;
@@ -3730,7 +3897,7 @@
       rhs: simplifySide({ num: cloneSide(eq.rhs).den, den: cloneSide(eq.rhs).num, extra: [], sqrt: false })
     };
 
-    commitStep('Flip Both Sides (⇕)', nextEq, null);
+    commitStep('Flip Sides (⇕)', nextEq, null);
   }
 
   function executeSquareRoot() {
@@ -3776,6 +3943,7 @@
   function applyBinaryOp(op, operandVal) {
     const eq = state.eq;
     const target = state.target;
+    state.hasInteracted = true;
     state.armedOp = null;
 
     const dispOp = /^\d+$/.test(operandVal) ? operandVal : formatSym(operandVal, 1);
@@ -3833,7 +4001,7 @@
           'tone-warn',
           '✂️',
           'Stamped on Both Sides!',
-          'You stamped <strong>' + (op === 'add' ? '+' : '−') + dispOp + '</strong> onto both sides. Click either glowing opposite term to cancel the pair!'
+          'You stamped <strong>' + (op === 'add' ? '+' : '−') + dispOp + '</strong> onto both sides. Tap either glowing opposite term to cancel the pair!'
         );
         updateCoachActionButtons();
         renderWorkbench();
@@ -3842,9 +4010,9 @@
         let reasonHTML = 'You ' + (op === 'add' ? 'added' : 'subtracted') + ' <strong>' + dispOp + '</strong> on both sides, giving <strong>' + renderCompactSideText(nextEq.lhs) + ' = ' + renderCompactSideText(nextEq.rhs) + '</strong>. That is legal math, <strong>but nothing canceled!</strong> ';
 
         if (!isUnitDen(targetSideBefore)) {
-          reasonHTML += 'Because <strong>' + dispOp + '</strong> is inside a fraction, adding or subtracting outside the fraction won’t remove it. Clear the fraction first using <strong>Multiply (×)</strong> or <strong>Flip Both Sides (⇕)</strong>—or click <strong>↩ Undo Move</strong>!';
+          reasonHTML += 'Because <strong>' + dispOp + '</strong> is inside a fraction, adding or subtracting outside the fraction won’t remove it. Clear the fraction first using <strong>Multiply (×)</strong> or <strong>Flip Sides (⇕)</strong>—or tap <strong>↩ Undo Move</strong>!';
         } else {
-          reasonHTML += 'Why? Because <strong>' + dispOp + '</strong> is attached by <strong>multiplication</strong> (not addition/subtraction). Only <strong>Divide (÷ ' + dispOp + ')</strong> undoes multiplication! Click <strong>↩ Undo Move</strong> to step back.';
+          reasonHTML += 'Why? Because <strong>' + dispOp + '</strong> is attached by <strong>multiplication</strong> (not addition/subtraction). Only <strong>Divide (÷ ' + dispOp + ')</strong> undoes multiplication! Tap <strong>↩ Undo Move</strong> to step back.';
         }
 
         commitStep(moveLabel, nextEq, {
@@ -3899,7 +4067,7 @@
           'tone-warn',
           '✂️',
           'Stamped on Both Sides!',
-          'You applied <strong>' + moveLabel + '</strong> to both sides. Click the glowing matching pair on top and bottom to cancel!'
+          'You applied <strong>' + moveLabel + '</strong> to both sides. Tap the glowing matching pair on top and bottom to cancel!'
         );
         updateCoachActionButtons();
         renderWorkbench();
@@ -3908,11 +4076,11 @@
         let detourMsg = 'You applied <strong>' + moveLabel + '</strong> to both sides, giving <strong>' + renderCompactSideText(nextEq.lhs) + ' = ' + renderCompactSideText(nextEq.rhs) + '</strong>. ';
 
         if (targetSide.num.length > 1 && op === 'div') {
-          detourMsg += 'Notice how dividing by <strong>' + dispOp + '</strong> put the <strong>entire</strong> side over <strong>' + dispOp + '</strong>! When terms are separated by <strong>+</strong> or <strong>−</strong>, peel those off first before dividing. Click <strong>↩ Undo Move</strong>!';
+          detourMsg += 'Notice how dividing by <strong>' + dispOp + '</strong> put the <strong>entire</strong> side over <strong>' + dispOp + '</strong>! When terms are separated by <strong>+</strong> or <strong>−</strong>, peel those off first before dividing. Tap <strong>↩ Undo Move</strong>!';
         } else if (op === 'div' && operandVal === target) {
-          detourMsg += 'Dividing by your own target variable <strong>' + dispOp + '</strong> pushed it into the denominator! Click <strong>↩ Undo Move</strong> and peel away the other symbols instead.';
+          detourMsg += 'Dividing by your own target variable <strong>' + dispOp + '</strong> pushed it into the denominator! Tap <strong>↩ Undo Move</strong> and peel away the other symbols instead.';
         } else {
-          detourMsg += 'Nothing canceled out, so the equation got bigger instead of simpler. Click <strong>↩ Undo Move</strong> and choose an operation that cancels a symbol attached to <strong>' + formatSym(target, 1) + '</strong>!';
+          detourMsg += 'Nothing canceled out, so the equation got bigger instead of simpler. Tap <strong>↩ Undo Move</strong> and choose an operation that cancels a symbol attached to <strong>' + formatSym(target, 1) + '</strong>!';
         }
 
         commitStep(moveLabel, nextEq, {
@@ -3984,14 +4152,14 @@
         'tone-warn',
         '➖',
         'Notice the Minus Sign in Front of ' + formatSym(target, 1),
-        '<strong>' + formatSym(target, 1) + '</strong> currently has a <strong>−</strong> sign in front of it. Click <strong>Add (+)</strong> → <strong>' + formatSym(target, 1) + '</strong> to move it to the other side as a positive <strong>+' + formatSym(target, 1) + '</strong>!'
+        '<strong>' + formatSym(target, 1) + '</strong> currently has a <strong>−</strong> sign in front of it. Tap <strong>Add (+)</strong> → <strong>' + formatSym(target, 1) + '</strong> to move it to the other side as a positive <strong>+' + formatSym(target, 1) + '</strong>!'
       );
     } else if (inDenom && targetSide.num.length === 1 && targetSide.num[0].factors.length === 0) {
       setCoach(
         'tone-flip',
         '⇕',
         'Almost There — Rescue ' + formatSym(target, 1) + ' From the Denominator!',
-        '<strong>' + formatSym(target, 1) + '</strong> is alone on its side, but it’s in the denominator (<strong>' + renderCompactSideText(targetSide) + '</strong>). Click <strong>Flip Both Sides (⇕)</strong> right now to bring it straight to the top!'
+        '<strong>' + formatSym(target, 1) + '</strong> is alone on its side, but it’s in the denominator (<strong>' + renderCompactSideText(targetSide) + '</strong>). Tap <strong>Flip Sides (⇕)</strong> right now to bring it straight to the top!'
       );
     } else {
       setCoach(
@@ -4059,6 +4227,16 @@
     el.onionLegend.classList.add('visible');
   }
 
+  function bindTokenActivation(node, handler) {
+    node.addEventListener('click', handler);
+    node.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        handler();
+      }
+    });
+  }
+
   function renderWorkbench() {
     const prob = state.formula;
     const target = state.target;
@@ -4082,19 +4260,19 @@
       '<div class="eq-side">' + renderSideHTML(activeEq.rhs, opts, cancelSpec && cancelSpec.rhs) + '</div>';
 
     el.eqLine.querySelectorAll('.factor-tok.is-cancel-pair').forEach(function (tok) {
-      tok.addEventListener('click', finishPendingCancellation);
+      bindTokenActivation(tok, finishPendingCancellation);
     });
 
     if (selectable) {
       el.eqLine.querySelectorAll('.factor-tok.is-selectable').forEach(function (tok) {
-        tok.addEventListener('click', function () {
+        bindTokenActivation(tok, function () {
           const val = tok.getAttribute('data-tok');
           if (val) applyBinaryOp(state.armedOp, val);
         });
       });
     } else if (switchable) {
       el.eqLine.querySelectorAll('.factor-tok.is-switchable-target').forEach(function (tok) {
-        tok.addEventListener('click', function () {
+        bindTokenActivation(tok, function () {
           const newTarget = tok.getAttribute('data-tok');
           if (newTarget && solvableVars.indexOf(newTarget) !== -1) {
             setTargetProperty(newTarget);
@@ -4103,7 +4281,7 @@
       });
     }
 
-    // "Test with Units" Strip (Per-Property Unit Blocks)
+    // "Test with Units" Strip
     el.testUnitsBox.classList.toggle('visible', state.showTestUnits);
     if (state.showTestUnits) {
       const lhsUnit = computeSideUnitView(
@@ -4171,6 +4349,10 @@
       el.operandBar.classList.remove('visible');
     }
 
+    // Ambient first-move invitation settles immediately on interaction
+    const shouldInvite = !state.hasInteracted && !state.armedOp && !state.pendingStep && !state.solved;
+    el.toolbeltGrid.classList.toggle('ambient-invite', shouldInvite);
+
     el.toolButtons.forEach(function (btn) {
       const op = btn.getAttribute('data-op');
       btn.classList.toggle('armed', state.armedOp === op);
@@ -4197,7 +4379,6 @@
       el.toolbeltWrap.style.display = 'flex';
     }
 
-    // Automatically fit equation font size so large starting text scales down smoothly if wide
     requestAnimationFrame(fitEquationScale);
   }
 
@@ -4225,7 +4406,7 @@
   }
 
   // =========================================================================
-  // 10. PROPERTY SELECTOR, LEVEL MENU, FORMULA PICKER & CONFETTI
+  // 10. PROPERTY SELECTOR, LEVEL MENU, FORMULA PICKER & DPR-SCALED CONFETTI
   // =========================================================================
   function renderPropertySelector() {
     const solvableVars = getSolvableVariables(state.formula);
@@ -4350,11 +4531,21 @@
   let confettiPieces = [];
   let confettiRaf = null;
 
+  function resizeConfettiCanvas() {
+    const canvas = el.confettiCanvas;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(window.innerWidth * dpr);
+    canvas.height = Math.floor(window.innerHeight * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
   function launchConfetti() {
+    resizeConfettiCanvas();
     const canvas = el.confettiCanvas;
     const ctx = canvas.getContext('2d');
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
 
     const colors = ['#10b981', '#2563eb', '#f59e0b', '#7c3aed', '#0ea5e9', '#ec4899'];
     confettiPieces = [];
@@ -4362,8 +4553,8 @@
       const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.45;
       const speed = 6 + Math.random() * 8.5;
       confettiPieces.push({
-        x: canvas.width * (0.3 + Math.random() * 0.4),
-        y: canvas.height * 0.44,
+        x: w * (0.3 + Math.random() * 0.4),
+        y: h * 0.44,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed - 2,
         size: 6 + Math.random() * 6,
@@ -4377,7 +4568,7 @@
     if (confettiRaf) cancelAnimationFrame(confettiRaf);
 
     function tick() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
       let alive = 0;
       for (let i = 0; i < confettiPieces.length; i++) {
         const p = confettiPieces[i];
@@ -4400,12 +4591,16 @@
       if (alive > 0) {
         confettiRaf = requestAnimationFrame(tick);
       } else {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
         confettiRaf = null;
       }
     }
     confettiRaf = requestAnimationFrame(tick);
   }
+
+  window.addEventListener('resize', function () {
+    if (confettiRaf) resizeConfettiCanvas();
+  });
 
   // =========================================================================
   // 11. EVENT LISTENERS & INITIALIZATION
