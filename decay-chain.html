@@ -1,0 +1,2162 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Radioactive Decay Chain Explorer</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS — CLEAN, INVITING, HIGH-CONTRAST FOR 9TH & 10TH GRADERS
+       ========================================================================= */
+    :root {
+      --bg-app: #f3f6fb;
+      --bg-panel: #ffffff;
+      --bg-card: #f8fafd;
+      --bg-card-hover: #f0f5ff;
+      --bg-overlay: rgba(255, 255, 255, 0.95);
+      --border: #dce4f0;
+      --border-strong: #94a3b8;
+
+      --text-main: #0f172a;
+      --text-body: #1e293b;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --accent-border: #93c5fd;
+      --accent-ring: rgba(37, 99, 235, 0.22);
+
+      /* Semantic Decay Tokens (Color + Line Style Redundancy) */
+      --alpha: #9333ea;
+      --alpha-strong: #7e22ce;
+      --alpha-bg: #faf5ff;
+      --alpha-border: #d8b4fe;
+
+      --beta: #d97706;
+      --beta-strong: #b45309;
+      --beta-bg: #fffbeb;
+      --beta-border: #fcd34d;
+
+      --stable: #059669;
+      --stable-strong: #047857;
+      --stable-bg: #ecfdf5;
+      --stable-col: rgba(16, 185, 129, 0.08);
+      --stable-border: #6ee7b7;
+
+      --gold: #eab308;
+      --gold-bg: #fefce8;
+
+      --trivia-bg: #f0f9ff;
+      --trivia-border: #bae6fd;
+      --trivia-title: #0369a1;
+
+      --err-text: #b91c1c;
+      --err-bg: #fef2f2;
+      --err-border: #fca5a5;
+
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.08);
+      --grid-line: #e2e8f0;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #0b1120;
+      --bg-panel: #111827;
+      --bg-card: #182236;
+      --bg-card-hover: #1e2c47;
+      --bg-overlay: rgba(17, 24, 39, 0.95);
+      --border: #28354f;
+      --border-strong: #475569;
+
+      --text-main: #f8fafc;
+      --text-body: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-border: rgba(56, 189, 248, 0.45);
+      --accent-ring: rgba(56, 189, 248, 0.25);
+
+      --alpha: #c084fc;
+      --alpha-strong: #d8b4fe;
+      --alpha-bg: rgba(168, 85, 247, 0.16);
+      --alpha-border: rgba(192, 132, 252, 0.45);
+
+      --beta: #fbbf24;
+      --beta-strong: #fcd34d;
+      --beta-bg: rgba(245, 158, 11, 0.16);
+      --beta-border: rgba(251, 191, 36, 0.45);
+
+      --stable: #34d399;
+      --stable-strong: #6ee7b7;
+      --stable-bg: rgba(16, 185, 129, 0.16);
+      --stable-col: rgba(16, 185, 129, 0.07);
+      --stable-border: rgba(52, 211, 153, 0.45);
+
+      --gold: #facc15;
+      --gold-bg: rgba(250, 204, 21, 0.16);
+
+      --trivia-bg: rgba(14, 165, 233, 0.14);
+      --trivia-border: rgba(56, 189, 248, 0.38);
+      --trivia-title: #7dd3fc;
+
+      --err-text: #fca5a5;
+      --err-bg: rgba(239, 68, 68, 0.16);
+      --err-border: rgba(248, 113, 113, 0.45);
+
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.45);
+      --grid-line: #1f2b42;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font-family: inherit;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Non-blocking Confetti Canvas */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* =========================================================================
+       2. COMPACT TOP BAR
+       ========================================================================= */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .top-bar-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 9px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .progress-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--stable);
+    }
+
+    .btn-ghost {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-body);
+      font-size: 0.8rem;
+      font-weight: 700;
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--bg-card-hover);
+    }
+
+    .btn-ghost:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* =========================================================================
+       3. TWO-COLUMN LEARNING WORKSPACE (SPACIOUS DIAGRAM LEFT, QUIZ RIGHT)
+       ========================================================================= */
+    .workspace {
+      flex: 1;
+      max-width: 1380px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.96fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow-md);
+      padding: 18px 20px;
+    }
+
+    /* =========================================================================
+       4. LEFT PANEL: TALLER MASS (A) VS. ATOMIC NUMBER (Z) GRID DIAGRAM
+       ========================================================================= */
+    .diagram-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .section-kicker {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+    }
+
+    .rule-pill {
+      background: var(--accent-soft);
+      border: 1.5px solid var(--accent-border);
+      color: var(--accent);
+      font-size: 0.79rem;
+      font-weight: 800;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+    }
+
+    .svg-frame {
+      width: 100%;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px;
+      overflow-x: auto;
+    }
+
+    #decayGridSvg {
+      width: 100%;
+      min-width: 560px;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    /* =========================================================================
+       5. STACKED ISOTOPE NOTATION (LARGE, LEGIBLE MASS A OVER ATOMIC Z)
+       ========================================================================= */
+    .iso-token {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      vertical-align: middle;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .iso-nums {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      line-height: 1.06;
+    }
+
+    .iso-prompt {
+      background: var(--accent-soft);
+      border: 1.5px solid var(--accent-border);
+      border-radius: 11px;
+      padding: 4px 10px;
+      margin: 0 3px;
+      color: var(--text-main);
+    }
+
+    .iso-prompt .iso-nums {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .iso-prompt .iso-sym {
+      font-size: 1.38rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .iso-choice .iso-nums {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      min-width: 1.7em;
+    }
+
+    .iso-choice .iso-sym {
+      font-size: 1.72rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .iso-particle-alpha .iso-nums,
+    .iso-particle-alpha .iso-sym {
+      color: var(--alpha-strong);
+    }
+
+    .iso-particle-beta .iso-nums,
+    .iso-particle-beta .iso-sym {
+      color: var(--beta-strong);
+    }
+
+    .eq-arrow {
+      font-size: 1.48rem;
+      font-weight: 800;
+      color: var(--text-dim);
+      margin: 0 10px;
+      line-height: 1;
+    }
+
+    .eq-plus {
+      font-size: 1.38rem;
+      font-weight: 800;
+      color: var(--text-dim);
+      margin: 0 9px;
+      line-height: 1;
+    }
+
+    /* =========================================================================
+       6. RIGHT PANEL: QUESTION PROMPT + LARGE EQUATION CHOICES + TRIVIA
+       ========================================================================= */
+    .quiz-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .btn-hint {
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border-strong);
+      color: var(--text-main);
+      font-size: 0.86rem;
+      font-weight: 800;
+      min-height: 44px;
+      padding: 7px 15px;
+      border-radius: 12px;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.15s ease;
+    }
+
+    .btn-hint:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .btn-hint:disabled {
+      opacity: 0.52;
+      cursor: default;
+    }
+
+    .question-heading {
+      margin: 0 0 18px 0;
+      font-size: 1.32rem;
+      font-weight: 800;
+      line-height: 1.45;
+      letter-spacing: -0.015em;
+      color: var(--text-main);
+    }
+
+    .hint-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .hint-box {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: var(--text-body);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .hint-tag {
+      font-weight: 800;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .choices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 15px 18px;
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.14s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--bg-card-hover);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .choice-btn:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-ring);
+    }
+
+    .choice-letter {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border-strong);
+      color: var(--text-main);
+      font-size: 1.02rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .choice-btn:hover:not(:disabled) .choice-letter {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .choice-equation {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding: 2px 0;
+    }
+
+    .choice-btn.is-correct {
+      background: var(--stable-bg);
+      border-color: var(--stable);
+      box-shadow: 0 4px 16px rgba(5, 150, 105, 0.14);
+    }
+
+    .choice-btn.is-correct .choice-letter {
+      background: var(--stable);
+      border-color: var(--stable);
+      color: #ffffff;
+    }
+
+    .choice-btn.is-wrong {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+    }
+
+    .choice-btn.is-wrong .choice-letter {
+      background: var(--err-text);
+      border-color: var(--err-text);
+      color: #ffffff;
+    }
+
+    /* Post-Choice Feedback, Conservation Check & Science Trivia */
+    .feedback-panel {
+      margin-top: 16px;
+      border-radius: 16px;
+      padding: 15px 17px;
+      border: 1.5px solid transparent;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .feedback-panel.correct {
+      background: var(--stable-bg);
+      border-color: var(--stable-border);
+      color: var(--text-body);
+    }
+
+    .feedback-panel.wrong {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    .feedback-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .feedback-panel.correct .feedback-title {
+      color: var(--stable-strong);
+    }
+
+    .feedback-text {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .conservation-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .con-pill {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-body);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .trivia-card {
+      background: var(--trivia-bg);
+      border: 1.5px solid var(--trivia-border);
+      border-radius: 13px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .trivia-header {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--trivia-title);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .trivia-body {
+      margin: 0;
+      font-size: 0.89rem;
+      line-height: 1.52;
+      color: var(--text-body);
+    }
+
+    .feedback-actions {
+      display: flex;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .btn-next {
+      background: var(--stable);
+      border: 0;
+      color: #ffffff;
+      font-size: 0.92rem;
+      font-weight: 800;
+      min-height: 44px;
+      padding: 9px 20px;
+      border-radius: 12px;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: var(--shadow-sm);
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-next:hover {
+      background: var(--stable-strong);
+    }
+
+    .btn-next:active {
+      transform: scale(0.98);
+    }
+
+    .btn-replay-wave {
+      background: var(--bg-panel);
+      border: 1.5px solid var(--stable);
+      color: var(--stable-strong);
+      font-size: 0.88rem;
+      font-weight: 800;
+      min-height: 44px;
+      padding: 8px 15px;
+      border-radius: 12px;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-replay-wave:hover {
+      background: var(--stable-bg);
+    }
+
+    /* Animations */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      22% { transform: translateX(-6px); }
+      45% { transform: translateX(6px); }
+      70% { transform: translateX(-3px); }
+    }
+
+    .shake {
+      animation: gentleShake 0.36s ease-in-out;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(4px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .pop-in {
+      animation: popIn 0.22s ease-out forwards;
+    }
+
+    @keyframes targetPulse {
+      0%, 100% { stroke-opacity: 1; }
+      50% { stroke-opacity: 0.45; }
+    }
+
+    .target-pulse {
+      animation: targetPulse 1.9s ease-in-out infinite;
+    }
+
+    @keyframes haloRingExpand {
+      0% {
+        opacity: 0.95;
+        stroke-width: 4;
+      }
+      100% {
+        opacity: 0;
+        stroke-width: 1;
+      }
+    }
+
+    .cascade-halo {
+      animation: haloRingExpand 0.65s ease-out forwards;
+    }
+
+    /* =========================================================================
+       7. RESPONSIVE BREAKPOINTS
+       ========================================================================= */
+    @media (max-width: 1060px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        padding: 14px;
+        gap: 16px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .top-bar-inner {
+        padding: 8px 12px;
+      }
+      .workspace {
+        padding: 10px;
+        gap: 12px;
+      }
+      .panel {
+        padding: 16px 14px;
+        border-radius: 16px;
+      }
+      .question-heading {
+        font-size: 1.12rem;
+        margin-bottom: 14px;
+      }
+      .choice-btn {
+        padding: 13px 14px;
+        gap: 12px;
+        min-height: 68px;
+      }
+      .choice-letter {
+        width: 34px;
+        height: 34px;
+        font-size: 0.92rem;
+      }
+      .iso-choice .iso-nums {
+        font-size: 0.94rem;
+      }
+      .iso-choice .iso-sym {
+        font-size: 1.44rem;
+      }
+      .eq-arrow, .eq-plus {
+        font-size: 1.2rem;
+        margin: 0 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <!-- TOP HEADER -->
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">⚛</div>
+        <h1 class="brand-title">Radioactive Decay Chain Explorer</h1>
+      </div>
+
+      <div class="top-controls">
+        <div class="progress-pill" aria-label="Progress">
+          <span class="progress-dot" aria-hidden="true"></span>
+          <span id="stepCounter">Step 1 of 14</span>
+          <span>•</span>
+          <span id="solvedCounter">0 Solved</span>
+        </div>
+        <button id="btnPrevStep" type="button" class="btn-ghost" aria-label="Previous step">← Prev</button>
+        <button id="btnNextStepTop" type="button" class="btn-ghost" aria-label="Next step">Next →</button>
+        <button id="btnReset" type="button" class="btn-ghost" title="Start over from Uranium-238">↺ Reset</button>
+        <button id="btnTheme" type="button" class="btn-ghost" aria-label="Toggle dark mode">🌙 Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN TWO-COLUMN WORKSPACE -->
+  <main class="workspace">
+    <!-- LEFT PANEL: TALLER MASS NUMBER (A) VS. ATOMIC NUMBER (Z) DIAGRAM -->
+    <section class="panel" aria-label="Mass Number vs. Atomic Number Diagram">
+      <div class="diagram-header">
+        <span class="section-kicker">Mass Number (A) vs. Atomic Number (Z) Diagram</span>
+        <span class="rule-pill">α: ↓4 A, ←2 Z &nbsp;|&nbsp; β⁻: 0 A, →1 Z</span>
+      </div>
+
+      <div class="svg-frame">
+        <svg id="decayGridSvg" viewBox="0 0 760 740" role="img" aria-label="Uranium-238 to Lead-206 Mass Number versus Atomic Number grid diagram with embedded key and example box guide"></svg>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: MULTIPLE-CHOICE EQUATION + REAL-WORLD SCIENCE TRIVIA -->
+    <section class="panel" aria-label="Decay Equation Question">
+      <div class="quiz-top-row">
+        <span class="section-kicker">Click the Correct Decay Equation</span>
+        <button id="btnHint" type="button" class="btn-hint">
+          <span aria-hidden="true">💡</span>
+          <span id="hintBtnLabel">Hint (0/2)</span>
+        </button>
+      </div>
+
+      <h2 id="questionPrompt" class="question-heading"></h2>
+
+      <div id="hintStack" class="hint-stack hidden"></div>
+
+      <div id="choicesList" class="choices-list" role="group" aria-label="Decay equation choices"></div>
+
+      <div id="feedbackPanel" class="feedback-panel hidden" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =======================================================================
+      // 1. ELEMENTS ON X-AXIS (Z = 81 TO 92)
+      // =======================================================================
+      const ELEMENTS = [
+        { z: 81, sym: 'Tl' },
+        { z: 82, sym: 'Pb', stableCol: true },
+        { z: 83, sym: 'Bi' },
+        { z: 84, sym: 'Po' },
+        { z: 85, sym: 'At' },
+        { z: 86, sym: 'Rn' },
+        { z: 87, sym: 'Fr' },
+        { z: 88, sym: 'Ra' },
+        { z: 89, sym: 'Ac' },
+        { z: 90, sym: 'Th' },
+        { z: 91, sym: 'Pa' },
+        { z: 92, sym: 'U' }
+      ];
+
+      // =======================================================================
+      // 2. COMPLETE 14-STEP URANIUM-238 TO LEAD-206 DECAY CHAIN + HALF-LIVES + TRIVIA
+      // =======================================================================
+      const NODES = [
+        { a: 238, z: 92, sym: 'U',  halfLife: '4.47B yr'   }, // 0
+        { a: 234, z: 90, sym: 'Th', halfLife: '24.1 d'     }, // 1
+        { a: 234, z: 91, sym: 'Pa', halfLife: '6.7 hr'     }, // 2
+        { a: 234, z: 92, sym: 'U',  halfLife: '245,500 yr' }, // 3
+        { a: 230, z: 90, sym: 'Th', halfLife: '75,380 yr'  }, // 4
+        { a: 226, z: 88, sym: 'Ra', halfLife: '1,600 yr'   }, // 5
+        { a: 222, z: 86, sym: 'Rn', halfLife: '3.82 d'     }, // 6
+        { a: 218, z: 84, sym: 'Po', halfLife: '3.10 min'   }, // 7
+        { a: 214, z: 82, sym: 'Pb', halfLife: '26.8 min'   }, // 8
+        { a: 214, z: 83, sym: 'Bi', halfLife: '19.9 min'   }, // 9
+        { a: 214, z: 84, sym: 'Po', halfLife: '164 µs'     }, // 10
+        { a: 210, z: 82, sym: 'Pb', halfLife: '22.3 yr'    }, // 11
+        { a: 210, z: 83, sym: 'Bi', halfLife: '5.01 d'     }, // 12
+        { a: 210, z: 84, sym: 'Po', halfLife: '138.4 d'    }, // 13
+        { a: 206, z: 82, sym: 'Pb', halfLife: 'Stable'     }  // 14 (GOAL)
+      ];
+
+      const STEPS = [
+        {
+          parentIdx: 0,
+          daughterIdx: 1,
+          mode: 'alpha',
+          arrowDesc: 'diagonal alpha arrow',
+          hints: [
+            'Follow the diagonal arrow from U-238: Mass Number drops by 4 (238 → 234) and Atomic Number drops by 2 (92 → 90, Th).',
+            'Losing 4 mass units and 2 protons means the nucleus emits an alpha particle (⁴₂He).'
+          ],
+          triviaTitle: 'Earth’s 4.5-Billion-Year Stopwatch',
+          trivia: 'Uranium-238 has a half-life of 4.47 billion years—almost the exact age of Earth! Geologists measure the ratio of U-238 to Lead-206 trapped inside microscopic zircon crystals to find the age of Earth’s oldest rocks.',
+          choices: [
+            {
+              id: 'A',
+              correct: true,
+              p: { a: 238, z: 92, sym: 'U' },
+              d: { a: 234, z: 90, sym: 'Th' },
+              e: { a: 4, z: 2, sym: 'He', kind: 'alpha' },
+              why: 'Diagonal arrows show alpha (α) decay. Top numbers balance (238 = 234 + 4) and bottom numbers balance (92 = 90 + 2).'
+            },
+            {
+              id: 'B',
+              correct: false,
+              p: { a: 238, z: 92, sym: 'U' },
+              d: { a: 238, z: 93, sym: 'Np' },
+              e: { a: 0, z: '−1', sym: 'e', kind: 'beta' },
+              whyWrong: 'That shows a horizontal β⁻ step (mass stays 238), but the arrow from ²³⁸₉₂U goes diagonally down-left to ²³⁴₉₀Th.'
+            },
+            {
+              id: 'C',
+              correct: false,
+              p: { a: 238, z: 92, sym: 'U' },
+              d: { a: 234, z: 91, sym: 'Pa' },
+              e: { a: 4, z: 2, sym: 'He', kind: 'alpha' },
+              whyWrong: 'Check the bottom numbers (protons): 91 + 2 = 93, not 92. Subtracting 2 protons from 92 lands on 90 (Th).'
+            }
+          ]
+        },
+        {
+          parentIdx: 1,
+          daughterIdx: 2,
+          mode: 'beta',
+          arrowDesc: 'horizontal dotted arrow',
+          hints: [
+            'Follow the horizontal dotted arrow one column right from Th (90) to Pa (91): Mass Number stays 234.',
+            'To keep Mass at 234 and balance Charge (91 + (−1) = 90), the nucleus emits a beta particle (⁰₋₁e).'
+          ],
+          triviaTitle: 'Ocean Carbon Detective',
+          trivia: 'Thorium-234 has a 24.1-day half-life and clings to sinking ocean plankton, while Uranium-238 stays dissolved in seawater. Marine scientists measure Th-234 to track how quickly oceans pull carbon dioxide down to the deep seafloor!',
+          choices: [
+            {
+              id: 'A',
+              correct: false,
+              p: { a: 234, z: 90, sym: 'Th' },
+              d: { a: 230, z: 88, sym: 'Ra' },
+              e: { a: 4, z: 2, sym: 'He', kind: 'alpha' },
+              whyWrong: 'Choice A shows alpha decay (mass drops by 4). Follow the horizontal dotted arrow where Mass stays 234.'
+            },
+            {
+              id: 'B',
+              correct: true,
+              p: { a: 234, z: 90, sym: 'Th' },
+              d: { a: 234, z: 91, sym: 'Pa' },
+              e: { a: 0, z: '−1', sym: 'e', kind: 'beta' },
+              why: 'In beta-minus (β⁻) decay, a neutron turns into a proton: Mass stays 234 (234 + 0) and Charge balances (90 = 91 + (−1)).'
+            },
+            {
+              id: 'C',
+              correct: false,
+              p: { a: 234, z: 90, sym: 'Th' },
+              d: { a: 234, z: 89, sym: 'Ac' },
+              e: { a: 0, z: '−1', sym: 'e', kind: 'beta' },
+              whyWrong: 'Check the bottom numbers: 89 + (−1) = 88, not 90. Moving right increases protons from 90 to 91 (Pa).'
+            }
+          ]
+        },
+        {
+          parentIdx: 2,
+          daughterIdx: 3,
+          mode: 'beta',
+          arrowDesc: 'horizontal dotted arrow',
+          hints: [
+            'Follow the horizontal dotted arrow right from Pa (91) to U (92): Mass Number stays 234.',
+            'Emitting a beta electron (⁰₋₁e) balances Charge: 92 + (−1) = 91.'
+          ],
+          triviaTitle: 'One of Earth’s Rarest Elements',
+          trivia: 'Protactinium-234 vanishes fast with a half-life of just 6.7 hours! Because it decays so quickly, natural protactinium is one of the rarest and most expensive elements on Earth—only a few parts per trillion exist in uranium ore.',
+          choices: [
+            {
+              id: 'A',
+              correct: false,
+              p: { a: 234, z: 91, sym: 'Pa' },
+              d: { a: 230, z: 89, sym: 'Ac' },
+              e: { a: 4, z: 2, sym: 'He', kind: 'alpha' },
+              whyWrong: 'That would be a diagonal alpha step. Here the arrow moves horizontally right, so Mass stays 234.'
+            },
+            {
+              id: 'B',
+              correct: false,
+              p: { a: 234, z: 91, sym: 'Pa' },
+              d: { a: 234, z: 90, sym: 'Th' },
+              e: { a: 0, z: '−1', sym: 'e', kind: 'beta' },
+              whyWrong: 'Check the bottom numbers: 90 + (−1) = 89, not 91. Moving right increases protons from 91 to 92 (U).'
+            },
+            {
+              id: 'C',
+              correct: true,
+              p: { a: 234, z: 91, sym: 'Pa' },
+              d: { a: 234, z: 92, sym: 'U' },
+              e: { a: 0, z: '−1', sym: 'e', kind: 'beta' },
+              why: 'Protactinium-234 emits a beta particle (⁰₋₁e) to become Uranium-234: 234 = 234 + 0 and 91 = 92 + (−1).'
+            }
+          ]
+        },
+        {
+          parentIdx: 3,
+          daughterIdx: 4,
+          mode: 'alpha',
+          arrowDesc: 'diagonal alpha arrow',
+          hints: [
+            'Follow the diagonal arrow down-left from ²³⁴₉₂U: Mass drops by 4 (234 → 230) and Protons drop by 2 (92 → 90, Th).',
+            'An alpha particle (⁴₂He) carries away those 4 mass units and 2 protons.'
+          ],
+          triviaTitle: 'Ice Age & Coral Reef Calendar',
+          trivia: 'Uranium-234 has a 245,500-year half-life. Climate scientists compare U-234 and Thorium-230 inside ancient cave stalagmites and fossil coral reefs to date when past Ice Ages started and ended over the last 500,000 years.',
+          choices: [
+            {
+              id: 'A',
+              correct: true,
+              p: { a: 234, z: 92, sym: 'U' },
+              d: { a: 230, z: 90, sym: 'Th' },
+              e: { a: 4, z: 2, sym: 'He', kind: 'alpha' },
+              why: 'Uranium-234 sheds an alpha particle (⁴₂He) to form Thorium-230: 234 = 230 + 4 and 92 = 90 + 2.'
+            },
+            {
+              id: 'B',
+              correct: false,
+              p: { a: 234, z: 92, sym: 'U' },
+              d: { a: 230, z: 90, sym: 'Th' },
+              e: { a: 0, z: '−1', sym: 'e', kind: 'beta' },
+              whyWrong: 'The daughter ²³⁰₉₀Th is right, but 230 + 0 ≠ 234. You need an alpha particle (⁴₂He) to balance the mass.'
+            },
+            {
+              id: 'C',
+              correct: false,
+              p: { a: 234, z: 92, sym: 'U' },
+              d: { a: 234, z: 93, sym: 'Np' },
+              e: { a: 0, z: '−1', sym: 'e', kind: 'beta' },
+              whyWrong: 'Look at the chart: the arrow from ²³⁴₉₂U goes diagonally down-left to ²³⁰₉₀Th, not horizontally right.'
+            }
+          ]
+        },
+        {
+          parentIdx: 4,
+          daughterIdx: 5,
+          mode: 'alpha',
+          arrowDesc: 'diagonal alpha arrow',
+          hints: [
+            'Follow the diagonal arrow down-left from ²³⁰₉₀Th: Mass drops by 4 (230 → 226) and Protons drop by 2 (90 → 88, Ra).',
+            'Subtract the daughter numbers from the parent: 230 − 226 = 4 (top) and 90 − 88 = 2 (bottom).'
+          ],
+          triviaTitle: 'Measuring Deep-Sea Mud Accumulation',
+          trivia: 'Thorium-230 has a 75,380-year half-life and settles onto the ocean floor like ultra-slow snow. Oceanographers measure Th-230 in seafloor mud cores to calculate how many millimeters of sediment build up every thousand years.',
+          choices: [
+            {
+              id: 'A',
+              correct: false,
+              p: { a: 230, z: 90, sym: 'Th' },
+              d: { a: 226, z: 89, sym: 'Ac' },
+              e: { a: 4, z: 2, sym: 'He', kind: 'alpha' },
+              whyWrong: 'Check the bottom numbers: 89 + 2 = 91, not 90. Losing 2 protons from 90 lands on 88 (Radium, Ra).'
+            },
+            {
+              id: 'B',
+              correct: true,
+              p: { a: 230, z: 90, sym: 'Th' },
+              d: { a: 226, z: 88, sym: 'Ra' },
+              e: { a: 4, z: 2, sym: 'He', kind: 'alpha' },
+              why: 'Thorium-230 emits an alpha particle (⁴₂He) to become Radium-226: 230 = 226 + 4 and 90 = 88 + 2.'
+            },
+            {
+              id: 'C',
+              correct: false,
+              p: { a: 230, z: 90, sym: 'Th' },
+              d: { a: 230, z: 91, sym: 'Pa' },
+              e: { a: 0, z: '−1', sym: 'e', kind: 'beta' },
+              whyWrong: 'Notice the arrow from ²³⁰₉₀Th is a diagonal alpha arrow down-left to ²²⁶₈₈Ra.'
+            }
+          ]
+        },
+        {
+          parentIdx: 5,
+          daughterIdx: 6,
+          mode: 'alpha',
+          arrowDesc: 'diagonal alpha arrow',
+          hints: [
+            'Follow the diagonal arrow down-left from ²²⁶₈₈Ra: Mass drops by 4 (226 → 222) and Protons drop by 2 (88 → 86, Rn).',
+            'Alpha decay removes 2 protons and 2 neutrons (⁴₂He).'
+          ],
+          triviaTitle: 'Marie Curie’s Glowing Discovery',
+          trivia: 'Marie and Pierre Curie discovered Radium-226 (half-life: 1,600 years) in 1898. In the 1920s, factories painted watch hands with radium so they glowed in the dark—until workers’ health problems taught scientists how to handle radiation safely.',
+          choices: [
+            {
+              id: 'A',
+              correct: false,
+              p: { a: 226, z: 88, sym: 'Ra' },
+              d: { a: 222, z: 86, sym: 'Rn' },
+              e: { a: 0, z: '−1', sym: 'e', kind: 'beta' },
+              whyWrong: 'Mass drops from 226 to 222, so the emitted particle must have a mass of 4 (⁴₂He), not 0.'
+            },
+            {
+              id: 'B',
+              correct: false,
+              p: { a: 226, z: 88, sym: 'Ra' },
+              d: { a: 224, z: 86, sym: 'Rn' },
+              e: { a: 4, z: 2, sym: 'He', kind: 'alpha' },
+              whyWrong: 'Check the top numbers: 224 + 4 = 228, not 226. Subtracting 4 from 226 gives 222.'
+            },
+            {
+              id: 'C',
+              correct: true,
+              p: { a: 226, z: 88, sym: 'Ra' },
+              d: { a: 222, z: 86, sym: 'Rn' },
+              e: { a: 4, z: 2, sym: 'He', kind: 'alpha' },
+              why: 'Radium-226 decays into Radon-222 gas by emitting an alpha particle (⁴₂He): 226 = 222 + 4 and 88 = 86 + 2.'
+            }
+          ]
+        },
+        {
+          parentIdx: 6,
+          daughterIdx: 7,
+          mode: 'alpha',
+          arrowDesc: 'diagonal alpha arrow',
+          hints: [
+            'Follow the diagonal arrow down-left from ²²²₈₆Rn: Mass drops by 4 (222 → 218) and Protons drop by 2 (86 → 84, Po).',
+            'Emitting ⁴₂He balances both top (222 = 218 + 4) and bottom (86 = 84 + 2) numbers.'
+          ],
+          triviaTitle: 'The Only Gas in the Entire Chain!',
+          trivia: 'Every other element in this chain is a solid metal, but Radon-222 (half-life: 3.82 days) is an invisible noble gas! Because it’s a gas, it can seep up through soil and cracks into basements—which is why home radon detectors are so important.',
+          choices: [
+            {
+              id: 'A',
+              correct: true,
+              p: { a: 222, z: 86, sym: 'Rn' },
+              d: { a: 218, z: 84, sym: 'Po' },
+              e: { a: 4, z: 2, sym: 'He', kind: 'alpha' },
+              why: 'Radon-222 emits an alpha particle (⁴₂He) to produce Polonium-218: 222 = 218 + 4 and 86 = 84 + 2.'
+            },
+            {
+              id: 'B',
+              correct: false,
+              p: { a: 222, z: 86, sym: 'Rn' },
+              d: { a: 218, z: 85, sym: 'At' },
+              e: { a: 4, z: 2, sym: 'He', kind: 'alpha' },
+              whyWrong: 'Look at the bottom numbers: 85 + 2 = 87, not 86. Losing 2 protons gives 84 (Polonium, Po).'
+            },
+            {
+              id: 'C',
+              correct: false,
+              p: { a: 222, z: 86, sym: 'Rn' },
+              d: { a: 222, z: 87, sym: 'Fr' },
+              e: { a: 0, z: '−1', sym: 'e', kind: 'beta' },
+              whyWrong: 'The arrow from ²²²₈₆Rn goes diagonally down-left to ²¹⁸₈₄Po (alpha decay), not horizontally right.'
+            }
+          ]
+        },
+        {
+          parentIdx: 7,
+          daughterIdx: 8,
+          mode: 'alpha',
+          arrowDesc: 'diagonal alpha arrow',
+          hints: [
+            'Follow the diagonal arrow down-left from ²¹⁸₈₄Po: Mass drops by 4 (218 → 214) and Protons drop by 2 (84 → 82, Pb).',
+            'Notice the green column Z = 82 is Lead (Pb)—the first time the chain hits column 82, though it isn’t stable yet!'
+          ],
+          triviaTitle: 'Named After Marie Curie’s Homeland',
+          trivia: 'Polonium-218 has a short 3.10-minute half-life. Marie Curie named Polonium after her native country, Poland, in 1898. Tiny, sealed amounts of polonium are used in anti-static brushes to remove dust from camera lenses and electronics.',
+          choices: [
+            {
+              id: 'A',
+              correct: false,
+              p: { a: 218, z: 84, sym: 'Po' },
+              d: { a: 218, z: 85, sym: 'At' },
+              e: { a: 0, z: '−1', sym: 'e', kind: 'beta' },
+              whyWrong: 'The arrow from ²¹⁸₈₄Po is a diagonal alpha arrow pointing to ²¹⁴₈₂Pb.'
+            },
+            {
+              id: 'B',
+              correct: true,
+              p: { a: 218, z: 84, sym: 'Po' },
+              d: { a: 214, z: 82, sym: 'Pb' },
+              e: { a: 4, z: 2, sym: 'He', kind: 'alpha' },
+              why: 'Polonium-218 emits an alpha particle (⁴₂He) to form Lead-214: 218 = 214 + 4 and 84 = 82 + 2.'
+            },
+            {
+              id: 'C',
+              correct: false,
+              p: { a: 218, z: 84, sym: 'Po' },
+              d: { a: 214, z: 83, sym: 'Bi' },
+              e: { a: 4, z: 2, sym: 'He', kind: 'alpha' },
+              whyWrong: 'Check the bottom numbers: 83 + 2 = 85, not 84. Subtracting 2 protons from 84 gives 82 (Pb).'
+            }
+          ]
+        },
+        {
+          parentIdx: 8,
+          daughterIdx: 9,
+          mode: 'beta',
+          arrowDesc: 'horizontal dotted arrow',
+          hints: [
+            'Lead-214 still has too many neutrons! Follow the horizontal dotted arrow right from Pb (82) to Bi (83).',
+            'Mass stays 214, while Atomic Number rises from 82 to 83—emitting a beta electron (⁰₋₁e).'
+          ],
+          triviaTitle: 'Why Fresh Rainwater Is Briefly Radioactive',
+          trivia: 'Lead-214 has a 26.8-minute half-life. When radon gas decays outdoors, newly formed Lead-214 atoms attach to dust and water droplets in clouds—making fresh rainwater slightly radioactive for about an hour after a thunderstorm!',
+          choices: [
+            {
+              id: 'A',
+              correct: true,
+              p: { a: 214, z: 82, sym: 'Pb' },
+              d: { a: 214, z: 83, sym: 'Bi' },
+              e: { a: 0, z: '−1', sym: 'e', kind: 'beta' },
+              why: 'Lead-214 undergoes beta-minus (β⁻) decay into Bismuth-214: 214 = 214 + 0 and 82 = 83 + (−1).'
+            },
+            {
+              id: 'B',
+              correct: false,
+              p: { a: 214, z: 82, sym: 'Pb' },
+              d: { a: 214, z: 81, sym: 'Tl' },
+              e: { a: 0, z: '−1', sym: 'e', kind: 'beta' },
+              whyWrong: 'Check the bottom numbers: 81 + (−1) = 80, not 82. Moving right increases protons from 82 to 83 (Bi).'
+            },
+            {
+              id: 'C',
+              correct: false,
+              p: { a: 214, z: 82, sym: 'Pb' },
+              d: { a: 210, z: 80, sym: 'Hg' },
+              e: { a: 4, z: 2, sym: 'He', kind: 'alpha' },
+              whyWrong: 'The arrow from ²¹⁴₈₂Pb is horizontal and dotted (β⁻ decay), so Mass stays 214.'
+            }
+          ]
+        },
+        {
+          parentIdx: 9,
+          daughterIdx: 10,
+          mode: 'beta',
+          arrowDesc: 'horizontal dotted arrow',
+          hints: [
+            'Follow the horizontal dotted arrow right from Bi (83) to Po (84): Mass Number stays 214.',
+            'Charge balances with ⁰₋₁e because 84 + (−1) = 83.'
+          ],
+          triviaTitle: 'Heating Earth from the Inside Out',
+          trivia: 'Bismuth-214 (half-life: 19.9 minutes) releases energetic gamma rays as it decays. Along with Uranium and Thorium, this radioactive energy helps keep Earth’s interior hot—powering plate tectonics, volcanoes, and continental drift!',
+          choices: [
+            {
+              id: 'A',
+              correct: false,
+              p: { a: 214, z: 83, sym: 'Bi' },
+              d: { a: 210, z: 81, sym: 'Tl' },
+              e: { a: 4, z: 2, sym: 'He', kind: 'alpha' },
+              whyWrong: 'Follow the horizontal dotted arrow right to ²¹⁴₈₄Po—Mass stays 214.'
+            },
+            {
+              id: 'B',
+              correct: false,
+              p: { a: 214, z: 83, sym: 'Bi' },
+              d: { a: 214, z: 84, sym: 'Po' },
+              e: { a: 4, z: 2, sym: 'He', kind: 'alpha' },
+              whyWrong: 'The daughter ²¹⁴₈₄Po is right, but adding ⁴₂He would give mass 218 and charge 86. Use ⁰₋₁e.'
+            },
+            {
+              id: 'C',
+              correct: true,
+              p: { a: 214, z: 83, sym: 'Bi' },
+              d: { a: 214, z: 84, sym: 'Po' },
+              e: { a: 0, z: '−1', sym: 'e', kind: 'beta' },
+              why: 'Bismuth-214 emits a beta particle (⁰₋₁e) to become Polonium-214: 214 = 214 + 0 and 83 = 84 + (−1).'
+            }
+          ]
+        },
+        {
+          parentIdx: 10,
+          daughterIdx: 11,
+          mode: 'alpha',
+          arrowDesc: 'diagonal alpha arrow',
+          hints: [
+            'Follow the diagonal arrow down-left from ²¹⁴₈₄Po: Mass drops by 4 (214 → 210) and Protons drop by 2 (84 → 82, Pb).',
+            'Emitting an alpha particle (⁴₂He) accounts for the drop of 4 in mass and 2 in protons.'
+          ],
+          triviaTitle: 'Faster Than a Blink of an Eye!',
+          trivia: 'Polonium-214 has a half-life of just 164 microseconds (0.000164 seconds)—about 1,000 times faster than a human blink! It decays almost the very instant it is formed.',
+          choices: [
+            {
+              id: 'A',
+              correct: false,
+              p: { a: 214, z: 84, sym: 'Po' },
+              d: { a: 210, z: 82, sym: 'Pb' },
+              e: { a: 0, z: '−1', sym: 'e', kind: 'beta' },
+              whyWrong: 'Mass drops from 214 to 210, so an alpha particle (⁴₂He) with mass 4 must be emitted.'
+            },
+            {
+              id: 'B',
+              correct: true,
+              p: { a: 214, z: 84, sym: 'Po' },
+              d: { a: 210, z: 82, sym: 'Pb' },
+              e: { a: 4, z: 2, sym: 'He', kind: 'alpha' },
+              why: 'Polonium-214 sheds an alpha particle (⁴₂He) to form Lead-210: 214 = 210 + 4 and 84 = 82 + 2.'
+            },
+            {
+              id: 'C',
+              correct: false,
+              p: { a: 214, z: 84, sym: 'Po' },
+              d: { a: 212, z: 82, sym: 'Pb' },
+              e: { a: 4, z: 2, sym: 'He', kind: 'alpha' },
+              whyWrong: 'Check the top numbers: 212 + 4 = 216, not 214. Subtracting 4 from 214 gives 210.'
+            }
+          ]
+        },
+        {
+          parentIdx: 11,
+          daughterIdx: 12,
+          mode: 'beta',
+          arrowDesc: 'horizontal dotted arrow',
+          hints: [
+            'Follow the horizontal dotted arrow right from ²¹⁰₈₂Pb to ²¹⁰₈₃Bi: Mass stays 210.',
+            'Atomic Number rises from 82 to 83 by emitting a beta particle (⁰₋₁e).'
+          ],
+          triviaTitle: 'Catching Fake Masterpiece Paintings',
+          trivia: 'Lead-210 has a 22.3-year half-life. Art forensic scientists test tiny specks of “lead white” paint on famous canvases for Pb-210: if the paint still contains fresh Lead-210, the painting was made recently—exposing modern forgeries!',
+          choices: [
+            {
+              id: 'A',
+              correct: true,
+              p: { a: 210, z: 82, sym: 'Pb' },
+              d: { a: 210, z: 83, sym: 'Bi' },
+              e: { a: 0, z: '−1', sym: 'e', kind: 'beta' },
+              why: 'Lead-210 decays by beta-minus (β⁻) emission into Bismuth-210: 210 = 210 + 0 and 82 = 83 + (−1).'
+            },
+            {
+              id: 'B',
+              correct: false,
+              p: { a: 210, z: 82, sym: 'Pb' },
+              d: { a: 206, z: 80, sym: 'Hg' },
+              e: { a: 4, z: 2, sym: 'He', kind: 'alpha' },
+              whyWrong: 'The arrow from ²¹⁰₈₂Pb is horizontal and dotted (β⁻ decay), not diagonal.'
+            },
+            {
+              id: 'C',
+              correct: false,
+              p: { a: 210, z: 82, sym: 'Pb' },
+              d: { a: 210, z: 81, sym: 'Tl' },
+              e: { a: 0, z: '−1', sym: 'e', kind: 'beta' },
+              whyWrong: 'Check the bottom numbers: 81 + (−1) = 80, not 82. Moving right increases protons from 82 to 83.'
+            }
+          ]
+        },
+        {
+          parentIdx: 12,
+          daughterIdx: 13,
+          mode: 'beta',
+          arrowDesc: 'horizontal dotted arrow',
+          hints: [
+            'Follow the horizontal dotted arrow right from ²¹⁰₈₃Bi to ²¹⁰₈₄Po: Mass stays 210.',
+            'Emitting a beta electron (⁰₋₁e) balances Charge: 84 + (−1) = 83.'
+          ],
+          triviaTitle: 'From Pink Medicine to Radioactivity',
+          trivia: 'While Bismuth-209 (the ingredient in pink stomach medicine!) is virtually stable, adding just one extra neutron creates Bismuth-210—which has a 5.01-day half-life and shoots out high-speed beta electrons.',
+          choices: [
+            {
+              id: 'A',
+              correct: false,
+              p: { a: 210, z: 83, sym: 'Bi' },
+              d: { a: 206, z: 81, sym: 'Tl' },
+              e: { a: 4, z: 2, sym: 'He', kind: 'alpha' },
+              whyWrong: 'Look at the chart: the arrow from ²¹⁰₈₃Bi goes horizontally right to ²¹⁰₈₄Po.'
+            },
+            {
+              id: 'B',
+              correct: false,
+              p: { a: 210, z: 83, sym: 'Bi' },
+              d: { a: 210, z: 84, sym: 'Po' },
+              e: { a: 4, z: 2, sym: 'He', kind: 'alpha' },
+              whyWrong: 'Adding ⁴₂He gives mass 214 and charge 86. Use ⁰₋₁e so mass stays 210 and 84 + (−1) = 83.'
+            },
+            {
+              id: 'C',
+              correct: true,
+              p: { a: 210, z: 83, sym: 'Bi' },
+              d: { a: 210, z: 84, sym: 'Po' },
+              e: { a: 0, z: '−1', sym: 'e', kind: 'beta' },
+              why: 'Bismuth-210 emits a beta particle (⁰₋₁e) to form Polonium-210: 210 = 210 + 0 and 83 = 84 + (−1).'
+            }
+          ]
+        },
+        {
+          parentIdx: 13,
+          daughterIdx: 14,
+          mode: 'alpha',
+          arrowDesc: 'diagonal alpha arrow',
+          hints: [
+            'Final step! Follow the diagonal arrow down-left from ²¹⁰₈₄Po right into the green GOAL box (²⁰⁶₈₂Pb).',
+            'Mass drops by 4 (210 → 206) and Protons drop by 2 (84 → 82), emitting ⁴₂He.'
+          ],
+          triviaTitle: 'Finish Line: Stable Lead-206!',
+          trivia: 'After 8 alpha decays and 6 beta decays, the nucleus finally locks into stable Lead-206! Almost every atom of Lead-206 in fishing sinkers, radiation shields, or car batteries started out billions of years ago as Uranium-238.',
+          choices: [
+            {
+              id: 'A',
+              correct: false,
+              p: { a: 210, z: 84, sym: 'Po' },
+              d: { a: 206, z: 83, sym: 'Bi' },
+              e: { a: 4, z: 2, sym: 'He', kind: 'alpha' },
+              whyWrong: 'Check the bottom numbers: 83 + 2 = 85, not 84. Subtracting 2 protons from 84 lands on 82 (stable Lead-206).'
+            },
+            {
+              id: 'B',
+              correct: true,
+              p: { a: 210, z: 84, sym: 'Po' },
+              d: { a: 206, z: 82, sym: 'Pb' },
+              e: { a: 4, z: 2, sym: 'He', kind: 'alpha' },
+              why: 'Polonium-210 emits an alpha particle (⁴₂He) and reaches stable Lead-206—completing the entire Uranium-238 decay series!'
+            },
+            {
+              id: 'C',
+              correct: false,
+              p: { a: 210, z: 84, sym: 'Po' },
+              d: { a: 210, z: 85, sym: 'At' },
+              e: { a: 0, z: '−1', sym: 'e', kind: 'beta' },
+              whyWrong: 'The final arrow from ²¹⁰₈₄Po is a diagonal alpha arrow pointing straight into the green GOAL box (²⁰⁶₈₂Pb).'
+            }
+          ]
+        }
+      ];
+
+      // =======================================================================
+      // 3. APPLICATION STATE (IN-MEMORY ONLY — IFRAME & STANDALONE SAFE)
+      // =======================================================================
+      const state = {
+        theme: 'light',
+        stepIdx: 0,
+        hintsShown: 0,
+        selectedChoiceId: null,
+        solvedSteps: new Set(),
+        cascadeNodeIdx: -1, // -1 = inactive; 0..14 = active node in celebratory pulse wave
+        cascadeTimer: null
+      };
+
+      const el = {
+        html: document.documentElement,
+        confettiCanvas: document.getElementById('confettiCanvas'),
+        btnTheme: document.getElementById('btnTheme'),
+        btnReset: document.getElementById('btnReset'),
+        stepCounter: document.getElementById('stepCounter'),
+        solvedCounter: document.getElementById('solvedCounter'),
+        decayGridSvg: document.getElementById('decayGridSvg'),
+        btnPrevStep: document.getElementById('btnPrevStep'),
+        btnNextStepTop: document.getElementById('btnNextStepTop'),
+        btnHint: document.getElementById('btnHint'),
+        hintBtnLabel: document.getElementById('hintBtnLabel'),
+        questionPrompt: document.getElementById('questionPrompt'),
+        hintStack: document.getElementById('hintStack'),
+        choicesList: document.getElementById('choicesList'),
+        feedbackPanel: document.getElementById('feedbackPanel')
+      };
+
+      // =======================================================================
+      // 4. LIGHTWEIGHT NON-BLOCKING CONFETTI BURST
+      // =======================================================================
+      let confettiPieces = [];
+      let confettiAnimId = null;
+
+      function launchConfetti() {
+        const canvas = el.confettiCanvas;
+        const ctx = canvas.getContext('2d');
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = window.innerWidth * dpr;
+        canvas.height = window.innerHeight * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const colors = ['#059669', '#2563eb', '#9333ea', '#d97706', '#eab308', '#38bdf8'];
+        confettiPieces = Array.from({ length: 95 }, () => ({
+          x: window.innerWidth * (0.2 + Math.random() * 0.6),
+          y: window.innerHeight * 0.25,
+          vx: (Math.random() - 0.5) * 11,
+          vy: -4 - Math.random() * 7,
+          size: 6 + Math.random() * 6,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.22,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1
+        }));
+
+        if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+
+        function tick() {
+          ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+          let alive = 0;
+
+          confettiPieces.forEach((p) => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.24; // gentle gravity
+            p.vx *= 0.99;
+            p.rot += p.vRot;
+            if (p.y > window.innerHeight * 0.72) {
+              p.alpha -= 0.025;
+            }
+            if (p.alpha > 0) {
+              alive += 1;
+              ctx.save();
+              ctx.globalAlpha = Math.max(0, p.alpha);
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.rot);
+              ctx.fillStyle = p.color;
+              ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+              ctx.restore();
+            }
+          });
+
+          if (alive > 0) {
+            confettiAnimId = requestAnimationFrame(tick);
+          } else {
+            ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+            confettiAnimId = null;
+          }
+        }
+
+        confettiAnimId = requestAnimationFrame(tick);
+      }
+
+      // =======================================================================
+      // 5. SEQUENTIAL END-OF-CHAIN CELEBRATORY PULSE WAVE (U-238 -> Pb-206)
+      // =======================================================================
+      function stopCascadeWave() {
+        if (state.cascadeTimer) {
+          clearInterval(state.cascadeTimer);
+          state.cascadeTimer = null;
+        }
+        state.cascadeNodeIdx = -1;
+      }
+
+      function startCascadeWave() {
+        stopCascadeWave();
+        state.cascadeNodeIdx = 0;
+        renderDecayGrid();
+
+        state.cascadeTimer = setInterval(() => {
+          state.cascadeNodeIdx += 1;
+          if (state.cascadeNodeIdx >= NODES.length) {
+            // Pause briefly on the final Pb-206 GOAL glow before finishing
+            clearInterval(state.cascadeTimer);
+            state.cascadeTimer = null;
+            setTimeout(() => {
+              state.cascadeNodeIdx = -1;
+              renderDecayGrid();
+            }, 900);
+          } else {
+            renderDecayGrid();
+          }
+        }, 165);
+      }
+
+      // =======================================================================
+      // 6. STACKED ISOTOPE HTML HELPER
+      // =======================================================================
+      function renderStackedIsotope(a, z, sym, extraClass) {
+        return `
+          <span class="iso-token ${extraClass || ''}">
+            <span class="iso-nums">
+              <span>${a}</span>
+              <span>${z}</span>
+            </span>
+            <span class="iso-sym">${sym}</span>
+          </span>
+        `;
+      }
+
+      // =======================================================================
+      // 7. TALLER MASS NUMBER (A) VS. ATOMIC NUMBER (Z) GRID SVG RENDERER
+      //    WITH MORE VERTICAL SPACE FOR CLEAR DIAGONALS + SEQUENTIAL PULSE
+      // =======================================================================
+      function renderDecayGrid() {
+        const currentStep = STEPS[state.stepIdx];
+        const correctChoice = currentStep.choices.find((c) => c.correct);
+        const isCurrentSolved = state.selectedChoiceId === correctChoice.id;
+
+        // Generous vertical height (740px) gives ~30px vertical gap between rows
+        // so every alpha decay arrow forms a clear, unmistakable diagonal!
+        const W = 760;
+        const H = 740;
+        const pad = { left: 74, right: 18, top: 56, bottom: 20 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        const zMin = 81;
+        const zMax = 92;
+        const aMax = 238;
+
+        const colW = plotW / (zMax - zMin + 1);
+        const rowCount = 9; // 238, 234, 230, 226, 222, 218, 214, 210, 206
+        const rowH = plotH / rowCount; // ~73.8px per row
+
+        const centerX = (z) => pad.left + (z - zMin + 0.5) * colW;
+        const centerY = (a) => pad.top + ((aMax - a) / 4 + 0.5) * rowH;
+
+        const boxW = 51;
+        const boxH = 44;
+
+        let svg = `
+          <defs>
+            <marker id="arrAlphaActive" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse">
+              <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--alpha)" />
+            </marker>
+            <marker id="arrBetaActive" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse">
+              <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--beta)" />
+            </marker>
+            <marker id="arrSolved" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse">
+              <path d="M 0 1.4 L 8.5 5 L 0 8.6 z" fill="var(--stable)" />
+            </marker>
+            <marker id="arrFuture" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--border-strong)" />
+            </marker>
+            <marker id="arrKeyAlpha" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+              <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--alpha)" />
+            </marker>
+            <marker id="arrKeyBeta" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+              <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--beta)" />
+            </marker>
+            <marker id="arrCallout" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)" />
+            </marker>
+          </defs>
+        `;
+
+        // Soft emerald vertical highlight column for Pb (Z = 82)
+        const pbColX = pad.left + (82 - zMin) * colW;
+        svg += `<rect x="${pbColX}" y="${pad.top}" width="${colW}" height="${plotH}" fill="var(--stable-col)" />`;
+
+        // Outer plot border
+        svg += `<rect x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="none" stroke="var(--border-strong)" stroke-width="1.3" />`;
+
+        // Vertical gridlines + Top Element Symbol & Atomic Number headers
+        ELEMENTS.forEach((elItem) => {
+          const idx = elItem.z - zMin;
+          const xLine = pad.left + idx * colW;
+          const cx = centerX(elItem.z);
+
+          if (idx > 0) {
+            svg += `<line x1="${xLine}" y1="${pad.top}" x2="${xLine}" y2="${pad.top + plotH}" stroke="var(--grid-line)" stroke-width="1.1" />`;
+          }
+
+          const headFill = elItem.stableCol ? 'var(--stable)' : 'var(--text-main)';
+          const subFill = elItem.stableCol ? 'var(--stable)' : 'var(--text-muted)';
+
+          svg += `
+            <text x="${cx}" y="23" text-anchor="middle" fill="${headFill}" font-size="13.5" font-weight="800">${elItem.sym}</text>
+            <text x="${cx}" y="39" text-anchor="middle" fill="${subFill}" font-size="12" font-weight="700">${elItem.z}</text>
+          `;
+        });
+
+        // Horizontal gridlines + Y-axis Mass Number (A) labels
+        for (let r = 0; r < rowCount; r++) {
+          const aVal = aMax - r * 4;
+          const yLine = pad.top + r * rowH;
+          const cy = centerY(aVal);
+
+          if (r > 0) {
+            svg += `<line x1="${pad.left}" y1="${yLine}" x2="${pad.left + plotW}" y2="${yLine}" stroke="var(--grid-line)" stroke-width="1.1" />`;
+          }
+
+          svg += `<text x="${pad.left - 12}" y="${cy + 4.5}" text-anchor="end" fill="var(--text-main)" font-size="13" font-weight="800">${aVal}</text>`;
+        }
+
+        // Y-Axis Title
+        svg += `
+          <text x="20" y="${pad.top + plotH / 2}" text-anchor="middle" fill="var(--text-muted)" font-size="13" font-weight="800" transform="rotate(-90 20 ${pad.top + plotH / 2})">Mass Number (A)</text>
+        `;
+
+        // =====================================================================
+        // SUPERIMPOSED CARD 1 (TOP-LEFT UNUSED GRID SPACE): DECAY KEY
+        // =====================================================================
+        const keyX = pad.left + 14;
+        const keyY = pad.top + 14;
+        const keyW = 222;
+        const keyH = 122;
+
+        svg += `
+          <g aria-label="Decay Key">
+            <rect x="${keyX}" y="${keyY}" width="${keyW}" height="${keyH}" rx="12"
+              fill="var(--bg-overlay)" stroke="var(--border-strong)" stroke-width="1.3" />
+            <text x="${keyX + 14}" y="${keyY + 22}" fill="var(--text-muted)" font-size="10.5" font-weight="800" letter-spacing="0.08em">KEY</text>
+
+            <!-- Alpha decay legend row (distinct diagonal slope) -->
+            <line x1="${keyX + 35}" y1="${keyY + 36}" x2="${keyX + 16}" y2="${keyY + 52}"
+              stroke="var(--alpha)" stroke-width="2.6" stroke-linecap="round" marker-end="url(#arrKeyAlpha)" />
+            <text x="${keyX + 48}" y="${keyY + 48}" fill="var(--text-body)" font-size="12" font-weight="700">α decay (⁴₂He)</text>
+
+            <!-- Beta-minus decay legend row -->
+            <line x1="${keyX + 15}" y1="${keyY + 74}" x2="${keyX + 36}" y2="${keyY + 74}"
+              stroke="var(--beta)" stroke-width="2.6" stroke-dasharray="3.5 3.5" stroke-linecap="round" marker-end="url(#arrKeyBeta)" />
+            <text x="${keyX + 48}" y="${keyY + 78}" fill="var(--text-body)" font-size="12" font-weight="700">β⁻ decay (⁰₋₁e)</text>
+
+            <!-- Stable Lead-206 legend row -->
+            <rect x="${keyX + 19}" y="${keyY + 95}" width="13" height="13" rx="3.5" fill="var(--stable)" />
+            <text x="${keyX + 48}" y="${keyY + 106}" fill="var(--text-body)" font-size="12" font-weight="700">²⁰⁶₈₂Pb Stable End</text>
+          </g>
+        `;
+
+        // =====================================================================
+        // SUPERIMPOSED CARD 2 (BOTTOM-RIGHT UNUSED GRID SPACE): SAMPLE BOX GUIDE
+        // =====================================================================
+        const exCardX = pad.left + plotW - 286;
+        const exCardY = pad.top + plotH - 142;
+        const exCardW = 272;
+        const exCardH = 128;
+
+        const sampleBoxX = exCardX + 16;
+        const sampleBoxY = exCardY + 44;
+        const sampleBoxW = 62;
+        const sampleBoxH = 56;
+
+        svg += `
+          <g aria-label="Example isotope box showing isotope on top and half-life on bottom">
+            <rect x="${exCardX}" y="${exCardY}" width="${exCardW}" height="${exCardH}" rx="12"
+              fill="var(--bg-overlay)" stroke="var(--border-strong)" stroke-width="1.3" />
+            <text x="${exCardX + 14}" y="${exCardY + 22}" fill="var(--text-muted)" font-size="10.5" font-weight="800" letter-spacing="0.07em">EXAMPLE BOX</text>
+
+            <!-- Sample Isotope Card -->
+            <rect x="${sampleBoxX}" y="${sampleBoxY}" width="${sampleBoxW}" height="${sampleBoxH}" rx="9"
+              fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2" />
+            <text x="${sampleBoxX + sampleBoxW / 2}" y="${sampleBoxY + 24}" text-anchor="middle"
+              fill="var(--text-main)" font-size="12.5" font-weight="900">U-238</text>
+            <text x="${sampleBoxX + sampleBoxW / 2}" y="${sampleBoxY + 42}" text-anchor="middle"
+              fill="var(--accent)" font-size="10" font-weight="800">4.47B yr</text>
+
+            <!-- Top Callout Pointer -> Isotope -->
+            <line x1="${sampleBoxX + sampleBoxW + 22}" y1="${sampleBoxY + 19}" x2="${sampleBoxX + sampleBoxW + 5}" y2="${sampleBoxY + 19}"
+              stroke="var(--accent)" stroke-width="2" stroke-linecap="round" marker-end="url(#arrCallout)" />
+            <text x="${sampleBoxX + sampleBoxW + 28}" y="${sampleBoxY + 23}" fill="var(--text-main)" font-size="11.8" font-weight="800">Isotope (Symbol-Mass)</text>
+
+            <!-- Bottom Callout Pointer -> Half-Life -->
+            <line x1="${sampleBoxX + sampleBoxW + 22}" y1="${sampleBoxY + 39}" x2="${sampleBoxX + sampleBoxW + 5}" y2="${sampleBoxY + 39}"
+              stroke="var(--accent)" stroke-width="2" stroke-linecap="round" marker-end="url(#arrCallout)" />
+            <text x="${sampleBoxX + sampleBoxW + 28}" y="${sampleBoxY + 43}" fill="var(--text-main)" font-size="11.8" font-weight="800">Half-Life (t½)</text>
+          </g>
+        `;
+
+        // =====================================================================
+        // DRAW ALL 14 DECAY CHAIN ARROWS (WITH CLEAR DIAGONAL ANGLE)
+        // =====================================================================
+        STEPS.forEach((s, idx) => {
+          const pNode = NODES[s.parentIdx];
+          const dNode = NODES[s.daughterIdx];
+          const x1 = centerX(pNode.z);
+          const y1 = centerY(pNode.a);
+          const x2 = centerX(dNode.z);
+          const y2 = centerY(dNode.a);
+
+          const isCurrent = idx === state.stepIdx && state.cascadeNodeIdx === -1;
+          const isPast = idx < state.stepIdx || state.solvedSteps.has(idx);
+          const isCascadeArrow = state.cascadeNodeIdx !== -1 && s.daughterIdx === state.cascadeNodeIdx;
+
+          let sx, sy, ex, ey;
+          if (s.mode === 'beta') {
+            sx = x1 + boxW / 2 + 2;
+            sy = y1;
+            ex = x2 - boxW / 2 - 4;
+            ey = y2;
+          } else {
+            // Connect cleanly from bottom-left edge of parent box to top-right edge of daughter box
+            sx = x1 - 12;
+            sy = y1 + boxH / 2 + 2;
+            ex = x2 + 12;
+            ey = y2 - boxH / 2 - 4;
+          }
+
+          let stroke = 'var(--border-strong)';
+          let strokeW = 1.8;
+          let dash = 'stroke-dasharray="4 4"';
+          let marker = 'url(#arrFuture)';
+
+          if (isCascadeArrow) {
+            stroke = s.mode === 'alpha' ? 'var(--alpha)' : 'var(--beta)';
+            strokeW = 4.2;
+            dash = '';
+            marker = s.mode === 'alpha' ? 'url(#arrAlphaActive)' : 'url(#arrBetaActive)';
+          } else if (isCurrent) {
+            stroke = s.mode === 'alpha' ? 'var(--alpha)' : 'var(--beta)';
+            strokeW = 3.5;
+            dash = s.mode === 'beta' ? 'stroke-dasharray="4.5 4.5"' : '';
+            marker = s.mode === 'alpha' ? 'url(#arrAlphaActive)' : 'url(#arrBetaActive)';
+          } else if (isPast) {
+            stroke = 'var(--stable)';
+            strokeW = 2.2;
+            dash = s.mode === 'beta' ? 'stroke-dasharray="3.5 3.5"' : '';
+            marker = 'url(#arrSolved)';
+          }
+
+          svg += `
+            <line
+              x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}"
+              x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}"
+              stroke="${stroke}"
+              stroke-width="${strokeW}"
+              stroke-linecap="round"
+              ${dash}
+              marker-end="${marker}"
+            />
+          `;
+
+          if (isCurrent || isCascadeArrow) {
+            const mx = (sx + ex) / 2 - (s.mode === 'alpha' ? 8 : 0);
+            const my = (sy + ey) / 2 - (s.mode === 'alpha' ? 5 : 8);
+            const labelTxt = s.mode === 'alpha' ? 'α' : 'β⁻';
+            svg += `
+              <text x="${mx.toFixed(1)}" y="${my.toFixed(1)}" text-anchor="middle"
+                fill="${stroke}" font-size="13.5" font-weight="900">${labelTxt}</text>
+            `;
+          }
+        });
+
+        // Highest unlocked node index
+        const maxRevealedNodeIdx = isCurrentSolved
+          ? Math.max(currentStep.daughterIdx, ...Array.from(state.solvedSteps).map(i => STEPS[i].daughterIdx))
+          : Math.max(currentStep.parentIdx, ...Array.from(state.solvedSteps).map(i => STEPS[i].daughterIdx));
+
+        // =====================================================================
+        // RENDER ALL 15 ISOTOPE BOXES + SEQUENTIAL CELEBRATORY PULSE
+        // =====================================================================
+        NODES.forEach((node, nIdx) => {
+          const cx = centerX(node.z);
+          const cy = centerY(node.a);
+          const rx = cx - boxW / 2;
+          const ry = cy - boxH / 2;
+
+          const isParent = nIdx === currentStep.parentIdx && state.cascadeNodeIdx === -1;
+          const isTarget = nIdx === currentStep.daughterIdx && !isCurrentSolved;
+          const isRevealed = nIdx <= maxRevealedNodeIdx;
+          const isGoal = nIdx === NODES.length - 1;
+          const isCascadeActive = state.cascadeNodeIdx === nIdx;
+          const isCascadePassed = state.cascadeNodeIdx > nIdx;
+
+          const targetStepForNode = Math.min(nIdx, STEPS.length - 1);
+          const clickableAttr = isRevealed ? `data-step="${targetStepForNode}" style="cursor:pointer;"` : '';
+
+          svg += `<g class="grid-node" ${clickableAttr}>`;
+
+          // Celebratory pulse halo when the wave hits this step in order
+          if (isCascadeActive) {
+            const haloColor = isGoal ? 'var(--gold)' : 'var(--stable)';
+            svg += `
+              <rect x="${rx - 6}" y="${ry - 6}" width="${boxW + 12}" height="${boxH + 12}" rx="12"
+                fill="none" stroke="${haloColor}" stroke-width="3.5" class="cascade-halo" />
+            `;
+          }
+
+          if (isTarget) {
+            const targetColor = currentStep.mode === 'alpha' ? 'var(--alpha)' : 'var(--beta)';
+            const targetBg = currentStep.mode === 'alpha' ? 'var(--alpha-bg)' : 'var(--beta-bg)';
+            svg += `
+              <rect x="${rx}" y="${ry}" width="${boxW}" height="${boxH}" rx="8"
+                fill="${targetBg}" stroke="${targetColor}" stroke-width="2.5" stroke-dasharray="4.5 3.5" class="target-pulse" />
+              <text x="${cx}" y="${cy + 6}" text-anchor="middle" fill="${targetColor}" font-size="17" font-weight="900">?</text>
+            `;
+          } else if (isRevealed) {
+            let fill = 'var(--bg-panel)';
+            let stroke = 'var(--stable)';
+            let strokeW = 2;
+            let titleFill = 'var(--text-main)';
+            let subFill = 'var(--text-muted)';
+
+            if (isCascadeActive) {
+              fill = isGoal ? 'var(--gold-bg)' : 'var(--stable-bg)';
+              stroke = isGoal ? 'var(--gold)' : 'var(--stable)';
+              strokeW = 3.4;
+              titleFill = 'var(--text-main)';
+              subFill = 'var(--stable-strong)';
+            } else if (isCascadePassed) {
+              fill = 'var(--stable-bg)';
+              stroke = 'var(--stable)';
+              strokeW = 2.4;
+              titleFill = 'var(--text-main)';
+              subFill = 'var(--stable-strong)';
+            } else if (isParent) {
+              fill = 'var(--accent-soft)';
+              stroke = 'var(--accent)';
+              strokeW = 2.7;
+              titleFill = 'var(--text-main)';
+              subFill = 'var(--accent)';
+            } else if (isGoal) {
+              fill = 'var(--stable-bg)';
+              stroke = 'var(--stable)';
+              strokeW = 2.8;
+              titleFill = 'var(--stable-strong)';
+              subFill = 'var(--stable-strong)';
+            }
+
+            const subFontSize = node.halfLife.length >= 9 ? '8.4' : '9.2';
+
+            svg += `
+              <rect x="${rx}" y="${ry}" width="${boxW}" height="${boxH}" rx="8"
+                fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}" />
+              <text x="${cx}" y="${cy - 3.5}" text-anchor="middle" fill="${titleFill}" font-size="11.5" font-weight="900">${node.sym}-${node.a}</text>
+              <text x="${cx}" y="${cy + 11.5}" text-anchor="middle" fill="${subFill}" font-size="${subFontSize}" font-weight="800">${node.halfLife}</text>
+            `;
+          } else if (isGoal) {
+            svg += `
+              <rect x="${rx}" y="${ry}" width="${boxW}" height="${boxH}" rx="8"
+                fill="var(--stable-bg)" stroke="var(--stable)" stroke-width="2.1" stroke-dasharray="4 3" />
+              <text x="${cx}" y="${cy + 4.5}" text-anchor="middle" fill="var(--stable-strong)" font-size="11" font-weight="900">GOAL</text>
+            `;
+          } else {
+            svg += `
+              <rect x="${rx}" y="${ry}" width="${boxW}" height="${boxH}" rx="8"
+                fill="var(--bg-panel)" stroke="var(--border-strong)" stroke-width="1.6" stroke-dasharray="3.5 3.5" opacity="0.85" />
+              <circle cx="${cx}" cy="${cy}" r="2.2" fill="var(--text-muted)" />
+            `;
+          }
+
+          svg += `</g>`;
+        });
+
+        el.decayGridSvg.innerHTML = svg;
+
+        el.decayGridSvg.querySelectorAll('.grid-node[data-step]').forEach((g) => {
+          g.addEventListener('click', () => {
+            const target = Number(g.dataset.step);
+            if (!Number.isNaN(target)) {
+              goToStep(target);
+            }
+          });
+        });
+      }
+
+      // =======================================================================
+      // 8. RIGHT PANEL QUESTION, CHOICES & REAL-WORLD TRIVIA RENDERER
+      // =======================================================================
+      function renderQuizPanel() {
+        const step = STEPS[state.stepIdx];
+        const parentNode = NODES[step.parentIdx];
+        const correctChoice = step.choices.find((c) => c.correct);
+        const isSolvedCurrent = state.selectedChoiceId === correctChoice.id;
+
+        // Top bar counters & navigation
+        el.stepCounter.textContent = `Step ${state.stepIdx + 1} of ${STEPS.length}`;
+        el.solvedCounter.textContent = `${state.solvedSteps.size} Solved`;
+        el.btnPrevStep.disabled = state.stepIdx === 0;
+        el.btnNextStepTop.disabled = state.stepIdx === STEPS.length - 1;
+
+        // Hint button
+        const totalHints = step.hints.length;
+        el.hintBtnLabel.textContent = `Hint (${state.hintsShown}/${totalHints})`;
+        el.btnHint.disabled = state.hintsShown >= totalHints || isSolvedCurrent;
+
+        // Question heading with stacked parent isotope badge
+        const isoHtml = renderStackedIsotope(parentNode.a, parentNode.z, parentNode.sym, 'iso-prompt');
+        el.questionPrompt.innerHTML = `Follow the ${step.arrowDesc} from ${isoHtml}. Which decay equation is correct?`;
+
+        // Hints drawer
+        if (state.hintsShown === 0) {
+          el.hintStack.classList.add('hidden');
+          el.hintStack.innerHTML = '';
+        } else {
+          el.hintStack.classList.remove('hidden');
+          el.hintStack.innerHTML = step.hints.slice(0, state.hintsShown).map((h, i) => `
+            <div class="hint-box pop-in">
+              <span class="hint-tag">Hint ${i + 1}:</span>
+              <span>${h}</span>
+            </div>
+          `).join('');
+        }
+
+        // Large Multiple-Choice Equation Cards
+        el.choicesList.innerHTML = step.choices.map((c) => {
+          const isChosen = state.selectedChoiceId === c.id;
+          let stateClass = '';
+          if (isChosen) {
+            stateClass = c.correct ? 'is-correct' : 'is-wrong';
+          }
+
+          const parentIso = renderStackedIsotope(c.p.a, c.p.z, c.p.sym, 'iso-choice');
+          const daughterIso = renderStackedIsotope(c.d.a, c.d.z, c.d.sym, 'iso-choice');
+          const particleTone = c.e.kind === 'alpha' ? 'iso-particle-alpha' : 'iso-particle-beta';
+          const emittedIso = renderStackedIsotope(c.e.a, c.e.z, c.e.sym, `iso-choice ${particleTone}`);
+
+          return `
+            <button
+              type="button"
+              class="choice-btn ${stateClass}"
+              data-choice="${c.id}"
+              ${isSolvedCurrent && !c.correct ? 'disabled' : ''}
+              aria-pressed="${isChosen}"
+            >
+              <span class="choice-letter">${isChosen && c.correct ? '✓' : c.id}</span>
+              <span class="choice-equation">
+                ${parentIso}
+                <span class="eq-arrow" aria-hidden="true">→</span>
+                ${daughterIso}
+                <span class="eq-plus" aria-hidden="true">+</span>
+                ${emittedIso}
+              </span>
+            </button>
+          `;
+        }).join('');
+
+        el.choicesList.querySelectorAll('.choice-btn').forEach((btn) => {
+          btn.addEventListener('click', () => handleChoiceSelect(btn.dataset.choice));
+        });
+
+        // Feedback + Conservation Check + Interesting Science Trivia
+        if (!state.selectedChoiceId) {
+          el.feedbackPanel.classList.add('hidden');
+          el.feedbackPanel.innerHTML = '';
+        } else {
+          const chosen = step.choices.find((c) => c.id === state.selectedChoiceId);
+          el.feedbackPanel.classList.remove('hidden');
+
+          if (chosen.correct) {
+            el.feedbackPanel.className = 'feedback-panel correct pop-in';
+            const daughterNode = NODES[step.daughterIdx];
+            const isFinalStep = state.stepIdx === STEPS.length - 1;
+            const titleText = isFinalStep
+              ? '🎉 Decay Chain Complete! Uranium-238 → Stable Lead-206'
+              : '✓ Spot on! Balanced nuclear equation';
+            const nextLabel = isFinalStep ? 'Play Again from U-238 ↻' : 'Next Step →';
+            const replayBtnHtml = isFinalStep
+              ? `<button id="btnReplayCascade" type="button" class="btn-replay-wave">✨ Replay Chain Pulse</button>`
+              : '';
+
+            el.feedbackPanel.innerHTML = `
+              <p class="feedback-title">${titleText}</p>
+              <p class="feedback-text">${chosen.why}</p>
+              <div class="conservation-pills">
+                <span class="con-pill">Top (Mass A): ${chosen.p.a} = ${chosen.d.a} + ${chosen.e.a}</span>
+                <span class="con-pill">Bottom (Protons Z): ${chosen.p.z} = ${chosen.d.z} + (${chosen.e.z})</span>
+                <span class="con-pill">${daughterNode.sym}-${daughterNode.a} Half-Life: ${daughterNode.halfLife}</span>
+              </div>
+              <div class="trivia-card">
+                <div class="trivia-header">
+                  <span aria-hidden="true">🔬</span>
+                  <span>Did You Know? • ${step.triviaTitle}</span>
+                </div>
+                <p class="trivia-body">${step.trivia}</p>
+              </div>
+              <div class="feedback-actions">
+                ${replayBtnHtml}
+                <button id="btnContinueNext" type="button" class="btn-next">${nextLabel}</button>
+              </div>
+            `;
+
+            if (isFinalStep) {
+              document.getElementById('btnReplayCascade').addEventListener('click', () => {
+                startCascadeWave();
+              });
+            }
+
+            document.getElementById('btnContinueNext').addEventListener('click', () => {
+              if (state.stepIdx < STEPS.length - 1) {
+                goToStep(state.stepIdx + 1);
+              } else {
+                resetAll();
+              }
+            });
+          } else {
+            el.feedbackPanel.className = 'feedback-panel wrong pop-in';
+            el.feedbackPanel.innerHTML = `
+              <p class="feedback-title">Not quite — check the numbers & arrow</p>
+              <p class="feedback-text">${chosen.whyWrong}</p>
+            `;
+          }
+        }
+      }
+
+      // =======================================================================
+      // 9. INTERACTION HANDLERS
+      // =======================================================================
+      function handleChoiceSelect(choiceId) {
+        const step = STEPS[state.stepIdx];
+        const chosen = step.choices.find((c) => c.id === choiceId);
+        if (!chosen) return;
+
+        state.selectedChoiceId = choiceId;
+
+        if (chosen.correct) {
+          state.solvedSteps.add(state.stepIdx);
+          renderAll();
+
+          // If this was the final step (or all 14 steps are now solved), launch the
+          // sequential step-by-step cascade pulse from U-238 down to Pb-206 + confetti!
+          if (state.stepIdx === STEPS.length - 1 || state.solvedSteps.size === STEPS.length) {
+            launchConfetti();
+            startCascadeWave();
+          }
+        } else {
+          renderAll();
+          const wrongBtn = el.choicesList.querySelector(`[data-choice="${choiceId}"]`);
+          if (wrongBtn) {
+            wrongBtn.classList.remove('shake');
+            void wrongBtn.offsetWidth;
+            wrongBtn.classList.add('shake');
+          }
+        }
+      }
+
+      function goToStep(newIdx) {
+        stopCascadeWave();
+        state.stepIdx = Math.max(0, Math.min(STEPS.length - 1, newIdx));
+        state.hintsShown = 0;
+        state.selectedChoiceId = null;
+        renderAll();
+      }
+
+      function resetAll() {
+        stopCascadeWave();
+        state.stepIdx = 0;
+        state.hintsShown = 0;
+        state.selectedChoiceId = null;
+        state.solvedSteps.clear();
+        renderAll();
+      }
+
+      function renderAll() {
+        renderDecayGrid();
+        renderQuizPanel();
+      }
+
+      el.btnHint.addEventListener('click', () => {
+        const total = STEPS[state.stepIdx].hints.length;
+        if (state.hintsShown < total) {
+          state.hintsShown += 1;
+          renderQuizPanel();
+        }
+      });
+
+      el.btnPrevStep.addEventListener('click', () => {
+        if (state.stepIdx > 0) goToStep(state.stepIdx - 1);
+      });
+
+      el.btnNextStepTop.addEventListener('click', () => {
+        if (state.stepIdx < STEPS.length - 1) goToStep(state.stepIdx + 1);
+      });
+
+      el.btnReset.addEventListener('click', resetAll);
+
+      el.btnTheme.addEventListener('click', () => {
+        state.theme = state.theme === 'light' ? 'dark' : 'light';
+        el.html.setAttribute('data-theme', state.theme);
+        el.btnTheme.textContent = state.theme === 'light' ? '🌙 Dark' : '☀️ Light';
+      });
+
+      // Initial render
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
