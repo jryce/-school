@@ -1,0 +1,4170 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Factor-Label Lab — Dimensional Analysis &amp; Estimation Builder</title>
+<style>
+  /* =========================================================================
+     THEME TOKENS — 100% SELF-CONTAINED (LIGHT DEFAULT / DARK TOGGLE)
+     ========================================================================= */
+  :root {
+    --bg-app: #f1f5f9;
+    --bg-panel: #ffffff;
+    --bg-card: #f8fafc;
+    --bg-card-soft: #eef2f7;
+    --border: #dce3ec;
+    --border-bright: #b6c2d1;
+    --text-main: #0f172a;
+    --text-body: #334155;
+    --text-muted: #64748b;
+    --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 10px 26px rgba(15, 23, 42, 0.12);
+
+    /* Semantic State Tuples */
+    --target: #2563eb;
+    --target-strong: #1d4ed8;
+    --target-bg: #eff6ff;
+    --target-border: #93c5fd;
+
+    --solved: #059669;
+    --solved-strong: #047857;
+    --solved-bg: #ecfdf5;
+    --solved-border: #6ee7b7;
+
+    --warn: #d97706;
+    --warn-strong: #b45309;
+    --warn-bg: #fffbeb;
+    --warn-border: #fcd34d;
+
+    --flip: #0284c7;
+    --flip-strong: #0369a1;
+    --flip-bg: #f0f9ff;
+    --flip-border: #7dd3fc;
+
+    --swap: #7c3aed;
+    --swap-strong: #6d28d9;
+    --swap-bg: #f5f3ff;
+    --swap-border: #c4b5fd;
+
+    --err: #dc2626;
+    --err-strong: #b91c1c;
+    --err-bg: #fef2f2;
+    --err-border: #fca5a5;
+
+    --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-eq: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+
+  [data-theme="dark"] {
+    --bg-app: #0b1120;
+    --bg-panel: #111827;
+    --bg-card: #162033;
+    --bg-card-soft: #1e293b;
+    --border: #263349;
+    --border-bright: #3b4c68;
+    --text-main: #f8fafc;
+    --text-body: #cbd5e1;
+    --text-muted: #94a3b8;
+    --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.34);
+    --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.52);
+
+    --target: #38bdf8;
+    --target-strong: #7dd3fc;
+    --target-bg: rgba(56, 189, 248, 0.14);
+    --target-border: rgba(56, 189, 248, 0.45);
+
+    --solved: #10b981;
+    --solved-strong: #34d399;
+    --solved-bg: rgba(16, 185, 129, 0.14);
+    --solved-border: rgba(16, 185, 129, 0.45);
+
+    --warn: #f59e0b;
+    --warn-strong: #fbbf24;
+    --warn-bg: rgba(245, 158, 11, 0.14);
+    --warn-border: rgba(245, 158, 11, 0.45);
+
+    --flip: #0ea5e9;
+    --flip-strong: #38bdf8;
+    --flip-bg: rgba(14, 165, 233, 0.14);
+    --flip-border: rgba(56, 189, 248, 0.45);
+
+    --swap: #a855f7;
+    --swap-strong: #d8b4fe;
+    --swap-bg: rgba(168, 85, 247, 0.16);
+    --swap-border: rgba(192, 132, 252, 0.45);
+
+    --err: #ef4444;
+    --err-strong: #fca5a5;
+    --err-bg: rgba(239, 68, 68, 0.15);
+    --err-border: rgba(248, 113, 113, 0.45);
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100dvh;
+    background: var(--bg-app);
+    color: var(--text-main);
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button {
+    font-family: inherit;
+    color: inherit;
+    user-select: none;
+    touch-action: manipulation;
+  }
+
+  input, select, textarea {
+    font-family: inherit;
+    font-size: 16px;
+  }
+
+  sup {
+    font-size: 0.62em;
+    line-height: 0;
+    position: relative;
+    vertical-align: baseline;
+    top: -0.46em;
+    font-weight: 800;
+    margin-left: 1px;
+  }
+
+  sub {
+    font-size: 0.62em;
+    line-height: 0;
+    position: relative;
+    vertical-align: baseline;
+    bottom: -0.22em;
+    font-weight: 800;
+    margin-left: 1px;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  /* Semantic Tone Utilities */
+  .tone-target { background: var(--target-bg); border-color: var(--target-border); color: var(--target-strong); }
+  .tone-solved { background: var(--solved-bg); border-color: var(--solved-border); color: var(--solved-strong); }
+  .tone-warn   { background: var(--warn-bg);   border-color: var(--warn-border);   color: var(--warn-strong); }
+  .tone-flip   { background: var(--flip-bg);   border-color: var(--flip-border);   color: var(--flip-strong); }
+  .tone-swap   { background: var(--swap-bg);   border-color: var(--swap-border);   color: var(--swap-strong); }
+  .tone-err    { background: var(--err-bg);    border-color: var(--err-border);    color: var(--err-strong); }
+
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+
+  /* =========================================================================
+     COMPACT TOP BAR
+     ========================================================================= */
+  .top-bar {
+    min-height: 48px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    padding: 6px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14.5px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  .brand-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--target);
+    flex-shrink: 0;
+  }
+
+  .mode-nav {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    overflow-x: auto;
+    max-width: 100%;
+    padding: 2px 0;
+  }
+
+  .mode-pill {
+    min-height: 36px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-body);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.14s ease;
+    position: relative;
+  }
+
+  .mode-pill::after {
+    content: "";
+    position: absolute;
+    inset: -4px 0;
+  }
+
+  .mode-pill:hover {
+    border-color: var(--border-bright);
+    color: var(--text-main);
+  }
+
+  .mode-pill.active {
+    background: var(--target);
+    border-color: var(--target);
+    color: #ffffff;
+  }
+
+  [data-theme="dark"] .mode-pill.active {
+    color: #080d19;
+  }
+
+  .top-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .score-pill {
+    min-height: 36px;
+    background: var(--solved-bg);
+    border: 1px solid var(--solved-border);
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--solved-strong);
+    white-space: nowrap;
+  }
+
+  .top-btn {
+    position: relative;
+    min-height: 36px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-body);
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 6px 11px;
+    border-radius: 9px;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: all 0.14s ease;
+  }
+
+  .top-btn::after {
+    content: "";
+    position: absolute;
+    inset: -4px 0;
+  }
+
+  .top-btn:hover {
+    border-color: var(--border-bright);
+    background: var(--bg-card-soft);
+    color: var(--text-main);
+  }
+
+  .top-btn.is-active {
+    background: var(--target-bg);
+    border-color: var(--target-border);
+    color: var(--target-strong);
+  }
+
+  /* =========================================================================
+     COLLAPSIBLE REFERENCE SHEET DRAWER
+     ========================================================================= */
+  .ref-drawer {
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    padding: 14px 16px;
+    animation: popIn 0.2s ease;
+  }
+
+  .ref-inner {
+    max-width: 1140px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .ref-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .ref-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .ref-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .ref-card-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--target-strong);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .ref-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--text-body);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ref-list strong {
+    color: var(--text-main);
+  }
+
+  @media (max-width: 900px) {
+    .ref-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 540px) {
+    .ref-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* =========================================================================
+     MAIN WORKSPACE
+     ========================================================================= */
+  .workspace {
+    flex: 1;
+    max-width: 1140px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 14px 16px 24px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* TIER 1: PROBLEM PROMPT STRIP */
+  .cue-panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow-sm);
+    padding: 13px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .cue-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .cue-left {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1 1 360px;
+  }
+
+  .cue-badges {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .cat-badge {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--target-border);
+    background: var(--target-bg);
+    color: var(--target-strong);
+  }
+
+  .deck-progress-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .reaction-pill {
+    font-family: var(--font-eq);
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-bright);
+    background: var(--bg-card);
+    color: var(--text-body);
+  }
+
+  .problem-prompt-text {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--text-main);
+  }
+
+  .problem-prompt-text strong {
+    color: var(--target-strong);
+  }
+
+  .problem-note {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .cue-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+
+  .primary-action-pill {
+    min-height: 42px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-body);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px 13px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+  }
+
+  .primary-action-pill:hover:not(:disabled) {
+    border-color: var(--target-border);
+    background: var(--target-bg);
+    color: var(--target-strong);
+  }
+
+  .primary-action-pill:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .hint-drawer {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 9px;
+    border-top: 1px solid var(--border);
+  }
+
+  .hint-item {
+    background: var(--bg-card);
+    border-left: 3px solid var(--target);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13.5px;
+    line-height: 1.48;
+    color: var(--text-body);
+    animation: popIn 0.2s ease;
+  }
+
+  .hint-item strong {
+    color: var(--target-strong);
+  }
+
+  /* =========================================================================
+     TIER 2: HERO FACTOR-LABEL WORKBENCH
+     ========================================================================= */
+  .workbench-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+    padding: 16px 18px 18px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .wb-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .wb-title-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .kicker {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+
+  .target-chip {
+    font-family: var(--font-eq);
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--target-strong);
+    background: var(--target-bg);
+    border: 1px solid var(--target-border);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  .wb-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .toggle-pill-btn {
+    position: relative;
+    min-height: 40px;
+    border: 1px solid var(--border-bright);
+    background: var(--bg-card);
+    color: var(--text-muted);
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 7px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    transition: all 0.14s ease;
+  }
+
+  .toggle-pill-btn::after {
+    content: "";
+    position: absolute;
+    inset: -3px 0;
+  }
+
+  .toggle-pill-btn:hover {
+    border-color: var(--target);
+    color: var(--text-main);
+  }
+
+  .toggle-pill-btn.is-on {
+    background: var(--target-bg);
+    border-color: var(--target-border);
+    color: var(--target-strong);
+  }
+
+  .over-one-badge {
+    font-family: var(--font-eq);
+    font-size: 12px;
+    font-weight: 900;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: var(--bg-card-soft);
+    border: 1px solid var(--border-bright);
+    line-height: 1.2;
+  }
+
+  .toggle-pill-btn.is-on .over-one-badge {
+    background: var(--bg-panel);
+    border-color: var(--target-border);
+    color: var(--target-strong);
+  }
+
+  .btn-clear {
+    min-height: 40px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-muted);
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 7px 13px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .btn-clear:hover:not(:disabled) {
+    border-color: var(--border-bright);
+    color: var(--text-main);
+  }
+
+  .btn-clear:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-check {
+    min-height: 40px;
+    border: 1px solid var(--target);
+    background: var(--target);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 7px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.14s ease;
+  }
+
+  [data-theme="dark"] .btn-check {
+    color: #080d19;
+  }
+
+  .btn-check:hover:not(:disabled) {
+    background: var(--target-strong);
+    border-color: var(--target-strong);
+  }
+
+  .btn-check:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* =========================================================================
+     RAILROAD TRACK / FACTOR-LABEL SPREAD STAGE
+     ========================================================================= */
+  .track-stage {
+    min-height: 164px;
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .track-stage.drag-active-zone {
+    border-color: var(--target-border);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+  }
+
+  .track-stage.drag-over {
+    border-color: var(--target);
+    background: var(--target-bg);
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+  }
+
+  .track-stage.is-verified {
+    border-color: var(--solved-border);
+    background: var(--solved-bg);
+  }
+
+  .track-scroll {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: visible;
+    padding: 10px 6px;
+    display: flex;
+    align-items: center;
+  }
+
+  .track-row {
+    font-family: var(--font-eq);
+    display: inline-flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: max-content;
+    margin: 0 auto;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Starting Given Tile (Non-Stacked or Stacked Over 1) */
+  .given-tile {
+    font-family: var(--font-eq);
+    background: var(--bg-panel);
+    border: 2px solid var(--border-bright);
+    border-radius: 15px;
+    padding: 14px 20px;
+    min-height: 106px;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-sm);
+    font-size: 1.38rem;
+    font-weight: 800;
+    color: var(--text-main);
+    white-space: nowrap;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .given-tile.is-clickable {
+    cursor: pointer;
+  }
+
+  .given-tile.is-clickable:hover {
+    border-color: var(--target);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .given-tile.is-over-one {
+    padding: 12px 22px;
+    min-width: 112px;
+  }
+
+  .given-tile.is-over-one .tile-row {
+    font-size: 1.22rem;
+  }
+
+  .given-one-denom {
+    color: var(--text-muted);
+    font-weight: 800;
+  }
+
+  .given-val-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .unit-pill {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 7px;
+    transition: all 0.16s ease;
+  }
+
+  .unit-pill.is-canceled {
+    text-decoration: line-through;
+    text-decoration-thickness: 2.5px;
+    text-decoration-color: var(--err);
+    color: var(--text-muted);
+    background: rgba(220, 38, 38, 0.08);
+  }
+
+  .unit-pill.is-surviving-target {
+    background: var(--solved-bg);
+    color: var(--solved-strong);
+    border: 1px solid var(--solved-border);
+  }
+
+  .unit-pill.is-surviving-wrong {
+    background: var(--warn-bg);
+    color: var(--warn-strong);
+    border: 1px solid var(--warn-border);
+  }
+
+  /* Insertion Seams & Multiplication Connectors Across the Entire Spread */
+  .spread-seam {
+    position: relative;
+    min-width: 28px;
+    min-height: 102px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-eq);
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--text-muted);
+    user-select: none;
+    transition: all 0.15s ease;
+    flex-shrink: 0;
+  }
+
+  .spread-seam.has-mult::before {
+    content: "×";
+  }
+
+  .spread-seam.is-dragging {
+    min-width: 40px;
+    border: 2px dashed var(--target-border);
+    background: rgba(37, 99, 235, 0.06);
+  }
+
+  .spread-seam.is-hot {
+    min-width: 54px;
+    border: 2px solid var(--target);
+    background: var(--target-bg);
+    color: var(--target-strong);
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.16);
+    transform: scale(1.04);
+  }
+
+  /* Trailing Drop Slot at End of Track */
+  .track-drop-slot {
+    min-width: 152px;
+    min-height: 102px;
+    border: 2px dashed var(--border-bright);
+    border-radius: 14px;
+    background: var(--bg-panel);
+    padding: 10px 14px;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    transition: all 0.15s ease;
+  }
+
+  .track-drop-slot.ambient-invite {
+    animation: softInvite 2.8s ease-in-out infinite;
+  }
+
+  @keyframes softInvite {
+    0%, 100% { border-color: var(--border-bright); }
+    50%      { border-color: var(--target); }
+  }
+
+  .track-drop-slot.is-hot {
+    border-style: solid;
+    border-color: var(--target);
+    background: var(--target-bg);
+    color: var(--target-strong);
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.18);
+    transform: scale(1.04);
+  }
+
+  /* =========================================================================
+     SHARED CONVERSION TILE STYLING (TRACK SPREAD + TRAY BED)
+     ========================================================================= */
+  .factor-tile {
+    font-family: var(--font-eq);
+    position: relative;
+    background: var(--bg-panel);
+    border: 2px solid var(--target-border);
+    border-radius: 15px;
+    padding: 12px 26px 12px 44px;
+    min-width: 164px;
+    min-height: 106px;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    box-shadow: var(--shadow-sm);
+    transform-style: preserve-3d;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    user-select: none;
+    touch-action: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .factor-tile.no-numbers {
+    padding: 12px 24px;
+    min-width: 140px;
+  }
+
+  .factor-tile:hover:not(.is-locked) {
+    transform: translateY(-2px);
+    border-color: var(--target);
+    box-shadow: var(--shadow-md);
+  }
+
+  .factor-tile:active:not(.is-locked) {
+    cursor: grabbing;
+  }
+
+  .factor-tile.is-locked {
+    cursor: default;
+    border-color: var(--solved-border);
+  }
+
+  .factor-tile.is-dragging-source,
+  .tray-card.is-dragging-source {
+    opacity: 0.35;
+    border-style: dashed;
+  }
+
+  /* Tray (Bed) Tile Variation */
+  .tray-card {
+    font-family: var(--font-eq);
+    position: relative;
+    background: var(--bg-card);
+    border: 2px solid var(--border-bright);
+    border-radius: 15px;
+    padding: 11px 20px 11px 44px;
+    min-width: 162px;
+    min-height: 92px;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    box-shadow: var(--shadow-sm);
+    transform-style: preserve-3d;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    user-select: none;
+    touch-action: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tray-card.no-numbers {
+    padding: 11px 22px;
+    min-width: 138px;
+  }
+
+  .tray-card:hover,
+  .tray-card:focus-visible {
+    transform: translateY(-2px);
+    border-color: var(--target);
+    background: var(--bg-panel);
+    box-shadow: var(--shadow-md);
+    outline: none;
+  }
+
+  .tray-card:active {
+    cursor: grabbing;
+  }
+
+  /* Tactile Snap-In Animation when a dragged tile clicks into the track */
+  .anim-snap-in {
+    animation: tileSnapIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes tileSnapIn {
+    0%   { transform: scale(1.13) translateY(-6px); box-shadow: 0 12px 26px rgba(37, 99, 235, 0.28); border-color: var(--target); }
+    65%  { transform: scale(0.97) translateY(1px); }
+    100% { transform: scale(1) translateY(0); }
+  }
+
+  /* Vertical Flip (Clicking Tile Body: Flips Top <-> Bottom Vertically) */
+  .anim-flip-vertical {
+    animation: flipVertical3D 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes flipVertical3D {
+    0%   { transform: perspective(600px) rotateX(0deg) scale(1); }
+    45%  { transform: perspective(600px) rotateX(90deg) scale(1.05); opacity: 0.5; }
+    55%  { transform: perspective(600px) rotateX(270deg) scale(1.05); opacity: 0.5; }
+    100% { transform: perspective(600px) rotateX(360deg) scale(1); opacity: 1; }
+  }
+
+  /* Horizontal Flip (Clicking Ratio Button: Keeps Units in Place, Changes 4/1 <-> 1/.25) */
+  .anim-flip-horizontal {
+    animation: flipHorizontal3D 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes flipHorizontal3D {
+    0%   { transform: perspective(600px) rotateY(0deg) scale(1); }
+    45%  { transform: perspective(600px) rotateY(90deg) scale(1.05); opacity: 0.5; }
+    55%  { transform: perspective(600px) rotateY(270deg) scale(1.05); opacity: 0.5; }
+    100% { transform: perspective(600px) rotateY(360deg) scale(1); opacity: 1; }
+  }
+
+  .tile-row {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 1.22rem;
+    font-weight: 800;
+    line-height: 1.15;
+    white-space: nowrap;
+    padding: 3px 4px;
+    pointer-events: none;
+  }
+
+  .tray-card .tile-row {
+    font-size: 1.08rem;
+  }
+
+  .tile-bar {
+    width: 100%;
+    height: 2.5px;
+    background: var(--text-main);
+    opacity: 0.78;
+    border-radius: 2px;
+    margin: 4px 0;
+    pointer-events: none;
+  }
+
+  /* Tile Remove Button (Top-Right on Track Tiles) */
+  .tile-remove-btn {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    border: none;
+    background: #334155;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    z-index: 4;
+  }
+
+  .tile-remove-btn::after {
+    content: "";
+    position: absolute;
+    inset: -10px;
+  }
+
+  .tile-remove-btn:hover {
+    background: var(--err);
+  }
+
+  /* Tile Ratio-Rewrite Button (Left Side on Both Bed & Track Tiles when Numbers are ON) */
+  .tile-ratio-btn {
+    position: absolute;
+    left: 7px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    border: 1.5px solid var(--swap-border);
+    background: var(--swap-bg);
+    color: var(--swap-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    z-index: 4;
+  }
+
+  .tile-ratio-btn::after {
+    content: "";
+    position: absolute;
+    inset: -9px;
+  }
+
+  .tile-ratio-btn:hover:not(:disabled) {
+    background: var(--swap);
+    border-color: var(--swap);
+    color: #ffffff;
+    transform: translateY(-50%) scale(1.08);
+  }
+
+  .tile-ratio-btn.is-alt-ratio {
+    background: var(--swap);
+    border-color: var(--swap);
+    color: #ffffff;
+  }
+
+  .tile-ratio-btn svg {
+    width: 15px;
+    height: 15px;
+    display: block;
+    pointer-events: none;
+  }
+
+  .track-eq-tail {
+    font-family: var(--font-eq);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--text-muted);
+    padding-left: 4px;
+  }
+
+  .track-target-box {
+    font-family: var(--font-eq);
+    padding: 8px 14px;
+    border-radius: 12px;
+    border: 1.5px dashed var(--target-border);
+    background: var(--target-bg);
+    color: var(--target-strong);
+    font-size: 1.15rem;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .track-target-box.is-matched {
+    border-style: solid;
+    border-color: var(--solved);
+    background: var(--solved-bg);
+    color: var(--solved-strong);
+  }
+
+  /* Subtle Micro-Legend Under Track */
+  .track-micro-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .micro-hint-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .micro-icon-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    border: 1px solid var(--border-bright);
+    background: var(--bg-panel);
+    color: var(--text-main);
+  }
+
+  /* Floating Drag Ghost Tile (Unified Mouse + Touch) */
+  .touch-drag-ghost {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.94;
+    border-color: var(--target) !important;
+    background: var(--bg-panel) !important;
+    transform: translate(-50%, -50%) scale(1.05) rotate(1.5deg);
+    box-shadow: 0 18px 38px rgba(15, 23, 42, 0.26);
+    transition: none !important;
+  }
+
+  /* =========================================================================
+     DIAGNOSTIC FEEDBACK BANNER
+     ========================================================================= */
+  .feedback-banner {
+    border-radius: 12px;
+    border: 1.5px solid transparent;
+    padding: 11px 15px;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.48;
+    animation: popIn 0.2s ease;
+  }
+
+  /* =========================================================================
+     STAGE 2: ORDER-OF-MAGNITUDE ESTIMATION CARD
+     ========================================================================= */
+  .estimate-card {
+    border-radius: 14px;
+    border: 1.5px solid var(--target-border);
+    background: var(--target-bg);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    animation: popIn 0.24s ease;
+  }
+
+  .estimate-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .estimate-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--target-strong);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .estimate-subtitle {
+    font-size: 13.5px;
+    line-height: 1.48;
+    color: var(--text-body);
+  }
+
+  .estimate-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .estimate-input-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-panel);
+    border: 1.5px solid var(--border-bright);
+    border-radius: 11px;
+    padding: 4px 12px;
+    min-height: 46px;
+  }
+
+  .estimate-input-group:focus-within {
+    border-color: var(--target);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  }
+
+  .estimate-input {
+    font-family: var(--font-eq);
+    border: none;
+    background: transparent;
+    color: var(--text-main);
+    font-size: 16px;
+    font-weight: 800;
+    width: 170px;
+    outline: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .estimate-unit-suffix {
+    font-family: var(--font-eq);
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .btn-submit-est {
+    min-height: 46px;
+    background: var(--target);
+    border: 1px solid var(--target);
+    color: #ffffff;
+    font-size: 13.5px;
+    font-weight: 800;
+    padding: 8px 18px;
+    border-radius: 11px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  [data-theme="dark"] .btn-submit-est {
+    color: #080d19;
+  }
+
+  .btn-submit-est:hover {
+    background: var(--target-strong);
+  }
+
+  .estimate-format-note {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  /* Post-Guess Feedback & Exact Answer Reveal */
+  .estimate-result-box {
+    background: var(--bg-panel);
+    border: 1.5px solid var(--border-bright);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    animation: popIn 0.24s ease;
+  }
+
+  .est-verdict-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .est-badge {
+    font-size: 12.5px;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+  }
+
+  .est-feedback-text {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text-main);
+  }
+
+  .est-tip-box {
+    background: var(--warn-bg);
+    border-left: 3.5px solid var(--warn);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 13.5px;
+    line-height: 1.48;
+    color: var(--text-body);
+  }
+
+  .est-tip-box strong {
+    color: var(--warn-strong);
+  }
+
+  .exact-answer-strip {
+    background: var(--solved-bg);
+    border: 1.5px solid var(--solved-border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .exact-math-col {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .exact-label {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--solved-strong);
+  }
+
+  .exact-val {
+    font-family: var(--font-eq);
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--text-main);
+  }
+
+  .exact-breakdown {
+    font-family: var(--font-eq);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-body);
+  }
+
+  .btn-next-problem {
+    min-height: 44px;
+    background: var(--solved);
+    color: #ffffff;
+    border: none;
+    font-size: 13.5px;
+    font-weight: 800;
+    padding: 9px 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: filter 0.14s ease;
+    white-space: nowrap;
+  }
+
+  .btn-next-problem:hover {
+    filter: brightness(1.07);
+  }
+
+  /* =========================================================================
+     TIER 3: CONVERSION TILE BED (TRAY)
+     ========================================================================= */
+  .tray-section {
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .tray-section.is-locked {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .tray-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .tray-sub-hint {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .tray-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  .tray-empty-msg {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    padding: 12px 14px;
+    border: 1.5px dashed var(--border);
+    border-radius: 12px;
+    background: var(--bg-card);
+  }
+
+  @keyframes gentleShake {
+    0%, 100% { transform: translateX(0); }
+    20%      { transform: translateX(-6px); }
+    40%      { transform: translateX(6px); }
+    60%      { transform: translateX(-4px); }
+    80%      { transform: translateX(4px); }
+  }
+
+  .animate-shake {
+    animation: gentleShake 0.36s ease-in-out;
+  }
+
+  @keyframes popIn {
+    0%   { opacity: 0; transform: scale(0.96); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  #confettiCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  /* =========================================================================
+     RESPONSIVE BREAKPOINTS
+     ========================================================================= */
+  @media (max-width: 600px) {
+    .top-bar {
+      padding: 6px 10px;
+    }
+
+    .workspace {
+      padding: 10px 10px 18px 10px;
+      gap: 10px;
+    }
+
+    .workbench-card {
+      padding: 12px;
+    }
+
+    .given-tile {
+      font-size: 1.15rem;
+      padding: 10px 14px;
+      min-height: 88px;
+    }
+
+    .given-tile.is-over-one {
+      padding: 10px 16px;
+      min-width: 96px;
+    }
+
+    .given-tile.is-over-one .tile-row {
+      font-size: 1.05rem;
+    }
+
+    .factor-tile,
+    .tray-card {
+      min-width: 144px;
+      min-height: 88px;
+      padding: 10px 18px 10px 40px;
+    }
+
+    .factor-tile.no-numbers,
+    .tray-card.no-numbers {
+      min-width: 124px;
+      padding: 10px 18px;
+    }
+
+    .tile-row {
+      font-size: 1.05rem;
+    }
+
+    .estimate-input {
+      width: 135px;
+    }
+  }
+</style>
+</head>
+<body>
+<canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+<div class="app-shell">
+  <!-- COMPACT TOP BAR -->
+  <header class="top-bar">
+    <div class="brand">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>Factor-Label Lab</span>
+    </div>
+
+    <nav class="mode-nav" aria-label="Problem Category">
+      <button type="button" class="mode-pill active" data-cat="all">🎲 All</button>
+      <button type="button" class="mode-pill" data-cat="metric">📏 Metric</button>
+      <button type="button" class="mode-pill" data-cat="silly">🤪 Silly</button>
+      <button type="button" class="mode-pill" data-cat="one-step">1️⃣ One-Step</button>
+      <button type="button" class="mode-pill" data-cat="two-step">2️⃣ 2-Step</button>
+      <button type="button" class="mode-pill" data-cat="multi-step">🔗 3+ Step</button>
+      <button type="button" class="mode-pill" data-cat="stoich">⚗️ Stoichiometry</button>
+    </nav>
+
+    <div class="top-right">
+      <div class="score-pill" title="Problems completed">
+        <span>✓</span>
+        <span id="solvedCount">0</span>
+      </div>
+      <button type="button" class="top-btn" id="btnRefToggle" aria-expanded="false">📐 Reference</button>
+      <button type="button" class="top-btn" id="btnTheme">🌙 Dark</button>
+    </div>
+  </header>
+
+  <!-- COLLAPSIBLE CONVERSION & MOLE-ROAD REFERENCE DRAWER -->
+  <section class="ref-drawer hidden" id="refDrawer" aria-label="Conversion Reference Guide">
+    <div class="ref-inner">
+      <div class="ref-top-row">
+        <span class="kicker">Quick Factor-Label &amp; Conversion Reference</span>
+        <button type="button" class="top-btn" id="btnRefClose" style="min-height:30px;padding:3px 10px;font-size:11.5px;">✕ Close</button>
+      </div>
+      <div class="ref-grid">
+        <div class="ref-card">
+          <div class="ref-card-title">📏 Metric Prefixes</div>
+          <ul class="ref-list">
+            <li><strong>1 kilo (k)</strong> = 1,000 base (10<sup>3</sup>)</li>
+            <li><strong>1 base</strong> = 100 centi (c)</li>
+            <li><strong>1 base</strong> = 1,000 milli (m)</li>
+            <li><strong>1 base</strong> = 10<sup>6</sup> micro (μ)</li>
+            <li><strong>1 base</strong> = 10<sup>9</sup> nano (n)</li>
+          </ul>
+        </div>
+        <div class="ref-card">
+          <div class="ref-card-title">🔄 Common Equivalences</div>
+          <ul class="ref-list">
+            <li><strong>Length:</strong> 1 in = 2.54 cm • 1 mi = 1.609 km</li>
+            <li><strong>Mass:</strong> 1 kg = 2.205 lb • 1 oz = 28.35 g</li>
+            <li><strong>Volume:</strong> 1 gal = 3.785 L • 1 mL = 1 cm<sup>3</sup></li>
+            <li><strong>Pressure:</strong> 1 atm = 101.3 kPa = 760 mmHg</li>
+            <li><strong>Energy:</strong> 1 cal = 4.184 J • 1 Cal = 4.184 kJ</li>
+          </ul>
+        </div>
+        <div class="ref-card">
+          <div class="ref-card-title">⚗️ The Mole Road</div>
+          <ul class="ref-list">
+            <li><strong>Grams ↔ Moles:</strong> use Molar Mass (g/mol)</li>
+            <li><strong>Mol A ↔ Mol B:</strong> balanced coefficients</li>
+            <li><strong>Moles ↔ Particles:</strong> 1 mol = 6.02 × 10<sup>23</sup></li>
+            <li><strong>Moles ↔ Gas (STP):</strong> 1 mol = 22.4 L</li>
+          </ul>
+        </div>
+        <div class="ref-card">
+          <div class="ref-card-title">🧮 Track &amp; Calculator Rules</div>
+          <ul class="ref-list">
+            <li><strong>Cancel Diagonally:</strong> top unit cancels matching bottom unit</li>
+            <li><strong>Identity Value:</strong> top &amp; bottom of each tile are equal</li>
+            <li><strong>Calculator:</strong> go left → right, <strong>×</strong> tops, <strong>÷</strong> bottoms</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="workspace">
+    <!-- TIER 1: PROBLEM PROMPT & HINTS -->
+    <section class="cue-panel" aria-label="Problem Prompt and Hints">
+      <div class="cue-row">
+        <div class="cue-left">
+          <div class="cue-badges">
+            <span class="cat-badge" id="catBadge">Metric Conversions</span>
+            <span class="deck-progress-pill" id="deckProgressPill">1 of 8</span>
+            <span class="reaction-pill hidden" id="reactionPill"></span>
+          </div>
+          <div class="problem-prompt-text" id="problemPrompt">Convert 2.50 L into mL.</div>
+          <div class="problem-note hidden" id="problemNote"></div>
+        </div>
+
+        <div class="cue-controls">
+          <button type="button" class="primary-action-pill" id="btnRandomizeStart" title="Randomize the starting number within a realistic range">
+            🎲 Randomize #
+          </button>
+          <button type="button" class="primary-action-pill" id="btnHint">
+            💡 <span id="hintBtnLabel">Hint (0/3)</span>
+          </button>
+          <button type="button" class="primary-action-pill" id="btnNew">
+            ↻ New
+          </button>
+        </div>
+      </div>
+
+      <div class="hint-drawer hidden" id="hintDrawer"></div>
+    </section>
+
+    <!-- TIER 2: FACTOR-LABEL WORKBENCH -->
+    <section class="workbench-card" id="workbenchCard" aria-label="Dimensional Analysis Workbench">
+      <div class="wb-header">
+        <div class="wb-title-group">
+          <span class="kicker" id="wbKicker">Build Your Factor-Label Track</span>
+          <span class="target-chip" id="targetChip">Goal Unit: mL</span>
+        </div>
+
+        <div class="wb-actions" id="wbActions">
+          <button type="button" class="toggle-pill-btn" id="btnToggleOverOne" title="Put non-stacked starting quantity over 1"><span class="over-one-badge">/1</span> Over 1: Off</button>
+          <button type="button" class="toggle-pill-btn" id="btnToggleNumbers" title="Show or hide numbers to focus purely on units">123 Numbers: Off</button>
+          <button type="button" class="toggle-pill-btn" id="btnToggleCancel" title="Toggle automatic unit cancellation slashes">✂️ Cancel Units: Off</button>
+          <button type="button" class="btn-clear" id="btnClear">Clear Track</button>
+          <button type="button" class="btn-check" id="btnCheckAnswer">✓ Check Answer</button>
+        </div>
+      </div>
+
+      <!-- Railroad Track / Spread Stage -->
+      <div class="track-stage" id="trackStage">
+        <div class="track-scroll" id="trackScroll">
+          <div class="track-row" id="trackRow" aria-live="polite"></div>
+        </div>
+
+        <div class="track-micro-bar" id="trackMicroBar">
+          <span class="micro-hint-item">
+            <span class="micro-icon-pill">/1</span> Put starting unit over 1
+          </span>
+          <span class="micro-hint-item">
+            <span class="micro-icon-pill">Click tile</span> Flip vertically (top ↔ bottom)
+          </span>
+          <span class="micro-hint-item hidden" id="microRatioHint">
+            <span class="micro-icon-pill" style="color:var(--swap-strong);border-color:var(--swap-border);background:var(--swap-bg);">⇄</span> Flip horizontally (change ratio 4/1 ↔ 1/.25, keep units)
+          </span>
+          <span class="micro-hint-item">
+            <span class="micro-icon-pill">Drag tile</span> Place or reorder anywhere in spread
+          </span>
+        </div>
+      </div>
+
+      <!-- Diagnostic Setup Feedback -->
+      <div class="feedback-banner hidden" id="feedbackBanner" role="alert"></div>
+
+      <!-- STAGE 2: ORDER-OF-MAGNITUDE ESTIMATION -->
+      <div class="estimate-card hidden" id="estimateCard">
+        <div class="estimate-header">
+          <div class="estimate-title">🎯 Setup Verified! Now Estimate Your Answer</div>
+        </div>
+        <div class="estimate-subtitle" id="estimateSubtitle">
+          Look at the numbers across the top and bottom of your tiles and make a ballpark estimate before calculating. Getting within the right <strong>order of magnitude</strong> is the goal!
+        </div>
+
+        <form class="estimate-form" id="estimateForm" autocomplete="off">
+          <div class="estimate-input-group">
+            <input
+              type="text"
+              inputmode="decimal"
+              class="estimate-input"
+              id="estimateInput"
+              placeholder="e.g. 2500 or 2.5e3"
+              aria-label="Your ballpark estimate"
+            />
+            <span class="estimate-unit-suffix" id="estimateUnitSuffix">mL</span>
+          </div>
+          <button type="submit" class="btn-submit-est" id="btnSubmitEstimate">Check Estimate</button>
+        </form>
+        <div class="estimate-format-note">Tip: Accepts regular numbers (like <code>2500</code> or <code>0.045</code>) or scientific notation (like <code>2.5e3</code> or <code>6e23</code>).</div>
+
+        <!-- Post-Guess Feedback + Exact Answer Reveal -->
+        <div class="estimate-result-box hidden" id="estimateResultBox">
+          <div class="est-verdict-row">
+            <span class="est-badge" id="estBadge">🎯 Bullseye!</span>
+          </div>
+          <div class="est-feedback-text" id="estFeedbackText"></div>
+          <div class="est-tip-box hidden" id="estTipBox"></div>
+
+          <div class="exact-answer-strip">
+            <div class="exact-math-col">
+              <span class="exact-label">Exact Factor-Label Answer</span>
+              <span class="exact-val" id="exactValDisplay">2,500 mL</span>
+              <span class="exact-breakdown" id="exactBreakdownDisplay"></span>
+            </div>
+            <button type="button" class="btn-next-problem" id="btnNextProblem">Next Problem →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TIER 3: CONVERSION TILE BED (TRAY) -->
+      <div class="tray-section" id="traySection" aria-label="Available Conversion Tiles">
+        <div class="tray-header">
+          <span class="kicker">Conversion Tile Bed</span>
+          <span class="tray-sub-hint" id="traySubHint">Click any tile to flip vertically • Drag up anywhere into the spread</span>
+        </div>
+        <div class="tray-grid" id="trayGrid"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // =========================================================================
+  // 1. INLINE SVG ICON FOR "CHANGE RATIO (4/1 <-> 1/.25) — HORIZONTAL FLIP"
+  // =========================================================================
+  const RATIO_FLIP_SVG = `
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="17 2 21 6 17 10" />
+      <path d="M3 6h18" />
+      <polyline points="7 22 3 18 7 14" />
+      <path d="M21 18H3" />
+    </svg>
+  `;
+
+  // =========================================================================
+  // 2. NUMBER & UNIT FORMATTING HELPERS
+  // =========================================================================
+  function formatSciHTML(num) {
+    if (!Number.isFinite(num)) return String(num);
+    if (num === 0) return '0';
+    const abs = Math.abs(num);
+    if (abs >= 1e5 || (abs > 0 && abs < 1e-3)) {
+      const exp = Math.floor(Math.log10(abs));
+      const mantissa = num / Math.pow(10, exp);
+      const mClean = Number(mantissa.toPrecision(3));
+      return mClean + ' × 10<sup>' + exp + '</sup>';
+    }
+    if (Math.abs(num - Math.round(num)) < 1e-9) {
+      return Math.round(num).toLocaleString('en-US');
+    }
+    return Number(num.toPrecision(3)).toString();
+  }
+
+  function formatExactAnswerHTML(num) {
+    if (!Number.isFinite(num)) return String(num);
+    if (num === 0) return '0';
+    const abs = Math.abs(num);
+    if (abs >= 1e5 || (abs > 0 && abs < 1e-3)) {
+      const exp = Math.floor(Math.log10(abs));
+      const mantissa = num / Math.pow(10, exp);
+      const mClean = Number(mantissa.toPrecision(3));
+      return mClean + ' × 10<sup>' + exp + '</sup>';
+    }
+    if (abs >= 100 && Math.abs(num - Math.round(num)) < 1e-6) {
+      return Math.round(num).toLocaleString('en-US');
+    }
+    return Number(num.toPrecision(3)).toLocaleString('en-US', { maximumSignificantDigits: 4 });
+  }
+
+  function parseEstimateInput(raw) {
+    if (!raw || typeof raw !== 'string') return NaN;
+    let cleaned = raw.trim().replace(/,/g, '').replace(/\s+/g, '');
+    if (!cleaned) return NaN;
+
+    cleaned = cleaned.replace(/×/g, 'x').replace(/X/g, 'x');
+    const sciMatch = cleaned.match(/^([+-]?\d*\.?\d+)x10\^?([+-]?\d+)$/i);
+    if (sciMatch) {
+      return parseFloat(sciMatch[1]) * Math.pow(10, parseInt(sciMatch[2], 10));
+    }
+    const purePowMatch = cleaned.match(/^10\^?([+-]?\d+)$/i);
+    if (purePowMatch) {
+      return Math.pow(10, parseInt(purePowMatch[1], 10));
+    }
+    const val = Number(cleaned);
+    return Number.isFinite(val) ? val : NaN;
+  }
+
+  function normalizeUnitKey(u) {
+    return String(u).replace(/<[^>]*>/g, '').trim().toLowerCase();
+  }
+
+  // Generate a new starting number within the problem's spread
+  function rollRandomGivenForProblem(prob, currentVal) {
+    const sp = prob.spread || { min: prob.given.val * 0.4, max: prob.given.val * 2.5, step: prob.given.val * 0.1, decimals: 2 };
+    const stepsCount = Math.max(2, Math.round((sp.max - sp.min) / sp.step));
+    let nextVal = currentVal;
+    for (let attempt = 0; attempt < 25; attempt++) {
+      const k = Math.floor(Math.random() * (stepsCount + 1));
+      const candidate = Number((sp.min + k * sp.step).toFixed(sp.decimals));
+      if (Math.abs(candidate - currentVal) > 1e-9 && candidate > 0) {
+        nextVal = candidate;
+        break;
+      }
+    }
+    let displayStr;
+    if (sp.decimals === 0) {
+      displayStr = Math.round(nextVal).toLocaleString('en-US');
+    } else {
+      displayStr = nextVal.toFixed(sp.decimals);
+    }
+    return {
+      val: nextVal,
+      display: displayStr,
+      unit: prob.given.unit
+    };
+  }
+
+  // Build calculator keystrokes left-to-right: top multiply, bottom divide, skip 1s, no parentheses
+  function buildCalculatorKeystrokes(givenDisplay, trackTiles) {
+    const tokens = [givenDisplay];
+    trackTiles.forEach(function (tile) {
+      if (Math.abs(tile.numVal - 1) > 1e-9) {
+        const topStr = tile.numDisplay || formatSciHTML(tile.numVal);
+        tokens.push('× ' + topStr);
+      }
+      if (Math.abs(tile.denVal - 1) > 1e-9) {
+        const botStr = tile.denDisplay || formatSciHTML(tile.denVal);
+        tokens.push('÷ ' + botStr);
+      }
+    });
+    return tokens.join(' ');
+  }
+
+  // =========================================================================
+  // 3. CURATED PROBLEM BANK (46 PROBLEMS — EVERY TILE HAS UNIQUE UNIT PAIRS!)
+  // =========================================================================
+  const CATEGORY_LABELS = {
+    metric: 'Metric Conversions',
+    silly: 'Silly Conversions',
+    'one-step': 'One-Step Conversions',
+    'two-step': '2-Step Conversions',
+    'multi-step': '3+ Step Conversions',
+    stoich: 'Stoichiometry'
+  };
+
+  function tileDef(id, topVal, topUnit, botVal, botUnit, topDisplay, botDisplay) {
+    return {
+      id: id,
+      trueTopVal: topVal,
+      trueTopUnit: topUnit,
+      trueTopDisplay: topDisplay || null,
+      trueBotVal: botVal,
+      trueBotUnit: botUnit,
+      trueBotDisplay: botDisplay || null
+    };
+  }
+
+  const PROBLEMS = [
+    // =======================================================================
+    // METRIC CONVERSIONS (8 PROBLEMS)
+    // =======================================================================
+    {
+      flagship: true,
+      category: 'metric',
+      renderPrompt: function (g) { return 'Convert <strong>' + g.display + ' ' + g.unit + '</strong> into <strong>mL</strong>.'; },
+      note: '1 Liter (L) = 1,000 milliliters (mL).',
+      given: { val: 2.5, display: '2.50', unit: 'L' },
+      spread: { min: 1.25, max: 9.50, step: 0.25, decimals: 2 },
+      targetUnit: 'mL',
+      tiles: [
+        tileDef('t1', 1, 'L', 1000, 'mL'),
+        tileDef('d1', 1, 'kL', 1000, 'L'),
+        tileDef('d2', 1, 'mL', 1000, 'μL'),
+        tileDef('d3', 1, 'cL', 10, 'mL')
+      ],
+      hints: [
+        'You are starting with <strong>L</strong> on top, so pick the conversion tile connecting <strong>L</strong> and <strong>mL</strong> (1 L = 1,000 mL).',
+        'Click the <strong>L / mL</strong> tile in the bed so <strong>mL</strong> is on top and <strong>L</strong> is on the bottom, then drag it up into the track.',
+        'Make sure <strong>1,000 mL</strong> is in the numerator and <strong>1 L</strong> is in the denominator, then click <strong>Check Answer</strong>.'
+      ],
+      estTip: 'Multiplying by 1,000 shifts the decimal point 3 places to the right (for example, 2.5 → 25 → 250 → 2,500).'
+    },
+    {
+      category: 'metric',
+      renderPrompt: function (g) { return 'Convert <strong>' + g.display + ' ' + g.unit + '</strong> into <strong>g</strong>.'; },
+      note: '1 gram (g) = 1,000 milligrams (mg).',
+      given: { val: 450, display: '450', unit: 'mg' },
+      spread: { min: 120, max: 950, step: 10, decimals: 0 },
+      targetUnit: 'g',
+      tiles: [
+        tileDef('t1', 1000, 'mg', 1, 'g'),
+        tileDef('d1', 1, 'kg', 1000, 'g'),
+        tileDef('d2', 1000, 'μg', 1, 'mg'),
+        tileDef('d3', 100, 'cg', 1, 'g')
+      ],
+      hints: [
+        'Start with <strong>mg</strong> on top. Choose the tile connecting <strong>mg</strong> and <strong>g</strong> (1,000 mg = 1 g).',
+        'Click the <strong>mg / g</strong> tile in the bed to flip it so <strong>g</strong> is on top and <strong>mg</strong> is on the bottom, then drag it up onto the track.',
+        'Once <strong>mg</strong> cancels diagonally and <strong>g</strong> remains on top, click <strong>Check Answer</strong>.'
+      ],
+      estTip: 'Since 1,000 is in the denominator, divide by 1,000—shift the decimal 3 places left (for example, 450 → 0.45).'
+    },
+    {
+      category: 'metric',
+      renderPrompt: function (g) { return 'Convert <strong>' + g.display + ' ' + g.unit + '</strong> into <strong>cm</strong>.'; },
+      note: 'Bridge through meters: 1 km = 1,000 m and 1 m = 100 cm.',
+      given: { val: 3.2, display: '3.20', unit: 'km' },
+      spread: { min: 1.20, max: 8.80, step: 0.20, decimals: 2 },
+      targetUnit: 'cm',
+      tiles: [
+        tileDef('t1', 1, 'km', 1000, 'm'),
+        tileDef('t2', 1, 'm', 100, 'cm'),
+        tileDef('d1', 1, 'm', 1000, 'mm'),
+        tileDef('d2', 1, 'cm', 10, 'mm')
+      ],
+      hints: [
+        'You need two steps: first cancel <strong>km</strong> to reach <strong>m</strong>, then cancel <strong>m</strong> to reach <strong>cm</strong>.',
+        'Flip both tiles so <strong>m / km</strong> comes first and <strong>cm / m</strong> comes second, then drag them onto the track.',
+        'Check that <strong>km</strong> and <strong>m</strong> both cancel diagonally before clicking <strong>Check Answer</strong>.'
+      ],
+      estTip: 'Count the total zeros on top: 1,000 (10³) × 100 (10²) = 10⁵. Multiply your starting number by 100,000!'
+    },
+    {
+      category: 'metric',
+      renderPrompt: function (g) { return 'Convert <strong>' + g.display + ' ' + g.unit + '</strong> into <strong>g</strong>.'; },
+      note: '1 mg = 1,000 μg (micrograms) and 1 g = 1,000 mg.',
+      given: { val: 85000, display: '85,000', unit: 'μg' },
+      spread: { min: 15000, max: 95000, step: 5000, decimals: 0 },
+      targetUnit: 'g',
+      tiles: [
+        tileDef('t1', 1000, 'μg', 1, 'mg'),
+        tileDef('t2', 1000, 'mg', 1, 'g'),
+        tileDef('d1', 1, 'kg', 1000, 'g'),
+        tileDef('d2', 1000, 'ng', 1, 'μg')
+      ],
+      hints: [
+        'Step 1 converts <strong>μg → mg</strong>, and Step 2 converts <strong>mg → g</strong>.',
+        'Both <strong>μg</strong> and <strong>mg</strong> belong in the denominators so units cancel cleanly.',
+        'Flip both tiles to <strong>mg / μg</strong> and <strong>g / mg</strong>, drag them into order, and click <strong>Check Answer</strong>.'
+      ],
+      estTip: 'You are dividing by 1,000 twice (10⁶ total). Shift the decimal 6 places to the left!'
+    },
+    {
+      category: 'metric',
+      renderPrompt: function (g) { return 'Convert <strong>' + g.display + ' ' + g.unit + '</strong> into <strong>J</strong>.'; },
+      note: '1 kilojoule (kJ) = 1,000 joules (J).',
+      given: { val: 0.045, display: '0.045', unit: 'kJ' },
+      spread: { min: 0.015, max: 0.095, step: 0.005, decimals: 3 },
+      targetUnit: 'J',
+      tiles: [
+        tileDef('t1', 1, 'kJ', 1000, 'J'),
+        tileDef('d1', 1, 'MJ', 1000, 'kJ'),
+        tileDef('d2', 1, 'cal', 4.184, 'J'),
+        tileDef('d3', 1, 'kcal', 4.184, 'kJ')
+      ],
+      hints: [
+        'Pick the tile connecting <strong>kJ</strong> directly to <strong>J</strong> (1 kJ = 1,000 J).',
+        'Flip the tile so <strong>kJ</strong> is on the bottom and <strong>J</strong> is on top.',
+        'Drag <strong>1,000 J / 1 kJ</strong> onto the track and click <strong>Check Answer</strong>.'
+      ],
+      estTip: 'Multiply by 1,000 by moving the decimal 3 spots to the right (for example, 0.045 → 45).'
+    },
+    {
+      category: 'metric',
+      renderPrompt: function (g) { return 'A green laser has a wavelength of <strong>' + g.display + ' ' + g.unit + '</strong>. Convert this into <strong>m</strong>.'; },
+      note: '1 meter (m) = 1 × 10⁹ nanometers (nm).',
+      given: { val: 532, display: '532', unit: 'nm' },
+      spread: { min: 400, max: 700, step: 20, decimals: 0 },
+      targetUnit: 'm',
+      tiles: [
+        tileDef('t1', 1, 'm', 1e9, 'nm', '1', '10<sup>9</sup>'),
+        tileDef('d1', 1, 'm', 1e6, 'μm', '1', '10<sup>6</sup>'),
+        tileDef('d2', 1, 'm', 1000, 'mm'),
+        tileDef('d3', 1, 'μm', 1000, 'nm')
+      ],
+      hints: [
+        'Choose the single tile that connects <strong>nm</strong> directly to <strong>m</strong> (1 m = 10⁹ nm).',
+        'Notice <strong>nm</strong> is already in the denominator on that tile—drag it straight onto the track!',
+        'Verify <strong>nm</strong> cancels diagonally leaving <strong>m</strong>, then click <strong>Check Answer</strong>.'
+      ],
+      estTip: '532 × 10⁻⁹ m is 5.32 × 10⁻⁷ m (shift the decimal 9 places left!).'
+    },
+    {
+      category: 'metric',
+      renderPrompt: function (g) { return 'A sample has a mass of <strong>' + g.display + ' ' + g.unit + '</strong>. Convert this into <strong>mg</strong>.'; },
+      note: 'Bridge through grams: 1 kg = 1,000 g and 1 g = 1,000 mg.',
+      given: { val: 0.25, display: '0.25', unit: 'kg' },
+      spread: { min: 0.15, max: 0.95, step: 0.10, decimals: 2 },
+      targetUnit: 'mg',
+      tiles: [
+        tileDef('t1', 1, 'kg', 1000, 'g'),
+        tileDef('t2', 1, 'g', 1000, 'mg'),
+        tileDef('d1', 1, 'mg', 1000, 'μg'),
+        tileDef('d2', 1, 't', 1000, 'kg')
+      ],
+      hints: [
+        'Chain two metric steps: <strong>kg → g → mg</strong>.',
+        'Flip both tiles so <strong>g / kg</strong> comes first and <strong>mg / g</strong> comes second.',
+        'Check that <strong>kg</strong> and <strong>g</strong> cancel diagonally before clicking <strong>Check Answer</strong>.'
+      ],
+      estTip: 'Multiplying by 1,000 twice multiplies by 10⁶ (1,000,000)—shift the decimal 6 places right!'
+    },
+    {
+      category: 'metric',
+      renderPrompt: function (g) { return 'Convert <strong>' + g.display + ' ' + g.unit + '</strong> of solution into <strong>kL</strong>.'; },
+      note: 'Bridge through liters: 1 L = 1,000 mL and 1 kL = 1,000 L.',
+      given: { val: 75000, display: '75,000', unit: 'mL' },
+      spread: { min: 25000, max: 95000, step: 5000, decimals: 0 },
+      targetUnit: 'kL',
+      tiles: [
+        tileDef('t1', 1000, 'mL', 1, 'L'),
+        tileDef('t2', 1000, 'L', 1, 'kL'),
+        tileDef('d1', 1, 'mL', 1000, 'μL'),
+        tileDef('d2', 1, 'ML', 1000, 'kL')
+      ],
+      hints: [
+        'Convert <strong>mL → L → kL</strong> using two tiles.',
+        'Flip both tiles so <strong>mL</strong> and <strong>L</strong> sit in the denominators.',
+        'Make sure your track reads <strong>(1 L / 1,000 mL) × (1 kL / 1,000 L)</strong>.'
+      ],
+      estTip: 'Dividing by 1,000 twice shifts the decimal 6 places to the left (for example, 75,000 → 0.075).'
+    },
+
+    // =======================================================================
+    // SILLY CONVERSIONS (7 PROBLEMS)
+    // =======================================================================
+    {
+      category: 'silly',
+      renderPrompt: function (g) { return 'A sleepy sloth crawls <strong>' + g.display + ' ' + g.unit + '</strong>. How many <strong>beard-seconds</strong> is that?'; },
+      note: '1 furlong = 201 m, and 1 m = 2.0 × 10⁸ beard-seconds (distance facial hair grows in 1 s!).',
+      given: { val: 3.0, display: '3.0', unit: 'furlongs' },
+      spread: { min: 2.0, max: 9.0, step: 0.5, decimals: 1 },
+      targetUnit: 'beard-sec',
+      tiles: [
+        tileDef('t1', 1, 'furlongs', 201, 'm'),
+        tileDef('t2', 1, 'm', 2e8, 'beard-sec', '1', '2.0 × 10<sup>8</sup>'),
+        tileDef('d1', 1, 'furlongs', 660, 'ft'),
+        tileDef('d2', 1, 'km', 1000, 'm')
+      ],
+      hints: [
+        'Trust the units! Cancel <strong>furlongs</strong> first to reach <strong>m</strong>, then cancel <strong>m</strong> to reach <strong>beard-sec</strong>.',
+        'Flip the furlongs/m tile so <strong>furlongs</strong> is on the bottom, and flip the m/beard-sec tile so <strong>m</strong> is on the bottom.',
+        'Drag both onto the track: <strong>(201 m / 1 furlong) × (2.0 × 10⁸ beard-sec / 1 m)</strong>.'
+      ],
+      estTip: 'Multiply the front numbers first (round 201 to 200), then combine the powers of 10!'
+    },
+    {
+      category: 'silly',
+      renderPrompt: function (g) { return 'A pirate captain hoards <strong>' + g.display + ' ' + g.unit + '</strong> of gold. How many <strong>ninjas</strong> worth of loot is that?'; },
+      note: '1 chest = 25 doubloons • 5 doubloons = 1 pirate • 1 pirate = 3 ninjas.',
+      given: { val: 4.0, display: '4.0', unit: 'chests' },
+      spread: { min: 2.0, max: 12.0, step: 1.0, decimals: 1 },
+      targetUnit: 'ninjas',
+      tiles: [
+        tileDef('t1', 1, 'chests', 25, 'doubloons'),
+        tileDef('t2', 5, 'doubloons', 1, 'pirates'),
+        tileDef('t3', 1, 'pirates', 3, 'ninjas'),
+        tileDef('d1', 1, 'chests', 5, 'pirates'),
+        tileDef('d2', 3, 'doubloons', 1, 'ninjas')
+      ],
+      hints: [
+        'Follow the exact unit chain: <strong>chests → doubloons → pirates → ninjas</strong> (avoid the shortcut tiles!).',
+        'Make sure each denominator matches the previous numerator: <strong>chests</strong>, then <strong>doubloons</strong>, then <strong>pirates</strong>.',
+        'Drag the three tiles into place so <strong>25 doubloons</strong>, <strong>1 pirate</strong>, and <strong>3 ninjas</strong> sit on top.'
+      ],
+      estTip: 'Notice 25 ÷ 5 = 5, and 5 × 3 = 15 ninjas per chest—so just multiply your chests by 15!'
+    },
+    {
+      category: 'silly',
+      renderPrompt: function (g) { return 'A space hamster eats <strong>' + g.display + ' ' + g.unit + '</strong>. How many <strong>moon-hops</strong> of energy does it get?'; },
+      note: '3 gummy bears = 4 sugar-rushes • 2 sugar-rushes = 5 moon-hops.',
+      given: { val: 12, display: '12', unit: 'gummy bears' },
+      spread: { min: 6, max: 36, step: 3, decimals: 0 },
+      targetUnit: 'moon-hops',
+      tiles: [
+        tileDef('t1', 3, 'gummy bears', 4, 'sugar-rushes'),
+        tileDef('t2', 2, 'sugar-rushes', 5, 'moon-hops'),
+        tileDef('d1', 3, 'gummy bears', 5, 'moon-hops'),
+        tileDef('d2', 1, 'moon-hops', 10, 'star-jumps')
+      ],
+      hints: [
+        'Cancel <strong>gummy bears</strong> in Step 1 to get <strong>sugar-rushes</strong>, then cancel <strong>sugar-rushes</strong> in Step 2.',
+        'Put <strong>gummy bears</strong> on the bottom of Tile 1 and <strong>sugar-rushes</strong> on the bottom of Tile 2.',
+        'Drag both onto the track: <strong>(4 sugar-rushes / 3 gummy bears) × (5 moon-hops / 2 sugar-rushes)</strong>.'
+      ],
+      estTip: 'Divide your gummy bears by 6 first (since 3 × 2 = 6 on the bottom), then multiply by 20 (4 × 5 on top)!'
+    },
+    {
+      category: 'silly',
+      renderPrompt: function (g) { return 'A taco truck drives <strong>' + g.display + ' ' + g.unit + '</strong>. How many <strong>bananas</strong> long is that distance?'; },
+      note: '1 smoot = 1.70 m • 1 m = 100 cm • 1 banana = 18 cm.',
+      given: { val: 6.0, display: '6.0', unit: 'smoots' },
+      spread: { min: 2.0, max: 15.0, step: 1.0, decimals: 1 },
+      targetUnit: 'bananas',
+      tiles: [
+        tileDef('t1', 1, 'smoots', 1.7, 'm', '1', '1.70'),
+        tileDef('t2', 1, 'm', 100, 'cm'),
+        tileDef('t3', 1, 'bananas', 18, 'cm'),
+        tileDef('d1', 1, 'm', 1000, 'mm'),
+        tileDef('d2', 1, 'smoots', 18, 'cm')
+      ],
+      hints: [
+        'Chain the units: <strong>smoots → m → cm → bananas</strong>.',
+        'Watch the last tile: since <strong>cm</strong> is on top after Tile 2, keep <strong>cm</strong> on the bottom of Tile 3!',
+        'Verify that <strong>smoots</strong>, <strong>m</strong>, and <strong>cm</strong> all cancel diagonally, leaving <strong>bananas</strong> on top.'
+      ],
+      estTip: '1.70 × 100 = 170 cm per smoot. Dividing 170 by ~18 is roughly 9–10 bananas per smoot!'
+    },
+    {
+      category: 'silly',
+      renderPrompt: function (g) { return 'A wizard brews <strong>' + g.display + ' ' + g.unit + '</strong> of potion. How many <strong>sparkles</strong> does it emit?'; },
+      note: '1 cauldron = 6 dragon-tears • 2 dragon-tears = 9 phoenix-feathers • 1 phoenix-feather = 100 sparkles.',
+      given: { val: 4.0, display: '4.0', unit: 'cauldrons' },
+      spread: { min: 2.0, max: 10.0, step: 1.0, decimals: 1 },
+      targetUnit: 'sparkles',
+      tiles: [
+        tileDef('t1', 1, 'cauldrons', 6, 'dragon-tears'),
+        tileDef('t2', 2, 'dragon-tears', 9, 'phoenix-feathers'),
+        tileDef('t3', 1, 'phoenix-feathers', 100, 'sparkles'),
+        tileDef('d1', 1, 'cauldrons', 9, 'phoenix-feathers'),
+        tileDef('d2', 1, 'sparkles', 50, 'wands')
+      ],
+      hints: [
+        'Follow the magical unit chain: <strong>cauldrons → dragon-tears → phoenix-feathers → sparkles</strong>.',
+        'Place <strong>cauldrons</strong>, <strong>dragon-tears</strong>, and <strong>phoenix-feathers</strong> in the denominators.',
+        'Check that all three intermediate units cancel diagonally leaving <strong>sparkles</strong> on top.'
+      ],
+      estTip: '6 ÷ 2 = 3, times 9 = 27, times 100 = 2,700 sparkles per cauldron!'
+    },
+    {
+      category: 'silly',
+      renderPrompt: function (g) { return 'A gamer chugs <strong>' + g.display + ' ' + g.unit + '</strong>. How many <strong>legendaries</strong> do they unlock?'; },
+      note: '1 energy drink = 4 boss-fights • 2 boss-fights = 3 loot-boxes • 6 loot-boxes = 1 legendary.',
+      given: { val: 8, display: '8', unit: 'energy drinks' },
+      spread: { min: 4, max: 20, step: 2, decimals: 0 },
+      targetUnit: 'legendaries',
+      tiles: [
+        tileDef('t1', 1, 'energy drinks', 4, 'boss-fights'),
+        tileDef('t2', 2, 'boss-fights', 3, 'loot-boxes'),
+        tileDef('t3', 6, 'loot-boxes', 1, 'legendaries'),
+        tileDef('d1', 1, 'energy drinks', 3, 'loot-boxes'),
+        tileDef('d2', 4, 'boss-fights', 1, 'legendaries')
+      ],
+      hints: [
+        'Link the units step-by-step: <strong>energy drinks → boss-fights → loot-boxes → legendaries</strong>.',
+        'Notice Tile 3 already has <strong>6 loot-boxes</strong> on the bottom—only Tiles 1 and 2 need to be flipped!',
+        'Verify that <strong>energy drinks</strong>, <strong>boss-fights</strong>, and <strong>loot-boxes</strong> all cancel out.'
+      ],
+      estTip: 'Top numbers multiply to 4 × 3 = 12, and bottom numbers multiply to 2 × 6 = 12—so 1 energy drink = 1 legendary!'
+    },
+    {
+      category: 'silly',
+      renderPrompt: function (g) { return 'A tree frog jumps <strong>' + g.display + ' ' + g.unit + '</strong>. How many <strong>pond-lengths</strong> is that?'; },
+      note: '1 leap = 3 lilypads • 12 lilypads = 1 pond-length.',
+      given: { val: 16, display: '16', unit: 'leaps' },
+      spread: { min: 8, max: 40, step: 4, decimals: 0 },
+      targetUnit: 'pond-lengths',
+      tiles: [
+        tileDef('t1', 1, 'leaps', 3, 'lilypads'),
+        tileDef('t2', 12, 'lilypads', 1, 'pond-lengths'),
+        tileDef('d1', 1, 'pond-lengths', 20, 'tadpoles'),
+        tileDef('d2', 4, 'leaps', 1, 'pond-lengths')
+      ],
+      hints: [
+        'Bridge from <strong>leaps → lilypads → pond-lengths</strong> using two conversion tiles.',
+        'Flip both tiles so <strong>leaps</strong> and <strong>lilypads</strong> sit in the denominators.',
+        'Check that <strong>(3 lilypads / 1 leap) × (1 pond-length / 12 lilypads)</strong> leaves <strong>pond-lengths</strong>.'
+      ],
+      estTip: '3 ÷ 12 = 1/4, so divide your number of leaps by 4!'
+    },
+
+    // =======================================================================
+    // ONE-STEP CONVERSIONS (8 PROBLEMS)
+    // =======================================================================
+    {
+      category: 'one-step',
+      renderPrompt: function (g) { return 'Convert <strong>' + g.display + ' ' + g.unit + '</strong> into <strong>qt</strong>.'; },
+      note: '1 gallon (gal) = 4 quarts (qt). Turn Numbers: On to try the ⇄ ratio button!',
+      given: { val: 3.5, display: '3.50', unit: 'gal' },
+      spread: { min: 1.50, max: 9.50, step: 0.50, decimals: 2 },
+      targetUnit: 'qt',
+      tiles: [
+        tileDef('t1', 4, 'qt', 1, 'gal'),
+        tileDef('d1', 2, 'pt', 1, 'qt'),
+        tileDef('d2', 4, 'cups', 1, 'qt'),
+        tileDef('d3', 8, 'pt', 1, 'gal')
+      ],
+      hints: [
+        'You start with <strong>gal</strong> and want <strong>qt</strong>, so choose the tile connecting <strong>qt</strong> and <strong>gal</strong>.',
+        'Drag <strong>qt / gal</strong> onto the track so <strong>gal</strong> cancels diagonally.',
+        'Click <strong>Check Answer</strong> once <strong>gal</strong> cancels out and <strong>qt</strong> remains on top.'
+      ],
+      estTip: 'Multiply your starting gallons by 4!'
+    },
+    {
+      category: 'one-step',
+      renderPrompt: function (g) { return 'Convert <strong>' + g.display + ' ' + g.unit + '</strong> into <strong>cm</strong>.'; },
+      note: '1 inch (in) = 2.54 centimeters (cm).',
+      given: { val: 18.0, display: '18.0', unit: 'in' },
+      spread: { min: 6.0, max: 48.0, step: 2.0, decimals: 1 },
+      targetUnit: 'cm',
+      tiles: [
+        tileDef('t1', 1, 'in', 2.54, 'cm'),
+        tileDef('d1', 12, 'in', 1, 'ft'),
+        tileDef('d2', 1, 'm', 100, 'cm'),
+        tileDef('d3', 3, 'ft', 1, 'yd')
+      ],
+      hints: [
+        'You start with <strong>in</strong> and want <strong>cm</strong> (1 in = 2.54 cm).',
+        'Click the <strong>in / cm</strong> tile to flip it so <strong>cm</strong> is on top and <strong>in</strong> is on the bottom, then drag it up.',
+        'Click <strong>Check Answer</strong> once <strong>in</strong> cancels out and <strong>cm</strong> remains on top.'
+      ],
+      estTip: 'Round 2.54 to 2.5 (multiply by 2, then add half of your starting number)!'
+    },
+    {
+      category: 'one-step',
+      renderPrompt: function (g) { return 'Convert <strong>' + g.display + ' ' + g.unit + '</strong> of pressure into <strong>kPa</strong>.'; },
+      note: '1 atmosphere (atm) = 101.3 kilopascals (kPa).',
+      given: { val: 2.4, display: '2.40', unit: 'atm' },
+      spread: { min: 1.20, max: 6.50, step: 0.20, decimals: 2 },
+      targetUnit: 'kPa',
+      tiles: [
+        tileDef('t1', 1, 'atm', 101.3, 'kPa'),
+        tileDef('d1', 1, 'atm', 760, 'mmHg'),
+        tileDef('d2', 1, 'atm', 14.7, 'psi'),
+        tileDef('d3', 1, 'kPa', 1000, 'Pa')
+      ],
+      hints: [
+        'All four tiles are pressure conversions—pick the one connecting <strong>atm</strong> and <strong>kPa</strong>.',
+        'Flip the <strong>atm / kPa</strong> tile so <strong>kPa</strong> is in the numerator and <strong>atm</strong> is in the denominator, then drag it onto the track.',
+        'Click <strong>Check Answer</strong> to verify your unit setup.'
+      ],
+      estTip: 'Round 101.3 to 100—just multiply your atm value by 100!'
+    },
+    {
+      category: 'one-step',
+      renderPrompt: function (g) { return 'Convert <strong>' + g.display + ' ' + g.unit + '</strong> (food Calories) into <strong>kJ</strong>.'; },
+      note: '1 food Calorie (Cal) = 4.184 kilojoules (kJ).',
+      given: { val: 350, display: '350', unit: 'Cal' },
+      spread: { min: 150, max: 850, step: 50, decimals: 0 },
+      targetUnit: 'kJ',
+      tiles: [
+        tileDef('t1', 4.184, 'kJ', 1, 'Cal'),
+        tileDef('d1', 1, 'kJ', 1000, 'J'),
+        tileDef('d2', 1, 'Cal', 1000, 'cal'),
+        tileDef('d3', 4.184, 'J', 1, 'cal')
+      ],
+      hints: [
+        'Check the units carefully—pick the tile connecting <strong>Cal</strong> and <strong>kJ</strong>.',
+        'Since <strong>Cal</strong> is already in the denominator on that tile, drag it straight onto the track!',
+        'Click <strong>Check Answer</strong> once <strong>Cal</strong> cancels out.'
+      ],
+      estTip: 'Round 4.184 to 4—multiply your Calories by 4!'
+    },
+    {
+      category: 'one-step',
+      renderPrompt: function (g) { return 'Convert <strong>' + g.display + ' ' + g.unit + '</strong> into <strong>km</strong>.'; },
+      note: '1 mile (mi) = 1.609 kilometers (km).',
+      given: { val: 5.0, display: '5.00', unit: 'mi' },
+      spread: { min: 2.00, max: 25.00, step: 1.00, decimals: 2 },
+      targetUnit: 'km',
+      tiles: [
+        tileDef('t1', 1, 'mi', 1.609, 'km'),
+        tileDef('d1', 1, 'mi', 5280, 'ft'),
+        tileDef('d2', 1, 'km', 1000, 'm'),
+        tileDef('d3', 1, 'yd', 3, 'ft')
+      ],
+      hints: [
+        'Pick the tile connecting <strong>mi</strong> and <strong>km</strong> (1 mi = 1.609 km).',
+        'Click the <strong>mi / km</strong> tile to flip it so <strong>mi</strong> sits on the bottom and <strong>km</strong> sits on top, then drag it onto the track.',
+        'Click <strong>Check Answer</strong> when <strong>mi</strong> cancels out.'
+      ],
+      estTip: 'Round 1.609 to 1.6 (or ~1.5) and multiply by your miles!'
+    },
+    {
+      category: 'one-step',
+      renderPrompt: function (g) { return 'A barometer reads <strong>' + g.display + ' ' + g.unit + '</strong>. Convert this pressure into <strong>atm</strong>.'; },
+      note: '1 atmosphere (atm) = 760 millimeters of mercury (mmHg).',
+      given: { val: 1140, display: '1,140', unit: 'mmHg' },
+      spread: { min: 380, max: 2280, step: 190, decimals: 0 },
+      targetUnit: 'atm',
+      tiles: [
+        tileDef('t1', 760, 'mmHg', 1, 'atm'),
+        tileDef('d1', 1, 'atm', 101.3, 'kPa'),
+        tileDef('d2', 1, 'atm', 14.7, 'psi'),
+        tileDef('d3', 1, 'mmHg', 1, 'torr')
+      ],
+      hints: [
+        'Select the pressure tile connecting <strong>mmHg</strong> and <strong>atm</strong>.',
+        'Flip the tile so <strong>atm</strong> is on top and <strong>mmHg</strong> is on the bottom, then drag it onto the track.',
+        'Click <strong>Check Answer</strong> once <strong>mmHg</strong> cancels diagonally.'
+      ],
+      estTip: 'Divide your mmHg reading by ~760 (for example, 1,140 is 1.5 × 760)!'
+    },
+    {
+      category: 'one-step',
+      renderPrompt: function (g) { return 'A package weighs <strong>' + g.display + ' ' + g.unit + '</strong>. Convert this mass into <strong>kg</strong>.'; },
+      note: '1 kilogram (kg) = 2.205 pounds (lb).',
+      given: { val: 22.0, display: '22.0', unit: 'lb' },
+      spread: { min: 11.0, max: 88.0, step: 11.0, decimals: 1 },
+      targetUnit: 'kg',
+      tiles: [
+        tileDef('t1', 1, 'kg', 2.205, 'lb'),
+        tileDef('d1', 1, 'kg', 1000, 'g'),
+        tileDef('d2', 16, 'oz', 1, 'lb'),
+        tileDef('d3', 1, 'ton', 2000, 'lb')
+      ],
+      hints: [
+        'Choose the conversion tile connecting <strong>lb</strong> and <strong>kg</strong>.',
+        'Notice <strong>lb</strong> is already in the denominator on that tile—drag it straight onto the track!',
+        'Verify <strong>lb</strong> cancels diagonally leaving <strong>kg</strong>, then click <strong>Check Answer</strong>.'
+      ],
+      estTip: 'Divide your pounds by ~2.2 (for example, 22 ÷ 2.2 = 10 kg)!'
+    },
+    {
+      category: 'one-step',
+      renderPrompt: function (g) { return 'How many <strong>atoms He</strong> are in <strong>' + g.display + ' ' + g.unit + '</strong>?'; },
+      note: 'Avogadro’s number: 1 mol = 6.02 × 10²³ atoms.',
+      given: { val: 2.0, display: '2.00', unit: 'mol He' },
+      spread: { min: 0.50, max: 5.00, step: 0.50, decimals: 2 },
+      targetUnit: 'atoms He',
+      tiles: [
+        tileDef('t1', 1, 'mol He', 6.02e23, 'atoms He', '1', '6.02 × 10<sup>23</sup>'),
+        tileDef('d1', 4.00, 'g He', 1, 'mol He'),
+        tileDef('d2', 1, 'mol He', 22.4, 'L He'),
+        tileDef('d3', 1, 'g He', 1000, 'mg He')
+      ],
+      hints: [
+        'Pick the tile connecting <strong>mol He</strong> directly to <strong>atoms He</strong>.',
+        'Flip the tile so <strong>atoms He</strong> is on top and <strong>mol He</strong> is on the bottom, then drag it onto the track.',
+        'Click <strong>Check Answer</strong> once <strong>mol He</strong> cancels diagonally.'
+      ],
+      estTip: 'Multiply your moles by 6 × 10²³!'
+    },
+
+    // =======================================================================
+    // 2-STEP CONVERSIONS (7 PROBLEMS)
+    // =======================================================================
+    {
+      category: 'two-step',
+      renderPrompt: function (g) { return 'Convert <strong>' + g.display + ' ' + g.unit + '</strong> into <strong>min</strong>.'; },
+      note: '1 day = 24 hours (hr) • 1 hour (hr) = 60 minutes (min).',
+      given: { val: 2.5, display: '2.50', unit: 'days' },
+      spread: { min: 1.50, max: 6.00, step: 0.50, decimals: 2 },
+      targetUnit: 'min',
+      tiles: [
+        tileDef('t1', 1, 'days', 24, 'hr'),
+        tileDef('t2', 1, 'hr', 60, 'min'),
+        tileDef('d1', 1, 'min', 60, 's'),
+        tileDef('d2', 7, 'days', 1, 'weeks')
+      ],
+      hints: [
+        'Bridge from <strong>days → hr → min</strong> using two conversion tiles (you don’t need seconds or weeks).',
+        'Flip both tiles so <strong>hr / days</strong> and <strong>min / hr</strong> cancel diagonally.',
+        'Drag both tiles onto the track and click <strong>Check Answer</strong>.'
+      ],
+      estTip: '1 day is ~1,440 minutes (round 24 × 60 ≈ 1,500 min/day), then multiply by your days!'
+    },
+    {
+      category: 'two-step',
+      renderPrompt: function (g) { return 'Convert <strong>' + g.display + ' ' + g.unit + '</strong> into <strong>mL</strong>.'; },
+      note: '1 gallon (gal) = 3.785 L • 1 L = 1,000 mL.',
+      given: { val: 4.5, display: '4.50', unit: 'gal' },
+      spread: { min: 1.50, max: 9.00, step: 0.50, decimals: 2 },
+      targetUnit: 'mL',
+      tiles: [
+        tileDef('t1', 1, 'gal', 3.785, 'L'),
+        tileDef('t2', 1, 'L', 1000, 'mL'),
+        tileDef('d1', 4, 'qt', 1, 'gal'),
+        tileDef('d2', 1, 'kL', 1000, 'L')
+      ],
+      hints: [
+        'Convert <strong>gal → L</strong> first, then <strong>L → mL</strong>.',
+        'Flip both tiles so <strong>L / gal</strong> comes first and <strong>mL / L</strong> comes second.',
+        'Verify that <strong>gal</strong> and <strong>L</strong> both cancel out, leaving <strong>mL</strong>.'
+      ],
+      estTip: 'Round 3.785 to ~4 L/gal, multiply by your gallons, then multiply by 1,000!'
+    },
+    {
+      category: 'two-step',
+      renderPrompt: function (g) { return 'Convert <strong>' + g.display + ' ' + g.unit + '</strong> into <strong>m</strong>.'; },
+      note: '1 mile (mi) = 1.609 km • 1 km = 1,000 m.',
+      given: { val: 65.0, display: '65.0', unit: 'mi' },
+      spread: { min: 15.0, max: 95.0, step: 5.0, decimals: 1 },
+      targetUnit: 'm',
+      tiles: [
+        tileDef('t1', 1, 'mi', 1.609, 'km'),
+        tileDef('t2', 1, 'km', 1000, 'm'),
+        tileDef('d1', 1, 'm', 100, 'cm'),
+        tileDef('d2', 1, 'mi', 5280, 'ft')
+      ],
+      hints: [
+        'Use two steps: <strong>mi → km → m</strong>.',
+        'Flip both tiles so <strong>mi</strong> and <strong>km</strong> sit in the denominators, then drag them onto the track.',
+        'Check that both numerators have the target units for each step (<strong>km</strong>, then <strong>m</strong>).'
+      ],
+      estTip: 'Multiply miles by ~1.6 to get kilometers, then multiply by 1,000 (add three zeros) for meters!'
+    },
+    {
+      category: 'two-step',
+      renderPrompt: function (g) { return 'Convert <strong>' + g.display + ' ' + g.unit + '</strong> into <strong>g</strong>.'; },
+      note: '1 kg = 2.205 lb • 1 kg = 1,000 g.',
+      given: { val: 14.5, display: '14.5', unit: 'lb' },
+      spread: { min: 4.0, max: 44.0, step: 2.0, decimals: 1 },
+      targetUnit: 'g',
+      tiles: [
+        tileDef('t1', 1, 'kg', 2.205, 'lb'),
+        tileDef('t2', 1, 'kg', 1000, 'g'),
+        tileDef('d1', 16, 'oz', 1, 'lb'),
+        tileDef('d2', 1, 'g', 1000, 'mg')
+      ],
+      hints: [
+        'First convert <strong>lb → kg</strong>, then convert <strong>kg → g</strong>.',
+        'Notice Tile 1 already has <strong>lb</strong> on the bottom—only Tile 2 needs to be flipped to <strong>g / kg</strong>!',
+        'Drag both onto the track and verify that <strong>lb</strong> and <strong>kg</strong> cancel out cleanly.'
+      ],
+      estTip: 'Divide your pounds by ~2.2 to get kilograms, then multiply by 1,000 to get grams!'
+    },
+    {
+      category: 'two-step',
+      renderPrompt: function (g) { return 'Convert <strong>' + g.display + ' ' + g.unit + '</strong> of pressure into <strong>kPa</strong>.'; },
+      note: '1 atm = 760 mmHg • 1 atm = 101.3 kPa.',
+      given: { val: 570, display: '570', unit: 'mmHg' },
+      spread: { min: 190, max: 1520, step: 190, decimals: 0 },
+      targetUnit: 'kPa',
+      tiles: [
+        tileDef('t1', 760, 'mmHg', 1, 'atm'),
+        tileDef('t2', 1, 'atm', 101.3, 'kPa'),
+        tileDef('d1', 1, 'atm', 14.7, 'psi'),
+        tileDef('d2', 1, 'kPa', 1000, 'Pa')
+      ],
+      hints: [
+        'Bridge through atmospheres: <strong>mmHg → atm → kPa</strong>.',
+        'Flip both tiles so <strong>mmHg</strong> and <strong>atm</strong> sit in the denominators.',
+        'Verify that <strong>mmHg</strong> and <strong>atm</strong> cancel diagonally, leaving <strong>kPa</strong>.'
+      ],
+      estTip: 'Divide mmHg by ~760 to get atm, then multiply by ~100 to get kPa!'
+    },
+    {
+      category: 'two-step',
+      renderPrompt: function (g) { return 'How many <strong>molecules N<sub>2</sub></strong> are in <strong>' + g.display + ' ' + g.unit + '</strong> at STP?'; },
+      note: 'At STP, 1 mol gas = 22.4 L • 1 mol = 6.02 × 10²³ molecules.',
+      given: { val: 44.8, display: '44.8', unit: 'L N<sub>2</sub>' },
+      spread: { min: 11.2, max: 89.6, step: 11.2, decimals: 1 },
+      targetUnit: 'molecules N<sub>2</sub>',
+      tiles: [
+        tileDef('t1', 22.4, 'L N<sub>2</sub>', 1, 'mol N<sub>2</sub>'),
+        tileDef('t2', 1, 'mol N<sub>2</sub>', 6.02e23, 'molecules N<sub>2</sub>', '1', '6.02 × 10<sup>23</sup>'),
+        tileDef('d1', 28.02, 'g N<sub>2</sub>', 1, 'mol N<sub>2</sub>'),
+        tileDef('d2', 1, 'kL N<sub>2</sub>', 1000, 'L N<sub>2</sub>')
+      ],
+      hints: [
+        'Bridge through moles: <strong>L N₂ → mol N₂ → molecules N₂</strong>.',
+        'Notice Tile 1 already has <strong>L N₂</strong> on the bottom—flip Tile 2 so <strong>molecules N₂</strong> is on top!',
+        'Verify <strong>L N₂</strong> and <strong>mol N₂</strong> both cancel diagonally.'
+      ],
+      estTip: 'Divide liters by ~22.4 to get moles, then multiply by 6 × 10²³!'
+    },
+    {
+      category: 'two-step',
+      renderPrompt: function (g) { return 'A reaction releases <strong>' + g.display + ' ' + g.unit + '</strong> of heat. Convert this into <strong>kJ</strong>.'; },
+      note: '1 cal = 4.184 J • 1 kJ = 1,000 J.',
+      given: { val: 500, display: '500', unit: 'cal' },
+      spread: { min: 200, max: 2500, step: 100, decimals: 0 },
+      targetUnit: 'kJ',
+      tiles: [
+        tileDef('t1', 1, 'cal', 4.184, 'J'),
+        tileDef('t2', 1000, 'J', 1, 'kJ'),
+        tileDef('d1', 1, 'Cal', 1000, 'cal'),
+        tileDef('d2', 1, 'MJ', 1000, 'kJ')
+      ],
+      hints: [
+        'Convert <strong>cal → J → kJ</strong> using two tiles.',
+        'Flip both tiles so <strong>J / cal</strong> comes first and <strong>kJ / J</strong> comes second.',
+        'Check that <strong>cal</strong> and <strong>J</strong> cancel diagonally leaving <strong>kJ</strong>.'
+      ],
+      estTip: 'Multiply calories by ~4 to get joules, then divide by 1,000 for kilojoules!'
+    },
+
+    // =======================================================================
+    // 3+ STEP CONVERSIONS (7 PROBLEMS)
+    // =======================================================================
+    {
+      category: 'multi-step',
+      renderPrompt: function (g) { return 'Convert <strong>' + g.display + ' ' + g.unit + '</strong> into <strong>s</strong>.'; },
+      note: '1 day = 24 hr • 1 hr = 60 min • 1 min = 60 s.',
+      given: { val: 2.0, display: '2.00', unit: 'days' },
+      spread: { min: 1.00, max: 5.00, step: 0.50, decimals: 2 },
+      targetUnit: 's',
+      tiles: [
+        tileDef('t1', 1, 'days', 24, 'hr'),
+        tileDef('t2', 1, 'hr', 60, 'min'),
+        tileDef('t3', 1, 'min', 60, 's'),
+        tileDef('d1', 7, 'days', 1, 'weeks'),
+        tileDef('d2', 1, 's', 1000, 'ms')
+      ],
+      hints: [
+        'Chain three time tiles: <strong>days → hr → min → s</strong> (stop at seconds—no milliseconds or weeks needed).',
+        'Place <strong>days</strong>, <strong>hr</strong>, and <strong>min</strong> in the denominators so every intermediate unit cancels.',
+        'Confirm your track has <strong>hr / days</strong>, <strong>min / hr</strong>, and <strong>s / min</strong>.'
+      ],
+      estTip: '1 day = 86,400 seconds (~9 × 10⁴ s). Multiply ~90,000 by your number of days!'
+    },
+    {
+      category: 'multi-step',
+      renderPrompt: function (g) { return 'Convert <strong>' + g.display + ' ' + g.unit + '</strong> into <strong>min</strong>.'; },
+      note: '1 week = 7 days • 1 day = 24 hr • 1 hr = 60 min.',
+      given: { val: 3.0, display: '3.00', unit: 'weeks' },
+      spread: { min: 1.00, max: 8.00, step: 1.00, decimals: 2 },
+      targetUnit: 'min',
+      tiles: [
+        tileDef('t1', 1, 'weeks', 7, 'days'),
+        tileDef('t2', 1, 'days', 24, 'hr'),
+        tileDef('t3', 1, 'hr', 60, 'min'),
+        tileDef('d1', 1, 'min', 60, 's'),
+        tileDef('d2', 365, 'days', 1, 'yr')
+      ],
+      hints: [
+        'Stop at <strong>min</strong>—you don’t need the seconds or years tiles!',
+        'Bridge <strong>weeks → days → hr → min</strong> with <strong>weeks</strong>, <strong>days</strong>, and <strong>hr</strong> in the denominators.',
+        'Flip the three tiles so <strong>days</strong>, <strong>hr</strong>, and <strong>min</strong> are all on top.'
+      ],
+      estTip: '1 week = 10,080 minutes (~10,000 min/week). Multiply your weeks by 10,000!'
+    },
+    {
+      category: 'multi-step',
+      renderPrompt: function (g) { return 'Convert <strong>' + g.display + ' ' + g.unit + '</strong> into <strong>g</strong>.'; },
+      note: '1 ton = 2,000 lb • 1 kg = 2.205 lb • 1 kg = 1,000 g.',
+      given: { val: 0.5, display: '0.500', unit: 'tons' },
+      spread: { min: 0.250, max: 3.000, step: 0.250, decimals: 3 },
+      targetUnit: 'g',
+      tiles: [
+        tileDef('t1', 1, 'tons', 2000, 'lb'),
+        tileDef('t2', 1, 'kg', 2.205, 'lb'),
+        tileDef('t3', 1, 'kg', 1000, 'g'),
+        tileDef('d1', 16, 'oz', 1, 'lb'),
+        tileDef('d2', 1, 'g', 1000, 'mg')
+      ],
+      hints: [
+        'Follow the mass chain: <strong>tons → lb → kg → g</strong>.',
+        'Watch Tile 2: <strong>lb</strong> is already on the bottom, so don’t flip Tile 2! Flip Tiles 1 and 3.',
+        'Check that <strong>tons</strong>, <strong>lb</strong>, and <strong>kg</strong> all cancel diagonally.'
+      ],
+      estTip: 'Notice 2,000 ÷ 2.205 ≈ 900 kg/ton, times 1,000 = ~9 × 10⁵ g per ton!'
+    },
+    {
+      category: 'multi-step',
+      renderPrompt: function (g) { return 'Convert <strong>' + g.display + ' ' + g.unit + '</strong> into <strong>s</strong>.'; },
+      note: '1 yr = 365 days • 1 day = 24 hr • 1 hr = 60 min • 1 min = 60 s.',
+      given: { val: 1.5, display: '1.50', unit: 'yr' },
+      spread: { min: 0.50, max: 5.00, step: 0.50, decimals: 2 },
+      targetUnit: 's',
+      tiles: [
+        tileDef('t1', 1, 'yr', 365, 'days'),
+        tileDef('t2', 1, 'days', 24, 'hr'),
+        tileDef('t3', 1, 'hr', 60, 'min'),
+        tileDef('t4', 1, 'min', 60, 's'),
+        tileDef('d1', 1, 'weeks', 7, 'days')
+      ],
+      hints: [
+        'Build a 4-step railroad track: <strong>yr → days → hr → min → s</strong>.',
+        'Put <strong>yr</strong>, <strong>days</strong>, <strong>hr</strong>, and <strong>min</strong> all in the denominators.',
+        'Flip all four tiles so every intermediate unit cancels diagonally.'
+      ],
+      estTip: '1 year is roughly 3.15 × 10⁷ seconds (π × 10⁷ s!). Multiply 3.15 × 10⁷ by your years!'
+    },
+    {
+      category: 'multi-step',
+      renderPrompt: function (g) { return 'Convert <strong>' + g.display + ' ' + g.unit + '</strong> into <strong>cm</strong>.'; },
+      note: '1 mi = 1.609 km • 1 km = 1,000 m • 1 m = 100 cm.',
+      given: { val: 2.0, display: '2.00', unit: 'mi' },
+      spread: { min: 1.00, max: 6.00, step: 0.50, decimals: 2 },
+      targetUnit: 'cm',
+      tiles: [
+        tileDef('t1', 1, 'mi', 1.609, 'km'),
+        tileDef('t2', 1, 'km', 1000, 'm'),
+        tileDef('t3', 1, 'm', 100, 'cm'),
+        tileDef('d1', 1, 'cm', 10, 'mm'),
+        tileDef('d2', 1, 'mi', 5280, 'ft')
+      ],
+      hints: [
+        'Bridge across three steps: <strong>mi → km → m → cm</strong>.',
+        'Flip all three tiles so <strong>mi</strong>, <strong>km</strong>, and <strong>m</strong> sit in the denominators.',
+        'Check that <strong>km</strong>, <strong>m</strong>, and <strong>cm</strong> sit in the numerators.'
+      ],
+      estTip: '1.6 × 1,000 × 100 = 1.6 × 10⁵ cm per mile. Multiply by your miles!'
+    },
+    {
+      category: 'multi-step',
+      renderPrompt: function (g) { return 'Convert <strong>' + g.display + ' ' + g.unit + '</strong> into <strong>μL</strong>.'; },
+      note: '1 gal = 3.785 L • 1 L = 1,000 mL • 1 mL = 1,000 μL.',
+      given: { val: 1.5, display: '1.50', unit: 'gal' },
+      spread: { min: 0.50, max: 4.00, step: 0.50, decimals: 2 },
+      targetUnit: 'μL',
+      tiles: [
+        tileDef('t1', 1, 'gal', 3.785, 'L'),
+        tileDef('t2', 1, 'L', 1000, 'mL'),
+        tileDef('t3', 1, 'mL', 1000, 'μL'),
+        tileDef('d1', 4, 'qt', 1, 'gal'),
+        tileDef('d2', 1, 'kL', 1000, 'L')
+      ],
+      hints: [
+        'Link three volume steps: <strong>gal → L → mL → μL</strong>.',
+        'Place <strong>gal</strong>, <strong>L</strong>, and <strong>mL</strong> in the denominators.',
+        'Verify all three intermediate units cancel diagonally leaving <strong>μL</strong>.'
+      ],
+      estTip: 'Round 3.785 to ~4, then multiply by 10³ × 10³ = 10⁶ (so ~4 × 10⁶ μL per gallon)!'
+    },
+    {
+      category: 'multi-step',
+      renderPrompt: function (g) { return 'An iron bar has a mass of <strong>' + g.display + ' ' + g.unit + '</strong>. How many <strong>atoms Fe</strong> are inside?'; },
+      note: '1 kg = 1,000 g • Molar mass Fe = 55.85 g/mol • 1 mol = 6.02 × 10²³ atoms.',
+      given: { val: 1.12, display: '1.12', unit: 'kg Fe' },
+      spread: { min: 0.56, max: 4.48, step: 0.56, decimals: 2 },
+      targetUnit: 'atoms Fe',
+      tiles: [
+        tileDef('t1', 1, 'kg Fe', 1000, 'g Fe'),
+        tileDef('t2', 55.85, 'g Fe', 1, 'mol Fe'),
+        tileDef('t3', 1, 'mol Fe', 6.02e23, 'atoms Fe', '1', '6.02 × 10<sup>23</sup>'),
+        tileDef('d1', 1, 'mol Fe', 22.4, 'L Fe'),
+        tileDef('d2', 1, 'g Fe', 1000, 'mg Fe')
+      ],
+      hints: [
+        'Bridge across three steps: <strong>kg Fe → g Fe → mol Fe → atoms Fe</strong>.',
+        'Notice Tile 2 already has <strong>g Fe</strong> on the bottom—flip Tiles 1 and 3!',
+        'Verify <strong>kg Fe</strong>, <strong>g Fe</strong>, and <strong>mol Fe</strong> cancel diagonally.'
+      ],
+      estTip: 'Multiply kg by 1,000 for grams, divide by ~56 for moles, then multiply by 6 × 10²³!'
+    },
+
+    // =======================================================================
+    // STOICHIOMETRY (9 PROBLEMS)
+    // =======================================================================
+    {
+      category: 'stoich',
+      renderPrompt: function (g) { return 'How many <strong>g H<sub>2</sub>O</strong> are produced from <strong>' + g.display + ' ' + g.unit + '</strong>?'; },
+      reaction: '2 H₂ + O₂ → 2 H₂O',
+      note: 'Molar masses: H₂ = 2.02 g/mol • H₂O = 18.02 g/mol.',
+      given: { val: 8.0, display: '8.00', unit: 'g H<sub>2</sub>' },
+      spread: { min: 2.00, max: 24.00, step: 2.00, decimals: 2 },
+      targetUnit: 'g H<sub>2</sub>O',
+      tiles: [
+        tileDef('t1', 2.02, 'g H<sub>2</sub>', 1, 'mol H<sub>2</sub>'),
+        tileDef('t2', 2, 'mol H<sub>2</sub>', 2, 'mol H<sub>2</sub>O'),
+        tileDef('t3', 1, 'mol H<sub>2</sub>O', 18.02, 'g H<sub>2</sub>O'),
+        tileDef('d1', 32.0, 'g O<sub>2</sub>', 1, 'mol O<sub>2</sub>'),
+        tileDef('d2', 1, 'mol O<sub>2</sub>', 2, 'mol H<sub>2</sub>O')
+      ],
+      hints: [
+        'Follow the mole road: <strong>g H₂ → mol H₂ → mol H₂O → g H₂O</strong>.',
+        'Step 1 divides by molar mass of H₂; Step 2 uses the mole ratio (<strong>mol H₂O / mol H₂</strong>); Step 3 multiplies by molar mass of H₂O.',
+        'Flip Tile 3 so <strong>g H₂O</strong> is on top and <strong>mol H₂O</strong> is on the bottom.'
+      ],
+      estTip: 'Divide grams of H₂ by ~2 to get moles, then multiply by ~18 g/mol (so roughly 9× your starting mass)!'
+    },
+    {
+      category: 'stoich',
+      renderPrompt: function (g) { return 'How many <strong>g NH<sub>3</sub></strong> form when <strong>' + g.display + ' ' + g.unit + '</strong> reacts completely?'; },
+      reaction: 'N₂ + 3 H₂ → 2 NH₃',
+      note: 'Molar masses: N₂ = 28.02 g/mol • NH₃ = 17.03 g/mol.',
+      given: { val: 14.0, display: '14.0', unit: 'g N<sub>2</sub>' },
+      spread: { min: 7.0, max: 56.0, step: 7.0, decimals: 1 },
+      targetUnit: 'g NH<sub>3</sub>',
+      tiles: [
+        tileDef('t1', 28.02, 'g N<sub>2</sub>', 1, 'mol N<sub>2</sub>'),
+        tileDef('t2', 1, 'mol N<sub>2</sub>', 2, 'mol NH<sub>3</sub>'),
+        tileDef('t3', 1, 'mol NH<sub>3</sub>', 17.03, 'g NH<sub>3</sub>'),
+        tileDef('d1', 2.02, 'g H<sub>2</sub>', 1, 'mol H<sub>2</sub>'),
+        tileDef('d2', 3, 'mol H<sub>2</sub>', 2, 'mol NH<sub>3</sub>')
+      ],
+      hints: [
+        'Follow the mole road: <strong>g N₂ → mol N₂ → mol NH₃ → g NH₃</strong>.',
+        'Check the coefficients in <strong>N₂ + 3 H₂ → 2 NH₃</strong>: 2 mol NH₃ are made per 1 mol N₂.',
+        'Orient the track as <strong>(mol N₂ / g N₂) × (mol NH₃ / mol N₂) × (g NH₃ / mol NH₃)</strong>.'
+      ],
+      estTip: 'Divide g N₂ by ~28 to get moles, double it for moles of NH₃, then multiply by ~17 g/mol!'
+    },
+    {
+      category: 'stoich',
+      renderPrompt: function (g) { return 'How many <strong>molecules CO<sub>2</sub></strong> are in <strong>' + g.display + ' ' + g.unit + '</strong>?'; },
+      reaction: 'Avogadro Conversion',
+      note: 'Molar mass of CO₂ = 44.01 g/mol • 1 mol = 6.02 × 10²³ molecules.',
+      given: { val: 22.0, display: '22.0', unit: 'g CO<sub>2</sub>' },
+      spread: { min: 11.0, max: 88.0, step: 11.0, decimals: 1 },
+      targetUnit: 'molecules CO<sub>2</sub>',
+      tiles: [
+        tileDef('t1', 44.01, 'g CO<sub>2</sub>', 1, 'mol CO<sub>2</sub>'),
+        tileDef('t2', 1, 'mol CO<sub>2</sub>', 6.02e23, 'molecules CO<sub>2</sub>', '1', '6.02 × 10<sup>23</sup>'),
+        tileDef('d1', 12.01, 'g C', 1, 'mol C'),
+        tileDef('d2', 1, 'mol CO<sub>2</sub>', 22.4, 'L CO<sub>2</sub>')
+      ],
+      hints: [
+        'Convert <strong>g CO₂ → mol CO₂ → molecules CO₂</strong> using molar mass first and Avogadro’s number second.',
+        'Put <strong>g CO₂</strong> in the denominator of Tile 1 and <strong>mol CO₂</strong> in the denominator of Tile 2.',
+        'Flip Tile 2 so <strong>molecules CO₂</strong> is in the numerator.'
+      ],
+      estTip: 'Divide g CO₂ by ~44 to find moles, then multiply by 6 × 10²³!'
+    },
+    {
+      category: 'stoich',
+      renderPrompt: function (g) { return 'What <strong>L CO<sub>2</sub></strong> at STP is produced from <strong>' + g.display + ' ' + g.unit + '</strong>?'; },
+      reaction: 'CH₄ + 2 O₂ → CO₂ + 2 H₂O',
+      note: 'Molar mass CH₄ = 16.04 g/mol • At STP, 1 mol gas = 22.4 L.',
+      given: { val: 32.0, display: '32.0', unit: 'g CH<sub>4</sub>' },
+      spread: { min: 8.0, max: 64.0, step: 8.0, decimals: 1 },
+      targetUnit: 'L CO<sub>2</sub>',
+      tiles: [
+        tileDef('t1', 16.04, 'g CH<sub>4</sub>', 1, 'mol CH<sub>4</sub>'),
+        tileDef('t2', 1, 'mol CH<sub>4</sub>', 1, 'mol CO<sub>2</sub>'),
+        tileDef('t3', 1, 'mol CO<sub>2</sub>', 22.4, 'L CO<sub>2</sub>'),
+        tileDef('d1', 44.01, 'g CO<sub>2</sub>', 1, 'mol CO<sub>2</sub>'),
+        tileDef('d2', 2, 'mol O<sub>2</sub>', 1, 'mol CH<sub>4</sub>')
+      ],
+      hints: [
+        'Bridge <strong>g CH₄ → mol CH₄ → mol CO₂ → L CO₂</strong>.',
+        'Use <strong>mol CH₄ / g CH₄</strong>, then <strong>mol CO₂ / mol CH₄</strong>, then <strong>L CO₂ / mol CO₂</strong>.',
+        'Flip Tile 3 so <strong>L CO₂</strong> is on top and <strong>mol CO₂</strong> is on the bottom.'
+      ],
+      estTip: 'Divide g CH₄ by ~16 to get moles of CH₄ (= moles of CO₂), then multiply by ~22.4 L!'
+    },
+    {
+      category: 'stoich',
+      renderPrompt: function (g) { return 'How many <strong>mol O<sub>2</sub></strong> are needed to burn <strong>' + g.display + ' ' + g.unit + '</strong>?'; },
+      reaction: 'C₃H₈ + 5 O₂ → 3 CO₂ + 4 H₂O',
+      note: 'Molar mass of propane (C₃H₈) = 44.11 g/mol.',
+      given: { val: 88.2, display: '88.2', unit: 'g C<sub>3</sub>H<sub>8</sub>' },
+      spread: { min: 22.0, max: 176.0, step: 22.0, decimals: 1 },
+      targetUnit: 'mol O<sub>2</sub>',
+      tiles: [
+        tileDef('t1', 44.11, 'g C<sub>3</sub>H<sub>8</sub>', 1, 'mol C<sub>3</sub>H<sub>8</sub>'),
+        tileDef('t2', 1, 'mol C<sub>3</sub>H<sub>8</sub>', 5, 'mol O<sub>2</sub>'),
+        tileDef('d1', 1, 'mol C<sub>3</sub>H<sub>8</sub>', 3, 'mol CO<sub>2</sub>'),
+        tileDef('d2', 1, 'mol C<sub>3</sub>H<sub>8</sub>', 4, 'mol H<sub>2</sub>O')
+      ],
+      hints: [
+        'You only need two steps: <strong>g C₃H₈ → mol C₃H₈ → mol O₂</strong>.',
+        'Use the balanced equation coefficient: <strong>5 mol O₂</strong> react with <strong>1 mol C₃H₈</strong>.',
+        'Flip Tile 2 so <strong>mol O₂</strong> is on top and <strong>mol C₃H₈</strong> is on the bottom.'
+      ],
+      estTip: 'Divide g C₃H₈ by ~44 to get moles of propane, then multiply by 5!'
+    },
+    {
+      category: 'stoich',
+      renderPrompt: function (g) { return 'Heating <strong>' + g.display + ' ' + g.unit + '</strong> produces how many <strong>g CO<sub>2</sub></strong>?'; },
+      reaction: 'CaCO₃ → CaO + CO₂',
+      note: 'Molar masses: CaCO₃ = 100.09 g/mol • CO₂ = 44.01 g/mol.',
+      given: { val: 50.0, display: '50.0', unit: 'g CaCO<sub>3</sub>' },
+      spread: { min: 25.0, max: 200.0, step: 25.0, decimals: 1 },
+      targetUnit: 'g CO<sub>2</sub>',
+      tiles: [
+        tileDef('t1', 100.09, 'g CaCO<sub>3</sub>', 1, 'mol CaCO<sub>3</sub>'),
+        tileDef('t2', 1, 'mol CaCO<sub>3</sub>', 1, 'mol CO<sub>2</sub>'),
+        tileDef('t3', 1, 'mol CO<sub>2</sub>', 44.01, 'g CO<sub>2</sub>'),
+        tileDef('d1', 56.08, 'g CaO', 1, 'mol CaO'),
+        tileDef('d2', 1, 'mol CaCO<sub>3</sub>', 1, 'mol CaO')
+      ],
+      hints: [
+        'Follow the mole road: <strong>g CaCO₃ → mol CaCO₃ → mol CO₂ → g CO₂</strong>.',
+        'Use the 1 : 1 mole ratio between <strong>CaCO₃</strong> and <strong>CO₂</strong>, then multiply by molar mass of CO₂.',
+        'Flip Tile 3 so <strong>g CO₂</strong> sits on top and <strong>mol CO₂</strong> sits on the bottom.'
+      ],
+      estTip: 'Divide g CaCO₃ by ~100 to get moles, then multiply by ~44 g/mol!'
+    },
+    {
+      category: 'stoich',
+      renderPrompt: function (g) { return 'Reacting <strong>' + g.display + ' ' + g.unit + '</strong> produces how many <strong>g Al<sub>2</sub>O<sub>3</sub></strong>?'; },
+      reaction: '4 Al + 3 O₂ → 2 Al₂O₃',
+      note: 'Molar mass of Al₂O₃ = 101.96 g/mol.',
+      given: { val: 6.0, display: '6.00', unit: 'mol Al' },
+      spread: { min: 2.00, max: 12.00, step: 2.00, decimals: 2 },
+      targetUnit: 'g Al<sub>2</sub>O<sub>3</sub>',
+      tiles: [
+        tileDef('t1', 4, 'mol Al', 2, 'mol Al<sub>2</sub>O<sub>3</sub>'),
+        tileDef('t2', 1, 'mol Al<sub>2</sub>O<sub>3</sub>', 101.96, 'g Al<sub>2</sub>O<sub>3</sub>'),
+        tileDef('d1', 26.98, 'g Al', 1, 'mol Al'),
+        tileDef('d2', 3, 'mol O<sub>2</sub>', 2, 'mol Al<sub>2</sub>O<sub>3</sub>')
+      ],
+      hints: [
+        'You already start in moles! You only need two steps: <strong>mol Al → mol Al₂O₃ → g Al₂O₃</strong>.',
+        'Use the mole ratio <strong>2 mol Al₂O₃ / 4 mol Al</strong>, then multiply by molar mass of Al₂O₃.',
+        'Flip both tiles so <strong>mol Al₂O₃</strong> and <strong>g Al₂O₃</strong> sit in the numerators.'
+      ],
+      estTip: 'Multiply mol Al by 2/4 (half), then multiply by ~100 g/mol!'
+    },
+    {
+      category: 'stoich',
+      renderPrompt: function (g) { return 'Burning <strong>' + g.display + ' ' + g.unit + '</strong> at STP forms how many <strong>g H<sub>2</sub>O</strong>?'; },
+      reaction: '2 H₂ + O₂ → 2 H₂O',
+      note: 'At STP, 1 mol gas = 22.4 L • Molar mass H₂O = 18.02 g/mol.',
+      given: { val: 44.8, display: '44.8', unit: 'L H<sub>2</sub>' },
+      spread: { min: 11.2, max: 89.6, step: 11.2, decimals: 1 },
+      targetUnit: 'g H<sub>2</sub>O',
+      tiles: [
+        tileDef('t1', 22.4, 'L H<sub>2</sub>', 1, 'mol H<sub>2</sub>'),
+        tileDef('t2', 2, 'mol H<sub>2</sub>', 2, 'mol H<sub>2</sub>O'),
+        tileDef('t3', 1, 'mol H<sub>2</sub>O', 18.02, 'g H<sub>2</sub>O'),
+        tileDef('d1', 2.02, 'g H<sub>2</sub>', 1, 'mol H<sub>2</sub>'),
+        tileDef('d2', 1, 'mol O<sub>2</sub>', 22.4, 'L O<sub>2</sub>')
+      ],
+      hints: [
+        'Follow the mole road from gas volume: <strong>L H₂ → mol H₂ → mol H₂O → g H₂O</strong>.',
+        'Notice Tile 1 already has <strong>L H₂</strong> in the denominator—flip Tiles 2 and 3!',
+        'Verify <strong>L H₂</strong>, <strong>mol H₂</strong>, and <strong>mol H₂O</strong> all cancel diagonally.'
+      ],
+      estTip: 'Divide liters of H₂ by ~22.4 to get moles (= moles H₂O), then multiply by ~18 g/mol!'
+    },
+    {
+      category: 'stoich',
+      renderPrompt: function (g) { return 'Smelting <strong>' + g.display + ' ' + g.unit + '</strong> produces how many <strong>mol Fe</strong>?'; },
+      reaction: 'Fe₂O₃ + 3 CO → 2 Fe + 3 CO₂',
+      note: 'Molar mass of Fe₂O₃ = 159.7 g/mol.',
+      given: { val: 319.4, display: '319.4', unit: 'g Fe<sub>2</sub>O<sub>3</sub>' },
+      spread: { min: 79.85, max: 638.8, step: 79.85, decimals: 1 },
+      targetUnit: 'mol Fe',
+      tiles: [
+        tileDef('t1', 159.7, 'g Fe<sub>2</sub>O<sub>3</sub>', 1, 'mol Fe<sub>2</sub>O<sub>3</sub>'),
+        tileDef('t2', 1, 'mol Fe<sub>2</sub>O<sub>3</sub>', 2, 'mol Fe'),
+        tileDef('d1', 55.85, 'g Fe', 1, 'mol Fe'),
+        tileDef('d2', 1, 'mol Fe<sub>2</sub>O<sub>3</sub>', 3, 'mol CO<sub>2</sub>')
+      ],
+      hints: [
+        'Stop at moles of Fe! Only two steps are needed: <strong>g Fe₂O₃ → mol Fe₂O₃ → mol Fe</strong>.',
+        'Tile 1 already has <strong>g Fe₂O₃</strong> on the bottom—flip Tile 2 so <strong>mol Fe</strong> is on top!',
+        'Check that <strong>g Fe₂O₃</strong> and <strong>mol Fe₂O₃</strong> cancel diagonally.'
+      ],
+      estTip: 'Divide g Fe₂O₃ by ~160 to get moles of iron oxide, then double it for moles of Fe!'
+    }
+  ];
+
+  // =========================================================================
+  // 4. APPLICATION STATE & DOM REFERENCES (IN-MEMORY ONLY — IFRAME SAFE)
+  // =========================================================================
+  const state = {
+    theme: 'light',
+    refOpen: false,
+    category: 'all',
+    deckQueues: {},       // non-repeating shuffled queues per category
+    deckTotals: {},       // total count per category
+    deckPositions: {},    // 1-based position in current cycle per category
+    problem: null,
+    given: null,          // { val, display, unit } — can be randomized within spread
+    trayOrder: [],        // shuffled array of tile definitions for the current problem
+    givenOverOne: false,  // starts OFF by default; puts non-stacked starting unit over 1
+    showNumbers: false,   // starts OFF by default
+    autoCancelUnits: false, // starts OFF by default
+    trayTiles: {},
+    track: [],
+    dragPayload: null,    // { source: 'tray' | 'track', defId?, instanceId? }
+    dragInsertIdx: null,  // 0 .. track.length
+    hasInteracted: false,
+    hintsRevealed: 0,
+    setupVerified: false,
+    estimateSubmitted: false,
+    solvedCount: 0,
+    nextInstanceId: 1
+  };
+
+  const el = {
+    html: document.documentElement,
+    btnTheme: document.getElementById('btnTheme'),
+    btnRefToggle: document.getElementById('btnRefToggle'),
+    btnRefClose: document.getElementById('btnRefClose'),
+    refDrawer: document.getElementById('refDrawer'),
+    solvedCount: document.getElementById('solvedCount'),
+    modePills: document.querySelectorAll('.mode-pill'),
+
+    catBadge: document.getElementById('catBadge'),
+    deckProgressPill: document.getElementById('deckProgressPill'),
+    reactionPill: document.getElementById('reactionPill'),
+    problemPrompt: document.getElementById('problemPrompt'),
+    problemNote: document.getElementById('problemNote'),
+    btnRandomizeStart: document.getElementById('btnRandomizeStart'),
+    btnHint: document.getElementById('btnHint'),
+    hintBtnLabel: document.getElementById('hintBtnLabel'),
+    btnNew: document.getElementById('btnNew'),
+    hintDrawer: document.getElementById('hintDrawer'),
+
+    workbenchCard: document.getElementById('workbenchCard'),
+    wbKicker: document.getElementById('wbKicker'),
+    targetChip: document.getElementById('targetChip'),
+    wbActions: document.getElementById('wbActions'),
+    btnToggleOverOne: document.getElementById('btnToggleOverOne'),
+    btnToggleNumbers: document.getElementById('btnToggleNumbers'),
+    btnToggleCancel: document.getElementById('btnToggleCancel'),
+    btnClear: document.getElementById('btnClear'),
+    btnCheckAnswer: document.getElementById('btnCheckAnswer'),
+
+    trackStage: document.getElementById('trackStage'),
+    trackScroll: document.getElementById('trackScroll'),
+    trackRow: document.getElementById('trackRow'),
+    trackMicroBar: document.getElementById('trackMicroBar'),
+    microRatioHint: document.getElementById('microRatioHint'),
+
+    feedbackBanner: document.getElementById('feedbackBanner'),
+
+    estimateCard: document.getElementById('estimateCard'),
+    estimateSubtitle: document.getElementById('estimateSubtitle'),
+    estimateForm: document.getElementById('estimateForm'),
+    estimateInput: document.getElementById('estimateInput'),
+    estimateUnitSuffix: document.getElementById('estimateUnitSuffix'),
+    btnSubmitEstimate: document.getElementById('btnSubmitEstimate'),
+
+    estimateResultBox: document.getElementById('estimateResultBox'),
+    estBadge: document.getElementById('estBadge'),
+    estFeedbackText: document.getElementById('estFeedbackText'),
+    estTipBox: document.getElementById('estTipBox'),
+    exactValDisplay: document.getElementById('exactValDisplay'),
+    exactBreakdownDisplay: document.getElementById('exactBreakdownDisplay'),
+    btnNextProblem: document.getElementById('btnNextProblem'),
+
+    traySection: document.getElementById('traySection'),
+    traySubHint: document.getElementById('traySubHint'),
+    trayGrid: document.getElementById('trayGrid'),
+    confettiCanvas: document.getElementById('confettiCanvas')
+  };
+
+  // =========================================================================
+  // 5. TILE OBJECT INITIALIZATION, VERTICAL FLIP & HORIZONTAL RATIO REWRITE
+  // =========================================================================
+  function createTileStateFromDef(def) {
+    return {
+      defId: def.id,
+      numVal: def.trueTopVal,
+      numUnit: def.trueTopUnit,
+      numDisplay: def.trueTopDisplay,
+      denVal: def.trueBotVal,
+      denUnit: def.trueBotUnit,
+      denDisplay: def.trueBotDisplay,
+      baseNumVal: def.trueTopVal,
+      baseNumDisplay: def.trueTopDisplay,
+      baseDenVal: def.trueBotVal,
+      baseDenDisplay: def.trueBotDisplay,
+      ratioMode: 0,
+      animClass: ''
+    };
+  }
+
+  function cloneTileForTrack(trayTile) {
+    return {
+      instanceId: state.nextInstanceId++,
+      defId: trayTile.defId,
+      numVal: trayTile.numVal,
+      numUnit: trayTile.numUnit,
+      numDisplay: trayTile.numDisplay,
+      denVal: trayTile.denVal,
+      denUnit: trayTile.denUnit,
+      denDisplay: trayTile.denDisplay,
+      baseNumVal: trayTile.baseNumVal,
+      baseNumDisplay: trayTile.baseNumDisplay,
+      baseDenVal: trayTile.baseDenVal,
+      baseDenDisplay: trayTile.baseDenDisplay,
+      ratioMode: trayTile.ratioMode,
+      animClass: ''
+    };
+  }
+
+  // Click tile -> Flip vertically (top <-> bottom values AND units)
+  function applyVerticalFlip(tileObj) {
+    const tmpVal = tileObj.numVal;
+    const tmpUnit = tileObj.numUnit;
+    const tmpDisp = tileObj.numDisplay;
+
+    tileObj.numVal = tileObj.denVal;
+    tileObj.numUnit = tileObj.denUnit;
+    tileObj.numDisplay = tileObj.denDisplay;
+
+    tileObj.denVal = tmpVal;
+    tileObj.denUnit = tmpUnit;
+    tileObj.denDisplay = tmpDisp;
+
+    const tmpBaseVal = tileObj.baseNumVal;
+    const tmpBaseDisp = tileObj.baseNumDisplay;
+    tileObj.baseNumVal = tileObj.baseDenVal;
+    tileObj.baseNumDisplay = tileObj.baseDenDisplay;
+    tileObj.baseDenVal = tmpBaseVal;
+    tileObj.baseDenDisplay = tmpBaseDisp;
+
+    tileObj.animClass = 'anim-flip-vertical';
+  }
+
+  // Click ratio button -> Flip horizontally, keep units in same place, change ratio (4/1 <-> 1/.25)
+  function applyHorizontalRatioFlip(tileObj) {
+    const a = tileObj.baseNumVal;
+    const b = tileObj.baseDenVal;
+
+    const aIsOne = Math.abs(a - 1) < 1e-9;
+    const bIsOne = Math.abs(b - 1) < 1e-9;
+
+    if (aIsOne && bIsOne) {
+      tileObj.ratioMode = tileObj.ratioMode === 0 ? 1 : 0;
+    } else if (!aIsOne && bIsOne) {
+      if (tileObj.ratioMode === 0) {
+        tileObj.ratioMode = 1;
+        tileObj.numVal = 1;
+        tileObj.numDisplay = '1';
+        tileObj.denVal = 1 / a;
+        tileObj.denDisplay = formatSciHTML(1 / a);
+      } else {
+        tileObj.ratioMode = 0;
+        tileObj.numVal = a;
+        tileObj.numDisplay = tileObj.baseNumDisplay;
+        tileObj.denVal = b;
+        tileObj.denDisplay = tileObj.baseDenDisplay;
+      }
+    } else if (aIsOne && !bIsOne) {
+      if (tileObj.ratioMode === 0) {
+        tileObj.ratioMode = 1;
+        tileObj.numVal = 1 / b;
+        tileObj.numDisplay = formatSciHTML(1 / b);
+        tileObj.denVal = 1;
+        tileObj.denDisplay = '1';
+      } else {
+        tileObj.ratioMode = 0;
+        tileObj.numVal = a;
+        tileObj.numDisplay = tileObj.baseNumDisplay;
+        tileObj.denVal = b;
+        tileObj.denDisplay = tileObj.baseDenDisplay;
+      }
+    } else {
+      tileObj.ratioMode = (tileObj.ratioMode + 1) % 3;
+      if (tileObj.ratioMode === 1) {
+        tileObj.numVal = 1;
+        tileObj.numDisplay = '1';
+        tileObj.denVal = b / a;
+        tileObj.denDisplay = formatSciHTML(b / a);
+      } else if (tileObj.ratioMode === 2) {
+        tileObj.numVal = a / b;
+        tileObj.numDisplay = formatSciHTML(a / b);
+        tileObj.denVal = 1;
+        tileObj.denDisplay = '1';
+      } else {
+        tileObj.numVal = a;
+        tileObj.numDisplay = tileObj.baseNumDisplay;
+        tileObj.denVal = b;
+        tileObj.denDisplay = tileObj.baseDenDisplay;
+      }
+    }
+
+    tileObj.animClass = 'anim-flip-horizontal';
+  }
+
+  // =========================================================================
+  // 6. UNIT CANCELLATION & EQUIVALENCE ANALYSIS ENGINE
+  // =========================================================================
+  function analyzeTrack() {
+    const prob = state.problem;
+    const given = state.given || prob.given;
+    const targetKey = normalizeUnitKey(prob.targetUnit);
+
+    const numTokens = [
+      { nodeIdx: 0, rawUnit: given.unit, key: normalizeUnitKey(given.unit), canceled: false }
+    ];
+    const denTokens = [];
+
+    state.track.forEach(function (tile, idx) {
+      numTokens.push({
+        nodeIdx: idx + 1,
+        rawUnit: tile.numUnit,
+        key: normalizeUnitKey(tile.numUnit),
+        canceled: false
+      });
+      denTokens.push({
+        nodeIdx: idx + 1,
+        rawUnit: tile.denUnit,
+        key: normalizeUnitKey(tile.denUnit),
+        canceled: false
+      });
+    });
+
+    for (let i = 0; i < numTokens.length; i++) {
+      if (numTokens[i].canceled) continue;
+      for (let j = 0; j < denTokens.length; j++) {
+        if (denTokens[j].canceled) continue;
+        if (numTokens[i].nodeIdx === denTokens[j].nodeIdx) continue;
+        if (numTokens[i].key === denTokens[j].key) {
+          numTokens[i].canceled = true;
+          denTokens[j].canceled = true;
+          break;
+        }
+      }
+    }
+
+    const survivingNum = numTokens.filter(function (t) { return !t.canceled; });
+    const survivingDen = denTokens.filter(function (t) { return !t.canceled; });
+
+    const tileValidities = state.track.map(function (tile) {
+      const def = prob.tiles.find(function (d) { return d.id === tile.defId; });
+      if (!def) return { valid: true };
+      const trueRatio = def.trueTopVal / def.trueBotVal;
+      const flippedRatio = def.trueBotVal / def.trueTopVal;
+      const curRatio = tile.numVal / tile.denVal;
+
+      const sameOrientation =
+        normalizeUnitKey(tile.numUnit) === normalizeUnitKey(def.trueTopUnit) &&
+        normalizeUnitKey(tile.denUnit) === normalizeUnitKey(def.trueBotUnit);
+
+      const expectedRatio = sameOrientation ? trueRatio : flippedRatio;
+      const numbersMatch = Math.abs(curRatio - expectedRatio) / Math.max(Math.abs(expectedRatio), 1e-12) < 2e-3;
+      return { valid: numbersMatch, tile: tile, def: def };
+    });
+
+    const allNumbersValid = tileValidities.every(function (v) { return v.valid; });
+    const unitsMatchTarget =
+      survivingDen.length === 0 &&
+      survivingNum.length === 1 &&
+      survivingNum[0].key === targetKey;
+
+    let exactVal = given.val;
+    state.track.forEach(function (tile) {
+      const def = prob.tiles.find(function (d) { return d.id === tile.defId; });
+      if (def) {
+        const sameOrientation =
+          normalizeUnitKey(tile.numUnit) === normalizeUnitKey(def.trueTopUnit) &&
+          normalizeUnitKey(tile.denUnit) === normalizeUnitKey(def.trueBotUnit);
+        exactVal = sameOrientation
+          ? (exactVal * def.trueTopVal) / def.trueBotVal
+          : (exactVal * def.trueBotVal) / def.trueTopVal;
+      } else {
+        exactVal = (exactVal * tile.numVal) / tile.denVal;
+      }
+    });
+
+    return {
+      numTokens: numTokens,
+      denTokens: denTokens,
+      survivingNum: survivingNum,
+      survivingDen: survivingDen,
+      tileValidities: tileValidities,
+      allNumbersValid: allNumbersValid,
+      unitsMatchTarget: unitsMatchTarget,
+      exactVal: exactVal
+    };
+  }
+
+  // =========================================================================
+  // 7. AUTO-SCALE TRACK FONT SIZE FOR MULTI-STEP EQUATIONS
+  // =========================================================================
+  function fitTrackScale() {
+    if (!el.trackRow || !el.trackScroll) return;
+    el.trackRow.style.transform = '';
+    el.trackRow.style.transformOrigin = 'center center';
+    const avail = el.trackScroll.clientWidth - 12;
+    const nat = el.trackRow.scrollWidth;
+    if (avail > 0 && nat > avail) {
+      const scale = Math.max(0.66, avail / nat);
+      el.trackRow.style.transform = 'scale(' + scale.toFixed(3) + ')';
+    }
+  }
+
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(fitTrackScale);
+    ro.observe(el.trackScroll);
+  }
+  window.addEventListener('resize', fitTrackScale);
+
+  // =========================================================================
+  // 8. SPREAD INSERTION INDEX & UNIFIED POINTER DRAG-AND-DROP ENGINE
+  // =========================================================================
+  function computeInsertIndexFromClientX(clientX) {
+    const tileEls = Array.from(el.trackRow.querySelectorAll('.factor-tile'));
+    if (tileEls.length === 0) return 0;
+    for (let i = 0; i < tileEls.length; i++) {
+      const rect = tileEls[i].getBoundingClientRect();
+      const midX = rect.left + rect.width / 2;
+      if (clientX < midX) return i;
+    }
+    return tileEls.length;
+  }
+
+  function updateSpreadDragVisuals() {
+    const isDragging = Boolean(state.dragPayload);
+    el.trackStage.classList.toggle('drag-active-zone', isDragging);
+    el.trackStage.classList.toggle('drag-over', isDragging && state.dragInsertIdx !== null);
+
+    el.trackRow.querySelectorAll('.spread-seam').forEach(function (seam) {
+      const idx = parseInt(seam.getAttribute('data-insert-idx'), 10);
+      seam.classList.toggle('is-dragging', isDragging);
+      seam.classList.toggle('is-hot', isDragging && state.dragInsertIdx === idx);
+    });
+
+    const endSlot = document.getElementById('trackDropSlot');
+    if (endSlot) {
+      const endIdx = state.track.length;
+      const isEndHot = isDragging && state.dragInsertIdx === endIdx;
+      endSlot.classList.toggle('is-hot', isEndHot);
+      const mainLabel = endSlot.querySelector('.drop-slot-main');
+      if (mainLabel) {
+        mainLabel.textContent = isEndHot ? '✓ Release to Snap In' : '+ Drag Tile Here';
+      }
+    }
+  }
+
+  function executeDropAt(insertIdx, shouldSnapAnim) {
+    if (!state.dragPayload || state.setupVerified) return;
+    const payload = state.dragPayload;
+    state.dragPayload = null;
+    state.dragInsertIdx = null;
+    state.hasInteracted = true;
+    hideFeedback();
+
+    const clampedIdx = Math.max(0, Math.min(insertIdx, state.track.length));
+
+    if (payload.source === 'tray') {
+      // Prevent duplicate tiles on the track
+      if (state.track.some(function (t) { return t.defId === payload.defId; })) {
+        renderTrack();
+        renderTray();
+        return;
+      }
+      const trayTile = state.trayTiles[payload.defId];
+      if (!trayTile) return;
+      const newTrackTile = cloneTileForTrack(trayTile);
+      if (shouldSnapAnim) newTrackTile.animClass = 'anim-snap-in';
+      state.track.splice(clampedIdx, 0, newTrackTile);
+    } else if (payload.source === 'track') {
+      const oldIdx = state.track.findIndex(function (t) { return t.instanceId === payload.instanceId; });
+      if (oldIdx !== -1) {
+        const moved = state.track.splice(oldIdx, 1)[0];
+        if (shouldSnapAnim) moved.animClass = 'anim-snap-in';
+        const targetIdx = oldIdx < clampedIdx ? clampedIdx - 1 : clampedIdx;
+        state.track.splice(Math.max(0, Math.min(targetIdx, state.track.length)), 0, moved);
+      }
+    }
+
+    renderTrack();
+    renderTray();
+  }
+
+  // Unified Pointer Events Drag Engine (Mouse, Trackpad, Touch, Pen & Iframes)
+  let activeDrag = null;
+  let suppressClickUntil = 0;
+
+  function attachUnifiedDrag(cardEl, getPayloadFn) {
+    cardEl.addEventListener('pointerdown', function (e) {
+      if (state.setupVerified) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.target.closest('button')) return;
+
+      activeDrag = {
+        pointerId: e.pointerId,
+        sourceEl: cardEl,
+        startX: e.clientX,
+        startY: e.clientY,
+        started: false,
+        ghostEl: null,
+        payload: getPayloadFn()
+      };
+
+      try {
+        cardEl.setPointerCapture(e.pointerId);
+      } catch (_) {}
+    });
+  }
+
+  window.addEventListener('pointermove', function (e) {
+    if (!activeDrag || e.pointerId !== activeDrag.pointerId) return;
+    const dx = e.clientX - activeDrag.startX;
+    const dy = e.clientY - activeDrag.startY;
+
+    if (!activeDrag.started) {
+      if (Math.hypot(dx, dy) < 6) return;
+      activeDrag.started = true;
+      state.dragPayload = activeDrag.payload;
+      activeDrag.sourceEl.classList.add('is-dragging-source');
+
+      const ghost = activeDrag.sourceEl.cloneNode(true);
+      ghost.classList.add('touch-drag-ghost');
+      ghost.classList.remove('is-dragging-source');
+      ghost.style.width = activeDrag.sourceEl.offsetWidth + 'px';
+      ghost.style.height = activeDrag.sourceEl.offsetHeight + 'px';
+      document.body.appendChild(ghost);
+      activeDrag.ghostEl = ghost;
+    }
+
+    if (activeDrag.ghostEl) {
+      activeDrag.ghostEl.style.left = e.clientX + 'px';
+      activeDrag.ghostEl.style.top = e.clientY + 'px';
+    }
+
+    const stageRect = el.trackStage.getBoundingClientRect();
+    const trayRect = el.traySection.getBoundingClientRect();
+    const overDropZone =
+      e.clientX >= stageRect.left - 32 &&
+      e.clientX <= stageRect.right + 32 &&
+      e.clientY >= stageRect.top - 56 &&
+      e.clientY <= Math.max(stageRect.bottom + 24, trayRect.top - 4);
+
+    if (overDropZone) {
+      state.dragInsertIdx = computeInsertIndexFromClientX(e.clientX);
+    } else {
+      state.dragInsertIdx = null;
+    }
+    updateSpreadDragVisuals();
+  });
+
+  function finishActiveDrag(e, isCancel) {
+    if (!activeDrag || e.pointerId !== activeDrag.pointerId) return;
+    const drag = activeDrag;
+    activeDrag = null;
+
+    try {
+      drag.sourceEl.releasePointerCapture(e.pointerId);
+    } catch (_) {}
+
+    if (drag.ghostEl) {
+      drag.ghostEl.remove();
+    }
+    drag.sourceEl.classList.remove('is-dragging-source');
+
+    if (drag.started) {
+      suppressClickUntil = performance.now() + 150;
+      const dropIdx = state.dragInsertIdx;
+      if (!isCancel && dropIdx !== null) {
+        executeDropAt(dropIdx, true);
+      } else {
+        state.dragPayload = null;
+        state.dragInsertIdx = null;
+        updateSpreadDragVisuals();
+      }
+    }
+  }
+
+  window.addEventListener('pointerup', function (e) { finishActiveDrag(e, false); });
+  window.addEventListener('pointercancel', function (e) { finishActiveDrag(e, true); });
+
+  // =========================================================================
+  // 9. RENDERING WORKBENCH, TILES, TRAY & HINTS
+  // =========================================================================
+  function hideFeedback() {
+    el.feedbackBanner.classList.add('hidden');
+  }
+
+  function showFeedback(htmlMsg, toneClass) {
+    el.feedbackBanner.innerHTML = htmlMsg;
+    el.feedbackBanner.className = 'feedback-banner ' + (toneClass || 'tone-err');
+    el.trackStage.classList.remove('animate-shake');
+    void el.trackStage.offsetWidth;
+    el.trackStage.classList.add('animate-shake');
+  }
+
+  function renderTrack() {
+    const prob = state.problem;
+    const given = state.given || prob.given;
+    const analysis = analyzeTrack();
+    const givenToken = analysis.numTokens[0];
+
+    let givenUnitCls = 'unit-pill';
+    if (state.autoCancelUnits) {
+      if (givenToken.canceled) givenUnitCls += ' is-canceled';
+      else if (givenToken.key === normalizeUnitKey(prob.targetUnit)) givenUnitCls += ' is-surviving-target';
+      else if (state.track.length > 0) givenUnitCls += ' is-surviving-wrong';
+    }
+
+    const givenNumHTML = state.showNumbers ? `<span>${given.display}</span>` : '';
+    const givenClickableCls = state.setupVerified ? '' : ' is-clickable';
+    const givenRoleAttrs = state.setupVerified
+      ? ''
+      : `role="button" tabindex="0" title="Click to toggle putting starting unit over 1" aria-label="Starting quantity ${given.display} ${given.unit}${state.givenOverOne ? ' over 1' : ''}. Click to toggle over 1."`;
+
+    let html = state.givenOverOne
+      ? `
+        <div class="given-tile is-over-one${givenClickableCls}" id="givenTileEl" ${givenRoleAttrs}>
+          <div class="tile-row">
+            ${givenNumHTML}
+            <span class="${givenUnitCls}">${given.unit}</span>
+          </div>
+          <div class="tile-bar"></div>
+          <div class="tile-row">
+            <span class="given-one-denom">1</span>
+          </div>
+        </div>
+      `
+      : `
+        <div class="given-tile${givenClickableCls}" id="givenTileEl" ${givenRoleAttrs}>
+          <div class="given-val-line">
+            ${givenNumHTML}
+            <span class="${givenUnitCls}">${given.unit}</span>
+          </div>
+        </div>
+      `;
+
+    // Seam 0 (right after Given, before first tile)
+    if (state.track.length > 0 && !state.setupVerified) {
+      html += `<div class="spread-seam has-mult" data-insert-idx="0" title="Drop tile at beginning of track"></div>`;
+    } else if (state.track.length > 0) {
+      html += `<div class="spread-seam has-mult"></div>`;
+    }
+
+    state.track.forEach(function (tile, idx) {
+      const nodeIdx = idx + 1;
+      const nTok = analysis.numTokens.find(function (t) { return t.nodeIdx === nodeIdx; });
+      const dTok = analysis.denTokens.find(function (t) { return t.nodeIdx === nodeIdx; });
+
+      let nUnitCls = 'unit-pill';
+      if (state.autoCancelUnits) {
+        if (nTok && nTok.canceled) nUnitCls += ' is-canceled';
+        else if (nTok && nTok.key === normalizeUnitKey(prob.targetUnit)) nUnitCls += ' is-surviving-target';
+        else nUnitCls += ' is-surviving-wrong';
+      }
+
+      let dUnitCls = 'unit-pill';
+      if (state.autoCancelUnits) {
+        if (dTok && dTok.canceled) dUnitCls += ' is-canceled';
+        else dUnitCls += ' is-surviving-wrong';
+      }
+
+      const tileCls = ['factor-tile'];
+      if (!state.showNumbers) tileCls.push('no-numbers');
+      if (state.setupVerified) tileCls.push('is-locked');
+      if (tile.animClass) tileCls.push(tile.animClass);
+
+      const numTxt = tile.numDisplay || formatSciHTML(tile.numVal);
+      const denTxt = tile.denDisplay || formatSciHTML(tile.denVal);
+
+      // Only show the horizontal ratio-flip button when Numbers are ON!
+      const ratioBtnHTML = (!state.setupVerified && state.showNumbers) ? `
+        <button
+          type="button"
+          class="tile-ratio-btn ${tile.ratioMode !== 0 ? 'is-alt-ratio' : ''}"
+          data-action="ratio-flip"
+          data-id="${tile.instanceId}"
+          title="Keep units in same place, change ratio (e.g. 4/1 ↔ 1/.25) — flips horizontally"
+          aria-label="Change ratio while keeping units in place"
+        >${RATIO_FLIP_SVG}</button>
+      ` : '';
+
+      const controlsHTML = state.setupVerified ? '' : `
+        <button
+          type="button"
+          class="tile-remove-btn"
+          data-action="remove"
+          data-id="${tile.instanceId}"
+          title="Remove tile from track"
+          aria-label="Remove conversion tile"
+        >×</button>
+        ${ratioBtnHTML}
+      `;
+
+      html += `
+        <div
+          class="${tileCls.join(' ')}"
+          data-action="flip-vertical"
+          data-id="${tile.instanceId}"
+          role="button"
+          tabindex="0"
+          aria-label="Conversion tile ${tile.numVal} ${tile.numUnit} over ${tile.denVal} ${tile.denUnit}. Click to flip vertically, or drag anywhere in spread."
+        >
+          ${controlsHTML}
+          <div class="tile-row">
+            ${state.showNumbers ? `<span class="tile-num-val">${numTxt}</span>` : ''}
+            <span class="${nUnitCls}">${tile.numUnit}</span>
+          </div>
+          <div class="tile-bar"></div>
+          <div class="tile-row">
+            ${state.showNumbers ? `<span class="tile-num-val">${denTxt}</span>` : ''}
+            <span class="${dUnitCls}">${tile.denUnit}</span>
+          </div>
+        </div>
+      `;
+
+      if (idx < state.track.length - 1) {
+        html += `<div class="spread-seam has-mult" data-insert-idx="${idx + 1}" title="Drop tile here"></div>`;
+      }
+    });
+
+    if (!state.setupVerified) {
+      const inviteCls = !state.hasInteracted && state.track.length === 0 ? ' ambient-invite' : '';
+      html += `
+        <div class="spread-seam has-mult" data-insert-idx="${state.track.length}"></div>
+        <div class="track-drop-slot${inviteCls}" id="trackDropSlot" data-insert-idx="${state.track.length}">
+          <span class="drop-slot-main">+ Drag Tile Here</span>
+          <span style="font-size:11px;font-weight:500;opacity:0.85;margin-top:2px;">Or drop anywhere in spread</span>
+        </div>
+      `;
+    }
+
+    const matchedCls = analysis.unitsMatchTarget && analysis.allNumbersValid && state.track.length > 0 ? ' is-matched' : '';
+    html += `
+      <div class="track-eq-tail">
+        <span>=</span>
+        <div class="track-target-box${matchedCls}">? ${prob.targetUnit}</div>
+      </div>
+    `;
+
+    el.trackRow.innerHTML = html;
+    el.trackStage.classList.toggle('is-verified', state.setupVerified);
+    el.trackStage.classList.remove('drag-active-zone', 'drag-over');
+    el.trackMicroBar.classList.toggle('hidden', state.setupVerified);
+    el.microRatioHint.classList.toggle('hidden', !state.showNumbers);
+
+    // Clear one-shot animation classes after render
+    state.track.forEach(function (t) { t.animClass = ''; });
+
+    // Bind starting given tile click/keyboard toggle for Over 1
+    const givenTileEl = document.getElementById('givenTileEl');
+    if (givenTileEl && !state.setupVerified) {
+      givenTileEl.addEventListener('click', function () {
+        toggleGivenOverOne();
+      });
+      givenTileEl.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleGivenOverOne();
+        }
+      });
+    }
+
+    // Bind track tile interactions
+    el.trackRow.querySelectorAll('.factor-tile').forEach(function (tileEl) {
+      const instId = parseInt(tileEl.getAttribute('data-id'), 10);
+
+      attachUnifiedDrag(tileEl, function () {
+        return { source: 'track', instanceId: instId };
+      });
+
+      tileEl.addEventListener('click', function (e) {
+        if (state.setupVerified || performance.now() < suppressClickUntil) return;
+        const btn = e.target.closest('[data-action]');
+        if (btn && btn !== tileEl) {
+          e.stopPropagation();
+          const act = btn.getAttribute('data-action');
+          if (act === 'remove') removeTrackTile(instId);
+          else if (act === 'ratio-flip') ratioFlipTrackTile(instId);
+          return;
+        }
+        verticalFlipTrackTile(instId);
+      });
+
+      tileEl.addEventListener('keydown', function (e) {
+        if (state.setupVerified) return;
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          verticalFlipTrackTile(instId);
+        }
+      });
+    });
+
+    requestAnimationFrame(fitTrackScale);
+  }
+
+  function renderTray() {
+    const prob = state.problem;
+    el.traySection.classList.toggle('is-locked', state.setupVerified);
+    el.traySubHint.innerHTML = state.showNumbers
+      ? 'Click any tile to flip vertically • Click <strong>⇄</strong> to change ratio (4/1 ↔ 1/.25) • Drag up anywhere into the spread'
+      : 'Click any tile to flip vertically • Drag up anywhere into the spread';
+
+    // Exclude tiles that are already placed on the track (no duplicate tiles!)
+    const usedIds = new Set(state.track.map(function (t) { return t.defId; }));
+    const orderedDefs = state.trayOrder.length ? state.trayOrder : prob.tiles;
+    const availableDefs = orderedDefs.filter(function (def) { return !usedIds.has(def.id); });
+
+    if (availableDefs.length === 0) {
+      el.trayGrid.innerHTML = '<div class="tray-empty-msg">All tiles placed on the track. Click <strong>×</strong> on any track tile to return it here.</div>';
+      return;
+    }
+
+    el.trayGrid.innerHTML = availableDefs.map(function (def) {
+      const tState = state.trayTiles[def.id];
+      const topNum = tState.numDisplay || formatSciHTML(tState.numVal);
+      const botNum = tState.denDisplay || formatSciHTML(tState.denVal);
+      const animCls = tState.animClass ? ' ' + tState.animClass : '';
+      const noNumCls = !state.showNumbers ? ' no-numbers' : '';
+
+      // Only show the horizontal ratio-flip button when Numbers are ON!
+      const ratioBtnHTML = state.showNumbers ? `
+        <button
+          type="button"
+          class="tile-ratio-btn ${tState.ratioMode !== 0 ? 'is-alt-ratio' : ''}"
+          data-action="tray-ratio-flip"
+          data-def-id="${def.id}"
+          title="Keep units in same place, change ratio (e.g. 4/1 ↔ 1/.25) — flips horizontally"
+          aria-label="Change ratio while keeping units in place"
+        >${RATIO_FLIP_SVG}</button>
+      ` : '';
+
+      return `
+        <div
+          class="tray-card${noNumCls}${animCls}"
+          data-def-id="${def.id}"
+          role="button"
+          tabindex="0"
+          aria-label="Conversion tile ${tState.numVal} ${tState.numUnit} over ${tState.denVal} ${tState.denUnit}. Click to flip vertically, or drag up into the spread."
+        >
+          ${ratioBtnHTML}
+
+          <div class="tile-row">
+            ${state.showNumbers ? `<span class="tile-num-val">${topNum}</span>` : ''}
+            <span>${tState.numUnit}</span>
+          </div>
+          <div class="tile-bar"></div>
+          <div class="tile-row">
+            ${state.showNumbers ? `<span class="tile-num-val">${botNum}</span>` : ''}
+            <span>${tState.denUnit}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    // Clear one-shot tray animations
+    prob.tiles.forEach(function (def) {
+      if (state.trayTiles[def.id]) state.trayTiles[def.id].animClass = '';
+    });
+
+    el.trayGrid.querySelectorAll('.tray-card').forEach(function (card) {
+      const defId = card.getAttribute('data-def-id');
+
+      attachUnifiedDrag(card, function () {
+        return { source: 'tray', defId: defId };
+      });
+
+      card.addEventListener('click', function (e) {
+        if (state.setupVerified || performance.now() < suppressClickUntil) return;
+        const ratioBtn = e.target.closest('[data-action="tray-ratio-flip"]');
+        if (ratioBtn) {
+          e.stopPropagation();
+          ratioFlipTrayTile(defId);
+          return;
+        }
+        verticalFlipTrayTile(defId);
+      });
+
+      card.addEventListener('keydown', function (e) {
+        if (state.setupVerified) return;
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          verticalFlipTrayTile(defId);
+        }
+      });
+    });
+  }
+
+  function renderHints() {
+    const hints = state.problem.hints;
+    const total = hints.length;
+    el.hintBtnLabel.textContent = 'Hint (' + state.hintsRevealed + '/' + total + ')';
+    el.btnHint.disabled = state.hintsRevealed >= total || state.estimateSubmitted;
+
+    if (state.hintsRevealed === 0) {
+      el.hintDrawer.classList.add('hidden');
+      el.hintDrawer.innerHTML = '';
+    } else {
+      el.hintDrawer.classList.remove('hidden');
+      el.hintDrawer.innerHTML = hints.slice(0, state.hintsRevealed).map(function (txt, idx) {
+        return '<div class="hint-item"><strong>Hint ' + (idx + 1) + ':</strong> ' + txt + '</div>';
+      }).join('');
+    }
+  }
+
+  function renderAll() {
+    const prob = state.problem;
+    const given = state.given || prob.given;
+
+    el.catBadge.textContent = CATEGORY_LABELS[prob.category] || 'Dimensional Analysis';
+    const pos = state.deckPositions[state.category] || 1;
+    const tot = state.deckTotals[state.category] || PROBLEMS.length;
+    el.deckProgressPill.textContent = pos + ' of ' + tot;
+
+    if (prob.reaction) {
+      el.reactionPill.textContent = prob.reaction;
+      el.reactionPill.classList.remove('hidden');
+    } else {
+      el.reactionPill.classList.add('hidden');
+    }
+
+    el.problemPrompt.innerHTML = prob.renderPrompt(given);
+    if (prob.note) {
+      el.problemNote.innerHTML = prob.note;
+      el.problemNote.classList.remove('hidden');
+    } else {
+      el.problemNote.classList.add('hidden');
+    }
+
+    el.targetChip.innerHTML = 'Goal Unit: ' + prob.targetUnit;
+    el.wbKicker.textContent = state.setupVerified ? 'Verified Factor-Label Setup' : 'Build Your Factor-Label Track';
+    el.wbActions.classList.toggle('hidden', state.setupVerified);
+
+    el.btnToggleOverOne.innerHTML = `<span class="over-one-badge">/1</span> Over 1: ${state.givenOverOne ? 'On' : 'Off'}`;
+    el.btnToggleOverOne.classList.toggle('is-on', state.givenOverOne);
+
+    el.btnToggleNumbers.textContent = state.showNumbers ? '123 Numbers: On' : '123 Numbers: Off';
+    el.btnToggleNumbers.classList.toggle('is-on', state.showNumbers);
+
+    el.btnToggleCancel.textContent = state.autoCancelUnits ? '✂️ Cancel Units: On' : '✂️ Cancel Units: Off';
+    el.btnToggleCancel.classList.toggle('is-on', state.autoCancelUnits);
+
+    renderHints();
+    renderTrack();
+    renderTray();
+  }
+
+  // =========================================================================
+  // 10. TILE MANIPULATIONS & RANDOMIZE STARTING NUMBER
+  // =========================================================================
+  function verticalFlipTrayTile(defId) {
+    if (state.setupVerified) return;
+    const tState = state.trayTiles[defId];
+    if (!tState) return;
+    state.hasInteracted = true;
+    applyVerticalFlip(tState);
+    renderTray();
+  }
+
+  function ratioFlipTrayTile(defId) {
+    if (state.setupVerified || !state.showNumbers) return;
+    const tState = state.trayTiles[defId];
+    if (!tState) return;
+    state.hasInteracted = true;
+    applyHorizontalRatioFlip(tState);
+    renderTray();
+  }
+
+  function verticalFlipTrackTile(instanceId) {
+    if (state.setupVerified) return;
+    const tile = state.track.find(function (t) { return t.instanceId === instanceId; });
+    if (!tile) return;
+    state.hasInteracted = true;
+    hideFeedback();
+    applyVerticalFlip(tile);
+    renderTrack();
+  }
+
+  function ratioFlipTrackTile(instanceId) {
+    if (state.setupVerified || !state.showNumbers) return;
+    const tile = state.track.find(function (t) { return t.instanceId === instanceId; });
+    if (!tile) return;
+    state.hasInteracted = true;
+    hideFeedback();
+    applyHorizontalRatioFlip(tile);
+    renderTrack();
+  }
+
+  function removeTrackTile(instanceId) {
+    if (state.setupVerified) return;
+    state.track = state.track.filter(function (t) { return t.instanceId !== instanceId; });
+    hideFeedback();
+    renderTrack();
+    renderTray();
+  }
+
+  function handleRandomizeStart() {
+    if (!state.problem) return;
+    state.given = rollRandomGivenForProblem(state.problem, state.given.val);
+    hideFeedback();
+
+    // If the student is in Stage 2 (estimation), reset the estimate prompt for the new starting number
+    if (state.setupVerified) {
+      state.estimateSubmitted = false;
+      el.estimateInput.value = '';
+      el.estimateResultBox.classList.add('hidden');
+      el.estimateCard.classList.remove('hidden');
+      requestAnimationFrame(function () {
+        el.estimateInput.focus();
+      });
+    }
+
+    renderAll();
+  }
+
+  // =========================================================================
+  // 11. STAGE 1 CHECK ANSWER -> STAGE 2 ESTIMATION -> FEEDBACK + EXACT ANSWER
+  // =========================================================================
+  function handleCheckAnswer() {
+    if (state.setupVerified) return;
+    const prob = state.problem;
+
+    if (state.track.length === 0) {
+      showFeedback('Drag at least one conversion tile from the bed up into the track first!', 'tone-warn');
+      return;
+    }
+
+    const analysis = analyzeTrack();
+
+    if (!analysis.unitsMatchTarget) {
+      const remTop = analysis.survivingNum.map(function (t) { return t.rawUnit; });
+      const remBot = analysis.survivingDen.map(function (t) { return t.rawUnit; });
+
+      let diag = 'Your units haven’t canceled down to <strong>' + prob.targetUnit + '</strong> yet. ';
+      if (remBot.length > 0) {
+        diag += 'Currently left over: <strong>' + remTop.join(' · ') + '</strong> on top and <strong>' + remBot.join(' · ') + '</strong> on the bottom. Click a tile to flip it vertically so matching units cancel diagonally!';
+      } else {
+        diag += 'Currently left on top: <strong>' + remTop.join(' · ') + '</strong>. Drag the next conversion step up from the bed or click a tile to flip it.';
+      }
+      showFeedback(diag, 'tone-err');
+      return;
+    }
+
+    // Setup verified! Reveal numbers and unit cancellations so user can make their Stage 2 estimate
+    state.setupVerified = true;
+    state.showNumbers = true;
+    state.autoCancelUnits = true;
+    hideFeedback();
+    renderAll();
+
+    el.estimateUnitSuffix.innerHTML = prob.targetUnit;
+    el.estimateInput.value = '';
+    el.estimateResultBox.classList.add('hidden');
+    el.estimateCard.classList.remove('hidden');
+    el.estimateInput.disabled = false;
+    el.btnSubmitEstimate.disabled = false;
+    requestAnimationFrame(function () {
+      el.estimateInput.focus();
+    });
+  }
+
+  function handleEstimateSubmit(e) {
+    e.preventDefault();
+    if (!state.setupVerified) return;
+
+    const guess = parseEstimateInput(el.estimateInput.value);
+    if (!Number.isFinite(guess) || guess <= 0) {
+      el.estimateInput.focus();
+      el.estimateCard.classList.remove('animate-shake');
+      void el.estimateCard.offsetWidth;
+      el.estimateCard.classList.add('animate-shake');
+      return;
+    }
+
+    const prob = state.problem;
+    const given = state.given || prob.given;
+    const analysis = analyzeTrack();
+    const exact = analysis.exactVal;
+    const ratio = guess / exact;
+    const oomDiff = Math.abs(Math.log10(ratio));
+    const roundedOom = Math.max(1, Math.round(oomDiff));
+
+    let badgeText = '';
+    let badgeTone = 'tone-solved';
+    let feedbackHTML = '';
+    let showTip = false;
+
+    if (ratio >= 0.85 && ratio <= 1.15) {
+      badgeText = '🎯 Bullseye! Within 15%';
+      badgeTone = 'tone-solved';
+      feedbackHTML = 'Spot-on mental math! Your estimate (<strong>' + formatExactAnswerHTML(guess) + ' ' + prob.targetUnit + '</strong>) is right on top of the exact answer.';
+    } else if (ratio >= 0.5 && ratio <= 2.0) {
+      badgeText = '🌟 Great Ballpark! Same Order of Magnitude';
+      badgeTone = 'tone-solved';
+      feedbackHTML = 'Awesome job! Your estimate (<strong>' + formatExactAnswerHTML(guess) + ' ' + prob.targetUnit + '</strong>) is well within a factor of 2 of the exact answer.';
+    } else if (oomDiff <= 1.0) {
+      badgeText = '👍 Right Order of Magnitude';
+      badgeTone = 'tone-flip';
+      const dir = ratio > 1 ? 'a bit high' : 'a bit low';
+      feedbackHTML = 'Nice—your power of 10 is in the right order of magnitude, just ' + dir + '. Rounding each tile number to 1 leading digit before multiplying gets you even closer!';
+      showTip = true;
+    } else {
+      badgeText = '🧭 Off by ~' + roundedOom + ' Order' + (roundedOom === 1 ? '' : 's') + ' of Magnitude';
+      badgeTone = 'tone-warn';
+      const dir = ratio > 1 ? 'too high' : 'too low';
+      feedbackHTML = 'Your estimate was about <strong>' + roundedOom + ' order' + (roundedOom === 1 ? '' : 's') + ' of magnitude (10<sup>' + roundedOom + '</sup>×) ' + dir + '</strong>.';
+      showTip = true;
+    }
+
+    el.estBadge.textContent = badgeText;
+    el.estBadge.className = 'est-badge ' + badgeTone;
+    el.estFeedbackText.innerHTML = feedbackHTML;
+
+    if (showTip && prob.estTip) {
+      el.estTipBox.innerHTML = '<strong>Estimation Tip:</strong> ' + prob.estTip;
+      el.estTipBox.classList.remove('hidden');
+    } else {
+      el.estTipBox.classList.add('hidden');
+    }
+
+    // Left-to-right calculator keystrokes: top multiply, bottom divide, skip 1s, no parentheses
+    const keystrokes = buildCalculatorKeystrokes(given.display, state.track);
+    el.exactValDisplay.innerHTML = formatExactAnswerHTML(exact) + ' ' + prob.targetUnit;
+    el.exactBreakdownDisplay.innerHTML = 'Calculator keystrokes: ' + keystrokes;
+
+    el.estimateResultBox.classList.remove('hidden');
+
+    if (!state.estimateSubmitted) {
+      state.estimateSubmitted = true;
+      state.solvedCount += 1;
+      el.solvedCount.textContent = state.solvedCount;
+      el.btnHint.disabled = true;
+      launchConfetti();
+    }
+  }
+
+  // =========================================================================
+  // 12. PROBLEM LOADING (NON-REPEATING DECK QUEUES) & DPR-SCALED CONFETTI
+  // =========================================================================
+  function shuffleArray(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  function loadProblem(probObj) {
+    state.problem = probObj;
+    state.given = {
+      val: probObj.given.val,
+      display: probObj.given.display,
+      unit: probObj.given.unit
+    };
+    state.track = [];
+    state.trayTiles = {};
+    state.trayOrder = shuffleArray(probObj.tiles);
+    probObj.tiles.forEach(function (def) {
+      state.trayTiles[def.id] = createTileStateFromDef(def);
+    });
+    // Numbers and unit cancellation both start OFF by default
+    state.showNumbers = false;
+    state.autoCancelUnits = false;
+    state.dragPayload = null;
+    state.dragInsertIdx = null;
+    state.hintsRevealed = 0;
+    state.setupVerified = false;
+    state.estimateSubmitted = false;
+
+    hideFeedback();
+    el.estimateCard.classList.add('hidden');
+    el.estimateResultBox.classList.add('hidden');
+    renderAll();
+  }
+
+  function pickNextProblem(isInitial) {
+    const cat = state.category;
+    const pool = cat === 'all'
+      ? PROBLEMS
+      : PROBLEMS.filter(function (p) { return p.category === cat; });
+
+    state.deckTotals[cat] = pool.length;
+
+    if (isInitial && cat === 'all') {
+      const rest = shuffleArray(pool.filter(function (p) { return p !== PROBLEMS[0]; }));
+      state.deckQueues[cat] = rest;
+      state.deckPositions[cat] = 1;
+      loadProblem(PROBLEMS[0]);
+      return;
+    }
+
+    let queue = state.deckQueues[cat];
+    if (!queue || queue.length === 0) {
+      queue = shuffleArray(pool);
+      // Avoid immediate back-to-back repeat across deck reshuffle
+      if (queue.length > 1 && queue[0] === state.problem) {
+        const first = queue.shift();
+        queue.push(first);
+      }
+      state.deckQueues[cat] = queue;
+      state.deckPositions[cat] = 0;
+    }
+
+    const chosen = queue.shift();
+    state.deckPositions[cat] = (state.deckPositions[cat] || 0) + 1;
+    loadProblem(chosen);
+  }
+
+  let confettiPieces = [];
+  let confettiRaf = null;
+
+  function resizeConfettiCanvas() {
+    const canvas = el.confettiCanvas;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(window.innerWidth * dpr);
+    canvas.height = Math.floor(window.innerHeight * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function launchConfetti() {
+    resizeConfettiCanvas();
+    const canvas = el.confettiCanvas;
+    const ctx = canvas.getContext('2d');
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+
+    const colors = ['#10b981', '#2563eb', '#f59e0b', '#7c3aed', '#0ea5e9', '#ec4899'];
+    confettiPieces = [];
+    for (let i = 0; i < 75; i++) {
+      const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.45;
+      const speed = 6 + Math.random() * 8;
+      confettiPieces.push({
+        x: w * (0.3 + Math.random() * 0.4),
+        y: h * 0.48,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 2,
+        size: 6 + Math.random() * 5,
+        color: colors[i % colors.length],
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.25,
+        life: 1.0
+      });
+    }
+
+    if (confettiRaf) cancelAnimationFrame(confettiRaf);
+
+    function tick() {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      let alive = 0;
+      for (let i = 0; i < confettiPieces.length; i++) {
+        const p = confettiPieces[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.28;
+        p.rot += p.vrot;
+        p.life -= 0.015;
+        if (p.life > 0) {
+          alive++;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+          ctx.restore();
+        }
+      }
+      if (alive > 0) {
+        confettiRaf = requestAnimationFrame(tick);
+      } else {
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        confettiRaf = null;
+      }
+    }
+    confettiRaf = requestAnimationFrame(tick);
+  }
+
+  window.addEventListener('resize', function () {
+    if (confettiRaf) resizeConfettiCanvas();
+  });
+
+  // =========================================================================
+  // 13. EVENT LISTENERS & INITIALIZATION
+  // =========================================================================
+  el.modePills.forEach(function (pill) {
+    pill.addEventListener('click', function () {
+      el.modePills.forEach(function (p) { p.classList.remove('active'); });
+      pill.classList.add('active');
+      state.category = pill.getAttribute('data-cat');
+      pickNextProblem(false);
+    });
+  });
+
+  function setRefDrawerOpen(isOpen) {
+    state.refOpen = isOpen;
+    el.refDrawer.classList.toggle('hidden', !isOpen);
+    el.btnRefToggle.classList.toggle('is-active', isOpen);
+    el.btnRefToggle.setAttribute('aria-expanded', String(isOpen));
+  }
+
+  el.btnRefToggle.addEventListener('click', function () {
+    setRefDrawerOpen(!state.refOpen);
+  });
+
+  el.btnRefClose.addEventListener('click', function () {
+    setRefDrawerOpen(false);
+  });
+
+  el.btnTheme.addEventListener('click', function () {
+    state.theme = state.theme === 'light' ? 'dark' : 'light';
+    el.html.setAttribute('data-theme', state.theme);
+    el.btnTheme.textContent = state.theme === 'light' ? '🌙 Dark' : '☀️ Light';
+  });
+
+  function toggleGivenOverOne() {
+    state.givenOverOne = !state.givenOverOne;
+    renderAll();
+  }
+
+  el.btnToggleOverOne.addEventListener('click', toggleGivenOverOne);
+
+  el.btnToggleNumbers.addEventListener('click', function () {
+    state.showNumbers = !state.showNumbers;
+    renderAll();
+  });
+
+  el.btnToggleCancel.addEventListener('click', function () {
+    state.autoCancelUnits = !state.autoCancelUnits;
+    renderTrack();
+    el.btnToggleCancel.textContent = state.autoCancelUnits ? '✂️ Cancel Units: On' : '✂️ Cancel Units: Off';
+    el.btnToggleCancel.classList.toggle('is-on', state.autoCancelUnits);
+  });
+
+  el.btnRandomizeStart.addEventListener('click', handleRandomizeStart);
+
+  el.btnHint.addEventListener('click', function () {
+    if (state.hintsRevealed < state.problem.hints.length) {
+      state.hintsRevealed += 1;
+      renderHints();
+    }
+  });
+
+  el.btnNew.addEventListener('click', function () { pickNextProblem(false); });
+  el.btnNextProblem.addEventListener('click', function () { pickNextProblem(false); });
+
+  el.btnClear.addEventListener('click', function () {
+    if (state.setupVerified) return;
+    state.track = [];
+    hideFeedback();
+    renderTrack();
+    renderTray();
+  });
+
+  el.btnCheckAnswer.addEventListener('click', handleCheckAnswer);
+  el.estimateForm.addEventListener('submit', handleEstimateSubmit);
+
+  // Launch directly into flagship Metric problem
+  pickNextProblem(true);
+})();
+</script>
+</body>
+</html>
