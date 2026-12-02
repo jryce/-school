@@ -1,0 +1,2326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Which Polyatomic Ion Are You? | Chemistry Personality Quiz</title>
+<style>
+  :root {
+    --bg-app: #f6f7fb;
+    --bg-panel: #ffffff;
+    --bg-card: #f8fafc;
+    --bg-card-hover: #eef2ff;
+    --text-main: #0f172a;
+    --text-muted: #475569;
+    --text-subtle: #64748b;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --accent: #4f46e5;
+    --accent-strong: #4338ca;
+    --accent-bg: #eef2ff;
+    --accent-border: #c7d2fe;
+    --buzz: #e11d48;
+    --buzz-bg: #ffe4e6;
+    --buzz-border: #fecdd3;
+    --ok: #059669;
+    --ok-bg: #d1fae5;
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 14px 32px -6px rgba(15, 23, 42, 0.1), 0 4px 12px -6px rgba(15, 23, 42, 0.05);
+    --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-eq: "Outfit", ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+  }
+
+  [data-theme="dark"] {
+    --bg-app: #0b1120;
+    --bg-panel: #131c31;
+    --bg-card: #19243d;
+    --bg-card-hover: #213052;
+    --text-main: #f1f5f9;
+    --text-muted: #cbd5e1;
+    --text-subtle: #94a3b8;
+    --border: #26334d;
+    --border-strong: #364769;
+    --accent: #818cf8;
+    --accent-strong: #6366f1;
+    --accent-bg: rgba(99, 102, 241, 0.16);
+    --accent-border: rgba(129, 140, 248, 0.35);
+    --buzz: #fb7185;
+    --buzz-bg: rgba(251, 113, 133, 0.16);
+    --buzz-border: rgba(251, 113, 133, 0.35);
+    --ok: #34d399;
+    --ok-bg: rgba(52, 211, 153, 0.15);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 14px 32px -6px rgba(0, 0, 0, 0.5);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: var(--font-ui);
+    background: var(--bg-app);
+    color: var(--text-main);
+    min-height: 100dvh;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  /* Top Navigation Bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+  }
+
+  .status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--buzz);
+    box-shadow: 0 0 0 3px var(--buzz-bg);
+    flex-shrink: 0;
+  }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pill-btn {
+    font-family: var(--font-ui);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-main);
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 7px 14px;
+    min-height: 40px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+
+  .pill-btn:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--accent-border);
+  }
+
+  .pill-btn.active {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+
+  /* Main Fluid Container */
+  .container {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 20px 16px 48px;
+  }
+
+  /* Animations for Molecular & Banner Graphics */
+  @keyframes molFloat {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-5px) rotate(1.8deg); }
+  }
+
+  @keyframes molPulse {
+    0%, 100% { transform: scale(1); opacity: 0.72; }
+    50% { transform: scale(1.06); opacity: 1; }
+  }
+
+  @keyframes molSpinSlow {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  @keyframes molSpinReverse {
+    0% { transform: rotate(360deg); }
+    100% { transform: rotate(0deg); }
+  }
+
+  @keyframes bubbleRise {
+    0%, 100% { transform: translateY(0px) scale(1); opacity: 0.85; }
+    50% { transform: translateY(-8px) scale(1.06); opacity: 1; }
+  }
+
+  @keyframes bannerBob {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+  }
+
+  @keyframes bannerSway {
+    0%, 100% { transform: rotate(-2deg) translateY(0px); }
+    50% { transform: rotate(2deg) translateY(-4px); }
+  }
+
+  @keyframes bannerPulseSoft {
+    0%, 100% { transform: scale(1); opacity: 0.82; }
+    50% { transform: scale(1.07); opacity: 1; }
+  }
+
+  @keyframes shimmerSweep {
+    0% { transform: translateX(-120%) skewX(-20deg); }
+    100% { transform: translateX(220%) skewX(-20deg); }
+  }
+
+  .mol-group-float {
+    transform-origin: 110px 110px;
+    animation: molFloat 4.2s ease-in-out infinite;
+  }
+
+  .mol-orbit-spin {
+    transform-origin: 110px 115px;
+    animation: molSpinSlow 24s linear infinite;
+  }
+
+  .mol-pulse-ring {
+    transform-origin: 110px 115px;
+    animation: molPulse 3s ease-in-out infinite;
+  }
+
+  .mol-bubble-1 { animation: bubbleRise 2.8s ease-in-out infinite; }
+  .mol-bubble-2 { animation: bubbleRise 3.4s ease-in-out 0.6s infinite; }
+  .mol-bubble-3 { animation: bubbleRise 3.1s ease-in-out 1.2s infinite; }
+
+  .anim-bob-1 { animation: bannerBob 3.4s ease-in-out infinite; }
+  .anim-bob-2 { animation: bannerBob 4.1s ease-in-out 0.7s infinite; }
+  .anim-bob-3 { animation: bannerBob 3.7s ease-in-out 1.3s infinite; }
+  .anim-sway { transform-box: fill-box; transform-origin: center; animation: bannerSway 4.2s ease-in-out infinite; }
+  .anim-pulse-soft { transform-box: fill-box; transform-origin: center; animation: bannerPulseSoft 3.2s ease-in-out infinite; }
+  .anim-spin-orbit { transform-box: fill-box; transform-origin: center; animation: molSpinSlow 28s linear infinite; }
+  .anim-spin-rev { transform-box: fill-box; transform-origin: center; animation: molSpinReverse 22s linear infinite; }
+
+  /* Title / Landing Page */
+  .hero-splash {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    animation: fadeSlideIn 0.3s ease-out;
+  }
+
+  .splash-banner {
+    width: 100%;
+    height: 250px;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .splash-banner svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .splash-body {
+    padding: 30px 28px 34px;
+    text-align: center;
+  }
+
+  .buzz-badge-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .buzz-tag {
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--buzz-bg);
+    color: var(--buzz);
+    border: 1px solid var(--buzz-border);
+  }
+
+  .time-tag {
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--accent-bg);
+    color: var(--accent);
+    border: 1px solid var(--accent-border);
+  }
+
+  .splash-title {
+    font-family: var(--font-eq);
+    font-size: 2.35rem;
+    font-weight: 900;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+    color: var(--text-main);
+  }
+
+  .splash-desc {
+    max-width: 600px;
+    margin: 0 auto 26px;
+    font-size: 1.04rem;
+    color: var(--text-muted);
+    line-height: 1.55;
+  }
+
+  .splash-cta-row {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .btn-hero {
+    font-family: var(--font-eq);
+    font-size: 1.12rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #4f46e5 0%, #e11d48 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 14px;
+    padding: 14px 32px;
+    min-height: 52px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px -4px rgba(79, 70, 229, 0.4);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .btn-hero:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -4px rgba(225, 29, 72, 0.42);
+  }
+
+  /* Progress Strip */
+  .progress-strip {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .progress-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 10px;
+    background: var(--bg-card);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4f46e5, #e11d48);
+    border-radius: 999px;
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Question Stage Card */
+  .stage-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    animation: fadeSlideIn 0.28s ease-out;
+  }
+
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .scenario-banner {
+    width: 100%;
+    height: 225px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .scenario-banner svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .q-body {
+    padding: 22px 24px 26px;
+  }
+
+  .q-kicker {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-bg);
+    border: 1px solid var(--accent-border);
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+
+  .q-title {
+    font-family: var(--font-eq);
+    font-size: 1.55rem;
+    font-weight: 800;
+    line-height: 1.25;
+    margin-bottom: 6px;
+    color: var(--text-main);
+  }
+
+  .q-subtitle {
+    font-size: 0.94rem;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+  }
+
+  /* Answer Grid */
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .option-card {
+    text-align: left;
+    font-family: var(--font-ui);
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    min-height: 68px;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    color: var(--text-main);
+    transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+  }
+
+  .option-card:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .option-card.selected {
+    background: var(--accent-bg);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-border);
+  }
+
+  .opt-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-eq);
+    font-weight: 800;
+    font-size: 0.9rem;
+    color: var(--accent);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .option-card.selected .opt-badge {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .opt-text {
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.38;
+  }
+
+  .q-footer {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .btn-primary {
+    font-family: var(--font-eq);
+    font-size: 1rem;
+    font-weight: 700;
+    background: var(--accent);
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    padding: 11px 22px;
+    min-height: 44px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--accent-strong);
+    transform: translateY(-1px);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-ghost {
+    font-family: var(--font-ui);
+    font-size: 0.9rem;
+    font-weight: 600;
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 16px;
+    min-height: 44px;
+    cursor: pointer;
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--bg-card);
+    color: var(--text-main);
+  }
+
+  .btn-ghost:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  /* Result Reveal View */
+  .result-hero {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    animation: fadeSlideIn 0.35s ease-out;
+  }
+
+  .result-banner {
+    padding: 28px 24px;
+    display: grid;
+    grid-template-columns: 236px 1fr;
+    gap: 24px;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ion-art-frame {
+    width: 236px;
+    height: 236px;
+    border-radius: 22px;
+    background: var(--bg-panel);
+    border: 3px solid rgba(255, 255, 255, 0.45);
+    box-shadow: 0 14px 28px rgba(15, 23, 42, 0.2);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .ion-art-frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.38) 50%, transparent 70%);
+    animation: shimmerSweep 4.5s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  .ion-art-frame svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .result-kicker {
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    opacity: 0.9;
+    margin-bottom: 4px;
+  }
+
+  .result-title-row {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+
+  .result-name {
+    font-family: var(--font-eq);
+    font-size: 2.35rem;
+    font-weight: 900;
+    line-height: 1.1;
+  }
+
+  .result-formula {
+    font-family: var(--font-eq);
+    font-size: 1.55rem;
+    font-weight: 800;
+    padding: 3px 12px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(4px);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .result-archetype {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+    opacity: 0.95;
+  }
+
+  .result-bio {
+    font-size: 0.98rem;
+    line-height: 1.55;
+    opacity: 0.95;
+  }
+
+  .result-details {
+    padding: 24px;
+  }
+
+  /* Quick Chem Facts Row */
+  .chem-facts-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .fact-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+  }
+
+  .fact-label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-subtle);
+    margin-bottom: 4px;
+  }
+
+  .fact-val {
+    font-family: var(--font-eq);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  /* Personalized Match Receipt */
+  .receipt-section {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 20px;
+    margin-bottom: 22px;
+  }
+
+  .receipt-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    gap: 8px;
+  }
+
+  .receipt-title {
+    font-family: var(--font-eq);
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--text-main);
+  }
+
+  .receipt-tag {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--ok-bg);
+    color: var(--ok);
+  }
+
+  .match-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .match-row {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+
+  .match-quote {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .match-chem {
+    font-size: 0.92rem;
+    color: var(--text-main);
+    line-height: 1.45;
+  }
+
+  .result-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* All 12 Ions Gallery */
+  .gallery-header {
+    margin-bottom: 18px;
+  }
+
+  .gallery-header h2 {
+    font-family: var(--font-eq);
+    font-size: 1.65rem;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+
+  .gallery-header p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+    gap: 14px;
+  }
+
+  .gal-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .gal-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--accent-border);
+  }
+
+  .gal-thumb {
+    height: 150px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .gal-thumb svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .gal-body {
+    padding: 14px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .gal-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .gal-name {
+    font-family: var(--font-eq);
+    font-weight: 800;
+    font-size: 1.08rem;
+  }
+
+  .gal-formula {
+    font-family: var(--font-eq);
+    font-weight: 800;
+    font-size: 0.88rem;
+    padding: 2px 8px;
+    border-radius: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+  }
+
+  .gal-arch {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .gal-desc {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  /* Confetti Canvas */
+  #confettiCanvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  /* Responsive Breakpoints */
+  @media (max-width: 680px) {
+    .options-grid {
+      grid-template-columns: 1fr;
+    }
+    .result-banner {
+      grid-template-columns: 1fr;
+      text-align: center;
+      padding: 22px 18px;
+    }
+    .result-title-row {
+      justify-content: center;
+    }
+    .chem-facts-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .container {
+      padding: 12px 10px 36px;
+    }
+    .splash-body {
+      padding: 20px 16px 24px;
+    }
+    .splash-title {
+      font-size: 1.85rem;
+    }
+    .splash-banner {
+      height: 185px;
+    }
+    .q-body {
+      padding: 16px 16px 20px;
+    }
+    .q-title {
+      font-size: 1.3rem;
+    }
+    .result-name {
+      font-size: 1.85rem;
+    }
+    .scenario-banner {
+      height: 175px;
+    }
+    .brand span {
+      font-size: 0.9rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="confettiCanvas"></canvas>
+
+<header class="topbar">
+  <div class="brand" onclick="goHome()">
+    <span class="status-dot"></span>
+    <span>Which Polyatomic Ion Are You?</span>
+  </div>
+  <div class="nav-actions">
+    <button id="btnQuizTab" class="pill-btn active" onclick="switchTab('quiz')">Quiz</button>
+    <button id="btnGalleryTab" class="pill-btn" onclick="switchTab('gallery')">All 12 Ions</button>
+    <button id="btnTheme" class="pill-btn" onclick="toggleTheme()" aria-label="Toggle color theme">🌙 Dark</button>
+  </div>
+</header>
+
+<main class="container" id="appRoot"></main>
+
+<script>
+const IONS = {
+  ammonium: {
+    id: "ammonium",
+    name: "Ammonium",
+    formula: "NH₄⁺",
+    charge: "+1 (Only Common Cation!)",
+    geometry: "Tetrahedral (109.5°)",
+    buddy: "Nitrate (NH₄NO₃) or Chloride (NH₄Cl)",
+    archetype: "The Trendsetter Who Refuses to Follow the Crowd",
+    gradient: "linear-gradient(135deg, #0284c7 0%, #2563eb 100%)",
+    textColor: "#ffffff",
+    bio: "While every other polyatomic ion on the chart is busy being negative, you showed up with +1 energy. You get along with everyone in the cafeteria (zero precipitates, ever) and never feel pressured to copy what the rest of the group is doing.",
+    defaultChemLink: "Ammonium (NH₄⁺) is the only common positively charged (+1) polyatomic ion, and its salts are universally soluble in water.",
+    art: `
+      <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="gN" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#1d4ed8"/></radialGradient>
+          <radialGradient id="gH" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#cbd5e1"/></radialGradient>
+        </defs>
+        <rect width="220" height="220" fill="#eff6ff"/>
+        <circle class="mol-orbit-spin" cx="110" cy="115" r="76" fill="none" stroke="#93c5fd" stroke-width="2.5" stroke-dasharray="8 6"/>
+        <g class="mol-group-float">
+          <line x1="110" y1="115" x2="110" y2="54" stroke="#334155" stroke-width="7" stroke-linecap="round"/>
+          <line x1="110" y1="115" x2="58" y2="148" stroke="#334155" stroke-width="7" stroke-linecap="round"/>
+          <line x1="110" y1="115" x2="162" y2="148" stroke="#334155" stroke-width="7" stroke-linecap="round"/>
+          <line x1="110" y1="115" x2="124" y2="168" stroke="#475569" stroke-width="6" stroke-linecap="round"/>
+          <path d="M90 36 L98 22 L110 32 L122 22 L130 36 Z" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+          <circle cx="110" cy="115" r="28" fill="url(#gN)" stroke="#1e3a8a" stroke-width="2.5"/>
+          <text x="110" y="121" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="800" font-size="18">N</text>
+          <circle cx="110" cy="54" r="16" fill="url(#gH)" stroke="#64748b" stroke-width="2"/>
+          <text x="110" y="59" text-anchor="middle" fill="#0f172a" font-family="system-ui" font-weight="800" font-size="13">H</text>
+          <circle cx="58" cy="148" r="16" fill="url(#gH)" stroke="#64748b" stroke-width="2"/>
+          <text x="58" y="153" text-anchor="middle" fill="#0f172a" font-family="system-ui" font-weight="800" font-size="13">H</text>
+          <circle cx="162" cy="148" r="16" fill="url(#gH)" stroke="#64748b" stroke-width="2"/>
+          <text x="162" y="153" text-anchor="middle" fill="#0f172a" font-family="system-ui" font-weight="800" font-size="13">H</text>
+          <circle cx="124" cy="168" r="15" fill="url(#gH)" stroke="#64748b" stroke-width="2"/>
+          <text x="124" y="173" text-anchor="middle" fill="#0f172a" font-family="system-ui" font-weight="800" font-size="12">H</text>
+        </g>
+        <rect x="158" y="18" width="44" height="28" rx="14" fill="#0284c7"/>
+        <text x="180" y="37" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="16">+1</text>
+      </svg>`
+  },
+  hydroxide: {
+    id: "hydroxide",
+    name: "Hydroxide",
+    formula: "OH⁻",
+    charge: "−1 (Strong Base Icon)",
+    geometry: "Linear (Diatomic)",
+    buddy: "Sodium (NaOH) or Hydrogen Ion (H₂O!)",
+    archetype: "The Chill Reset Who Cancels Out Drama",
+    gradient: "linear-gradient(135deg, #0d9488 0%, #0891b2 100%)",
+    textColor: "#ffffff",
+    bio: "Call it 'basic' all you want—you're literally the definition of a base. Whenever someone brings toxic acidic drama into the room, you neutralize it on contact and turn the whole mood cool litmus blue.",
+    defaultChemLink: "Hydroxide (OH⁻) defines Arrhenius/Brønsted bases, turning litmus paper blue and neutralizing H⁺ ions into pure water.",
+    art: `
+      <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="gO_oh" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#fb7185"/><stop offset="100%" stop-color="#e11d48"/></radialGradient>
+          <radialGradient id="gH_oh" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#cbd5e1"/></radialGradient>
+        </defs>
+        <rect width="220" height="220" fill="#f0fdfa"/>
+        <rect x="26" y="158" width="168" height="22" rx="6" fill="#2563eb" opacity="0.9"/>
+        <text x="110" y="173" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="800" font-size="11" letter-spacing="1">LITMUS: COOL BLUE</text>
+        <circle class="mol-bubble-1" cx="48" cy="52" r="7" fill="#2dd4bf" opacity="0.65"/>
+        <circle class="mol-bubble-2" cx="174" cy="126" r="9" fill="#2dd4bf" opacity="0.55"/>
+        <g class="mol-group-float">
+          <line x1="92" y1="102" x2="152" y2="102" stroke="#334155" stroke-width="9" stroke-linecap="round"/>
+          <circle cx="88" cy="102" r="34" fill="url(#gO_oh)" stroke="#9f1239" stroke-width="2.5"/>
+          <text x="88" y="109" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="22">O</text>
+          <circle cx="154" cy="102" r="20" fill="url(#gH_oh)" stroke="#64748b" stroke-width="2"/>
+          <text x="154" y="108" text-anchor="middle" fill="#0f172a" font-family="system-ui" font-weight="800" font-size="15">H</text>
+        </g>
+        <rect x="158" y="18" width="44" height="28" rx="14" fill="#0d9488"/>
+        <text x="180" y="37" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="16">−1</text>
+      </svg>`
+  },
+  nitrate: {
+    id: "nitrate",
+    name: "Nitrate",
+    formula: "NO₃⁻",
+    charge: "−1 (100% Soluble)",
+    geometry: "Trigonal Planar (120°)",
+    buddy: "Literally Everyone (KNO₃, AgNO₃, Pb(NO₃)₂)",
+    archetype: "The Ultimate Social Butterfly",
+    gradient: "linear-gradient(135deg, #2563eb 0%, #4f46e5 100%)",
+    textColor: "#ffffff",
+    bio: "You could sit at any lunch table in the school and immediately fit in. Zero precipitates, zero drama, pure mobility—though if someone adds too much heat, you do bring serious firework energy.",
+    defaultChemLink: "Nitrate (NO₃⁻) compounds are 100% soluble in water with every single cation—it never forms an insoluble precipitate.",
+    art: `
+      <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="gN_no3" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#2563eb"/></radialGradient>
+          <radialGradient id="gO_no3" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#fb7185"/><stop offset="100%" stop-color="#e11d48"/></radialGradient>
+        </defs>
+        <rect width="220" height="220" fill="#eef2ff"/>
+        <circle class="mol-orbit-spin" cx="110" cy="116" r="58" fill="none" stroke="#6366f1" stroke-width="2.5" stroke-dasharray="6 5"/>
+        <g class="mol-group-float">
+          <line x1="110" y1="116" x2="110" y2="54" stroke="#334155" stroke-width="7"/>
+          <line x1="110" y1="116" x2="56" y2="148" stroke="#334155" stroke-width="7"/>
+          <line x1="110" y1="116" x2="164" y2="148" stroke="#334155" stroke-width="7"/>
+          <circle cx="110" cy="116" r="26" fill="url(#gN_no3)" stroke="#1e3a8a" stroke-width="2.5"/>
+          <text x="110" y="123" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="18">N</text>
+          <circle cx="110" cy="54" r="20" fill="url(#gO_no3)" stroke="#9f1239" stroke-width="2"/>
+          <text x="110" y="60" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="800" font-size="15">O</text>
+          <circle cx="56" cy="148" r="20" fill="url(#gO_no3)" stroke="#9f1239" stroke-width="2"/>
+          <text x="56" y="154" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="800" font-size="15">O</text>
+          <circle cx="164" cy="148" r="20" fill="url(#gO_no3)" stroke="#9f1239" stroke-width="2"/>
+          <text x="164" y="154" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="800" font-size="15">O</text>
+        </g>
+        <rect x="158" y="18" width="44" height="28" rx="14" fill="#4f46e5"/>
+        <text x="180" y="37" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="16">−1</text>
+      </svg>`
+  },
+  peroxide: {
+    id: "peroxide",
+    name: "Peroxide",
+    formula: "O₂²⁻",
+    charge: "−2 (Unstable O–O Bond)",
+    geometry: "Linear / Skewed Pair",
+    buddy: "Hydrogen (H₂O₂) or Sodium (Na₂O₂)",
+    archetype: "The Chaotic Hype-Beast Who Fizzes Over",
+    gradient: "linear-gradient(135deg, #f59e0b 0%, #ea580c 100%)",
+    textColor: "#ffffff",
+    bio: "You look chill in a brown bottle, but the second things warm up or a catalyst walks by, you erupt into dramatic foam and bubbles. Bold, high-energy, and famous for dramatic last-minute makeovers.",
+    defaultChemLink: "Peroxide (O₂²⁻) contains a fragile oxygen-oxygen single bond that rapidly decomposes into O₂ gas bubbles and water when triggered.",
+    art: `
+      <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="gO_per" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#fb7185"/><stop offset="100%" stop-color="#e11d48"/></radialGradient>
+        </defs>
+        <rect width="220" height="220" fill="#fffbeb"/>
+        <circle class="mol-bubble-1" cx="54" cy="60" r="10" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>
+        <circle class="mol-bubble-2" cx="80" cy="40" r="7" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>
+        <circle class="mol-bubble-3" cx="152" cy="54" r="12" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>
+        <circle class="mol-bubble-1" cx="174" cy="80" r="6" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>
+        <g class="mol-group-float">
+          <polyline points="78,122 98,114 110,130 122,114 142,122" fill="none" stroke="#ea580c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="76" cy="122" r="30" fill="url(#gO_per)" stroke="#9f1239" stroke-width="2.5"/>
+          <text x="76" y="129" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="20">O</text>
+          <circle cx="144" cy="122" r="30" fill="url(#gO_per)" stroke="#9f1239" stroke-width="2.5"/>
+          <text x="144" y="129" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="20">O</text>
+        </g>
+        <rect x="158" y="18" width="44" height="28" rx="14" fill="#ea580c"/>
+        <text x="180" y="37" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="16">−2</text>
+      </svg>`
+  },
+  cyanide: {
+    id: "cyanide",
+    name: "Cyanide",
+    formula: "CN⁻",
+    charge: "−1 (Triple-Bond Grip)",
+    geometry: "Linear (C≡N Triple Bond)",
+    buddy: "Iron (Fe³⁺) or Potassium (KCN)",
+    archetype: "The Ride-or-Die Gatekeeper",
+    gradient: "linear-gradient(135deg, #334155 0%, #0f172a 100%)",
+    textColor: "#ffffff",
+    bio: "Locked in with an unbreakable C≡N triple bond, you keep your circle tiny and fiercely guarded. Once you latch onto your favorite person (or transition metal), you refuse to let go.",
+    defaultChemLink: "Cyanide (CN⁻) features a super-strong carbon-nitrogen triple bond and acts as a tight-binding ligand to transition metals.",
+    art: `
+      <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="gC_cn" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#64748b"/><stop offset="100%" stop-color="#1e293b"/></radialGradient>
+          <radialGradient id="gN_cn" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#1d4ed8"/></radialGradient>
+        </defs>
+        <rect width="220" height="220" fill="#f1f5f9"/>
+        <g class="mol-group-float">
+          <line x1="76" y1="102" x2="144" y2="102" stroke="#0f172a" stroke-width="5"/>
+          <line x1="76" y1="114" x2="144" y2="114" stroke="#0f172a" stroke-width="5"/>
+          <line x1="76" y1="126" x2="144" y2="126" stroke="#0f172a" stroke-width="5"/>
+          <circle cx="72" cy="114" r="30" fill="url(#gC_cn)" stroke="#0f172a" stroke-width="2.5"/>
+          <text x="72" y="121" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="20">C</text>
+          <circle cx="148" cy="114" r="30" fill="url(#gN_cn)" stroke="#1e3a8a" stroke-width="2.5"/>
+          <text x="148" y="121" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="20">N</text>
+        </g>
+        <text x="110" y="174" text-anchor="middle" fill="#334155" font-family="system-ui" font-weight="800" font-size="12" letter-spacing="1">TRIPLE BOND LOCK</text>
+        <rect x="158" y="18" width="44" height="28" rx="14" fill="#1e293b"/>
+        <text x="180" y="37" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="16">−1</text>
+      </svg>`
+  },
+  sulfate: {
+    id: "sulfate",
+    name: "Sulfate",
+    formula: "SO₄²⁻",
+    charge: "−2 (Heavyweight Staple)",
+    geometry: "Tetrahedral (109.5°)",
+    buddy: "Copper (CuSO₄) or Magnesium (Epsom Salt)",
+    archetype: "The Reliable Group-Project Backbone",
+    gradient: "linear-gradient(135deg, #ca8a04 0%, #b45309 100%)",
+    textColor: "#ffffff",
+    bio: "Symmetrical, grounded, and dependable—you carry the whole team on your back like sulfuric acid in a car battery. You get along with almost everyone, except for two or three people you simply refuse to mix with.",
+    defaultChemLink: "Sulfate (SO₄²⁻) has a balanced tetrahedral geometry and dissolves with almost all metals except Ba²⁺, Pb²⁺, Sr²⁺, and Ca²⁺.",
+    art: `
+      <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="gS_so4" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#ca8a04"/></radialGradient>
+          <radialGradient id="gO_so4" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#fb7185"/><stop offset="100%" stop-color="#e11d48"/></radialGradient>
+        </defs>
+        <rect width="220" height="220" fill="#fefce8"/>
+        <g class="mol-group-float">
+          <line x1="110" y1="114" x2="110" y2="50" stroke="#334155" stroke-width="7"/>
+          <line x1="110" y1="114" x2="54" y2="148" stroke="#334155" stroke-width="7"/>
+          <line x1="110" y1="114" x2="166" y2="148" stroke="#334155" stroke-width="7"/>
+          <line x1="110" y1="114" x2="122" y2="170" stroke="#475569" stroke-width="6"/>
+          <circle cx="110" cy="114" r="30" fill="url(#gS_so4)" stroke="#854d0e" stroke-width="2.5"/>
+          <text x="110" y="121" text-anchor="middle" fill="#0f172a" font-family="system-ui" font-weight="900" font-size="20">S</text>
+          <circle cx="110" cy="50" r="18" fill="url(#gO_so4)" stroke="#9f1239" stroke-width="2"/>
+          <text x="110" y="56" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="800" font-size="14">O</text>
+          <circle cx="54" cy="148" r="18" fill="url(#gO_so4)" stroke="#9f1239" stroke-width="2"/>
+          <text x="54" y="154" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="800" font-size="14">O</text>
+          <circle cx="166" cy="148" r="18" fill="url(#gO_so4)" stroke="#9f1239" stroke-width="2"/>
+          <text x="166" y="154" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="800" font-size="14">O</text>
+          <circle cx="122" cy="170" r="16" fill="url(#gO_so4)" stroke="#9f1239" stroke-width="2"/>
+          <text x="122" y="175" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="800" font-size="13">O</text>
+        </g>
+        <rect x="158" y="18" width="44" height="28" rx="14" fill="#b45309"/>
+        <text x="180" y="37" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="16">−2</text>
+      </svg>`
+  },
+  phosphate: {
+    id: "phosphate",
+    name: "Phosphate",
+    formula: "PO₄³⁻",
+    charge: "−3 (Maximum Charge!)",
+    geometry: "Tetrahedral (109.5°)",
+    buddy: "Calcium (Bones/Teeth) & Ribose (ATP/DNA)",
+    archetype: "The 5-AP-Class Overachiever",
+    gradient: "linear-gradient(135deg, #dc2626 0%, #991b1b 100%)",
+    textColor: "#ffffff",
+    bio: "Packing a massive −3 charge, you literally power every cell in the human body via ATP and hold DNA together. You don't do casual—once you commit to a project or friend group, you stay locked in.",
+    defaultChemLink: "Phosphate (PO₄³⁻) carries a strong −3 charge, forms the energy currency ATP and DNA backbone, and is mostly insoluble outside Group 1/NH₄⁺.",
+    art: `
+      <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="gP_po4" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#fb923c"/><stop offset="100%" stop-color="#c2410c"/></radialGradient>
+          <radialGradient id="gO_po4" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#fb7185"/><stop offset="100%" stop-color="#e11d48"/></radialGradient>
+        </defs>
+        <rect width="220" height="220" fill="#fef2f2"/>
+        <polygon class="mol-bubble-1" points="44,32 32,58 44,58 36,80 58,50 45,50" fill="#f59e0b"/>
+        <g class="mol-group-float">
+          <line x1="110" y1="114" x2="110" y2="50" stroke="#334155" stroke-width="7"/>
+          <line x1="110" y1="114" x2="54" y2="148" stroke="#334155" stroke-width="7"/>
+          <line x1="110" y1="114" x2="166" y2="148" stroke="#334155" stroke-width="7"/>
+          <line x1="110" y1="114" x2="122" y2="170" stroke="#475569" stroke-width="6"/>
+          <circle cx="110" cy="114" r="30" fill="url(#gP_po4)" stroke="#7c2d12" stroke-width="2.5"/>
+          <text x="110" y="121" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="20">P</text>
+          <circle cx="110" cy="50" r="18" fill="url(#gO_po4)" stroke="#9f1239" stroke-width="2"/>
+          <text x="110" y="56" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="800" font-size="14">O</text>
+          <circle cx="54" cy="148" r="18" fill="url(#gO_po4)" stroke="#9f1239" stroke-width="2"/>
+          <text x="54" y="154" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="800" font-size="14">O</text>
+          <circle cx="166" cy="148" r="18" fill="url(#gO_po4)" stroke="#9f1239" stroke-width="2"/>
+          <text x="166" y="154" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="800" font-size="14">O</text>
+          <circle cx="122" cy="170" r="16" fill="url(#gO_po4)" stroke="#9f1239" stroke-width="2"/>
+          <text x="122" y="175" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="800" font-size="13">O</text>
+        </g>
+        <rect x="158" y="18" width="44" height="28" rx="14" fill="#dc2626"/>
+        <text x="180" y="37" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="16">−3</text>
+      </svg>`
+  },
+  carbonate: {
+    id: "carbonate",
+    name: "Carbonate",
+    formula: "CO₃²⁻",
+    charge: "−2 (Fizzes in Acid)",
+    geometry: "Trigonal Planar (120°)",
+    buddy: "Calcium (Seashells, Chalk & Limestone)",
+    archetype: "The Dramatic Hype-Person of the Group",
+    gradient: "linear-gradient(135deg, #059669 0%, #0d9488 100%)",
+    textColor: "#ffffff",
+    bio: "Put you near even a drop of acid and you immediately erupt into fizzy CO₂ gas bubbles. Whether you're hyping up the crowd at a game or building coral reefs and seashells, you never go unnoticed.",
+    defaultChemLink: "Carbonate (CO₃²⁻) reacts immediately with acids to release fizzing CO₂ gas and forms insoluble solids like CaCO₃ (chalk/seashells).",
+    art: `
+      <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="gC_co3" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#64748b"/><stop offset="100%" stop-color="#1e293b"/></radialGradient>
+          <radialGradient id="gO_co3" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#fb7185"/><stop offset="100%" stop-color="#e11d48"/></radialGradient>
+        </defs>
+        <rect width="220" height="220" fill="#ecfdf5"/>
+        <circle class="mol-bubble-1" cx="52" cy="48" r="8" fill="#a7f3d0" stroke="#059669" stroke-width="2"/>
+        <circle class="mol-bubble-2" cx="72" cy="30" r="5" fill="#a7f3d0" stroke="#059669" stroke-width="2"/>
+        <circle class="mol-bubble-3" cx="150" cy="42" r="9" fill="#a7f3d0" stroke="#059669" stroke-width="2"/>
+        <g class="mol-group-float">
+          <line x1="110" y1="116" x2="110" y2="54" stroke="#334155" stroke-width="7"/>
+          <line x1="110" y1="116" x2="56" y2="148" stroke="#334155" stroke-width="7"/>
+          <line x1="110" y1="116" x2="164" y2="148" stroke="#334155" stroke-width="7"/>
+          <circle cx="110" cy="116" r="26" fill="url(#gC_co3)" stroke="#0f172a" stroke-width="2.5"/>
+          <text x="110" y="123" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="18">C</text>
+          <circle cx="110" cy="54" r="20" fill="url(#gO_co3)" stroke="#9f1239" stroke-width="2"/>
+          <text x="110" y="60" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="800" font-size="15">O</text>
+          <circle cx="56" cy="148" r="20" fill="url(#gO_co3)" stroke="#9f1239" stroke-width="2"/>
+          <text x="56" y="154" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="800" font-size="15">O</text>
+          <circle cx="164" cy="148" r="20" fill="url(#gO_co3)" stroke="#9f1239" stroke-width="2"/>
+          <text x="164" y="154" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="800" font-size="15">O</text>
+        </g>
+        <rect x="158" y="18" width="44" height="28" rx="14" fill="#059669"/>
+        <text x="180" y="37" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="16">−2</text>
+      </svg>`
+  },
+  acetate: {
+    id: "acetate",
+    name: "Acetate",
+    formula: "CH₃COO⁻",
+    charge: "−1 (100% Soluble Foodie)",
+    geometry: "Tetrahedral + Trigonal Planar",
+    buddy: "Sodium (Salt & Vinegar Chips!) or H⁺ (Vinegar)",
+    archetype: "The Chill Foodie With Zero Beef",
+    gradient: "linear-gradient(135deg, #65a30d 0%, #16a34a 100%)",
+    textColor: "#ffffff",
+    bio: "Just like Nitrate, you dissolve into any crowd with zero drama or precipitates. You bring the tangy, iconic kick to salt-and-vinegar chips and pickles while keeping the vibes effortlessly relaxed.",
+    defaultChemLink: "Acetate (CH₃COO⁻ or C₂H₃O₂⁻) is soluble with virtually all cations and is the conjugate base of acetic acid (vinegar).",
+    art: `
+      <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="gC_ac" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#64748b"/><stop offset="100%" stop-color="#1e293b"/></radialGradient>
+          <radialGradient id="gO_ac" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#fb7185"/><stop offset="100%" stop-color="#e11d48"/></radialGradient>
+        </defs>
+        <rect width="220" height="220" fill="#f7fee7"/>
+        <g class="mol-group-float">
+          <line x1="78" y1="115" x2="132" y2="115" stroke="#334155" stroke-width="7"/>
+          <line x1="132" y1="115" x2="168" y2="76" stroke="#334155" stroke-width="6"/>
+          <line x1="132" y1="115" x2="168" y2="154" stroke="#334155" stroke-width="6"/>
+          <line x1="78" y1="115" x2="46" y2="84" stroke="#64748b" stroke-width="5"/>
+          <line x1="78" y1="115" x2="38" y2="115" stroke="#64748b" stroke-width="5"/>
+          <line x1="78" y1="115" x2="46" y2="146" stroke="#64748b" stroke-width="5"/>
+          <circle cx="78" cy="115" r="22" fill="url(#gC_ac)" stroke="#0f172a" stroke-width="2"/>
+          <text x="78" y="121" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="800" font-size="16">C</text>
+          <circle cx="132" cy="115" r="22" fill="url(#gC_ac)" stroke="#0f172a" stroke-width="2"/>
+          <text x="132" y="121" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="800" font-size="16">C</text>
+          <circle cx="168" cy="76" r="18" fill="url(#gO_ac)" stroke="#9f1239" stroke-width="2"/>
+          <text x="168" y="82" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="800" font-size="14">O</text>
+          <circle cx="168" cy="154" r="18" fill="url(#gO_ac)" stroke="#9f1239" stroke-width="2"/>
+          <text x="168" y="160" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="800" font-size="14">O</text>
+          <circle cx="46" cy="84" r="12" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
+          <circle cx="38" cy="115" r="12" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
+          <circle cx="46" cy="146" r="12" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
+        </g>
+        <rect x="158" y="18" width="44" height="28" rx="14" fill="#65a30d"/>
+        <text x="180" y="37" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="16">−1</text>
+      </svg>`
+  },
+  permanganate: {
+    id: "permanganate",
+    name: "Permanganate",
+    formula: "MnO₄⁻",
+    charge: "−1 (Royal Purple Oxidizer)",
+    geometry: "Tetrahedral (109.5°)",
+    buddy: "Potassium (KMnO₄)",
+    archetype: "The Aesthetic Icon Who Steals the Spotlight",
+    gradient: "linear-gradient(135deg, #7e22ce 0%, #a21caf 100%)",
+    textColor: "#ffffff",
+    bio: "Even a single drop of you turns an entire beaker deep royal purple. You have main-character aesthetics, spot trends before anyone else, and aren't afraid to take charge (and electrons) in any reaction.",
+    defaultChemLink: "Permanganate (MnO₄⁻) has an intense deep-violet color and is a classic strong oxidizing agent used in redox titrations.",
+    art: `
+      <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="gMn" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#c084fc"/><stop offset="100%" stop-color="#6b21a8"/></radialGradient>
+          <radialGradient id="gO_mn" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#fb7185"/><stop offset="100%" stop-color="#e11d48"/></radialGradient>
+        </defs>
+        <rect width="220" height="220" fill="#faf5ff"/>
+        <circle class="mol-pulse-ring" cx="110" cy="114" r="76" fill="#f3e8ff"/>
+        <g class="mol-group-float">
+          <line x1="110" y1="114" x2="110" y2="50" stroke="#334155" stroke-width="7"/>
+          <line x1="110" y1="114" x2="54" y2="148" stroke="#334155" stroke-width="7"/>
+          <line x1="110" y1="114" x2="166" y2="148" stroke="#334155" stroke-width="7"/>
+          <line x1="110" y1="114" x2="122" y2="170" stroke="#475569" stroke-width="6"/>
+          <circle cx="110" cy="114" r="30" fill="url(#gMn)" stroke="#4c1d95" stroke-width="2.5"/>
+          <text x="110" y="121" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="18">Mn</text>
+          <circle cx="110" cy="50" r="18" fill="url(#gO_mn)" stroke="#9f1239" stroke-width="2"/>
+          <text x="110" y="56" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="800" font-size="14">O</text>
+          <circle cx="54" cy="148" r="18" fill="url(#gO_mn)" stroke="#9f1239" stroke-width="2"/>
+          <text x="54" y="154" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="800" font-size="14">O</text>
+          <circle cx="166" cy="148" r="18" fill="url(#gO_mn)" stroke="#9f1239" stroke-width="2"/>
+          <text x="166" y="154" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="800" font-size="14">O</text>
+          <circle cx="122" cy="170" r="16" fill="url(#gO_mn)" stroke="#9f1239" stroke-width="2"/>
+          <text x="122" y="175" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="800" font-size="13">O</text>
+        </g>
+        <rect x="158" y="18" width="44" height="28" rx="14" fill="#7e22ce"/>
+        <text x="180" y="37" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="16">−1</text>
+      </svg>`
+  },
+  dichromate: {
+    id: "dichromate",
+    name: "Dichromate",
+    formula: "Cr₂O₇²⁻",
+    charge: "−2 (Orange-to-Green Shift)",
+    geometry: "Twin Bridged Tetrahedra",
+    buddy: "Potassium (K₂Cr₂O₇)",
+    archetype: "The Expressive Mood-Ring Artist",
+    gradient: "linear-gradient(135deg, #ea580c 0%, #10b981 100%)",
+    textColor: "#ffffff",
+    bio: "You wear your energy on your sleeve—literally flipping from bright electric orange to emerald green the moment a reaction shifts your vibe. Complex, artistic, and impossible to ignore.",
+    defaultChemLink: "Dichromate (Cr₂O₇²⁻) features two chromium atoms bridged by oxygen and famously changes from vivid orange to green when reduced.",
+    art: `
+      <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="gCr" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#fb923c"/><stop offset="100%" stop-color="#ea580c"/></radialGradient>
+          <radialGradient id="gO_cr" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#fb7185"/><stop offset="100%" stop-color="#e11d48"/></radialGradient>
+        </defs>
+        <rect width="220" height="220" fill="#fff7ed"/>
+        <g class="mol-group-float">
+          <line x1="72" y1="115" x2="110" y2="94" stroke="#334155" stroke-width="6"/>
+          <line x1="148" y1="115" x2="110" y2="94" stroke="#334155" stroke-width="6"/>
+          <line x1="72" y1="115" x2="42" y2="82" stroke="#334155" stroke-width="5"/>
+          <line x1="72" y1="115" x2="38" y2="128" stroke="#334155" stroke-width="5"/>
+          <line x1="72" y1="115" x2="68" y2="158" stroke="#334155" stroke-width="5"/>
+          <line x1="148" y1="115" x2="178" y2="82" stroke="#334155" stroke-width="5"/>
+          <line x1="148" y1="115" x2="182" y2="128" stroke="#334155" stroke-width="5"/>
+          <line x1="148" y1="115" x2="152" y2="158" stroke="#334155" stroke-width="5"/>
+          <circle cx="110" cy="94" r="15" fill="url(#gO_cr)" stroke="#9f1239" stroke-width="2"/>
+          <circle cx="72" cy="115" r="24" fill="url(#gCr)" stroke="#9a3412" stroke-width="2.5"/>
+          <text x="72" y="121" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="16">Cr</text>
+          <circle cx="148" cy="115" r="24" fill="url(#gCr)" stroke="#9a3412" stroke-width="2.5"/>
+          <text x="148" y="121" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="16">Cr</text>
+          <circle cx="42" cy="82" r="13" fill="url(#gO_cr)"/>
+          <circle cx="38" cy="128" r="13" fill="url(#gO_cr)"/>
+          <circle cx="68" cy="158" r="13" fill="url(#gO_cr)"/>
+          <circle cx="178" cy="82" r="13" fill="url(#gO_cr)"/>
+          <circle cx="182" cy="128" r="13" fill="url(#gO_cr)"/>
+          <circle cx="152" cy="158" r="13" fill="url(#gO_cr)"/>
+        </g>
+        <rect x="158" y="18" width="44" height="28" rx="14" fill="#ea580c"/>
+        <text x="180" y="37" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="16">−2</text>
+      </svg>`
+  },
+  bicarbonate: {
+    id: "bicarbonate",
+    name: "Bicarbonate",
+    formula: "HCO₃⁻",
+    charge: "−1 (Nature's pH Buffer)",
+    geometry: "Trigonal Planar (around C)",
+    buddy: "Sodium (NaHCO₃ — Baking Soda!)",
+    archetype: "The Group-Chat Mediator & Peacekeeper",
+    gradient: "linear-gradient(135deg, #0891b2 0%, #2563eb 100%)",
+    textColor: "#ffffff",
+    bio: "You are the ultimate emotional buffer. Whether the group chat is getting too acidic or too basic, you step in, absorb the tension, and keep everyone's pH balanced—plus you help cookies rise in the oven.",
+    defaultChemLink: "Bicarbonate (HCO₃⁻) is amphoteric—it can react with both acids and bases to buffer your bloodstream and bake fluffy cakes.",
+    art: `
+      <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="gC_bi" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#64748b"/><stop offset="100%" stop-color="#1e293b"/></radialGradient>
+          <radialGradient id="gO_bi" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#fb7185"/><stop offset="100%" stop-color="#e11d48"/></radialGradient>
+        </defs>
+        <rect width="220" height="220" fill="#ecfeff"/>
+        <g class="mol-group-float">
+          <line x1="106" y1="116" x2="106" y2="56" stroke="#334155" stroke-width="7"/>
+          <line x1="106" y1="116" x2="54" y2="148" stroke="#334155" stroke-width="7"/>
+          <line x1="106" y1="116" x2="156" y2="148" stroke="#334155" stroke-width="7"/>
+          <line x1="156" y1="148" x2="188" y2="128" stroke="#64748b" stroke-width="5"/>
+          <circle cx="106" cy="116" r="25" fill="url(#gC_bi)" stroke="#0f172a" stroke-width="2.5"/>
+          <text x="106" y="123" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="18">C</text>
+          <circle cx="106" cy="56" r="19" fill="url(#gO_bi)" stroke="#9f1239" stroke-width="2"/>
+          <text x="106" y="62" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="800" font-size="14">O</text>
+          <circle cx="54" cy="148" r="19" fill="url(#gO_bi)" stroke="#9f1239" stroke-width="2"/>
+          <text x="54" y="154" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="800" font-size="14">O</text>
+          <circle cx="156" cy="148" r="19" fill="url(#gO_bi)" stroke="#9f1239" stroke-width="2"/>
+          <text x="156" y="154" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="800" font-size="14">O</text>
+          <circle cx="188" cy="128" r="13" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+          <text x="188" y="133" text-anchor="middle" fill="#0f172a" font-family="system-ui" font-weight="800" font-size="11">H</text>
+        </g>
+        <rect x="158" y="18" width="44" height="28" rx="14" fill="#0891b2"/>
+        <text x="180" y="37" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="16">−1</text>
+      </svg>`
+  }
+};
+
+const TITLE_BANNER = `
+  <svg viewBox="0 0 880 250" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="splashBg" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#1e1b4b"/>
+        <stop offset="48%" stop-color="#4338ca"/>
+        <stop offset="100%" stop-color="#be123c"/>
+      </linearGradient>
+      <radialGradient id="glowCenter" cx="50%" cy="50%" r="52%">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.24"/>
+        <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="flaskLiquid" cx="40%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#38bdf8"/>
+        <stop offset="100%" stop-color="#0284c7"/>
+      </radialGradient>
+      <radialGradient id="flaskLiquid2" cx="40%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#fb7185"/>
+        <stop offset="100%" stop-color="#e11d48"/>
+      </radialGradient>
+    </defs>
+    <rect width="880" height="250" fill="url(#splashBg)"/>
+    <!-- Subtle lab blueprint grid -->
+    <g stroke="#ffffff" stroke-opacity="0.07" stroke-width="1">
+      <line x1="0" y1="50" x2="880" y2="50"/>
+      <line x1="0" y1="100" x2="880" y2="100"/>
+      <line x1="0" y1="150" x2="880" y2="150"/>
+      <line x1="0" y1="200" x2="880" y2="200"/>
+      <line x1="146" y1="0" x2="146" y2="250"/>
+      <line x1="292" y1="0" x2="292" y2="250"/>
+      <line x1="588" y1="0" x2="588" y2="250"/>
+      <line x1="734" y1="0" x2="734" y2="250"/>
+    </g>
+    <circle cx="440" cy="125" r="210" fill="url(#glowCenter)"/>
+
+    <!-- Left Animated Chemistry Flask & Orbitals -->
+    <g transform="translate(145, 128)"><g class="anim-bob-1">
+      <circle class="anim-spin-orbit" cx="0" cy="0" r="64" fill="none" stroke="#93c5fd" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="8 6"/>
+      <!-- Erlenmeyer Flask -->
+      <path d="M-12 -38 L12 -38 L12 -18 L34 32 C37 39 32 46 24 46 L-24 46 C-32 46 -37 39 -34 32 L-12 -18 Z" fill="#ffffff" fill-opacity="0.16" stroke="#e0e7ff" stroke-width="2.5"/>
+      <path d="M-21 12 L21 12 L31 33 C33 38 29 42 23 42 L-23 42 C-29 42 -33 38 -31 33 Z" fill="url(#flaskLiquid)"/>
+      <rect x="-15" y="-43" width="30" height="6" rx="3" fill="#e0e7ff"/>
+      <circle class="mol-bubble-1" cx="-8" cy="26" r="4" fill="#ffffff" fill-opacity="0.8"/>
+      <circle class="mol-bubble-2" cx="9" cy="18" r="3" fill="#ffffff" fill-opacity="0.8"/>
+      <circle class="mol-bubble-3" cx="0" cy="-54" r="5" fill="#bae6fd"/>
+    </g></g>
+
+    <!-- Center Mystery Reveal Crest -->
+    <g transform="translate(440, 125)"><g class="anim-pulse-soft">
+      <rect x="-185" y="-66" width="370" height="132" rx="24" fill="#0f172a" fill-opacity="0.32" stroke="#ffffff" stroke-opacity="0.4" stroke-width="2"/>
+      <text x="0" y="-26" text-anchor="middle" fill="#fde047" font-family="system-ui" font-weight="900" font-size="13" letter-spacing="2.8">CHEMISTRY PERSONALITY QUIZ</text>
+      <text x="0" y="14" text-anchor="middle" fill="#ffffff" font-family="system-ui" font-weight="900" font-size="30" letter-spacing="-0.5">MYSTERY ION MATCH</text>
+      <text x="0" y="42" text-anchor="middle" fill="#cbd5e1" font-family="system-ui" font-weight="700" font-size="14">8 Scenarios • 12 Secret Personalities</text>
+    </g></g>
+
+    <!-- Right Animated Mystery Atom & Sparkles -->
+    <g transform="translate(735, 128)"><g class="anim-bob-2">
+      <ellipse class="anim-spin-orbit" cx="0" cy="0" rx="64" ry="26" fill="none" stroke="#fda4af" stroke-opacity="0.65" stroke-width="2.2"/>
+      <ellipse class="anim-spin-rev" cx="0" cy="0" rx="26" ry="64" fill="none" stroke="#fde047" stroke-opacity="0.6" stroke-width="2.2"/>
+      <circle cx="0" cy="0" r="24" fill="url(#flaskLiquid2)" stroke="#ffffff" stroke-width="2.5"/>
+      <text x="0" y="8" text-anchor="middle" fill="#ffffff" font-family="system-ui" font-weight="900" font-size="24">?</text>
+      <circle cx="48" cy="-34" r="4" fill="#fde047"/>
+      <circle cx="-50" cy="30" r="3.5" fill="#38bdf8"/>
+    </g></g>
+  </svg>
+`;
+
+const QUESTIONS = [
+  {
+    kicker: "Scenario 1 of 8 • Cafeteria Dynamics",
+    title: "You walk into the lunchroom holding your tray. Where are you sitting?",
+    subtitle: "Pick the move that feels most natural to you.",
+    banner: `
+      <svg viewBox="0 0 880 225" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgQ1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#0284c7"/><stop offset="55%" stop-color="#2563eb"/><stop offset="100%" stop-color="#1d4ed8"/>
+          </linearGradient>
+          <linearGradient id="tableTop1" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#e2e8f0"/>
+          </linearGradient>
+        </defs>
+        <rect width="880" height="225" fill="url(#bgQ1)"/>
+        <!-- Cafeteria Window Lights & Depth -->
+        <rect x="85" y="18" width="130" height="82" rx="10" fill="#bae6fd" fill-opacity="0.16" stroke="#ffffff" stroke-opacity="0.22" stroke-width="2"/>
+        <rect x="665" y="18" width="130" height="82" rx="10" fill="#bae6fd" fill-opacity="0.16" stroke="#ffffff" stroke-opacity="0.22" stroke-width="2"/>
+        <circle class="anim-pulse-soft" cx="440" cy="135" r="185" fill="#ffffff" fill-opacity="0.09"/>
+
+        <!-- Table & Stools -->
+        <circle cx="245" cy="186" r="22" fill="#93c5fd" fill-opacity="0.45"/>
+        <circle cx="635" cy="186" r="22" fill="#93c5fd" fill-opacity="0.45"/>
+        <rect x="145" y="148" width="590" height="20" rx="10" fill="url(#tableTop1)"/>
+        <rect x="215" y="168" width="16" height="57" fill="#cbd5e1"/>
+        <rect x="649" y="168" width="16" height="57" fill="#cbd5e1"/>
+
+        <!-- Tray 1 (Left) -->
+        <g transform="translate(230, 108)"><g class="anim-bob-2">
+          <rect x="0" y="26" width="136" height="14" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+          <circle cx="36" cy="12" r="18" fill="#fb7185" stroke="#fff" stroke-width="2.5"/>
+          <circle cx="36" cy="12" r="9" fill="#fda4af"/>
+          <rect x="68" y="2" width="48" height="24" rx="7" fill="#fbbf24" stroke="#fff" stroke-width="2"/>
+        </g></g>
+
+        <!-- Tray 2 (Center Hero Tray) -->
+        <g transform="translate(405, 88)"><g class="anim-bob-1">
+          <rect x="-15" y="42" width="170" height="16" rx="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+          <rect x="6" y="8" width="42" height="34" rx="8" fill="#10b981" stroke="#ffffff" stroke-width="2.5"/>
+          <circle cx="78" cy="22" r="20" fill="#f97316" stroke="#fff" stroke-width="2.5"/>
+          <path d="M68 18 Q78 10 88 18" fill="none" stroke="#fed7aa" stroke-width="2.5" stroke-linecap="round"/>
+          <rect x="110" y="0" width="28" height="42" rx="6" fill="#38bdf8" stroke="#fff" stroke-width="2.5"/>
+          <line x1="128" y1="-14" x2="120" y2="0" stroke="#fde047" stroke-width="3.5" stroke-linecap="round"/>
+        </g></g>
+
+        <!-- Floating Table Badges -->
+        <g class="anim-bob-3">
+          <rect x="125" y="28" width="104" height="30" rx="15" fill="#0f172a" fill-opacity="0.28" stroke="#ffffff" stroke-opacity="0.35"/>
+          <text x="177" y="47" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="800" font-size="11" letter-spacing="1">TABLE A</text>
+        </g>
+        <g class="anim-bob-2">
+          <rect x="651" y="28" width="104" height="30" rx="15" fill="#0f172a" fill-opacity="0.28" stroke="#ffffff" stroke-opacity="0.35"/>
+          <text x="703" y="47" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="800" font-size="11" letter-spacing="1">TABLE B</text>
+        </g>
+      </svg>`,
+    options: [
+      {
+        label: "Literally anywhere—I can vibe with athletes, theater kids, or AP gamers.",
+        scores: { nitrate: 3, acetate: 2, ammonium: 2 },
+        chemNote: "You float effortlessly into any friend group—just like Nitrate (NO₃⁻), Acetate (CH₃COO⁻), and Ammonium (NH₄⁺), all of which stay 100% soluble with every single counter-ion in water."
+      },
+      {
+        label: "Same core table every single day. My circle is small and locked tight.",
+        scores: { cyanide: 3, phosphate: 2 },
+        chemNote: "You stick fiercely to your tight-knit circle—mirroring Cyanide (CN⁻) with its unbreakable C≡N triple bond and Phosphate (PO₄³⁻) with its strong −3 lattice bonds."
+      },
+      {
+        label: "Standing up hyping people up between three different tables.",
+        scores: { carbonate: 3, peroxide: 2 },
+        chemNote: "You bring instant fizz and energy to the room—just like Carbonate (CO₃²⁻) releasing CO₂ bubbles and Peroxide (O₂²⁻) effervescing O₂ gas."
+      },
+      {
+        label: "Doing my own thing at the counter because I don't need to follow the crowd.",
+        scores: { ammonium: 3, permanganate: 1 },
+        chemNote: "You stand apart from the crowd—just like Ammonium (NH₄⁺), the only common +1 cation on the chart, and Permanganate (MnO₄⁻), which turns an entire beaker deep purple on its own."
+      }
+    ]
+  },
+  {
+    kicker: "Scenario 2 of 8 • Group Project Survival",
+    title: "The teacher assigns a 4-person poster project due tomorrow. What's your role?",
+    subtitle: "Be honest about how it actually goes down.",
+    banner: `
+      <svg viewBox="0 0 880 225" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgQ2" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#d97706"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#ea580c"/>
+          </linearGradient>
+        </defs>
+        <rect width="880" height="225" fill="url(#bgQ2)"/>
+        <!-- Corkboard / Studio Grid -->
+        <circle cx="440" cy="112" r="220" fill="#ffffff" fill-opacity="0.1"/>
+
+        <!-- Floating Sticky Notes & Markers -->
+        <g class="anim-sway">
+          <rect x="148" y="38" width="84" height="84" rx="10" fill="#fef08a" stroke="#eab308" stroke-width="2" transform="rotate(-8 148 38)"/>
+          <line x1="162" y1="62" x2="210" y2="55" stroke="#ca8a04" stroke-width="4" stroke-linecap="round"/>
+          <line x1="165" y1="78" x2="202" y2="73" stroke="#ca8a04" stroke-width="4" stroke-linecap="round"/>
+        </g>
+        <g class="anim-bob-2">
+          <rect x="652" y="44" width="84" height="84" rx="10" fill="#bae6fd" stroke="#0284c7" stroke-width="2" transform="rotate(9 652 44)"/>
+          <circle cx="690" cy="88" r="14" fill="#38bdf8"/>
+        </g>
+
+        <!-- Main Poster Board -->
+        <g class="anim-bob-1">
+          <rect x="265" y="22" width="350" height="182" rx="16" fill="#ffffff" stroke="#78350f" stroke-width="3"/>
+          <rect x="292" y="42" width="185" height="22" rx="8" fill="#f59e0b"/>
+          <rect x="292" y="78" width="295" height="12" rx="6" fill="#e2e8f0"/>
+          <rect x="292" y="102" width="250" height="12" rx="6" fill="#e2e8f0"/>
+          <rect x="292" y="126" width="205" height="12" rx="6" fill="#e2e8f0"/>
+          <!-- Mini Bar Chart Sketch on Poster -->
+          <rect x="296" y="164" width="18" height="22" rx="3" fill="#38bdf8"/>
+          <rect x="322" y="152" width="18" height="34" rx="3" fill="#f43f5e"/>
+          <rect x="348" y="144" width="18" height="42" rx="3" fill="#8b5cf6"/>
+          <!-- A+ Stamp -->
+          <g class="anim-pulse-soft">
+            <circle cx="556" cy="148" r="32" fill="#10b981" stroke="#065f46" stroke-width="3"/>
+            <text x="556" y="157" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="24">A+</text>
+          </g>
+        </g>
+      </svg>`,
+    options: [
+      {
+        label: "I quietly carry the backbone of the research so we don't fail.",
+        scores: { sulfate: 3, phosphate: 2 },
+        chemNote: "You provide heavy-duty reliability—just like Sulfate (SO₄²⁻) powering car batteries and Phosphate (PO₄³⁻) forming the structural backbone of DNA and ATP."
+      },
+      {
+        label: "I take over the color palette, lettering, and aesthetic layout.",
+        scores: { permanganate: 3, dichromate: 3 },
+        chemNote: "You make the whole project visually pop—mirroring Permanganate (MnO₄⁻) in royal purple and Dichromate (Cr₂O₇²⁻) with its vivid orange-to-green palette."
+      },
+      {
+        label: "I mediate when two teammates start arguing over Google Slides.",
+        scores: { bicarbonate: 3, hydroxide: 2 },
+        chemNote: "You calm down rising tension—just like Bicarbonate (HCO₃⁻) buffering pH swings and Hydroxide (OH⁻) neutralizing excess acid."
+      },
+      {
+        label: "I bring snacks and keep morale high while everyone else stresses.",
+        scores: { acetate: 3, ammonium: 1 },
+        chemNote: "You keep the group chill and mix well with everyone—just like Acetate (CH₃COO⁻, the star of salt-and-vinegar snacks) and Ammonium (NH₄⁺), both universally soluble."
+      }
+    ]
+  },
+  {
+    kicker: "Scenario 3 of 8 • Group Chat Drama",
+    title: "Someone drops a spicy, passive-aggressive text in the group chat at 9 PM.",
+    subtitle: "How do you react?",
+    banner: `
+      <svg viewBox="0 0 880 225" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgQ3" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#312e81"/><stop offset="50%" stop-color="#4f46e5"/><stop offset="100%" stop-color="#7e22ce"/>
+          </linearGradient>
+        </defs>
+        <rect width="880" height="225" fill="url(#bgQ3)"/>
+        <circle cx="440" cy="112" r="200" fill="#ffffff" fill-opacity="0.07"/>
+
+        <!-- Notification Pings -->
+        <g class="anim-pulse-soft">
+          <circle cx="235" cy="74" r="30" fill="#fb7185" fill-opacity="0.25"/>
+          <circle cx="235" cy="74" r="18" fill="#f43f5e" stroke="#ffffff" stroke-width="2"/>
+          <text x="235" y="80" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="16">!</text>
+        </g>
+        <g class="anim-bob-2">
+          <rect x="595" y="114" width="110" height="38" rx="19" fill="#38bdf8" stroke="#ffffff" stroke-width="2"/>
+          <circle cx="632" cy="133" r="4.5" fill="#ffffff"/>
+          <circle cx="650" cy="133" r="4.5" fill="#ffffff"/>
+          <circle cx="668" cy="133" r="4.5" fill="#ffffff"/>
+        </g>
+
+        <!-- Center Smartphone -->
+        <g class="anim-bob-1">
+          <rect x="348" y="14" width="184" height="198" rx="28" fill="#0f172a" stroke="#a5b4fc" stroke-width="3"/>
+          <rect x="360" y="28" width="160" height="170" rx="18" fill="#f8fafc"/>
+          <!-- Speaker Notch -->
+          <rect x="418" y="34" width="44" height="5" rx="2.5" fill="#cbd5e1"/>
+          <!-- Chat Bubbles -->
+          <rect x="372" y="48" width="98" height="28" rx="14" fill="#e2e8f0"/>
+          <rect x="384" y="59" width="68" height="6" rx="3" fill="#94a3b8"/>
+          <rect x="408" y="84" width="100" height="28" rx="14" fill="#4f46e5"/>
+          <rect x="422" y="95" width="70" height="6" rx="3" fill="#c7d2fe"/>
+          <rect x="372" y="122" width="114" height="32" rx="16" fill="#f43f5e"/>
+          <text x="429" y="142" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="11.5">WAIT WHAT?!</text>
+          <!-- Input Bar -->
+          <rect x="372" y="164" width="136" height="22" rx="11" fill="#e2e8f0"/>
+        </g>
+      </svg>`,
+    options: [
+      {
+        label: "Step in with a calm reply that cools everyone down immediately.",
+        scores: { hydroxide: 3, bicarbonate: 3 },
+        chemNote: "You neutralize heated situations on contact—just like Hydroxide (OH⁻) and Bicarbonate (HCO₃⁻) absorbing excess H⁺ acid."
+      },
+      {
+        label: "React with 14 exclamation marks and immediately stir up the hype.",
+        scores: { peroxide: 3, carbonate: 2 },
+        chemNote: "One spark sets off instant bubbling excitement—just like Peroxide (O₂²⁻) and Carbonate (CO₃²⁻) fizzing over with gas."
+      },
+      {
+        label: "Mute the chat and refuse to let anyone drag me into negativity.",
+        scores: { ammonium: 3, cyanide: 2 },
+        chemNote: "You stay protected from negativity—mirroring Ammonium (NH₄⁺) keeping its +1 charge and Cyanide (CN⁻) locking down with a triple bond."
+      },
+      {
+        label: "Change my profile pic / status to match my dramatic shift in mood.",
+        scores: { dichromate: 3, permanganate: 2 },
+        chemNote: "Your outward vibe transforms dramatically—just like Dichromate (Cr₂O₇²⁻) shifting from orange to green and Permanganate (MnO₄⁻) shifting from deep violet to colorless."
+      }
+    ]
+  },
+  {
+    kicker: "Scenario 4 of 8 • Energy Management",
+    title: "It's 7:15 AM before first period. What is your battery level?",
+    subtitle: "Choose your morning operating mode.",
+    banner: `
+      <svg viewBox="0 0 880 225" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgQ4" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#090d16"/><stop offset="50%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#0f172a"/>
+          </linearGradient>
+        </defs>
+        <rect width="880" height="225" fill="url(#bgQ4)"/>
+        <circle class="anim-pulse-soft" cx="440" cy="118" r="175" fill="#38bdf8" fill-opacity="0.1"/>
+
+        <!-- Alarm Clock Badge -->
+        <g class="anim-bob-2">
+          <rect x="370" y="18" width="140" height="34" rx="17" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+          <text x="440" y="40" text-anchor="middle" fill="#fde047" font-family="system-ui" font-weight="900" font-size="16" letter-spacing="1">⏰ 7:15 AM</text>
+        </g>
+
+        <!-- Giant Glowing Battery -->
+        <g class="anim-bob-1">
+          <rect x="295" y="68" width="270" height="108" rx="20" fill="#0f172a" stroke="#f8fafc" stroke-width="4"/>
+          <rect x="565" y="100" width="22" height="44" rx="7" fill="#f8fafc"/>
+          <rect x="314" y="86" width="72" height="72" rx="10" fill="#ef4444"/>
+          <rect x="394" y="86" width="72" height="72" rx="10" fill="#f59e0b"/>
+          <rect x="474" y="86" width="72" height="72" rx="10" fill="#10b981"/>
+          <!-- Lightning Bolt -->
+          <polygon class="anim-pulse-soft" points="444,74 418,122 440,122 428,168 466,114 442,114" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+        </g>
+
+        <!-- Coffee / Spark Icons -->
+        <circle cx="215" cy="122" r="24" fill="#f59e0b" fill-opacity="0.18" stroke="#fbbf24" stroke-width="2"/>
+        <text x="215" y="128" text-anchor="middle" fill="#fde047" font-family="system-ui" font-weight="900" font-size="14">ATP</text>
+        <circle cx="665" cy="122" r="24" fill="#10b981" fill-opacity="0.18" stroke="#34d399" stroke-width="2"/>
+        <text x="665" y="128" text-anchor="middle" fill="#34d399" font-family="system-ui" font-weight="900" font-size="14">100%</text>
+      </svg>`,
+    options: [
+      {
+        label: "100% charged—already finished my homework and running on pure ATP.",
+        scores: { phosphate: 3, sulfate: 2 },
+        chemNote: "You are a high-charge powerhouse—just like Phosphate (PO₄³⁻, −3 charge, powering cells via ATP) and Sulfate (SO₄²⁻, −2 charge, powering lead-acid batteries)."
+      },
+      {
+        label: "Slow start, but once warm, I fizz with chaotic energy out of nowhere.",
+        scores: { peroxide: 3, carbonate: 2 },
+        chemNote: "A little heat or acid triggers an instant burst—just like Peroxide (O₂²⁻) decomposing into O₂ bubbles and Carbonate (CO₃²⁻) fizzing out CO₂."
+      },
+      {
+        label: "Steady, unbothered, cruising through the morning with zero stress.",
+        scores: { acetate: 3, nitrate: 2 },
+        chemNote: "Smooth and free of precipitates or friction—just like Acetate (CH₃COO⁻) and Nitrate (NO₃⁻), which dissolve cleanly in every solution."
+      },
+      {
+        label: "Locked in with headphones on—do not speak to me until second period.",
+        scores: { cyanide: 3, dichromate: 1 },
+        chemNote: "Tightly bonded and selective—just like Cyanide (CN⁻) with its locked C≡N triple bond and Dichromate (Cr₂O₇²⁻) holding two chromium atoms in a bridged structure."
+      }
+    ]
+  },
+  {
+    kicker: "Scenario 5 of 8 • Signature Drink / Snack",
+    title: "You're grabbing a snack on the way home from school. What's in your hand?",
+    subtitle: "Your taste buds reveal your chemistry.",
+    banner: `
+      <svg viewBox="0 0 880 225" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgQ5" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#047857"/><stop offset="50%" stop-color="#059669"/><stop offset="100%" stop-color="#0d9488"/>
+          </linearGradient>
+        </defs>
+        <rect width="880" height="225" fill="url(#bgQ5)"/>
+        <circle cx="440" cy="112" r="200" fill="#ffffff" fill-opacity="0.08"/>
+
+        <!-- Fizzy Soda Can -->
+        <g transform="translate(295, 48)"><g class="anim-bob-1">
+          <rect x="0" y="0" width="80" height="130" rx="16" fill="#ffffff" stroke="#065f46" stroke-width="2.5"/>
+          <rect x="0" y="36" width="80" height="48" fill="#f43f5e"/>
+          <circle cx="40" cy="60" r="16" fill="#ffffff"/>
+          <circle class="mol-bubble-1" cx="22" cy="-14" r="6.5" fill="#a7f3d0"/>
+          <circle class="mol-bubble-2" cx="56" cy="-22" r="8.5" fill="#a7f3d0"/>
+        </g></g>
+
+        <!-- Tangy Chip Bag -->
+        <g transform="translate(405, 40)"><g class="anim-sway">
+          <rect x="0" y="0" width="96" height="140" rx="14" fill="#fbbf24" stroke="#ffffff" stroke-width="3"/>
+          <circle cx="48" cy="70" r="30" fill="#ffffff"/>
+          <text x="48" y="75" text-anchor="middle" fill="#b45309" font-family="system-ui" font-weight="900" font-size="13.5">TANGY</text>
+        </g></g>
+
+        <!-- Berry Smoothie Cup -->
+        <g transform="translate(532, 52)"><g class="anim-bob-3">
+          <polygon points="8,26 70,26 60,124 18,124" fill="#c084fc" stroke="#ffffff" stroke-width="3"/>
+          <ellipse cx="39" cy="26" rx="33" ry="9" fill="#f3e8ff"/>
+          <line x1="39" y1="26" x2="52" y2="-10" stroke="#fde047" stroke-width="5.5" stroke-linecap="round"/>
+        </g></g>
+      </svg>`,
+    options: [
+      {
+        label: "Ice-cold sparkling soda—I need maximum carbonation fizz.",
+        scores: { carbonate: 3, bicarbonate: 2 },
+        chemNote: "Literally named after carbonation—Carbonate (CO₃²⁻) and Bicarbonate (HCO₃⁻) create that signature CO₂ fizz."
+      },
+      {
+        label: "Salt & vinegar chips or sour gummies—give me that tangy kick.",
+        scores: { acetate: 3, hydroxide: 1 },
+        chemNote: "Full of acid-base contrast—Acetate (CH₃COO⁻) brings the tangy vinegar kick, while Hydroxide (OH⁻) is its exact chemical opposite as a classic base."
+      },
+      {
+        label: "A vibrant purple acai / berry refresher that looks great on my story.",
+        scores: { permanganate: 3, dichromate: 2 },
+        chemNote: "Iconic bold color—Permanganate (MnO₄⁻) turns water royal purple and Dichromate (Cr₂O₇²⁻) glows bright electric orange."
+      },
+      {
+        label: "Plain ice water—clean, simple, cuts through everything else.",
+        scores: { hydroxide: 3, ammonium: 2 },
+        chemNote: "Clean and universally compatible—Hydroxide (OH⁻) pairs with H⁺ to form pure H₂O, and Ammonium (NH₄⁺) dissolves cleanly into water with zero precipitates."
+      }
+    ]
+  },
+  {
+    kicker: "Scenario 6 of 8 • Pop Quiz Surprise",
+    title: "Your teacher says: 'Clear your desks, surprise quiz right now.'",
+    subtitle: "What happens internally?",
+    banner: `
+      <svg viewBox="0 0 880 225" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgQ6" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#7e22ce"/><stop offset="50%" stop-color="#9333ea"/><stop offset="100%" stop-color="#db2777"/>
+          </linearGradient>
+        </defs>
+        <rect width="880" height="225" fill="url(#bgQ6)"/>
+        <circle cx="440" cy="112" r="195" fill="#ffffff" fill-opacity="0.08"/>
+
+        <!-- Floating Clock & Exclamation -->
+        <g class="anim-pulse-soft">
+          <circle cx="240" cy="108" r="32" fill="#ffffff" fill-opacity="0.16" stroke="#ffffff" stroke-width="2"/>
+          <text x="240" y="116" text-anchor="middle" fill="#fde047" font-family="system-ui" font-weight="900" font-size="22">?!</text>
+        </g>
+
+        <!-- Quiz Sheet -->
+        <g class="anim-bob-1">
+          <rect x="315" y="22" width="250" height="180" rx="16" fill="#ffffff" stroke="#581c87" stroke-width="3"/>
+          <rect x="346" y="40" width="188" height="36" rx="10" fill="#fae8ff"/>
+          <text x="440" y="64" text-anchor="middle" fill="#86198f" font-family="system-ui" font-weight="900" font-size="20">POP QUIZ!</text>
+          <circle cx="362" cy="104" r="8" fill="none" stroke="#9333ea" stroke-width="2.5"/>
+          <line x1="382" y1="104" x2="520" y2="104" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="362" cy="134" r="8" fill="#9333ea"/>
+          <line x1="382" y1="134" x2="498" y2="134" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="362" cy="164" r="8" fill="none" stroke="#9333ea" stroke-width="2.5"/>
+          <line x1="382" y1="164" x2="512" y2="164" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"/>
+        </g>
+
+        <!-- Animated Pencil -->
+        <g transform="translate(612, 54) rotate(22)"><g class="anim-sway">
+          <rect x="0" y="0" width="18" height="104" rx="4" fill="#fbbf24" stroke="#ffffff" stroke-width="2.5"/>
+          <rect x="0" y="0" width="18" height="14" rx="3" fill="#fb7185"/>
+          <polygon points="0,104 18,104 9,124" fill="#fde68a"/>
+        </g></g>
+      </svg>`,
+    options: [
+      {
+        label: "Bring it on—I thrive under pressure and already know the material.",
+        scores: { phosphate: 3, sulfate: 2 },
+        chemNote: "High charge and high stability—Phosphate (PO₄³⁻) and Sulfate (SO₄²⁻) hold strong under heavy demand."
+      },
+      {
+        label: "Internal panic bubbles over immediately, then I somehow pull it off.",
+        scores: { peroxide: 3, dichromate: 2 },
+        chemNote: "Rapid reaction under stress—just like Peroxide (O₂²⁻) rapidly decomposing and Dichromate (Cr₂O₇²⁻) instantly flipping color in redox reactions."
+      },
+      {
+        label: "Zero stress—I roll with whatever happens and stay adaptable.",
+        scores: { nitrate: 3, acetate: 2 },
+        chemNote: "Completely soluble under any condition—Nitrate (NO₃⁻) and Acetate (CH₃COO⁻) never crash out into a precipitate."
+      },
+      {
+        label: "I quietly help my table partner breathe and stay calm before pencils up.",
+        scores: { bicarbonate: 3, hydroxide: 2 },
+        chemNote: "Natural pH stabilizers—Bicarbonate (HCO₃⁻) and Hydroxide (OH⁻) keep sudden acid spikes from overwhelming the system."
+      }
+    ]
+  },
+  {
+    kicker: "Scenario 7 of 8 • Friendship Style",
+    title: "How would your best friend describe your loyalty?",
+    subtitle: "Pick the closest match.",
+    banner: `
+      <svg viewBox="0 0 880 225" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgQ7" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#1e3a8a"/><stop offset="50%" stop-color="#1d4ed8"/><stop offset="100%" stop-color="#0284c7"/>
+          </linearGradient>
+        </defs>
+        <rect width="880" height="225" fill="url(#bgQ7)"/>
+        <circle class="anim-spin-orbit" cx="440" cy="112" r="145" fill="none" stroke="#93c5fd" stroke-opacity="0.3" stroke-width="2" stroke-dasharray="10 8"/>
+
+        <!-- Connected Triple-Bond Nodes -->
+        <g class="anim-bob-1">
+          <line x1="355" y1="98" x2="525" y2="98" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/>
+          <line x1="355" y1="112" x2="525" y2="112" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/>
+          <line x1="355" y1="126" x2="525" y2="126" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/>
+          <circle cx="345" cy="112" r="50" fill="#38bdf8" stroke="#ffffff" stroke-width="4.5"/>
+          <circle cx="535" cy="112" r="50" fill="#fb7185" stroke="#ffffff" stroke-width="4.5"/>
+          <text x="345" y="119" text-anchor="middle" fill="#ffffff" font-family="system-ui" font-weight="900" font-size="18">YOU</text>
+          <text x="535" y="119" text-anchor="middle" fill="#ffffff" font-family="system-ui" font-weight="900" font-size="18">CREW</text>
+        </g>
+
+        <!-- Orbiting Mini Friends -->
+        <circle class="anim-bob-2" cx="215" cy="68" r="16" fill="#fde047" stroke="#ffffff" stroke-width="2.5"/>
+        <circle class="anim-bob-3" cx="665" cy="156" r="16" fill="#34d399" stroke="#ffffff" stroke-width="2.5"/>
+      </svg>`,
+    options: [
+      {
+        label: "Once we're locked in, it's a triple-bond loyalty for life.",
+        scores: { cyanide: 3, phosphate: 2 },
+        chemNote: "Unbreakable bonding—Cyanide (CN⁻) forms one of chemistry's tightest triple bonds, while Phosphate (PO₄³⁻) locks tightly into insoluble mineral lattices like bones and teeth."
+      },
+      {
+        label: "I'm friendly with everybody in the grade—no exclusives.",
+        scores: { nitrate: 3, ammonium: 3 },
+        chemNote: "Universal compatibility—both Nitrate (NO₃⁻) and Ammonium (NH₄⁺) pair cleanly with every counter-ion."
+      },
+      {
+        label: "I'm loyal to 95% of people, except 2 or 3 I strictly avoid.",
+        scores: { sulfate: 3, carbonate: 1 },
+        chemNote: "Selective about who you pair with—Sulfate (SO₄²⁻) dissolves with almost everyone except Ba²⁺, Pb²⁺, Sr²⁺, and Ca²⁺, while Carbonate (CO₃²⁻) is even more selective, staying soluble only with Group 1 and NH₄⁺."
+      },
+      {
+        label: "I lift people up and bring out their brightest colors.",
+        scores: { permanganate: 3, dichromate: 2 },
+        chemNote: "Strong oxidizer energy—Permanganate (MnO₄⁻) and Dichromate (Cr₂O₇²⁻) transform whatever species they interact with."
+      }
+    ]
+  },
+  {
+    kicker: "Scenario 8 of 8 • Friday Night Plans",
+    title: "Friday night finally arrives. What's the ideal move?",
+    subtitle: "Last question—lock in your vibe!",
+    banner: `
+      <svg viewBox="0 0 880 225" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgQ8" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#090d16"/><stop offset="50%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#311042"/>
+          </linearGradient>
+        </defs>
+        <rect width="880" height="225" fill="url(#bgQ8)"/>
+        <!-- Twinkling Stars -->
+        <circle class="anim-pulse-soft" cx="150" cy="44" r="3.5" fill="#fde047"/>
+        <circle cx="240" cy="78" r="2.5" fill="#ffffff"/>
+        <circle class="anim-pulse-soft" cx="655" cy="40" r="3.5" fill="#fde047"/>
+        <circle cx="725" cy="88" r="2.5" fill="#ffffff"/>
+        <circle cx="585" cy="152" r="2.5" fill="#a5b4fc"/>
+        <circle cx="290" cy="164" r="2.5" fill="#f472b6"/>
+
+        <!-- Glowing Crescent Moon -->
+        <g class="anim-bob-1">
+          <circle cx="440" cy="112" r="64" fill="#f59e0b" fill-opacity="0.22"/>
+          <circle cx="440" cy="112" r="40" fill="#fbbf24"/>
+          <circle cx="458" cy="100" r="34" fill="#1b1844"/>
+        </g>
+
+        <!-- Music / Sparkle Notes -->
+        <g class="anim-bob-2">
+          <circle cx="322" cy="134" r="11" fill="#ec4899"/>
+          <line x1="331" y1="134" x2="331" y2="96" stroke="#ec4899" stroke-width="4.5" stroke-linecap="round"/>
+          <line x1="331" y1="96" x2="346" y2="102" stroke="#ec4899" stroke-width="4.5" stroke-linecap="round"/>
+        </g>
+        <g class="anim-bob-3">
+          <circle cx="554" cy="122" r="11" fill="#38bdf8"/>
+          <line x1="563" y1="122" x2="563" y2="84" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
+          <line x1="563" y1="84" x2="578" y2="90" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
+        </g>
+      </svg>`,
+    options: [
+      {
+        label: "Friday night stadium lights, loud bleachers, and maximum crowd hype.",
+        scores: { carbonate: 3, peroxide: 2 },
+        chemNote: "Loud, effervescent, and full of energy—just like Carbonate (CO₃²⁻) releasing CO₂ gas and Peroxide (O₂²⁻) bubbling over with O₂."
+      },
+      {
+        label: "Late-night painting, making playlists, or redecorating my space.",
+        scores: { dichromate: 3, permanganate: 3 },
+        chemNote: "Vibrant pigments and dramatic color shifts—classic Dichromate (Cr₂O₇²⁻) and Permanganate (MnO₄⁻) territory."
+      },
+      {
+        label: "Cooking or grabbing takeout with friends and talking for hours.",
+        scores: { acetate: 3, bicarbonate: 2 },
+        chemNote: "Kitchen chemistry icons—Acetate (CH₃COO⁻ in vinegar) and Bicarbonate (HCO₃⁻ in baking soda) belong together."
+      },
+      {
+        label: "Recharge night: music, clean room, and resetting my energy for the week.",
+        scores: { hydroxide: 3, sulfate: 2 },
+        chemNote: "Clean slate energy—Hydroxide (OH⁻) is the key ingredient in soaps and cleaners, and Sulfate (SO₄²⁻) in MgSO₄ makes relaxing Epsom bath salts."
+      }
+    ]
+  }
+];
+
+let state = {
+  tab: "title", // title | quiz | result | gallery
+  qIndex: 0,
+  answers: Array(QUESTIONS.length).fill(null),
+  dark: false,
+  selectedGalleryIon: null
+};
+
+function toggleTheme() {
+  state.dark = !state.dark;
+  document.documentElement.setAttribute("data-theme", state.dark ? "dark" : "light");
+  document.getElementById("btnTheme").textContent = state.dark ? "☀️ Light" : "🌙 Dark";
+}
+
+function goHome() {
+  state.tab = "title";
+  state.selectedGalleryIon = null;
+  document.getElementById("btnQuizTab").classList.add("active");
+  document.getElementById("btnGalleryTab").classList.remove("active");
+  render();
+}
+
+function startQuiz() {
+  state.tab = "quiz";
+  state.qIndex = 0;
+  state.answers = Array(QUESTIONS.length).fill(null);
+  state.selectedGalleryIon = null;
+  document.getElementById("btnQuizTab").classList.add("active");
+  document.getElementById("btnGalleryTab").classList.remove("active");
+  render();
+}
+
+function switchTab(tabName) {
+  if (tabName === "quiz") {
+    const hasProgress = state.answers.some(a => a !== null);
+    state.tab = hasProgress ? "quiz" : "title";
+  } else {
+    state.tab = tabName;
+  }
+  state.selectedGalleryIon = null;
+  document.getElementById("btnQuizTab").classList.toggle("active", tabName === "quiz");
+  document.getElementById("btnGalleryTab").classList.toggle("active", tabName === "gallery");
+  render();
+}
+
+function selectOption(optIndex) {
+  state.answers[state.qIndex] = optIndex;
+  render();
+}
+
+function nextQuestion() {
+  if (state.answers[state.qIndex] === null) return;
+  if (state.qIndex < QUESTIONS.length - 1) {
+    state.qIndex++;
+    render();
+  } else {
+    state.tab = "result";
+    render();
+    launchConfetti();
+  }
+}
+
+function prevQuestion() {
+  if (state.qIndex > 0) {
+    state.qIndex--;
+    render();
+  }
+}
+
+function restartQuiz() {
+  startQuiz();
+}
+
+function computeMatch() {
+  const tally = {};
+  Object.keys(IONS).forEach(k => tally[k] = 0);
+
+  state.answers.forEach((optIdx, qIdx) => {
+    if (optIdx === null) return;
+    const opt = QUESTIONS[qIdx].options[optIdx];
+    Object.entries(opt.scores).forEach(([ionKey, pts]) => {
+      tally[ionKey] = (tally[ionKey] || 0) + pts;
+    });
+  });
+
+  const ranked = Object.entries(tally).sort((a, b) => b[1] - a[1]);
+  const winnerKey = ranked[0][0];
+  const winnerIon = IONS[winnerKey];
+
+  const reasons = [];
+  state.answers.forEach((optIdx, qIdx) => {
+    if (optIdx === null) return;
+    const opt = QUESTIONS[qIdx].options[optIdx];
+    const pts = opt.scores[winnerKey] || 0;
+    if (pts > 0) {
+      reasons.push({
+        pts,
+        quote: opt.label,
+        chemNote: opt.chemNote
+      });
+    }
+  });
+
+  reasons.sort((a, b) => b.pts - a.pts);
+  const topReasons = reasons.slice(0, 3);
+  if (topReasons.length === 0) {
+    topReasons.push({
+      pts: 1,
+      quote: "Your overall quiz balance",
+      chemNote: winnerIon.defaultChemLink
+    });
+  }
+
+  return { ion: winnerIon, reasons: topReasons };
+}
+
+function renderIonProfile(ion, reasons, isGalleryPreview = false) {
+  return `
+    <section class="result-hero">
+      <div class="result-banner" style="background: ${ion.gradient}; color: ${ion.textColor};">
+        <div class="ion-art-frame">
+          ${ion.art}
+        </div>
+        <div>
+          <div class="result-kicker">${isGalleryPreview ? "Polyatomic Trading Card" : "Official Match Reveal"}</div>
+          <div class="result-title-row">
+            <h1 class="result-name">${ion.name}</h1>
+            <span class="result-formula">${ion.formula}</span>
+          </div>
+          <div class="result-archetype">${ion.archetype}</div>
+          <p class="result-bio">${ion.bio}</p>
+        </div>
+      </div>
+
+      <div class="result-details">
+        <div class="chem-facts-grid">
+          <div class="fact-box">
+            <div class="fact-label">Formula & Charge</div>
+            <div class="fact-val">${ion.formula} • ${ion.charge}</div>
+          </div>
+          <div class="fact-box">
+            <div class="fact-label">Molecular Shape</div>
+            <div class="fact-val">${ion.geometry}</div>
+          </div>
+          <div class="fact-box">
+            <div class="fact-label">Favorite Bonding Partner</div>
+            <div class="fact-val">${ion.buddy}</div>
+          </div>
+        </div>
+
+        <div class="receipt-section">
+          <div class="receipt-header">
+            <h2 class="receipt-title">${isGalleryPreview ? "Key Chemistry Trait" : "Why Your Answers Matched " + ion.name}</h2>
+            <span class="receipt-tag">Vibe ↔ Chemistry</span>
+          </div>
+          <div class="match-list">
+            ${reasons.map(r => `
+              <div class="match-row">
+                <div class="match-quote">You picked: “${r.quote}”</div>
+                <div class="match-chem">${r.chemNote}</div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="result-actions">
+          ${isGalleryPreview
+            ? `<button class="btn-ghost" onclick="switchTab('gallery')">← Back to All 12 Ions</button>
+               <button class="btn-primary" onclick="startQuiz()">Take the Quiz →</button>`
+            : `<button class="btn-ghost" onclick="restartQuiz()">↻ Retake Quiz</button>
+               <button class="btn-primary" onclick="switchTab('gallery')">Compare All 12 Polyatomics →</button>`
+          }
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function render() {
+  const root = document.getElementById("appRoot");
+
+  if (state.tab === "title") {
+    root.innerHTML = `
+      <section class="hero-splash">
+        <div class="splash-banner">
+          ${TITLE_BANNER}
+        </div>
+        <div class="splash-body">
+          <div class="buzz-badge-row">
+            <span class="buzz-tag">BuzzFeed-Style Chem Break</span>
+            <span class="time-tag">⏱ ~2 Minutes</span>
+          </div>
+          <h1 class="splash-title">Which Polyatomic Ion Are You Really?</h1>
+          <p class="splash-desc">
+            Answer 8 everyday scenarios—from cafeteria seating to group-chat emergencies—and uncover which mystery polyatomic ion matches your exact chemical energy.
+          </p>
+          <div class="splash-cta-row">
+            <button class="btn-hero" onclick="startQuiz()">Start the Quiz ✨</button>
+          </div>
+        </div>
+      </section>
+    `;
+    return;
+  }
+
+  if (state.tab === "gallery") {
+    if (state.selectedGalleryIon) {
+      const ion = IONS[state.selectedGalleryIon];
+      root.innerHTML = renderIonProfile(
+        ion,
+        [{ quote: ion.archetype, chemNote: ion.defaultChemLink }],
+        true
+      );
+      return;
+    }
+
+    const cardsHtml = Object.values(IONS).map(ion => `
+      <article class="gal-card" onclick="openGalleryIon('${ion.id}')">
+        <div class="gal-thumb" style="background: ${ion.gradient};">
+          ${ion.art}
+        </div>
+        <div class="gal-body">
+          <div class="gal-top">
+            <span class="gal-name">${ion.name}</span>
+            <span class="gal-formula">${ion.formula}</span>
+          </div>
+          <div class="gal-arch">${ion.archetype}</div>
+          <p class="gal-desc">${ion.defaultChemLink}</p>
+        </div>
+      </article>
+    `).join("");
+
+    root.innerHTML = `
+      <div class="gallery-header">
+        <h2>Meet All 12 Polyatomic Personalities</h2>
+        <p>Click any trading card to inspect its animated structure, formula, and real-world chemistry.</p>
+      </div>
+      <div class="gallery-grid">${cardsHtml}</div>
+    `;
+    return;
+  }
+
+  if (state.tab === "result") {
+    const { ion, reasons } = computeMatch();
+    root.innerHTML = renderIonProfile(ion, reasons, false);
+    return;
+  }
+
+  // Active Quiz Question View
+  const q = QUESTIONS[state.qIndex];
+  const selected = state.answers[state.qIndex];
+  const pct = Math.round(((state.qIndex + (selected !== null ? 1 : 0)) / QUESTIONS.length) * 100);
+  const letters = ["A", "B", "C", "D"];
+
+  root.innerHTML = `
+    <div class="progress-strip">
+      <div class="progress-meta">
+        <span>Question ${state.qIndex + 1} of ${QUESTIONS.length}</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" style="width: ${pct}%;"></div>
+      </div>
+      <div class="progress-meta">
+        <span>${pct}%</span>
+      </div>
+    </div>
+
+    <section class="stage-card">
+      <div class="scenario-banner">
+        ${q.banner}
+      </div>
+      <div class="q-body">
+        <span class="q-kicker">${q.kicker}</span>
+        <h1 class="q-title">${q.title}</h1>
+        <p class="q-subtitle">${q.subtitle}</p>
+
+        <div class="options-grid">
+          ${q.options.map((opt, idx) => `
+            <button class="option-card ${selected === idx ? "selected" : ""}" onclick="selectOption(${idx})">
+              <span class="opt-badge">${letters[idx]}</span>
+              <span class="opt-text">${opt.label}</span>
+            </button>
+          `).join("")}
+        </div>
+
+        <div class="q-footer">
+          <button class="btn-ghost" onclick="prevQuestion()" ${state.qIndex === 0 ? "disabled" : ""}>← Previous</button>
+          <button class="btn-primary" onclick="nextQuestion()" ${selected === null ? "disabled" : ""}>
+            ${state.qIndex === QUESTIONS.length - 1 ? "Reveal My Polyatomic Ion ✨" : "Next Question →"}
+          </button>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function openGalleryIon(id) {
+  state.selectedGalleryIon = id;
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* Lightweight Celebration Confetti */
+function launchConfetti() {
+  const canvas = document.getElementById("confettiCanvas");
+  const ctx = canvas.getContext("2d");
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = window.innerWidth * dpr;
+  canvas.height = window.innerHeight * dpr;
+  ctx.scale(dpr, dpr);
+
+  const colors = ["#4f46e5", "#06b6d4", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6"];
+  const pieces = Array.from({ length: 65 }, () => ({
+    x: window.innerWidth * 0.5 + (Math.random() - 0.5) * 240,
+    y: window.innerHeight * 0.35,
+    vx: (Math.random() - 0.5) * 11,
+    vy: -Math.random() * 9 - 3,
+    size: Math.random() * 7 + 5,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    rot: Math.random() * Math.PI * 2,
+    vrot: (Math.random() - 0.5) * 0.2
+  }));
+
+  let frame = 0;
+  function step() {
+    frame++;
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    pieces.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.32;
+      p.rot += p.vrot;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = Math.max(0, 1 - frame / 95);
+      ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+      ctx.restore();
+    });
+    if (frame < 95) {
+      requestAnimationFrame(step);
+    } else {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    }
+  }
+  requestAnimationFrame(step);
+}
+
+render();
+</script>
+</body>
+</html>
