@@ -1,0 +1,3303 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mass Defect: Nuclear vs. Chemical Change</title>
+  <style>
+    /* =========================================================================
+       THEME TOKENS — ZERO EXTERNAL DEPENDENCIES (LIGHT DEFAULT / DARK TOGGLE)
+       ========================================================================= */
+    :root {
+      --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-eq: "Outfit", ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+
+      --bg-app: #f4f6fb;
+      --bg-panel: #ffffff;
+      --bg-card: #f8fafc;
+      --bg-card-soft: #eef2f7;
+      --border: #d8e0ec;
+      --border-bright: #b8c4d9;
+      --text-main: #0f172a;
+      --text-body: #1e293b;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 26px rgba(15, 23, 42, 0.09);
+
+      /* Semantic State Tuples */
+      --nuclear: #9333ea;
+      --nuclear-strong: #7e22ce;
+      --nuclear-bg: #faf5ff;
+      --nuclear-border: #d8b4fe;
+
+      --chemical: #0284c7;
+      --chemical-strong: #0369a1;
+      --chemical-bg: #f0f9ff;
+      --chemical-border: #7dd3fc;
+
+      --energy: #d97706;
+      --energy-strong: #b45309;
+      --energy-bg: #fffbeb;
+      --energy-border: #fcd34d;
+
+      --stable: #059669;
+      --stable-strong: #047857;
+      --stable-bg: #ecfdf5;
+      --stable-border: #6ee7b7;
+
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+
+      --err-bg: #fef2f2;
+      --err-border: #fca5a5;
+      --err-text: #b91c1c;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #090e1a;
+      --bg-panel: #111827;
+      --bg-card: #172033;
+      --bg-card-soft: #1e2942;
+      --border: #28354f;
+      --border-bright: #3b4d70;
+      --text-main: #f8fafc;
+      --text-body: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 14px 32px rgba(0, 0, 0, 0.45);
+
+      --nuclear: #c084fc;
+      --nuclear-strong: #d8b4fe;
+      --nuclear-bg: rgba(168, 85, 247, 0.16);
+      --nuclear-border: rgba(192, 132, 252, 0.55);
+
+      --chemical: #38bdf8;
+      --chemical-strong: #7dd3fc;
+      --chemical-bg: rgba(14, 165, 233, 0.16);
+      --chemical-border: rgba(56, 189, 248, 0.55);
+
+      --energy: #fbbf24;
+      --energy-strong: #fcd34d;
+      --energy-bg: rgba(245, 158, 11, 0.16);
+      --energy-border: rgba(251, 191, 36, 0.55);
+
+      --stable: #10b981;
+      --stable-strong: #34d399;
+      --stable-bg: rgba(16, 185, 129, 0.15);
+      --stable-border: rgba(52, 211, 153, 0.5);
+
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+
+      --err-bg: rgba(239, 68, 68, 0.16);
+      --err-border: rgba(248, 113, 113, 0.5);
+      --err-text: #fca5a5;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-ui);
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font-family: inherit;
+    }
+
+    input[type="range"] {
+      font-size: 16px;
+    }
+
+    code {
+      font-family: var(--font-eq);
+      font-size: 0.9em;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--bg-card-soft);
+      border: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .surface-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .surface-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+
+    .tone-nuclear { background: var(--nuclear-bg); border-color: var(--nuclear-border); color: var(--nuclear-strong); }
+    .tone-chemical { background: var(--chemical-bg); border-color: var(--chemical-border); color: var(--chemical-strong); }
+    .tone-energy { background: var(--energy-bg); border-color: var(--energy-border); color: var(--energy-strong); }
+    .tone-stable { background: var(--stable-bg); border-color: var(--stable-border); color: var(--stable-strong); }
+    .tone-error { background: var(--err-bg); border-color: var(--err-border); color: var(--err-text); }
+
+    /* =========================================================================
+       COMPACT TOP BAR (44PX TOUCH HIT ZONES VIA ::AFTER)
+       ========================================================================= */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      border-top: 0;
+      border-left: 0;
+      border-right: 0;
+    }
+
+    .top-bar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 5px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--nuclear);
+      box-shadow: 0 0 8px rgba(147, 51, 234, 0.5);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .mode-nav {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      max-width: 100%;
+      padding: 2px 0;
+    }
+
+    .mode-pill {
+      position: relative;
+      border: 1px solid var(--border-bright);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+      min-height: 36px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      transition: all 0.15s ease;
+    }
+
+    .mode-pill::after {
+      content: "";
+      position: absolute;
+      inset: -4px 0;
+    }
+
+    .mode-pill:hover {
+      border-color: var(--accent);
+      color: var(--text-main);
+    }
+
+    .mode-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-subtle {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 0.79rem;
+      font-weight: 800;
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: border-color 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-subtle::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+    }
+
+    .btn-subtle:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+
+    .btn-subtle:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      position: relative;
+      background: var(--accent);
+      border: 1px solid var(--accent);
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 800;
+      min-height: 40px;
+      padding: 7px 15px;
+      border-radius: 10px;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: var(--shadow-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-primary::after {
+      content: "";
+      position: absolute;
+      inset: -2px;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-nuclear {
+      position: relative;
+      background: var(--nuclear);
+      border: 1px solid var(--nuclear);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      min-height: 36px;
+      padding: 5px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.15s ease;
+    }
+
+    .btn-nuclear::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+    }
+
+    .btn-nuclear:hover {
+      background: var(--nuclear-strong);
+    }
+
+    .btn-chemical {
+      position: relative;
+      background: var(--chemical);
+      border: 1px solid var(--chemical);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      min-height: 36px;
+      padding: 5px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.15s ease;
+    }
+
+    .btn-chemical::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+    }
+
+    .btn-chemical:hover {
+      background: var(--chemical-strong);
+    }
+
+    .btn-break {
+      position: relative;
+      background: var(--energy-bg);
+      border: 1.5px solid var(--energy);
+      color: var(--energy-strong);
+      font-size: 0.78rem;
+      font-weight: 900;
+      min-height: 36px;
+      padding: 5px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-break::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+    }
+
+    .btn-break:hover {
+      box-shadow: var(--shadow-sm);
+      transform: translateY(-1px);
+    }
+
+    /* =========================================================================
+       MAIN CONTAINER (TIGHTENED VERTICAL SPRAWL)
+       ========================================================================= */
+    .main-stage {
+      flex: 1;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 8px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .pill-badge {
+      font-size: 0.73rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .stage-kicker {
+      font-size: 0.71rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       SCREEN 1: SCALE RESOLUTION CONTROLLER BAR
+       ========================================================================= */
+    .resolution-bar {
+      border-radius: 13px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .resolution-info {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .resolution-title {
+      font-size: 0.89rem;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .resolution-sub {
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .stepper-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .stepper-btn {
+      position: relative;
+      min-width: 38px;
+      min-height: 38px;
+      padding: 0 11px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-bright);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-family: var(--font-eq);
+      font-size: 1.05rem;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .stepper-btn::after {
+      content: "";
+      position: absolute;
+      inset: -3px;
+    }
+
+    .stepper-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .stepper-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .resolution-readout {
+      min-width: 180px;
+      padding: 4px 10px;
+      border-radius: 9px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      text-align: center;
+      font-family: var(--font-eq);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .res-decimals {
+      font-size: 0.88rem;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .res-place {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .res-slider {
+      width: 112px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      min-height: 36px;
+    }
+
+    /* =========================================================================
+       SCREEN 1: SINGLE-STAGE TOGGLE CARDS (NUCLEAR LEFT | CHEMICAL RIGHT)
+       ========================================================================= */
+    .split-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .reaction-panel {
+      border-radius: 14px;
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.2s ease;
+    }
+
+    .reaction-panel.nuclear-panel {
+      border-top: 3.5px solid var(--nuclear);
+    }
+
+    .reaction-panel.chemical-panel {
+      border-top: 3.5px solid var(--chemical);
+    }
+
+    .panel-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .eq-chip {
+      font-family: var(--font-eq);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .interactive-stage-box {
+      border-radius: 12px;
+      padding: 8px 11px;
+      border: 2px dashed var(--border-bright);
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.12s ease, box-shadow 0.2s ease;
+    }
+
+    .interactive-stage-box:hover,
+    .interactive-stage-box:focus-visible {
+      border-color: var(--accent);
+      box-shadow: var(--shadow-sm);
+      outline: none;
+    }
+
+    .interactive-stage-box:active {
+      transform: scale(0.992);
+    }
+
+    .interactive-stage-box.bound-nuclear {
+      border-style: solid;
+      border-color: var(--nuclear);
+      background: var(--nuclear-bg);
+    }
+
+    .interactive-stage-box.bound-chemical {
+      border-style: solid;
+      border-color: var(--chemical);
+      background: var(--chemical-bg);
+    }
+
+    .stage-top-strip {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .state-tag {
+      font-size: 0.68rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .tap-cue-pill {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-bright);
+      color: var(--text-body);
+    }
+
+    .graphic-viewport {
+      width: 100%;
+      height: 102px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .stage-ledger-bar {
+      width: 100%;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-family: var(--font-eq);
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-align: center;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text-body);
+      font-variant-numeric: tabular-nums;
+    }
+
+    @keyframes floatA {
+      0%, 100% { transform: translate(0px, 0px); }
+      50% { transform: translate(2.5px, -3.5px); }
+    }
+    @keyframes floatB {
+      0%, 100% { transform: translate(0px, 0px); }
+      50% { transform: translate(-3px, 2.5px); }
+    }
+    @keyframes floatC {
+      0%, 100% { transform: translate(0px, 0px); }
+      50% { transform: translate(2px, 3px); }
+    }
+
+    .drift-a { animation: floatA 3.4s ease-in-out infinite; }
+    .drift-b { animation: floatB 3.9s ease-in-out infinite; }
+    .drift-c { animation: floatC 4.2s ease-in-out infinite; }
+
+    .pulse-ring {
+      position: absolute;
+      width: 86px;
+      height: 86px;
+      border-radius: 999px;
+      border: 3px solid var(--energy);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .pulse-ring.fire-out {
+      animation: energyPulseOut 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .pulse-ring.fire-in {
+      animation: energyPulseIn 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes energyPulseOut {
+      0% { transform: scale(0.45); opacity: 0.95; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+
+    @keyframes energyPulseIn {
+      0% { transform: scale(2.1); opacity: 0.95; }
+      100% { transform: scale(0.45); opacity: 0; }
+    }
+
+    .mass-compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .balance-readout {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 8px;
+      text-align: center;
+      font-family: var(--font-eq);
+      font-variant-numeric: tabular-nums;
+      opacity: 0.78;
+      transition: all 0.2s ease;
+    }
+
+    .balance-readout.is-current-nuclear {
+      opacity: 1;
+      background: var(--bg-panel);
+      border-width: 2px;
+      border-color: var(--nuclear);
+      box-shadow: 0 3px 10px rgba(147, 51, 234, 0.14);
+      transform: translateY(-1px);
+    }
+
+    .balance-readout.is-current-chemical {
+      opacity: 1;
+      background: var(--bg-panel);
+      border-width: 2px;
+      border-color: var(--chemical);
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.14);
+      transform: translateY(-1px);
+    }
+
+    .balance-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      margin-bottom: 2px;
+      flex-wrap: wrap;
+    }
+
+    .balance-caption {
+      font-family: var(--font-ui);
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .now-badge {
+      font-family: var(--font-ui);
+      font-size: 0.59rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+
+    .balance-number {
+      font-size: 1.14rem;
+      font-weight: 900;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+      line-height: 1.18;
+      word-break: break-all;
+    }
+
+    .active-digit {
+      display: inline-block;
+      padding: 0 2px;
+      margin-left: 1px;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-bottom: 2px solid var(--accent);
+    }
+
+    .balance-unit {
+      font-size: 0.69rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .defect-strip {
+      border-radius: 10px;
+      padding: 7px 11px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .defect-left {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .defect-kicker {
+      font-size: 0.67rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .defect-value {
+      font-family: var(--font-eq);
+      font-size: 0.97rem;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .big-idea-banner {
+      border-radius: 13px;
+      padding: 11px 16px;
+      border-width: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .big-idea-copy {
+      flex: 1 1 540px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .big-idea-header-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .big-idea-headline {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.24;
+      color: var(--text-main);
+    }
+
+    .big-idea-body {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 600;
+      line-height: 1.42;
+      color: var(--text-body);
+    }
+
+    .next-banner {
+      border-radius: 13px;
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* =========================================================================
+       SCREEN 2: WHY IS THE ENERGY SO DIFFERENT? (E = mc² WORK IN JOULES)
+       ========================================================================= */
+    .explain-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .explain-header-card {
+      border-radius: 14px;
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .explain-title {
+      margin: 0;
+      font-size: 1.07rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .explain-lead {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-body);
+      line-height: 1.42;
+    }
+
+    .unit-toggle-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-card);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .unit-btn {
+      position: relative;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 800;
+      min-height: 36px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      touch-action: manipulation;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .unit-btn::after {
+      content: "";
+      position: absolute;
+      inset: -4px 0;
+    }
+
+    .unit-btn:hover {
+      color: var(--text-main);
+    }
+
+    .unit-btn.active {
+      background: var(--bg-panel);
+      color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .work-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .work-card {
+      border-radius: 14px;
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .work-step {
+      border-radius: 10px;
+      padding: 7px 11px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .work-step-label {
+      font-size: 0.69rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .work-math {
+      font-family: var(--font-eq);
+      font-size: 0.93rem;
+      font-weight: 800;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.36;
+    }
+
+    .work-result-box {
+      border-radius: 10px;
+      padding: 9px 12px;
+      border: 1.5px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .work-energy-val {
+      font-family: var(--font-eq);
+      font-size: 1.24rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =========================================================================
+       INTERACTIVE 3-SLIDE TAKEAWAY DECK
+       ========================================================================= */
+    .takeaway-deck-card {
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .deck-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .deck-kicker-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .deck-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .deck-dot {
+      position: relative;
+      min-width: 36px;
+      min-height: 36px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-bright);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-family: var(--font-eq);
+      font-size: 0.82rem;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.18s ease;
+    }
+
+    .deck-dot::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+    }
+
+    .deck-dot:hover {
+      border-color: var(--accent);
+      color: var(--text-main);
+    }
+
+    .deck-dot.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+    }
+
+    .slide-stage {
+      min-height: 152px;
+      border-radius: 12px;
+      padding: 13px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: minmax(0, 1.42fr) minmax(230px, 0.88fr);
+      gap: 16px;
+      align-items: center;
+    }
+
+    @keyframes slideEnterRight {
+      0% { opacity: 0; transform: translateX(18px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes slideEnterLeft {
+      0% { opacity: 0; transform: translateX(-18px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+
+    .slide-enter-right {
+      animation: slideEnterRight 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .slide-enter-left {
+      animation: slideEnterLeft 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .slide-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slide-big-idea {
+      margin: 0;
+      font-size: 1.14rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.22;
+      color: var(--text-main);
+    }
+
+    .slide-body {
+      margin: 0;
+      font-size: 0.93rem;
+      line-height: 1.46;
+      color: var(--text-body);
+    }
+
+    .slide-visual-box {
+      border-radius: 10px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      padding: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 124px;
+    }
+
+    .deck-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .deck-nav-btns {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    /* Slide SVG Keyframe Animations */
+    @keyframes strongPulse {
+      0%, 100% { transform: scale(1); opacity: 0.85; }
+      50% { transform: scale(1.1); opacity: 1; }
+    }
+
+    @keyframes photonStream {
+      0% { transform: translateX(0px); opacity: 0; }
+      20% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translateX(46px); opacity: 0; }
+    }
+
+    @keyframes panTiltUp {
+      0%, 15% { transform: translateY(8px); }
+      55%, 85% { transform: translateY(-6px); }
+      100% { transform: translateY(8px); }
+    }
+
+    @keyframes microSpark {
+      0% { transform: translate(0, 0) scale(0.7); opacity: 0; }
+      25% { opacity: 1; }
+      80% { transform: translate(26px, -20px) scale(1.1); opacity: 0.9; }
+      100% { transform: translate(34px, -26px) scale(0.4); opacity: 0; }
+    }
+
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.25; }
+    }
+
+    .anim-strong-pulse {
+      transform-origin: 70px 64px;
+      animation: strongPulse 2.2s ease-in-out infinite;
+    }
+
+    .anim-photon-stream {
+      animation: photonStream 2.4s ease-out infinite;
+    }
+
+    .anim-pan-tilt {
+      animation: panTiltUp 3.6s ease-in-out infinite;
+    }
+
+    .anim-micro-spark {
+      animation: microSpark 2.8s ease-out infinite;
+    }
+
+    .anim-blink-limit {
+      animation: blinkCursor 1.6s ease-in-out infinite;
+    }
+
+    /* =========================================================================
+       SCREEN 3: INTERACTIVE STUDENT FAQ WITH 4-LEVEL SWITCHER IN EVERY ANSWER
+       ========================================================================= */
+    .faq-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .faq-item {
+      border-radius: 12px;
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .faq-item.is-open {
+      border-color: var(--accent);
+      box-shadow: var(--shadow-md);
+    }
+
+    .faq-trigger {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 14px;
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      text-align: left;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: background 0.15s ease;
+    }
+
+    .faq-trigger:hover {
+      background: var(--bg-card);
+    }
+
+    .faq-q-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+      flex: 1 1 auto;
+    }
+
+    .faq-q-text {
+      font-size: 0.94rem;
+      font-weight: 800;
+      line-height: 1.32;
+      color: var(--text-main);
+    }
+
+    .faq-toggle-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-bright);
+      color: var(--text-main);
+      font-family: var(--font-eq);
+      font-size: 1rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+    }
+
+    .faq-item.is-open .faq-toggle-icon {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .faq-answer-panel {
+      padding: 10px 14px 13px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .faq-inline-level-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-bottom: 7px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .faq-inline-levels {
+      background: var(--bg-panel);
+    }
+
+    .faq-inline-levels .unit-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .faq-answer-body {
+      margin: 0;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: var(--text-body);
+    }
+
+    .faq-number-callout {
+      border-radius: 9px;
+      padding: 7px 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-family: var(--font-eq);
+      font-size: 0.83rem;
+      font-weight: 800;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =========================================================================
+       SCREEN 4: QUICK CHECK VIEW & COMPLETION SUMMARY
+       ========================================================================= */
+    .quiz-card {
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .quiz-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .quiz-prompt {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 900;
+      line-height: 1.36;
+      color: var(--text-main);
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .quiz-opt {
+      text-align: left;
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: 11px;
+      min-height: 48px;
+      padding: 10px 13px;
+      font-size: 0.89rem;
+      font-weight: 700;
+      color: var(--text-body);
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      transition: all 0.15s ease;
+    }
+
+    .quiz-opt:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .quiz-opt.correct {
+      background: var(--stable-bg);
+      border-color: var(--stable);
+      color: var(--stable-strong);
+    }
+
+    .quiz-opt.wrong {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    .quiz-letter {
+      width: 25px;
+      height: 25px;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-bright);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .feedback-box {
+      border-radius: 11px;
+      padding: 10px 14px;
+      border: 1.5px solid transparent;
+      font-size: 0.9rem;
+      line-height: 1.44;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .quiz-summary-box {
+      border-radius: 12px;
+      padding: 16px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .quiz-score-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .quiz-score-big {
+      font-family: var(--font-eq);
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .quiz-review-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.96); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .animate-pop {
+      animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .animate-shake {
+      animation: gentleShake 0.35s ease-in-out;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .split-grid,
+      .work-grid {
+        grid-template-columns: 1fr;
+      }
+      .slide-stage {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .quiz-options {
+        grid-template-columns: 1fr;
+      }
+      .mass-compare-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .top-bar-inner {
+        padding: 5px 10px;
+      }
+      .main-stage {
+        padding: 7px 10px 14px;
+        gap: 8px;
+      }
+      .reaction-panel,
+      .work-card,
+      .takeaway-deck-card,
+      .quiz-card,
+      .big-idea-banner {
+        padding: 10px;
+      }
+      .slide-stage {
+        padding: 11px;
+      }
+      .big-idea-headline {
+        font-size: 0.98rem;
+      }
+      .slide-big-idea {
+        font-size: 1.04rem;
+      }
+      .balance-number {
+        font-size: 1.04rem;
+      }
+      .faq-trigger {
+        padding: 9px 12px;
+      }
+      .faq-q-text {
+        font-size: 0.89rem;
+      }
+      .faq-answer-panel {
+        padding: 9px 12px 11px 12px;
+      }
+      .unit-btn {
+        font-size: 0.72rem;
+        padding: 5px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- COMPACT TOP BAR -->
+  <header class="surface-panel top-bar">
+    <div class="top-bar-inner">
+      <div class="brand">
+        <span class="status-dot" aria-hidden="true"></span>
+        <h1 class="brand-title">Mass Defect: Nuclear vs. Chemical</h1>
+      </div>
+
+      <nav class="mode-nav" aria-label="Lesson Screens">
+        <button type="button" class="mode-pill active" data-screen="lab">1. Bind &amp; Unbind Lab</button>
+        <button type="button" class="mode-pill" data-screen="explain">2. Why Energy Differs (E = mc²)</button>
+        <button type="button" class="mode-pill" data-screen="faq">3. Student FAQ</button>
+        <button type="button" class="mode-pill" data-screen="quiz">4. Quick Check</button>
+      </nav>
+
+      <div class="top-actions">
+        <button id="btnTheme" type="button" class="btn-subtle">🌙 Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="main-stage">
+
+    <!-- =======================================================================
+         SCREEN 1: SINGLE-STAGE BIND & UNBIND LAB
+         ======================================================================= -->
+    <div id="screenLab" class="explain-wrapper">
+      <!-- SHARED SCALE RESOLUTION STEPPER (1 PLACE COLUMN AT A TIME) -->
+      <section class="surface-panel resolution-bar" aria-label="Balance Decimal Resolution Control">
+        <div class="resolution-info">
+          <span class="pill-badge tone-energy">Digital Balance Resolution</span>
+          <div>
+            <div class="resolution-title">Step the scale one decimal place column at a time:</div>
+            <div class="resolution-sub">Click each particle system to bind or unbind, then step up to 8 decimal places to catch Water's hidden mass loss.</div>
+          </div>
+        </div>
+
+        <div class="stepper-group">
+          <button id="btnDecDown" type="button" class="stepper-btn" aria-label="Decrease resolution by 1 decimal place">−</button>
+          <div class="resolution-readout" aria-live="polite">
+            <div class="res-decimals" id="resDecimalLabel">3 Decimal Places</div>
+            <div class="res-place" id="resPlaceLabel">0.001 amu (Thousandths)</div>
+          </div>
+          <button id="btnDecUp" type="button" class="stepper-btn" aria-label="Increase resolution by 1 decimal place">+</button>
+          <input
+            id="resSlider"
+            class="res-slider"
+            type="range"
+            min="1"
+            max="9"
+            step="1"
+            value="3"
+            aria-label="Decimal places from 1 to 9"
+          />
+        </div>
+      </section>
+
+      <!-- SPLIT SCREEN: LEFT = HELIUM (NUCLEAR), RIGHT = WATER (CHEMICAL) -->
+      <section class="split-grid" aria-label="Nuclear vs Chemical Interactive Lab">
+
+        <!-- LEFT HALF: NUCLEAR CHANGE (HELIUM-4) -->
+        <article class="surface-panel reaction-panel nuclear-panel">
+          <div class="panel-top">
+            <div class="panel-title-wrap">
+              <h2 class="panel-title">Nuclear Change: Helium-4</h2>
+              <span class="eq-chip tone-nuclear">2p⁺ + 2n⁰ + 2e⁻ ⇌ ⁴₂He</span>
+            </div>
+            <button id="btnToggleHe" type="button" class="btn-nuclear">⚡ Click to Bind</button>
+          </div>
+
+          <div
+            id="heStageBox"
+            class="interactive-stage-box"
+            role="button"
+            tabindex="0"
+            aria-label="Toggle Helium-4 between unbound particles and bound atom"
+          >
+            <div class="stage-top-strip">
+              <span class="state-tag" id="heStateTag">Current State: Unbound Separate Pieces</span>
+              <span class="tap-cue-pill" id="heTapCue">👆 Click to Bind</span>
+            </div>
+
+            <div class="graphic-viewport">
+              <div class="pulse-ring" id="hePulseRing"></div>
+              <div id="heStageSvg"></div>
+            </div>
+
+            <div class="stage-ledger-bar" id="heStageLedger">
+              Sum of Separate Pieces: 2(1.00728) + 2(1.00866) + 2(0.00055)
+            </div>
+          </div>
+
+          <div class="mass-compare-grid">
+            <div class="balance-readout is-current-nuclear" id="heBeforeCard">
+              <div class="balance-header-row">
+                <span class="balance-caption">Before (Unbound)</span>
+                <span class="now-badge" id="heBeforeBadge">Current</span>
+              </div>
+              <div class="balance-number" id="heBeforeMass">4.033</div>
+              <div class="balance-unit">amu</div>
+            </div>
+
+            <div class="balance-readout" id="heAfterCard">
+              <div class="balance-header-row">
+                <span class="balance-caption">After (Bound)</span>
+                <span class="now-badge hidden" id="heAfterBadge">Current</span>
+              </div>
+              <div class="balance-number" id="heAfterMass">—</div>
+              <div class="balance-unit">amu</div>
+            </div>
+          </div>
+
+          <div class="defect-strip">
+            <div class="defect-left">
+              <span class="defect-kicker">Mass Defect (Δm = Unbound − Bound)</span>
+              <span class="defect-value" id="heDefectVal">Click the pieces above to bind into ⁴₂He</span>
+            </div>
+            <span class="pill-badge tone-nuclear">Strong Nuclear Force</span>
+          </div>
+        </article>
+
+        <!-- RIGHT HALF: CHEMICAL CHANGE (WATER) -->
+        <article class="surface-panel reaction-panel chemical-panel">
+          <div class="panel-top">
+            <div class="panel-title-wrap">
+              <h2 class="panel-title">Chemical Change: Water</h2>
+              <span class="eq-chip tone-chemical">2H + O ⇌ H₂O</span>
+            </div>
+            <button id="btnToggleH2O" type="button" class="btn-chemical">⚡ Click to Bind</button>
+          </div>
+
+          <div
+            id="h2oStageBox"
+            class="interactive-stage-box"
+            role="button"
+            tabindex="0"
+            aria-label="Toggle Water between unbound atoms and bound molecule"
+          >
+            <div class="stage-top-strip">
+              <span class="state-tag" id="h2oStateTag">Current State: Unbound Separate Atoms</span>
+              <span class="tap-cue-pill" id="h2oTapCue">👆 Click to Bind</span>
+            </div>
+
+            <div class="graphic-viewport">
+              <div class="pulse-ring" id="h2oPulseRing"></div>
+              <div id="h2oStageSvg"></div>
+            </div>
+
+            <div class="stage-ledger-bar" id="h2oStageLedger">
+              Sum of Separate Atoms: 2(1.007825032) + 1(15.994914620)
+            </div>
+          </div>
+
+          <div class="mass-compare-grid">
+            <div class="balance-readout is-current-chemical" id="h2oBeforeCard">
+              <div class="balance-header-row">
+                <span class="balance-caption">Before (Unbound)</span>
+                <span class="now-badge" id="h2oBeforeBadge">Current</span>
+              </div>
+              <div class="balance-number" id="h2oBeforeMass">18.011</div>
+              <div class="balance-unit">amu</div>
+            </div>
+
+            <div class="balance-readout" id="h2oAfterCard">
+              <div class="balance-header-row">
+                <span class="balance-caption">After (Bound)</span>
+                <span class="now-badge hidden" id="h2oAfterBadge">Current</span>
+              </div>
+              <div class="balance-number" id="h2oAfterMass">—</div>
+              <div class="balance-unit">amu</div>
+            </div>
+          </div>
+
+          <div class="defect-strip">
+            <div class="defect-left">
+              <span class="defect-kicker">Mass Defect (Δm = Unbound − Bound)</span>
+              <span class="defect-value" id="h2oDefectVal">Click the atoms above to form H₂O bonds</span>
+            </div>
+            <span class="pill-badge tone-chemical">Covalent Electron Bonds</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- BOLD "WHAT YOU JUST SAW / THE BIG IDEA" SPOTLIGHT CARD -->
+      <section id="labBigIdeaCard" class="surface-panel big-idea-banner tone-energy" aria-live="polite">
+        <div class="big-idea-copy">
+          <div class="big-idea-header-row">
+            <span class="pill-badge tone-energy" id="labBigIdeaBadge">THE BIG IDEA • E = mc²</span>
+            <span class="stage-kicker" id="labBigIdeaSubkicker">Stability → Binding Energy → Mass Loss</span>
+          </div>
+          <h2 class="big-idea-headline" id="labBigIdeaHeadline">
+            A bound atom or molecule is more stable—and ALWAYS has LESS mass than its separate pieces.
+          </h2>
+          <p class="big-idea-body" id="labBigIdeaBody">
+            Click either particle group above to <strong>bind</strong> them (and click again to <strong>unbind</strong>). Locking into a more stable state releases binding energy—and by <strong>E = mc²</strong>, that escaping energy carries mass away!
+          </p>
+        </div>
+
+        <button id="btnGoExplain" type="button" class="btn-primary">
+          Next: Why Is the Energy Different? (E = mc²) →
+        </button>
+      </section>
+    </div>
+
+    <!-- =======================================================================
+         SCREEN 2: WHY IS THE ENERGY SO DIFFERENT? (E = mc² WORK IN JOULES)
+         ======================================================================= -->
+    <div id="screenExplain" class="explain-wrapper hidden">
+      <section class="surface-panel explain-header-card">
+        <div style="flex: 1 1 540px;">
+          <span class="pill-badge tone-energy" style="margin-bottom: 4px; display: inline-block;">WHERE E = mc² COMES IN</span>
+          <h2 class="explain-title">More Stability = More Binding Energy Released = More Mass Converted (E = mc²)</h2>
+          <p class="explain-lead">
+            Whenever particles lock into a more stable state, binding energy escapes—and because <strong>E = mc²</strong>, that energy comes from mass being converted into energy (<strong>Δm = E / c²</strong>). Even a chemical reaction loses mass this way, just ~3 million times less per mole!
+          </p>
+        </div>
+
+        <div class="unit-toggle-group" role="group" aria-label="Calculation Basis">
+          <button type="button" class="unit-btn active" data-basis="particle">Per Atom / Molecule (J)</button>
+          <button type="button" class="unit-btn" data-basis="mole">Per 1 Mole (J/mol)</button>
+          <button type="button" class="unit-btn" data-basis="gram">Per 1 Gram (J/g)</button>
+        </div>
+      </section>
+
+      <!-- STEP-BY-STEP E = mc² WORK IN JOULES -->
+      <section class="work-grid" aria-label="Step-by-Step E equals mc squared Calculations">
+        <article class="surface-panel work-card" style="border-top: 3.5px solid var(--nuclear);">
+          <div class="panel-top">
+            <h3 class="panel-title">Nuclear: Forming ⁴₂He</h3>
+            <span class="pill-badge tone-nuclear">Strong Nuclear Force</span>
+          </div>
+
+          <div class="work-step">
+            <span class="work-step-label" id="heWorkStep1Label">1. Mass Defect (Δm in amu)</span>
+            <div class="work-math" id="heWorkStep1">
+              Δm = 4.03298 amu − 4.00260 amu = 0.03038 amu
+            </div>
+          </div>
+
+          <div class="work-step">
+            <span class="work-step-label" id="heWorkStep2Label">2. Convert amu → kg (1 amu = 1.6605 × 10⁻²⁷ kg)</span>
+            <div class="work-math" id="heWorkStep2">
+              Δm = (0.03038 amu)(1.6605 × 10⁻²⁷ kg/amu) = 5.045 × 10⁻²⁹ kg
+            </div>
+          </div>
+
+          <div class="work-step">
+            <span class="work-step-label">3. Substitute into E = Δm · c² (c = 3.00 × 10⁸ m/s)</span>
+            <div class="work-math" id="heWorkStep3">
+              E = (5.045 × 10⁻²⁹ kg)(3.00 × 10⁸ m/s)²
+            </div>
+          </div>
+
+          <div class="work-result-box tone-nuclear">
+            <div>
+              <div class="defect-kicker" id="heWorkFinalLabel">Energy Released per Atom (J)</div>
+              <div class="work-energy-val" id="heWorkFinal">E = 4.54 × 10⁻¹² J</div>
+            </div>
+            <span class="pill-badge tone-nuclear">0.753% of mass converted</span>
+          </div>
+        </article>
+
+        <article class="surface-panel work-card" style="border-top: 3.5px solid var(--chemical);">
+          <div class="panel-top">
+            <h3 class="panel-title">Chemical: Forming H₂O</h3>
+            <span class="pill-badge tone-chemical">Electrostatic Covalent Bonds</span>
+          </div>
+
+          <div class="work-step">
+            <span class="work-step-label" id="h2oWorkStep1Label">1. Mass Defect (Δm in amu)</span>
+            <div class="work-math" id="h2oWorkStep1">
+              Δm = 18.010564684 amu − 18.010564674 amu = 1.00 × 10⁻⁸ amu
+            </div>
+          </div>
+
+          <div class="work-step">
+            <span class="work-step-label" id="h2oWorkStep2Label">2. Convert amu → kg (1 amu = 1.6605 × 10⁻²⁷ kg)</span>
+            <div class="work-math" id="h2oWorkStep2">
+              Δm = (1.00 × 10⁻⁸ amu)(1.6605 × 10⁻²⁷ kg/amu) = 1.66 × 10⁻³⁵ kg
+            </div>
+          </div>
+
+          <div class="work-step">
+            <span class="work-step-label">3. Substitute into E = Δm · c² (c = 3.00 × 10⁸ m/s)</span>
+            <div class="work-math" id="h2oWorkStep3">
+              E = (1.66 × 10⁻³⁵ kg)(3.00 × 10⁸ m/s)²
+            </div>
+          </div>
+
+          <div class="work-result-box tone-chemical">
+            <div>
+              <div class="defect-kicker" id="h2oWorkFinalLabel">Energy Released per Molecule (J)</div>
+              <div class="work-energy-val" id="h2oWorkFinal">E = 1.49 × 10⁻¹⁸ J</div>
+            </div>
+            <span class="pill-badge tone-chemical">0.000000056% of mass converted</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- INTERACTIVE 3-SLIDE KEY TAKEAWAYS DECK -->
+      <section class="surface-panel takeaway-deck-card" aria-label="Key Takeaways Interactive Slides">
+        <div class="deck-topbar">
+          <div class="deck-kicker-group">
+            <span class="stage-kicker" id="slideCounterLabel">Key Takeaway • Slide 1 of 3</span>
+            <span class="pill-badge tone-nuclear" id="slideThemeBadge">1. Stability → Binding Energy</span>
+          </div>
+
+          <div class="deck-dots" role="tablist" aria-label="Takeaway Slides">
+            <button type="button" class="deck-dot active" data-slide="0" role="tab" aria-selected="true" aria-label="Slide 1">1</button>
+            <button type="button" class="deck-dot" data-slide="1" role="tab" aria-selected="false" aria-label="Slide 2">2</button>
+            <button type="button" class="deck-dot" data-slide="2" role="tab" aria-selected="false" aria-label="Slide 3">3</button>
+          </div>
+        </div>
+
+        <div id="slideStage" class="slide-stage" aria-live="polite">
+          <div class="slide-copy">
+            <h3 class="slide-big-idea" id="slideBigIdea"></h3>
+            <p class="slide-body" id="slideBody"></p>
+          </div>
+          <div class="slide-visual-box" id="slideVisualBox"></div>
+        </div>
+
+        <div class="deck-footer">
+          <div class="deck-nav-btns">
+            <button id="btnPrevSlide" type="button" class="btn-subtle">← Previous</button>
+            <button id="btnNextSlide" type="button" class="btn-primary">Next Slide →</button>
+          </div>
+          <span class="stage-kicker" id="slideCueText">Click through all 3 big ideas</span>
+        </div>
+      </section>
+
+      <section class="surface-panel next-banner">
+        <button id="btnBackToLab" type="button" class="btn-subtle">← Back to Bind &amp; Unbind Lab</button>
+        <button id="btnGoFaq" type="button" class="btn-primary">Next: Student FAQ (Endothermic, Physical Changes &amp; More) →</button>
+      </section>
+    </div>
+
+    <!-- =======================================================================
+         SCREEN 3: STUDENT FAQ (CLICKABLE QUESTIONS + 4-LEVEL SWITCHER)
+         ======================================================================= -->
+    <div id="screenFaq" class="explain-wrapper hidden">
+      <section class="surface-panel explain-header-card">
+        <div style="flex: 1 1 520px;">
+          <span class="pill-badge tone-chemical" style="margin-bottom: 4px; display: inline-block;">CURIOUS QUESTIONS • E = mc² EVERYWHERE</span>
+          <h2 class="explain-title">Student Mass Defect FAQ</h2>
+          <p class="explain-lead">
+            Click any question below to reveal the answer, and switch between the <strong>4 Reading Levels</strong>—from Middle School intuition to High School Chem, AP/Honors, and Deep Relativity—at the top or right inside each answer.
+          </p>
+        </div>
+
+        <div class="faq-toolbar">
+          <div class="unit-toggle-group" role="group" aria-label="Reading Level">
+            <button type="button" class="unit-btn" data-level="ms">🎒 Middle School</button>
+            <button type="button" class="unit-btn active" data-level="hs">🌱 High School Chem</button>
+            <button type="button" class="unit-btn" data-level="ap">🧪 AP / Honors</button>
+            <button type="button" class="unit-btn" data-level="rel">⚡ Deep Relativity</button>
+          </div>
+          <button id="btnFaqToggleAll" type="button" class="btn-subtle">Expand All</button>
+        </div>
+      </section>
+
+      <!-- INTERACTIVE CLICKABLE QUESTION LIST -->
+      <section id="faqListContainer" class="faq-list" aria-label="Frequently Asked Questions about Mass Defect"></section>
+
+      <section class="surface-panel next-banner">
+        <button id="btnBackToExplain" type="button" class="btn-subtle">← Back to E = mc² Comparison</button>
+        <button id="btnGoQuizFromFaq" type="button" class="btn-primary">Next: Quick Check →</button>
+      </section>
+    </div>
+
+    <!-- =======================================================================
+         SCREEN 4: QUICK CHECK (WITH VARIED ANSWERS & END-OF-QUIZ SUMMARY)
+         ======================================================================= -->
+    <section id="screenQuiz" class="surface-panel quiz-card hidden" aria-label="Concept Check">
+      <div class="quiz-header">
+        <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+          <span id="quizCounter" class="stage-kicker">Question 1 of 5</span>
+          <span id="quizTopicBadge" class="pill-badge tone-nuclear">Sum of the Parts</span>
+        </div>
+        <span id="quizScorePill" class="pill-badge tone-stable">Score: 0 / 5</span>
+      </div>
+
+      <!-- ACTIVE QUESTION CONTAINER -->
+      <div id="quizQuestionView" style="display:flex; flex-direction:column; gap:12px;">
+        <h2 id="quizPrompt" class="quiz-prompt"></h2>
+        <div id="quizOptions" class="quiz-options"></div>
+        <div id="quizFeedback" class="feedback-box hidden"></div>
+      </div>
+
+      <!-- END-OF-QUIZ COMPLETION SUMMARY -->
+      <div id="quizCompleteView" class="quiz-summary-box hidden animate-pop">
+        <div class="quiz-score-hero">
+          <div>
+            <span class="pill-badge tone-stable" style="margin-bottom:4px; display:inline-block;">QUICK CHECK COMPLETE</span>
+            <div class="quiz-score-big" id="quizFinalScoreText">You scored 5 out of 5 (100%)</div>
+          </div>
+          <div class="quiz-review-pills" id="quizReviewPills"></div>
+        </div>
+
+        <p style="margin:0; font-size:0.93rem; line-height:1.48; color:var(--text-body);">
+          <strong>Core Principle Recap:</strong> Whenever particles bind into a more stable state, binding energy escapes—and by <strong>E = mc²</strong>, that escaping energy carries mass away (<strong>Δm = E / c²</strong>). Endothermic and physical changes follow the exact same rule in reverse, adding tiny amounts of mass when energy is absorbed!
+        </p>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <button id="btnBackLabFromQuiz" type="button" class="btn-subtle">← Back to Lab</button>
+          <button id="btnRetakeQuiz" type="button" class="btn-primary">↻ Retake Quick Check</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =======================================================================
+      // 1. EXACT PHYSICAL CONSTANTS & SYSTEM VALUES
+      // =======================================================================
+      const DATA = {
+        helium: {
+          before: 4.032980000,
+          after: 4.002600000,
+          defect: 0.030380000
+        },
+        water: {
+          before: 18.010564684,
+          after: 18.010564674,
+          defect: 0.000000010
+        }
+      };
+
+      const PLACE_NAMES = {
+        1: '0.1 amu (Tenths)',
+        2: '0.01 amu (Hundredths)',
+        3: '0.001 amu (Thousandths)',
+        4: '0.0001 amu (Ten-Thousandths)',
+        5: '0.00001 amu (Hundred-Thousandths)',
+        6: '10⁻⁶ amu (Millionths)',
+        7: '10⁻⁷ amu (Ten-Millionths)',
+        8: '10⁻⁸ amu (Hundred-Millionths)',
+        9: '10⁻⁹ amu (Billionths)'
+      };
+
+      const TAKEAWAY_SLIDES = [
+        {
+          badge: '1. Stability → Binding Energy',
+          tone: 'nuclear',
+          title: 'Greater Stability = Larger Binding Energy Released',
+          body: 'When separate pieces snap into a more stable arrangement, potential energy drops and escapes as <strong>binding energy</strong>. The <strong>Strong Nuclear Force</strong> locks nucleons into an extraordinarily stable state—releasing ~3,000,000× more binding energy per mole than a covalent bond.',
+          cue: 'Slide 1 of 3 • Deeper stability means more binding energy escapes',
+          svg: `<svg viewBox="0 0 280 140" width="244" height="118" aria-label="Strong Nuclear Force vs Chemical Bond stability comparison">
+            <rect x="6" y="8" width="128" height="124" rx="12" fill="rgba(147,51,234,0.09)" stroke="#a855f7" stroke-width="1.4"/>
+            <g class="anim-strong-pulse">
+              <circle cx="70" cy="64" r="32" fill="none" stroke="#a855f7" stroke-width="2" stroke-dasharray="4 3"/>
+              <circle cx="70" cy="64" r="22" fill="rgba(168,85,247,0.2)"/>
+            </g>
+            <circle cx="63" cy="57" r="9.5" fill="#9333ea" stroke="#fff" stroke-width="1.5"/>
+            <circle cx="77" cy="58" r="9.5" fill="#64748b" stroke="#fff" stroke-width="1.5"/>
+            <circle cx="64" cy="71" r="9.5" fill="#64748b" stroke="#fff" stroke-width="1.5"/>
+            <circle cx="76" cy="70" r="9.5" fill="#9333ea" stroke="#fff" stroke-width="1.5"/>
+            <text x="70" y="112" text-anchor="middle" fill="#7e22ce" font-size="11" font-weight="900">Huge Stability</text>
+            <text x="70" y="125" text-anchor="middle" fill="currentColor" font-size="9.5" font-weight="700">Giant binding energy</text>
+
+            <rect x="146" y="8" width="128" height="124" rx="12" fill="rgba(2,132,199,0.09)" stroke="#0284c7" stroke-width="1.4"/>
+            <line x1="210" y1="54" x2="184" y2="78" stroke="#0284c7" stroke-width="4.5" stroke-linecap="round"/>
+            <line x1="210" y1="54" x2="236" y2="78" stroke="#0284c7" stroke-width="4.5" stroke-linecap="round"/>
+            <circle cx="210" cy="54" r="14" fill="#ef4444" stroke="#fff" stroke-width="1.6"/>
+            <circle cx="184" cy="78" r="9.5" fill="#0284c7" stroke="#fff" stroke-width="1.5"/>
+            <circle cx="236" cy="78" r="9.5" fill="#0284c7" stroke="#fff" stroke-width="1.5"/>
+            <text x="210" y="112" text-anchor="middle" fill="#0369a1" font-size="11" font-weight="900">Covalent Bond</text>
+            <text x="210" y="125" text-anchor="middle" fill="currentColor" font-size="9.5" font-weight="700">Smaller binding energy</text>
+          </svg>`
+        },
+        {
+          badge: '2. Where E = mc² Enters',
+          tone: 'energy',
+          title: 'Escaping Energy Comes From Converted Mass (E = mc²)',
+          body: 'Here is where <strong>E = mc²</strong> comes in: energy isn’t massless. Because forming ⁴₂He releases giant binding energy, a noticeable <strong>0.753% of its mass</strong> (<code>0.03038 g/mol</code>) is converted into energy. Covalent bonds release less energy, so far less mass (<code>1.00 × 10⁻⁸ g/mol</code>) is converted.',
+          cue: 'Slide 2 of 3 • E = mc² links every Joule released to mass lost (Δm = E / c²)',
+          svg: `<svg viewBox="0 0 280 140" width="244" height="118" aria-label="E equals mc squared mass to energy conversion animation">
+            <rect x="8" y="8" width="264" height="124" rx="12" fill="rgba(147,51,234,0.08)" stroke="#a855f7" stroke-width="1.4"/>
+            <rect x="28" y="104" width="118" height="18" rx="5" fill="#334155"/>
+            <text x="87" y="116" text-anchor="middle" fill="#fbbf24" font-size="10.5" font-weight="900">4.033 → 4.003 g</text>
+            <g class="anim-pan-tilt">
+              <line x1="87" y1="86" x2="87" y2="104" stroke="#64748b" stroke-width="3"/>
+              <rect x="42" y="81" width="90" height="6" rx="3" fill="#64748b"/>
+              <circle cx="80" cy="63" r="10" fill="#9333ea" stroke="#fff" stroke-width="1.5"/>
+              <circle cx="94" cy="64" r="10" fill="#64748b" stroke="#fff" stroke-width="1.5"/>
+            </g>
+            <g class="anim-photon-stream">
+              <path d="M124 56 Q132 44 140 56 T156 56 T172 56" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round"/>
+              <polygon points="172,50 183,56 172,62" fill="#d97706"/>
+              <text x="154" y="38" text-anchor="middle" fill="#b45309" font-size="10.5" font-weight="900">Δm → E = mc²</text>
+            </g>
+            <text x="220" y="86" text-anchor="middle" fill="#7e22ce" font-size="11.5" font-weight="900">E = mc²</text>
+            <text x="220" y="101" text-anchor="middle" fill="currentColor" font-size="9.5" font-weight="700">Mass converts to</text>
+            <text x="220" y="113" text-anchor="middle" fill="currentColor" font-size="9.5" font-weight="700">binding energy</text>
+          </svg>`
+        },
+        {
+          badge: '3. Chemical Mass Defect',
+          tone: 'stable',
+          title: 'Chemical Reactions DO Lose Mass—Just Too Little to Weigh',
+          body: 'Yes—the energy released by a chemical reaction is still due to mass defect (<strong>Δm = E / c²</strong>)! Forming 1 mole (<code>18 g</code>) of H₂O loses <strong>1.00 × 10⁻⁸ g</strong>, which is 10,000× smaller than a <code>0.0001 g</code> lab analytical balance can detect—so chemists treat mass as conserved.',
+          cue: 'Slide 3 of 3 • E = mc² always applies, even when Δm is below lab scale limits',
+          svg: `<svg viewBox="0 0 280 140" width="244" height="118" aria-label="Analytical lab balance conservation of mass animation">
+            <rect x="8" y="8" width="264" height="124" rx="12" fill="rgba(5,150,105,0.08)" stroke="#10b981" stroke-width="1.4"/>
+            <rect x="24" y="82" width="136" height="38" rx="7" fill="#1e293b"/>
+            <rect x="34" y="90" width="116" height="22" rx="4" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+            <text x="92" y="105" text-anchor="middle" fill="#34d399" font-size="12" font-weight="900">18.0106 g</text>
+            <line x1="92" y1="68" x2="92" y2="82" stroke="#64748b" stroke-width="3"/>
+            <rect x="46" y="63" width="92" height="5" rx="2.5" fill="#64748b"/>
+            <circle cx="92" cy="46" r="12" fill="#ef4444" stroke="#fff" stroke-width="1.5"/>
+            <circle cx="75" cy="55" r="7.5" fill="#0284c7" stroke="#fff" stroke-width="1.2"/>
+            <circle cx="109" cy="55" r="7.5" fill="#0284c7" stroke="#fff" stroke-width="1.2"/>
+            <g class="anim-micro-spark">
+              <circle cx="116" cy="38" r="3.5" fill="#f59e0b"/>
+              <text x="148" y="28" text-anchor="middle" fill="#d97706" font-size="9.5" font-weight="900">−1.00×10⁻⁸ g</text>
+            </g>
+            <text x="216" y="58" text-anchor="middle" fill="#047857" font-size="10.5" font-weight="900">Lab Scale Limit:</text>
+            <text x="216" y="73" text-anchor="middle" class="anim-blink-limit" fill="currentColor" font-size="11" font-weight="900">0.0001 g</text>
+            <text x="216" y="94" text-anchor="middle" fill="currentColor" font-size="9.5" font-weight="700">10,000× too small</text>
+            <text x="216" y="107" text-anchor="middle" fill="currentColor" font-size="9.5" font-weight="700">to register</text>
+          </svg>`
+        }
+      ];
+
+      // =======================================================================
+      // 2. INTERACTIVE STUDENT FAQ DATA (4 READING LEVELS PER QUESTION)
+      // =======================================================================
+      const READING_LEVELS = [
+        { key: 'ms', label: '🎒 Middle School' },
+        { key: 'hs', label: '🌱 High School Chem' },
+        { key: 'ap', label: '🧪 AP / Honors' },
+        { key: 'rel', label: '⚡ Deep Relativity' }
+      ];
+
+      const FAQ_ITEMS = [
+        {
+          id: 'exo-always',
+          category: 'Exothermic Reactions',
+          tone: 'energy',
+          question: 'So is it true that all energy lost in exothermic reactions comes from mass defect?',
+          levels: {
+            ms: {
+              body: '<strong>Yes—always!</strong> Whenever a chemical reaction gives off heat or light (like a hand warmer or burning wood) and cools back down, the leftover stuff weighs just a tiny speck less than what you started with. That missing mass didn’t vanish—it turned straight into the heat and light you felt, following Einstein’s famous rule <strong>E = mc²</strong>!',
+              calloutLabel: 'Making 1 Cup of Water from Hydrogen + Oxygen',
+              calloutValue: 'Gives off heat → Loses ~0.000000003 grams of mass'
+            },
+            hs: {
+              body: '<strong>Yes—100% of the time!</strong> Whenever a chemical reaction gives off heat or light to the room and cools back down to its starting temperature, the products actually have a tiny bit less mass than the reactants. Chemistry books usually call this <em>enthalpy</em> or <em>bond energy</em> instead of "mass defect," but physically it is the exact same <strong>E = mc²</strong> rule.',
+              calloutLabel: 'Exothermic Example (Forming 1 mol H₂O)',
+              calloutValue: 'Releases 285.8 kJ → Mass drops by −3.18 × 10⁻⁹ g'
+            },
+            ap: {
+              body: '<strong>Yes, physically it is always true</strong>, with two helpful classroom caveats: (1) The released heat/photons must actually <em>leave</em> the system so the products return to the reactants’ temperature (if sealed inside a rigid, perfectly insulated box, the box’s total mass stays unchanged until heat escapes). (2) AP/general chemistry textbooks reserve the term <em>mass defect</em> for nuclear binding energy and use <code>ΔH</code> for chemical reactions.',
+              calloutLabel: 'H₂(g) + ½O₂(g) → H₂O(l) (ΔH° = −285.8 kJ/mol)',
+              calloutValue: 'Δm = ΔH / c² = −3.18 × 10⁻⁹ g/mol'
+            },
+            rel: {
+              body: '<strong>Unconditionally yes.</strong> In special relativity, a system’s invariant rest mass is defined by its total internal energy in its center-of-momentum frame: <code>m = E_internal / c²</code>. Any exothermic process that radiates energy <code>ΔE</code> across the system boundary reduces the system’s invariant mass by exactly <code>Δm = ΔE / c²</code>, regardless of whether the underlying interaction is strong, electromagnetic, or gravitational.',
+              calloutLabel: 'Invariant Mass Shift (Open Boundary)',
+              calloutValue: 'Δm_rest = −Q_escaped / c²'
+            }
+          }
+        },
+        {
+          id: 'endo-heavier',
+          category: 'Endothermic Changes',
+          tone: 'chemical',
+          question: 'Does an endothermic chemical change make the products slightly heavier?',
+          levels: {
+            ms: {
+              body: '<strong>Yes!</strong> In an endothermic change, chemicals soak up energy—like green plants soaking up sunlight to make sugar, or a battery using electricity to split water into hydrogen and oxygen gas. Because energy itself has a tiny bit of mass, trapping that energy inside new chemicals makes the finished products a teeny bit heavier!',
+              calloutLabel: 'Using Electricity to Split Water into Gases',
+              calloutValue: 'Soaks up energy → Gases weigh ~0.000000003 grams more'
+            },
+            hs: {
+              body: '<strong>Yes!</strong> In an endothermic reaction (like plants using sunlight in photosynthesis or using electricity to split water into hydrogen and oxygen), the chemicals <em>soak up</em> energy from their surroundings and store it inside less-stable bonds. Because energy has mass (<strong>m = E / c²</strong>), the finished products are slightly heavier than the starting ingredients!',
+              calloutLabel: 'Splitting 1 mol (18.02 g) of Water',
+              calloutValue: 'Absorbs +285.8 kJ → Products are +3.18 × 10⁻⁹ g heavier'
+            },
+            ap: {
+              body: '<strong>Yes.</strong> Endothermic reactions have a positive enthalpy change (<code>ΔH &gt; 0</code>), meaning the products reside at a higher chemical potential energy than the reactants even after returning to the same temperature. By <code>Δm = +ΔH / c²</code>, decomposing 1 mole of liquid water into <code>H₂(g) + ½O₂(g)</code> absorbs <code>285.8 kJ</code> and increases the rest mass of the separated gases by <code>+3.18 × 10⁻⁹ g</code>.',
+              calloutLabel: 'H₂O(l) → H₂(g) + ½O₂(g) (ΔH° = +285.8 kJ/mol)',
+              calloutValue: 'Δm = +2.858×10⁵ J / c² = +3.18 × 10⁻⁹ g/mol'
+            },
+            rel: {
+              body: '<strong>Yes—every bound system’s rest mass includes its potential energy.</strong> When external work or radiation promotes electrons into higher-energy orbitals/bonds (<code>ΔU_potential &gt; 0</code>) and the products thermalize back to ambient temperature <code>T</code>, the internal energy tensor increases by <code>ΔE_internal = +ΔH</code>, raising rest mass by <code>+ΔH / c²</code>.',
+              calloutLabel: 'Endothermic Rest-Mass Gain',
+              calloutValue: 'm_products − m_reactants = +ΔE_stored / c²'
+            }
+          }
+        },
+        {
+          id: 'physical-changes',
+          category: 'Physical Changes',
+          tone: 'stable',
+          question: 'Does the exact same thing happen during physical changes (melting ice, boiling water, warming tea), just even less?',
+          levels: {
+            ms: {
+              body: '<strong>Yes—even heating up a mug of cocoa adds mass!</strong> Melting ice cubes, boiling water into steam, or warming up a drink all add energy to the water molecules so they pull apart or wiggle faster. Because warming and melting take much less energy than breaking chemical bonds, the extra mass is super tiny—less than a billionth of a gram!',
+              calloutLabel: 'Adding Heat to 1 Tablespoon of Water',
+              calloutValue: 'Boiling adds +0.00000000045 g • Melting adds +0.00000000007 g'
+            },
+            hs: {
+              body: '<strong>Yes—it happens in every physical change too!</strong> Breaking intermolecular attractions (like hydrogen bonds when ice melts or water boils) takes energy, and making molecules jiggle faster when you warm up a mug of tea also adds energy. Because phase changes and warming use much less energy than chemical bonds, the mass increase is even tinier—around a billionth or trillionth of a gram!',
+              calloutLabel: '1 Mole (18.02 g) of Water',
+              calloutValue: 'Boiling: +4.52×10⁻¹⁰ g • Melting: +6.69×10⁻¹¹ g • +1 °C: +8.38×10⁻¹³ g'
+            },
+            ap: {
+              body: '<strong>Yes, at an even smaller scale.</strong> Physical changes alter intermolecular potential energy or thermal kinetic energy rather than covalent bonds, so <code>ΔH</code> is smaller by 1–4 orders of magnitude: boiling 1 mol of water at 100 °C (<code>+40.65 kJ</code>) adds <code>+4.52 × 10⁻¹⁰ g</code>; melting 1 mol of ice at 0 °C (<code>+6.01 kJ</code>) adds <code>+6.69 × 10⁻¹¹ g</code>; warming 1 mol of liquid water by <code>1 °C</code> (<code>+75.3 J</code>) adds <code>+8.38 × 10⁻¹³ g</code>.',
+              calloutLabel: 'Phase & Thermal Mass Shifts (per mol H₂O)',
+              calloutValue: 'ΔH_vap: +4.52×10⁻¹⁰ g | ΔH_fus: +6.69×10⁻¹¹ g | C_pΔT: +8.38×10⁻¹³ g'
+            },
+            rel: {
+              body: '<strong>Yes—thermal kinetic energy and intermolecular potential energy both gravitate and contribute to inertia.</strong> A hot cup of water literally has greater gravitational and inertial mass than the identical cold cup of water by <code>Δm = m·c_p·ΔT / c²</code>, because random molecular kinetic energy in the center-of-momentum frame is indistinguishable from rest mass.',
+              calloutLabel: 'Thermal Mass Contribution',
+              calloutValue: 'Δm_thermal = Q_absorbed / c² (≈ 8.38 × 10⁻¹³ g per mol·K)'
+            }
+          }
+        },
+        {
+          id: 'battery-spring',
+          category: 'Everyday Objects',
+          tone: 'energy',
+          question: 'Does charging my phone battery or compressing a steel spring actually increase its mass?',
+          levels: {
+            ms: {
+              body: '<strong>Surprisingly, yes!</strong> When you charge your phone from 0% to 100%, no new atoms are pumped into the battery—you are just packing electrical energy inside it. Because packed energy adds a tiny bit of mass, a fully charged phone is about <strong>half a billionth of a gram</strong> heavier than a dead phone. Even squeezing a metal spring makes it heavier by a tiny fraction of a speck of dust!',
+              calloutLabel: 'Charging a Smartphone Battery (0% → 100%)',
+              calloutValue: '0 extra atoms added → Gains ~0.0000000006 grams from stored energy'
+            },
+            hs: {
+              body: '<strong>Believe it or not, yes!</strong> When you charge a smartphone battery from 0% to 100%, you pack electrical energy into chemical energy inside the battery cells. Even though zero extra atoms are added to your phone, that stored energy makes a fully charged phone about <strong>0.6 billionths of a gram</strong> heavier than a dead phone!',
+              calloutLabel: 'Smartphone Battery (0% → 100%, ~15 Wh)',
+              calloutValue: 'Stores 54,000 J → Gains +6.01 × 10⁻¹⁰ g (0.6 nanograms)'
+            },
+            ap: {
+              body: '<strong>Yes—without adding a single electron!</strong> A battery cycles electrons from one electrode to the other through an external circuit, so its particle count stays constant, yet its internal chemical potential energy rises by <code>ΔU ≈ 54 kJ</code> (for a 15 Wh phone battery). Dividing by <code>c²</code> gives a mass gain of <code>+6.01 × 10⁻¹⁰ g</code>. Similarly, compressing a mechanical spring adds <code>Δm = ½kx² / c²</code>.',
+              calloutLabel: 'Closed-Particle Energy Storage',
+              calloutValue: 'Δm = ΔU_stored / c² = +6.01 × 10⁻¹⁰ g per 15 Wh'
+            },
+            rel: {
+              body: '<strong>Yes.</strong> Whether energy is stored in an electrochemical cell’s electrostatic fields or a deformed lattice’s elastic potential energy (<code>½kx²</code>), the stress-energy tensor <code>T_μν</code> integrated over the object’s volume increases, increasing its inertial and gravitational mass by <code>ΔE / c²</code>.',
+              calloutLabel: 'Elastic / Electrochemical Mass Shift',
+              calloutValue: 'Δm = (½kx²)/c² or (V·I·t)/c²'
+            }
+          }
+        },
+        {
+          id: 'particles-disappear',
+          category: 'Particles vs. Mass',
+          tone: 'nuclear',
+          question: 'When a nucleus loses mass, did a proton or neutron disappear—or did the particles themselves shrink?',
+          levels: {
+            ms: {
+              body: '<strong>Nope! Every single particle is still there.</strong> If you start with 2 protons, 2 neutrons, and 2 electrons, your Helium atom still has all 2 protons, 2 neutrons, and 2 electrons. Think of magnets snapping together: when they slam into a tight, stable group, energy shoots out. That escaping energy carries a little bit of mass away, so the whole team weighs less together than apart!',
+              calloutLabel: 'Before vs. After Building Helium',
+              calloutValue: 'Start: 2 protons + 2 neutrons + 2 electrons → End: Exact same 6 pieces!'
+            },
+            hs: {
+              body: '<strong>Neither! Zero particles disappear.</strong> If you start with 2 protons, 2 neutrons, and 2 electrons, your Helium-4 atom still has all 2 protons, 2 neutrons, and 2 electrons. Mass isn’t just a count of "stuff"—it also measures how tightly bound together that stuff is. Snapping into a super-stable nucleus lets energy escape, which lowers the total mass of the group.',
+              calloutLabel: 'Particle Count vs. System Mass',
+              calloutValue: '2p⁺ + 2n⁰ + 2e⁻ → Still 2p⁺ + 2n⁰ + 2e⁻ (0 particles lost!)'
+            },
+            ap: {
+              body: '<strong>No nucleons or electrons are destroyed.</strong> Baryon number (<code>A = 4</code>) and lepton number are strictly conserved. Mass defect is a <em>system property</em>: isolated nucleons carry maximum strong-force potential energy, whereas bound nucleons sit in a deep negative potential-energy well (<code>−28.3 MeV</code> for ⁴₂He), reducing the composite atom’s mass by <code>0.03038 amu</code>.',
+              calloutLabel: '⁴₂He Nuclear Binding Energy',
+              calloutValue: '28.3 MeV released = 0.03038 amu mass defect'
+            },
+            rel: {
+              body: '<strong>Mass is not additive in relativity.</strong> While individual free protons and neutrons retain their intrinsic rest masses, the invariant mass of a composite bound system is <code>M_sys = Σm_i − E_binding / c²</code>. Negative interaction binding energy directly subtracts from the composite system’s four-momentum magnitude.',
+              calloutLabel: 'Non-Additivity of Rest Mass',
+              calloutValue: 'M_bound = Σm_free − (B.E. / c²) < Σm_free'
+            }
+          }
+        },
+        {
+          id: 'fusion-fission-both',
+          category: 'Fusion & Fission',
+          tone: 'nuclear',
+          question: 'If fusing small nuclei releases energy AND splitting huge nuclei releases energy, how can BOTH lose mass?',
+          levels: {
+            ms: {
+              body: '<strong>Think of a valley with Iron right at the bottom!</strong> Medium-sized atoms like Iron hold their protons and neutrons together the tightest. Tiny atoms (like Hydrogen) roll downhill toward Iron by <em>joining together</em> (fusion), while giant, overcrowded atoms (like Uranium) roll downhill toward Iron by <em>splitting apart</em> (fission). Rolling downhill toward Iron either way releases energy and loses mass!',
+              calloutLabel: 'The "Bottom of the Valley" Atom',
+              calloutValue: 'Tiny atoms fuse UP → Iron ← Giant atoms split DOWN'
+            },
+            hs: {
+              body: '<strong>Both move toward the "sweet spot" of nuclear stability: Iron!</strong> Medium-sized nuclei like Iron-56 hold their protons and neutrons together most tightly (lowest mass per particle). Tiny nuclei like Hydrogen become more stable by <em>fusing up</em> toward Iron, while giant nuclei like Uranium become more stable by <em>splitting down</em> toward Iron. Moving toward Iron in either direction releases energy and loses mass!',
+              calloutLabel: 'Peak Nuclear Stability',
+              calloutValue: 'Light Fusion → Iron-56 ← Heavy Fission (Both lose mass!)'
+            },
+            ap: {
+              body: '<strong>Because binding energy per nucleon peaks near Iron-56 (⁵⁶Fe) and Nickel-62 (⁶²Ni).</strong> Very light nuclei have high surface-to-volume ratios (few strong-force neighbors), while very heavy nuclei suffer from long-range proton-proton electrostatic repulsion. Fusing light nuclei or fissioning heavy nuclei both increase binding energy per nucleon, lowering the average mass per nucleon.',
+              calloutLabel: 'Binding Energy per Nucleon Peak',
+              calloutValue: '⁴He: 7.07 MeV/nucleon → ⁵⁶Fe: 8.79 MeV/nucleon ← ²³⁵U: 7.59 MeV/nucleon'
+            },
+            rel: {
+              body: '<strong>Both processes descend the nuclear mass-per-nucleon valley toward ⁶²Ni / ⁵⁶Fe.</strong> The semi-empirical mass formula balances attractive volume strong-force terms against repulsive Coulomb (<code>Z²/A¹/³</code>) and surface (<code>A²/³</code>) terms, creating a minimum mass per baryon around <code>A ≈ 56–62</code>. Any reaction moving toward that minimum is exoergic (<code>Δm &lt; 0</code>).',
+              calloutLabel: 'Nuclear Stability Valley',
+              calloutValue: 'Minimum m/A at ⁶²Ni (8.795 MeV/A) & ⁵⁶Fe (8.790 MeV/A)'
+            }
+          }
+        },
+        {
+          id: 'conservation-law',
+          category: 'Lab Scales',
+          tone: 'stable',
+          question: 'If every chemical and physical change alters mass, why do we still teach the Law of Conservation of Mass?',
+          levels: {
+            ms: {
+              body: '<strong>Because classroom scales simply can’t see a billionth of a gram!</strong> Even a super-fancy science lab scale only measures down to <code>0.0001 grams</code>. A chemical reaction changes mass by less than a billionth of a gram—thousands of times smaller than the scale can detect—so for every chemistry experiment, the starting mass and ending mass match on the scale!',
+              calloutLabel: 'Classroom Digital Scale vs. Chemical Mass Change',
+              calloutValue: 'Best lab scale sees: 0.0001 g | Chemical shift: 0.000000003 g (invisible!)'
+            },
+            hs: {
+              body: '<strong>Because a typical school lab scale simply can’t see a billionth of a gram!</strong> A high-precision chemistry balance reads down to <code>0.0001 g</code> (one ten-thousandth of a gram). Forming a whole mole of water only loses <code>0.000000003 g</code>—more than 30,000 times too small for the scale to notice. Plus, if you trap all the heat inside a sealed box, the total mass never changes at all!',
+              calloutLabel: 'Lab Scale vs. Chemical Mass Shift',
+              calloutValue: 'Lab Scale: 0.0001 g | Water Shift: 0.000000003 g (30,000× smaller)'
+            },
+            ap: {
+              body: '<strong>For two reasons: instrument precision and total mass-energy conservation.</strong> First, chemical mass defects (<code>~10⁻⁹ g/mol</code>) fall 4–5 orders of magnitude below standard <code>0.1 mg</code> analytical balances, so mass is conserved to every measurable significant figure. Second, in any closed system where energy cannot escape, total <em>mass-energy</em> is strictly conserved.',
+              calloutLabel: 'Practical Stoichiometry Limit',
+              calloutValue: 'Δm / m ≈ 1.8 × 10⁻¹⁰ (0.000000018% change)'
+            },
+            rel: {
+              body: '<strong>Lavoisier’s Law of Conservation of Mass is the low-energy limit (ΔE ≪ mc²) of Conservation of Four-Momentum.</strong> In an isolated system, total energy <code>E_total</code> and momentum <code>p_total</code> are exact invariants; only when energy crosses the system boundary does the subsystem’s rest mass shift by <code>ΔE / c²</code>.',
+              calloutLabel: 'Exact Conservation Law',
+              calloutValue: 'E_total = γmc² = constant in every isolated system'
+            }
+          }
+        },
+        {
+          id: 'sun-mass-loss',
+          category: 'Stars & Sun',
+          tone: 'energy',
+          question: 'How much mass does the Sun lose every second to shine light and heat onto Earth?',
+          levels: {
+            ms: {
+              body: '<strong>About 4 million tons every single second!</strong> Deep inside the Sun, hydrogen atoms smash together to make helium, turning about 4 billion kilograms of mass straight into sunshine every second. Don’t worry, though—the Sun is so unimaginably huge that even after shining for 10 billion years, it will lose less than 0.03% of its mass!',
+              calloutLabel: 'The Sun’s Giant Flashlight',
+              calloutValue: '~4,000,000 tons of mass turned into sunlight every second'
+            },
+            hs: {
+              body: '<strong>About 4 million metric tons every single second!</strong> Deep inside the Sun’s core, nuclear fusion smashes hydrogen nuclei into helium every second, converting roughly 4.3 billion kilograms of mass straight into sunshine via <strong>E = mc²</strong>. Don’t worry, though—the Sun is so gigantic that even after shining for 10 billion years, it will lose less than 0.03% of its weight!',
+              calloutLabel: 'The Sun’s Mass Defect Engine',
+              calloutValue: '4.26 × 10⁹ kg converted to sunlight every second'
+            },
+            ap: {
+              body: '<strong>Roughly 4.26 × 10⁹ kg/s (4.26 million metric tons per second).</strong> Using the Sun’s total luminosity (<code>L_☉ = 3.83 × 10²⁶ W = J/s</code>) and <code>Δm = E / c²</code>, fusion converts <code>3.83 × 10²⁶ / (3.00 × 10⁸)² ≈ 4.26 × 10⁹ kg</code> of mass into radiant energy every second—about 0.7% of the mass of the ~600 million tons of hydrogen fused per second.',
+              calloutLabel: 'Solar Luminosity Mass Conversion',
+              calloutValue: 'L_☉ / c² = 3.83×10²⁶ W / c² = 4.26 × 10⁹ kg/s'
+            },
+            rel: {
+              body: '<strong>4.26 × 10⁹ kg/s via the proton-proton chain (4 ¹H → ⁴He + 2e⁺ + 2ν_e + γ).</strong> Each completed p-p fusion cycle converts <code>26.73 MeV</code> (<code>0.71%</code> of the four protons’ rest mass) into photons and neutrinos that stream across the solar system, reducing the Sun’s gravitational mass over cosmic timescales.',
+              calloutLabel: 'Proton-Proton Chain Mass Efficiency',
+              calloutValue: 'η = Δm / 4m_p = 0.0071 (0.71% rest-mass conversion)'
+            }
+          }
+        }
+      ];
+
+      // =======================================================================
+      // 3. QUIZ QUESTIONS (VARIED ANSWER INDICES: B, D, A, C, B)
+      // =======================================================================
+      const QUIZ = [
+        {
+          topic: 'Sum of the Parts',
+          tone: 'nuclear',
+          prompt: 'When you add the individual masses of 2 protons, 2 neutrons, and 2 electrons, you get 4.03298 amu—yet a bound ⁴₂He atom has a mass of only 4.00260 amu. Where did the missing 0.03038 amu go?',
+          options: [
+            'One of the electrons evaporated during the measurement.',
+            'It was converted into binding energy and released when the particles locked together (E = mc²).',
+            'Protons shrink in volume when packed into a nucleus.',
+            'It was just rounding error on the scale.'
+          ],
+          correct: 1,
+          explanation: 'No particle vanished! Locking protons and neutrons into a deeply stable nucleus released huge binding energy, and by E = mc² that escaping energy carried 0.03038 amu of mass away.'
+        },
+        {
+          topic: 'Where E = mc² Comes In',
+          tone: 'energy',
+          prompt: 'Why does forming 1 gram of Helium-4 release ~13.6 million times more energy than forming 1 gram of Water?',
+          options: [
+            'Water molecules do not obey E = mc².',
+            'Oxygen atoms weigh more than Helium atoms.',
+            'Chemical bonds absorb energy instead of releasing it.',
+            'The Strong Nuclear Force creates far greater stability, releasing huge binding energy from a much larger mass conversion (Δm = E / c²).'
+          ],
+          correct: 3,
+          explanation: 'Greater stability means a deeper drop in potential energy. The Strong Nuclear Force releases ~3,000,000× more binding energy per mole than covalent bonds, converting ~3,000,000× more mass via E = mc².'
+        },
+        {
+          topic: 'Scale Resolution',
+          tone: 'chemical',
+          prompt: 'At what decimal place column does the mass defect of forming Water (2H + O → H₂O) first become detectable on the digital balance?',
+          options: [
+            'The 8th decimal place (10⁻⁸ amu / Hundred-Millionths)',
+            'The 2nd decimal place (10⁻² amu / Hundredths)',
+            'The 3rd decimal place (10⁻³ amu / Thousandths)',
+            'Never—chemical reactions have zero mass defect'
+          ],
+          correct: 0,
+          explanation: 'Water’s mass defect is 1.00 × 10⁻⁸ amu (0.000000010 amu), so the before and after readings (18.01056468 vs. 18.01056467 amu) first diverge at the 8th decimal column.'
+        },
+        {
+          topic: 'Endothermic & Physical Changes',
+          tone: 'energy',
+          prompt: 'If you pump energy INTO a bound system—such as unbinding ⁴₂He, splitting water via electrolysis, or boiling liquid water into steam—what happens to the total mass of the products?',
+          options: [
+            'The total mass drops even lower.',
+            'The total mass stays completely unchanged.',
+            'The total mass increases slightly by Δm = +ΔE / c² because absorbed energy adds mass.',
+            'Only nuclear unbinding changes mass; boiling water never does.'
+          ],
+          correct: 2,
+          explanation: 'Because E = mc² works in both directions, absorbing energy to break bonds or intermolecular forces adds that stored energy back as rest mass (Δm = +ΔE / c²).'
+        },
+        {
+          topic: 'Conservation of Mass',
+          tone: 'stable',
+          prompt: 'Is it physically accurate to say that the energy given off by an exothermic chemical reaction comes from a tiny mass defect?',
+          options: [
+            'No—only nuclear reactions convert mass into energy.',
+            'Yes—by E = mc², any released bond energy reduces mass by Δm = E / c², though ~10⁻⁹ g/mol is far too small for a 0.0001 g lab scale to detect.',
+            'No—covalent bonds create new protons to balance energy.',
+            'Yes—and standard classroom scales measure it every day.'
+          ],
+          correct: 1,
+          explanation: 'Yes! By E = mc², every exothermic reaction loses mass equal to Δm = E / c². For Water, ~10⁻⁹ to 10⁻⁸ g/mol is tens of thousands of times smaller than a 0.0001 g analytical balance can detect, so mass appears conserved.'
+        }
+      ];
+
+      // =======================================================================
+      // 4. STATE (IN-MEMORY ONLY — IFRAME & STANDALONE SAFE)
+      // =======================================================================
+      const state = {
+        theme: 'light',
+        screen: 'lab', // 'lab' | 'explain' | 'faq' | 'quiz'
+        decimals: 3,
+        heBound: false,
+        heEverBound: false,
+        h2oBound: false,
+        h2oEverBound: false,
+        lastAction: null,
+        calcBasis: 'particle', // 'particle' | 'mole' | 'gram'
+        slideIdx: 0,
+        slideDir: 'right',
+        faqLevel: 'hs', // 'ms' | 'hs' | 'ap' | 'rel'
+        faqOpenIds: new Set(['exo-always']),
+        quizIdx: 0,
+        quizSelected: null,
+        quizAnswered: false,
+        quizResults: [],
+        quizFinished: false
+      };
+
+      const el = {
+        html: document.documentElement,
+        btnTheme: document.getElementById('btnTheme'),
+        modePills: document.querySelectorAll('.mode-pill'),
+
+        screenLab: document.getElementById('screenLab'),
+        screenExplain: document.getElementById('screenExplain'),
+        screenFaq: document.getElementById('screenFaq'),
+        screenQuiz: document.getElementById('screenQuiz'),
+
+        btnDecDown: document.getElementById('btnDecDown'),
+        btnDecUp: document.getElementById('btnDecUp'),
+        resSlider: document.getElementById('resSlider'),
+        resDecimalLabel: document.getElementById('resDecimalLabel'),
+        resPlaceLabel: document.getElementById('resPlaceLabel'),
+
+        btnToggleHe: document.getElementById('btnToggleHe'),
+        heStageBox: document.getElementById('heStageBox'),
+        heStateTag: document.getElementById('heStateTag'),
+        heTapCue: document.getElementById('heTapCue'),
+        hePulseRing: document.getElementById('hePulseRing'),
+        heStageSvg: document.getElementById('heStageSvg'),
+        heStageLedger: document.getElementById('heStageLedger'),
+        heBeforeCard: document.getElementById('heBeforeCard'),
+        heBeforeBadge: document.getElementById('heBeforeBadge'),
+        heBeforeMass: document.getElementById('heBeforeMass'),
+        heAfterCard: document.getElementById('heAfterCard'),
+        heAfterBadge: document.getElementById('heAfterBadge'),
+        heAfterMass: document.getElementById('heAfterMass'),
+        heDefectVal: document.getElementById('heDefectVal'),
+
+        btnToggleH2O: document.getElementById('btnToggleH2O'),
+        h2oStageBox: document.getElementById('h2oStageBox'),
+        h2oStateTag: document.getElementById('h2oStateTag'),
+        h2oTapCue: document.getElementById('h2oTapCue'),
+        h2oPulseRing: document.getElementById('h2oPulseRing'),
+        h2oStageSvg: document.getElementById('h2oStageSvg'),
+        h2oStageLedger: document.getElementById('h2oStageLedger'),
+        h2oBeforeCard: document.getElementById('h2oBeforeCard'),
+        h2oBeforeBadge: document.getElementById('h2oBeforeBadge'),
+        h2oBeforeMass: document.getElementById('h2oBeforeMass'),
+        h2oAfterCard: document.getElementById('h2oAfterCard'),
+        h2oAfterBadge: document.getElementById('h2oAfterBadge'),
+        h2oAfterMass: document.getElementById('h2oAfterMass'),
+        h2oDefectVal: document.getElementById('h2oDefectVal'),
+
+        labBigIdeaCard: document.getElementById('labBigIdeaCard'),
+        labBigIdeaBadge: document.getElementById('labBigIdeaBadge'),
+        labBigIdeaSubkicker: document.getElementById('labBigIdeaSubkicker'),
+        labBigIdeaHeadline: document.getElementById('labBigIdeaHeadline'),
+        labBigIdeaBody: document.getElementById('labBigIdeaBody'),
+        btnGoExplain: document.getElementById('btnGoExplain'),
+        btnBackToLab: document.getElementById('btnBackToLab'),
+        btnGoFaq: document.getElementById('btnGoFaq'),
+        btnBackToExplain: document.getElementById('btnBackToExplain'),
+        btnGoQuizFromFaq: document.getElementById('btnGoQuizFromFaq'),
+
+        unitBtns: document.querySelectorAll('#screenExplain .unit-btn'),
+        heWorkStep1Label: document.getElementById('heWorkStep1Label'),
+        heWorkStep1: document.getElementById('heWorkStep1'),
+        heWorkStep2Label: document.getElementById('heWorkStep2Label'),
+        heWorkStep2: document.getElementById('heWorkStep2'),
+        heWorkStep3: document.getElementById('heWorkStep3'),
+        heWorkFinalLabel: document.getElementById('heWorkFinalLabel'),
+        heWorkFinal: document.getElementById('heWorkFinal'),
+
+        h2oWorkStep1Label: document.getElementById('h2oWorkStep1Label'),
+        h2oWorkStep1: document.getElementById('h2oWorkStep1'),
+        h2oWorkStep2Label: document.getElementById('h2oWorkStep2Label'),
+        h2oWorkStep2: document.getElementById('h2oWorkStep2'),
+        h2oWorkStep3: document.getElementById('h2oWorkStep3'),
+        h2oWorkFinalLabel: document.getElementById('h2oWorkFinalLabel'),
+        h2oWorkFinal: document.getElementById('h2oWorkFinal'),
+
+        slideCounterLabel: document.getElementById('slideCounterLabel'),
+        slideThemeBadge: document.getElementById('slideThemeBadge'),
+        deckDots: document.querySelectorAll('.deck-dot'),
+        slideStage: document.getElementById('slideStage'),
+        slideBigIdea: document.getElementById('slideBigIdea'),
+        slideBody: document.getElementById('slideBody'),
+        slideVisualBox: document.getElementById('slideVisualBox'),
+        btnPrevSlide: document.getElementById('btnPrevSlide'),
+        btnNextSlide: document.getElementById('btnNextSlide'),
+        slideCueText: document.getElementById('slideCueText'),
+
+        faqLevelBtns: document.querySelectorAll('#screenFaq .explain-header-card .unit-btn'),
+        btnFaqToggleAll: document.getElementById('btnFaqToggleAll'),
+        faqListContainer: document.getElementById('faqListContainer'),
+
+        quizCounter: document.getElementById('quizCounter'),
+        quizTopicBadge: document.getElementById('quizTopicBadge'),
+        quizScorePill: document.getElementById('quizScorePill'),
+        quizQuestionView: document.getElementById('quizQuestionView'),
+        quizCompleteView: document.getElementById('quizCompleteView'),
+        quizPrompt: document.getElementById('quizPrompt'),
+        quizOptions: document.getElementById('quizOptions'),
+        quizFeedback: document.getElementById('quizFeedback'),
+        quizFinalScoreText: document.getElementById('quizFinalScoreText'),
+        quizReviewPills: document.getElementById('quizReviewPills'),
+        btnBackLabFromQuiz: document.getElementById('btnBackLabFromQuiz'),
+        btnRetakeQuiz: document.getElementById('btnRetakeQuiz')
+      };
+
+      // =======================================================================
+      // 5. SINGLE-STAGE SVG GRAPHICS (UNBOUND VS. BOUND)
+      // =======================================================================
+      function svgHeUnbound() {
+        return `<svg viewBox="0 0 260 132" width="216" height="98" aria-label="Separated 2 protons, 2 neutrons, and 2 electrons floating in space">
+          <g class="drift-a">
+            <circle cx="64" cy="40" r="15" fill="#a855f7" stroke="#fff" stroke-width="2"/>
+            <text x="64" y="45" text-anchor="middle" fill="#fff" font-size="14" font-weight="900">p⁺</text>
+          </g>
+          <g class="drift-b">
+            <circle cx="76" cy="94" r="15" fill="#a855f7" stroke="#fff" stroke-width="2"/>
+            <text x="76" y="99" text-anchor="middle" fill="#fff" font-size="14" font-weight="900">p⁺</text>
+          </g>
+          <g class="drift-c">
+            <circle cx="132" cy="36" r="15" fill="#64748b" stroke="#fff" stroke-width="2"/>
+            <text x="132" y="41" text-anchor="middle" fill="#fff" font-size="13.5" font-weight="900">n⁰</text>
+          </g>
+          <g class="drift-a">
+            <circle cx="138" cy="96" r="15" fill="#64748b" stroke="#fff" stroke-width="2"/>
+            <text x="138" y="101" text-anchor="middle" fill="#fff" font-size="13.5" font-weight="900">n⁰</text>
+          </g>
+          <g class="drift-b">
+            <circle cx="196" cy="44" r="11" fill="#d97706" stroke="#fff" stroke-width="1.8"/>
+            <text x="196" y="48" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="900">e⁻</text>
+          </g>
+          <g class="drift-c">
+            <circle cx="194" cy="90" r="11" fill="#d97706" stroke="#fff" stroke-width="1.8"/>
+            <text x="194" y="94" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="900">e⁻</text>
+          </g>
+        </svg>`;
+      }
+
+      function svgHeBound() {
+        return `<svg class="animate-pop" viewBox="0 0 260 132" width="216" height="98" aria-label="Bound Helium-4 atom">
+          <circle cx="130" cy="66" r="50" fill="none" stroke="currentColor" stroke-opacity="0.32" stroke-width="2" stroke-dasharray="4 3"/>
+          <circle cx="130" cy="66" r="29" fill="#a855f7" fill-opacity="0.16"/>
+          <circle cx="120" cy="56" r="13" fill="#a855f7" stroke="#fff" stroke-width="2"/>
+          <text x="120" y="61" text-anchor="middle" fill="#fff" font-size="12" font-weight="900">+</text>
+          <circle cx="140" cy="57" r="13" fill="#64748b" stroke="#fff" stroke-width="2"/>
+          <text x="140" y="61" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">n⁰</text>
+          <circle cx="121" cy="76" r="13" fill="#64748b" stroke="#fff" stroke-width="2"/>
+          <text x="121" y="80" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">n⁰</text>
+          <circle cx="139" cy="75" r="13" fill="#a855f7" stroke="#fff" stroke-width="2"/>
+          <text x="139" y="80" text-anchor="middle" fill="#fff" font-size="12" font-weight="900">+</text>
+          <circle cx="174" cy="36" r="9.5" fill="#d97706" stroke="#fff" stroke-width="1.6"/>
+          <text x="174" y="40" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">−</text>
+          <circle cx="86" cy="96" r="9.5" fill="#d97706" stroke="#fff" stroke-width="1.6"/>
+          <text x="86" y="100" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">−</text>
+        </svg>`;
+      }
+
+      function svgH2OUnbound() {
+        return `<svg viewBox="0 0 260 132" width="216" height="98" aria-label="Separated 2 Hydrogen atoms and 1 Oxygen atom floating in space">
+          <g class="drift-b">
+            <circle cx="62" cy="78" r="16" fill="#0284c7" stroke="#fff" stroke-width="2"/>
+            <text x="62" y="83" text-anchor="middle" fill="#fff" font-size="14" font-weight="900">H</text>
+          </g>
+          <g class="drift-a">
+            <circle cx="130" cy="48" r="25" fill="#ef4444" stroke="#fff" stroke-width="2.2"/>
+            <text x="130" y="55" text-anchor="middle" fill="#fff" font-size="18" font-weight="900">O</text>
+          </g>
+          <g class="drift-c">
+            <circle cx="198" cy="80" r="16" fill="#0284c7" stroke="#fff" stroke-width="2"/>
+            <text x="198" y="85" text-anchor="middle" fill="#fff" font-size="14" font-weight="900">H</text>
+          </g>
+        </svg>`;
+      }
+
+      function svgH2OBound() {
+        return `<svg class="animate-pop" viewBox="0 0 260 132" width="216" height="98" aria-label="Bound H2O molecule">
+          <line x1="130" y1="50" x2="88" y2="88" stroke="#0284c7" stroke-width="7" stroke-linecap="round"/>
+          <line x1="130" y1="50" x2="172" y2="88" stroke="#0284c7" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="130" cy="50" r="25" fill="#ef4444" stroke="#fff" stroke-width="2.2"/>
+          <text x="130" y="57" text-anchor="middle" fill="#fff" font-size="18" font-weight="900">O</text>
+          <circle cx="88" cy="88" r="16" fill="#0284c7" stroke="#fff" stroke-width="2"/>
+          <text x="88" y="93" text-anchor="middle" fill="#fff" font-size="14" font-weight="900">H</text>
+          <circle cx="172" cy="88" r="16" fill="#0284c7" stroke="#fff" stroke-width="2"/>
+          <text x="172" y="93" text-anchor="middle" fill="#fff" font-size="14" font-weight="900">H</text>
+        </svg>`;
+      }
+
+      // =======================================================================
+      // 6. FORMATTER & DYNAMIC LAB NARRATOR
+      // =======================================================================
+      function formatWithActiveColumn(num, decimals) {
+        const str = num.toFixed(decimals);
+        if (str.length <= 1) return str;
+        const head = str.slice(0, -1);
+        const lastDigit = str.slice(-1);
+        return `${head}<span class="active-digit" title="Active place column (${PLACE_NAMES[decimals]})">${lastDigit}</span>`;
+      }
+
+      function updateLabBigIdeaBanner() {
+        const d = state.decimals;
+        const bothBound = state.heBound && state.h2oBound;
+
+        if (state.lastAction === 'unbind-he' && !state.heBound) {
+          el.labBigIdeaCard.className = 'surface-panel big-idea-banner tone-energy';
+          el.labBigIdeaBadge.className = 'pill-badge tone-energy';
+          el.labBigIdeaBadge.textContent = 'WHAT YOU JUST SAW • REVERSIBLE E = mc²';
+          el.labBigIdeaSubkicker.textContent = 'Energy IN → Mass Restored';
+          el.labBigIdeaHeadline.textContent = 'Pumping energy IN unbound ⁴₂He—and the mass went BACK UP to 4.03298 amu!';
+          el.labBigIdeaBody.innerHTML = 'Because <strong>E = mc²</strong> works in both directions, releasing binding energy converts mass into energy, and adding energy back restores that exact mass.';
+          return;
+        }
+
+        if (state.lastAction === 'unbind-h2o' && !state.h2oBound) {
+          el.labBigIdeaCard.className = 'surface-panel big-idea-banner tone-energy';
+          el.labBigIdeaBadge.className = 'pill-badge tone-energy';
+          el.labBigIdeaBadge.textContent = 'WHAT YOU JUST SAW • REVERSIBLE E = mc²';
+          el.labBigIdeaSubkicker.textContent = 'Energy IN → Mass Restored';
+          el.labBigIdeaHeadline.textContent = 'Adding energy broke the O–H bonds—and Water regained its 1.00 × 10⁻⁸ amu!';
+          el.labBigIdeaBody.innerHTML = 'Unbinding chemical bonds requires energy IN, which increases the system’s mass back to <strong>18.010564684 amu</strong>.';
+          return;
+        }
+
+        if (!state.heBound && !state.h2oBound) {
+          el.labBigIdeaCard.className = 'surface-panel big-idea-banner tone-energy';
+          el.labBigIdeaBadge.className = 'pill-badge tone-energy';
+          el.labBigIdeaBadge.textContent = 'THE BIG IDEA • E = mc²';
+          el.labBigIdeaSubkicker.textContent = 'Stability → Binding Energy → Mass Loss';
+          el.labBigIdeaHeadline.textContent = 'A bound atom or molecule is more stable—and ALWAYS has LESS mass than its separate pieces.';
+          el.labBigIdeaBody.innerHTML = 'Click either particle group above to <strong>bind</strong> them (and click again to <strong>unbind</strong>). Locking into a more stable state releases binding energy—and by <strong>E = mc²</strong>, that escaping energy carries mass away!';
+          return;
+        }
+
+        if (state.heBound && !state.h2oBound) {
+          el.labBigIdeaCard.className = 'surface-panel big-idea-banner tone-nuclear';
+          el.labBigIdeaBadge.className = 'pill-badge tone-nuclear';
+          el.labBigIdeaBadge.textContent = 'WHAT YOU JUST SAW • HELIUM-4';
+          el.labBigIdeaSubkicker.textContent = 'Giant Stability → Giant Mass Defect';
+          el.labBigIdeaHeadline.textContent = 'Locking 2p⁺ + 2n⁰ + 2e⁻ into a super-stable nucleus released huge binding energy—and dropped the mass by 0.03038 amu!';
+          el.labBigIdeaBody.innerHTML = 'By <strong>E = mc²</strong>, that giant energy came from mass being converted into energy. Now click the <strong>Water atoms</strong> on the right to see what happens when covalent bonds form!';
+          return;
+        }
+
+        if (!state.heBound && state.h2oBound) {
+          el.labBigIdeaCard.className = 'surface-panel big-idea-banner tone-chemical';
+          el.labBigIdeaBadge.className = 'pill-badge tone-chemical';
+          el.labBigIdeaBadge.textContent = 'WHAT YOU JUST SAW • WATER';
+          el.labBigIdeaSubkicker.textContent = d >= 8 ? 'Chemical Mass Defect Resolved!' : 'Hidden Below 8 Decimal Places';
+          if (d < 8) {
+            el.labBigIdeaHeadline.textContent = `At ${d} decimal places, Water looks unchanged (0.000 amu lost)!`;
+            el.labBigIdeaBody.innerHTML = 'Covalent bonds give off far less energy than nuclear binding, so far less mass is converted. Step the scale resolution up to <strong>8 decimal places (10⁻⁸)</strong> to catch Water’s tiny mass loss!';
+          } else {
+            el.labBigIdeaHeadline.textContent = 'At 8 decimal places, Water DID lose mass: 0.000000010 amu was converted into covalent bond energy!';
+            el.labBigIdeaBody.innerHTML = 'Now click the <strong>Helium pieces</strong> on the left to compare Water’s tiny chemical mass conversion with Helium’s massive nuclear mass conversion.';
+          }
+          return;
+        }
+
+        if (bothBound && d < 8) {
+          el.labBigIdeaCard.className = 'surface-panel big-idea-banner tone-energy';
+          el.labBigIdeaBadge.className = 'pill-badge tone-energy';
+          el.labBigIdeaBadge.textContent = 'WHAT YOU JUST SAW • KEEP STEPPING +';
+          el.labBigIdeaSubkicker.textContent = `Currently at ${d} Decimal Places`;
+          el.labBigIdeaHeadline.textContent = 'Helium visibly lost 0.030 amu, while Water STILL looks unchanged at 0.000 amu!';
+          el.labBigIdeaBody.innerHTML = 'Covalent bonds release much less binding energy, so less mass is converted. Click <strong>+</strong> on the balance resolution up to <strong>8 decimal places (10⁻⁸)</strong> to uncover Water’s hidden mass defect!';
+          return;
+        }
+
+        el.labBigIdeaCard.className = 'surface-panel big-idea-banner tone-stable';
+        el.labBigIdeaBadge.className = 'pill-badge tone-stable';
+        el.labBigIdeaBadge.textContent = 'THE BIG IDEA PROVEN • E = mc²';
+        el.labBigIdeaSubkicker.textContent = 'Nuclear vs. Chemical Mass Defect';
+        el.labBigIdeaHeadline.textContent = 'BOTH nuclear and chemical changes lose mass via E = mc²—nuclear just converts ~3,000,000× more!';
+        el.labBigIdeaBody.innerHTML = 'Helium converted <strong>0.03038 amu</strong> (giant nuclear stability) and Water converted <strong>0.000000010 amu</strong> (smaller covalent bond energy). Click either bound system to <strong>unbind</strong> it and watch energy turn back into mass!';
+      }
+
+      // =======================================================================
+      // 7. RENDERING FUNCTIONS
+      // =======================================================================
+      function renderLab() {
+        const d = state.decimals;
+
+        el.btnDecDown.disabled = d <= 1;
+        el.btnDecUp.disabled = d >= 9;
+        el.resSlider.value = String(d);
+        el.resDecimalLabel.textContent = d === 1 ? '1 Decimal Place' : `${d} Decimal Places`;
+        el.resPlaceLabel.textContent = PLACE_NAMES[d];
+
+        // --- HELIUM-4 ---
+        el.heBeforeMass.innerHTML = formatWithActiveColumn(DATA.helium.before, d);
+        if (state.heEverBound) {
+          el.heAfterMass.innerHTML = formatWithActiveColumn(DATA.helium.after, d);
+        } else {
+          el.heAfterMass.textContent = '—';
+        }
+
+        if (state.heBound) {
+          el.btnToggleHe.className = 'btn-break';
+          el.btnToggleHe.textContent = '🔥 Click to Unbind';
+          el.heStageBox.className = 'interactive-stage-box bound-nuclear';
+          el.heStateTag.textContent = 'Current State: Bound ⁴₂He Atom';
+          el.heTapCue.textContent = '👆 Click to Unbind';
+          el.heStageSvg.innerHTML = svgHeBound();
+          el.heStageLedger.className = 'stage-ledger-bar tone-energy';
+          el.heStageLedger.textContent = '⚡ Giant Binding Energy OUT (−0.03038 amu converted via E = mc²)';
+
+          el.heBeforeCard.className = 'balance-readout';
+          el.heBeforeBadge.classList.add('hidden');
+          el.heAfterCard.className = 'balance-readout is-current-nuclear';
+          el.heAfterBadge.classList.remove('hidden');
+        } else {
+          el.btnToggleHe.className = 'btn-nuclear';
+          el.btnToggleHe.textContent = '⚡ Click to Bind';
+          el.heStageBox.className = 'interactive-stage-box';
+          el.heStateTag.textContent = 'Current State: Unbound Separate Pieces';
+          el.heTapCue.textContent = '👆 Click to Bind';
+          el.heStageSvg.innerHTML = svgHeUnbound();
+          el.heStageLedger.className = 'stage-ledger-bar';
+          el.heStageLedger.textContent = state.lastAction === 'unbind-he'
+            ? '🔥 Energy IN (+0.03038 amu restored) • 2p⁺ + 2n⁰ + 2e⁻'
+            : 'Sum of Separate Pieces: 2(1.00728) + 2(1.00866) + 2(0.00055)';
+
+          el.heBeforeCard.className = 'balance-readout is-current-nuclear';
+          el.heBeforeBadge.classList.remove('hidden');
+          el.heAfterCard.className = 'balance-readout';
+          el.heAfterBadge.classList.add('hidden');
+        }
+
+        if (state.heEverBound) {
+          const roundedBefore = Number(DATA.helium.before.toFixed(d));
+          const roundedAfter = Number(DATA.helium.after.toFixed(d));
+          const diff = roundedBefore - roundedAfter;
+          if (diff > 0) {
+            el.heDefectVal.textContent = `−${diff.toFixed(d)} amu converted into binding energy`;
+            el.heDefectVal.style.color = 'var(--nuclear-strong)';
+          } else {
+            el.heDefectVal.textContent = `${(0).toFixed(d)} amu (step resolution to ≥ 2 dec.)`;
+            el.heDefectVal.style.color = 'var(--text-muted)';
+          }
+        } else {
+          el.heDefectVal.textContent = 'Click the pieces above to bind into ⁴₂He';
+          el.heDefectVal.style.color = 'var(--text-muted)';
+        }
+
+        // --- WATER ---
+        el.h2oBeforeMass.innerHTML = formatWithActiveColumn(DATA.water.before, d);
+        if (state.h2oEverBound) {
+          el.h2oAfterMass.innerHTML = formatWithActiveColumn(DATA.water.after, d);
+        } else {
+          el.h2oAfterMass.textContent = '—';
+        }
+
+        if (state.h2oBound) {
+          el.btnToggleH2O.className = 'btn-break';
+          el.btnToggleH2O.textContent = '🔥 Click to Unbind';
+          el.h2oStageBox.className = 'interactive-stage-box bound-chemical';
+          el.h2oStateTag.textContent = 'Current State: Bound H₂O Molecule';
+          el.h2oTapCue.textContent = '👆 Click to Unbind';
+          el.h2oStageSvg.innerHTML = svgH2OBound();
+          el.h2oStageLedger.className = 'stage-ledger-bar tone-energy';
+          el.h2oStageLedger.textContent = '⚡ Smaller Bond Energy OUT (−1.00 × 10⁻⁸ amu via E = mc²)';
+
+          el.h2oBeforeCard.className = 'balance-readout';
+          el.h2oBeforeBadge.classList.add('hidden');
+          el.h2oAfterCard.className = 'balance-readout is-current-chemical';
+          el.h2oAfterBadge.classList.remove('hidden');
+        } else {
+          el.btnToggleH2O.className = 'btn-chemical';
+          el.btnToggleH2O.textContent = '⚡ Click to Bind';
+          el.h2oStageBox.className = 'interactive-stage-box';
+          el.h2oStateTag.textContent = 'Current State: Unbound Separate Atoms';
+          el.h2oTapCue.textContent = '👆 Click to Bind';
+          el.h2oStageSvg.innerHTML = svgH2OUnbound();
+          el.h2oStageLedger.className = 'stage-ledger-bar';
+          el.h2oStageLedger.textContent = state.lastAction === 'unbind-h2o'
+            ? '🔥 Energy IN (+1.00 × 10⁻⁸ amu restored) • 2H + O'
+            : 'Sum of Separate Atoms: 2(1.007825032) + 1(15.994914620)';
+
+          el.h2oBeforeCard.className = 'balance-readout is-current-chemical';
+          el.h2oBeforeBadge.classList.remove('hidden');
+          el.h2oAfterCard.className = 'balance-readout';
+          el.h2oAfterBadge.classList.add('hidden');
+        }
+
+        if (state.h2oEverBound) {
+          const roundedBefore = Number(DATA.water.before.toFixed(d));
+          const roundedAfter = Number(DATA.water.after.toFixed(d));
+          const diff = roundedBefore - roundedAfter;
+          if (diff > 0) {
+            el.h2oDefectVal.textContent = `−${diff.toFixed(d)} amu converted into bond energy (resolved at 10⁻⁸!)`;
+            el.h2oDefectVal.style.color = 'var(--chemical-strong)';
+          } else {
+            el.h2oDefectVal.textContent = `${(0).toFixed(d)} amu (hidden at ${d} dec. — step +)`;
+            el.h2oDefectVal.style.color = 'var(--text-muted)';
+          }
+        } else {
+          el.h2oDefectVal.textContent = 'Click the atoms above to form H₂O bonds';
+          el.h2oDefectVal.style.color = 'var(--text-muted)';
+        }
+
+        updateLabBigIdeaBanner();
+      }
+
+      function renderTakeawaySlide() {
+        const idx = state.slideIdx;
+        const slide = TAKEAWAY_SLIDES[idx];
+
+        el.slideCounterLabel.textContent = `Key Takeaway • Slide ${idx + 1} of ${TAKEAWAY_SLIDES.length}`;
+        el.slideThemeBadge.textContent = slide.badge;
+        el.slideThemeBadge.className = 'pill-badge tone-' + slide.tone;
+
+        el.deckDots.forEach((dot, i) => {
+          const isActive = i === idx;
+          dot.classList.toggle('active', isActive);
+          dot.setAttribute('aria-selected', String(isActive));
+        });
+
+        el.slideBigIdea.textContent = slide.title;
+        el.slideBody.innerHTML = slide.body;
+        el.slideVisualBox.innerHTML = slide.svg;
+        el.slideCueText.textContent = slide.cue;
+
+        el.btnPrevSlide.disabled = idx === 0;
+        el.btnNextSlide.textContent = idx === TAKEAWAY_SLIDES.length - 1 ? '↻ Start at Slide 1' : 'Next Slide →';
+
+        el.slideStage.classList.remove('slide-enter-right', 'slide-enter-left');
+        void el.slideStage.offsetWidth;
+        el.slideStage.classList.add(state.slideDir === 'left' ? 'slide-enter-left' : 'slide-enter-right');
+      }
+
+      function renderExplain() {
+        const basis = state.calcBasis;
+        el.unitBtns.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.basis === basis);
+        });
+
+        if (basis === 'particle') {
+          el.heWorkStep1Label.textContent = '1. Mass Defect per Atom (Δm in amu)';
+          el.heWorkStep1.textContent = 'Δm = 4.03298 amu − 4.00260 amu = 0.03038 amu';
+          el.heWorkStep2Label.textContent = '2. Convert amu → kg (1 amu = 1.6605 × 10⁻²⁷ kg)';
+          el.heWorkStep2.textContent = 'Δm = (0.03038 amu)(1.6605 × 10⁻²⁷ kg/amu) = 5.045 × 10⁻²⁹ kg';
+          el.heWorkStep3.textContent = 'E = Δm · c² = (5.045 × 10⁻²⁹ kg)(3.00 × 10⁸ m/s)²';
+          el.heWorkFinalLabel.textContent = 'Energy Released per Atom (J)';
+          el.heWorkFinal.textContent = 'E = 4.54 × 10⁻¹² J';
+
+          el.h2oWorkStep1Label.textContent = '1. Mass Defect per Molecule (Δm in amu)';
+          el.h2oWorkStep1.textContent = 'Δm = 18.010564684 amu − 18.010564674 amu = 1.00 × 10⁻⁸ amu';
+          el.h2oWorkStep2Label.textContent = '2. Convert amu → kg (1 amu = 1.6605 × 10⁻²⁷ kg)';
+          el.h2oWorkStep2.textContent = 'Δm = (1.00 × 10⁻⁸ amu)(1.6605 × 10⁻²⁷ kg/amu) = 1.66 × 10⁻³⁵ kg';
+          el.h2oWorkStep3.textContent = 'E = Δm · c² = (1.66 × 10⁻³⁵ kg)(3.00 × 10⁸ m/s)²';
+          el.h2oWorkFinalLabel.textContent = 'Energy Released per Molecule (J)';
+          el.h2oWorkFinal.textContent = 'E = 1.49 × 10⁻¹⁸ J';
+        } else if (basis === 'mole') {
+          el.heWorkStep1Label.textContent = '1. Mass Defect per Mole (Δm in g/mol)';
+          el.heWorkStep1.textContent = 'Δm = 4.03298 g/mol − 4.00260 g/mol = 0.03038 g/mol';
+          el.heWorkStep2Label.textContent = '2. Convert g/mol → kg/mol (÷ 1000 g/kg)';
+          el.heWorkStep2.textContent = 'Δm = 0.03038 g/mol ÷ 1000 = 3.038 × 10⁻⁵ kg/mol';
+          el.heWorkStep3.textContent = 'E = Δm · c² = (3.038 × 10⁻⁵ kg/mol)(3.00 × 10⁸ m/s)²';
+          el.heWorkFinalLabel.textContent = 'Energy Released per Mole (J/mol)';
+          el.heWorkFinal.textContent = 'E = 2.73 × 10¹² J/mol';
+
+          el.h2oWorkStep1Label.textContent = '1. Mass Defect per Mole (Δm in g/mol)';
+          el.h2oWorkStep1.textContent = 'Δm = 18.010564684 g/mol − 18.010564674 g/mol = 1.00 × 10⁻⁸ g/mol';
+          el.h2oWorkStep2Label.textContent = '2. Convert g/mol → kg/mol (÷ 1000 g/kg)';
+          el.h2oWorkStep2.textContent = 'Δm = 1.00 × 10⁻⁸ g/mol ÷ 1000 = 1.00 × 10⁻¹¹ kg/mol';
+          el.h2oWorkStep3.textContent = 'E = Δm · c² = (1.00 × 10⁻¹¹ kg/mol)(3.00 × 10⁸ m/s)²';
+          el.h2oWorkFinalLabel.textContent = 'Energy Released per Mole (J/mol)';
+          el.h2oWorkFinal.textContent = 'E = 9.00 × 10⁵ J/mol';
+        } else {
+          el.heWorkStep1Label.textContent = '1. Mass Defect per 1.00 g of Reactants (0.03038 g / 4.03298 g)';
+          el.heWorkStep1.textContent = 'Δm = 1.00 g × (0.03038 / 4.03298) = 7.533 × 10⁻³ g/g';
+          el.heWorkStep2Label.textContent = '2. Convert g/g → kg/g (÷ 1000 g/kg)';
+          el.heWorkStep2.textContent = 'Δm = 7.533 × 10⁻³ g/g ÷ 1000 = 7.533 × 10⁻⁶ kg/g';
+          el.heWorkStep3.textContent = 'E = Δm · c² = (7.533 × 10⁻⁶ kg/g)(3.00 × 10⁸ m/s)²';
+          el.heWorkFinalLabel.textContent = 'Energy Released per Gram (J/g)';
+          el.heWorkFinal.textContent = 'E = 6.78 × 10¹¹ J/g';
+
+          el.h2oWorkStep1Label.textContent = '1. Mass Defect per 1.00 g of Reactants (1.00×10⁻⁸ g / 18.011 g)';
+          el.h2oWorkStep1.textContent = 'Δm = 1.00 g × (1.00 × 10⁻⁸ / 18.01056) = 5.55 × 10⁻¹⁰ g/g';
+          el.h2oWorkStep2Label.textContent = '2. Convert g/g → kg/g (÷ 1000 g/kg)';
+          el.h2oWorkStep2.textContent = 'Δm = 5.55 × 10⁻¹⁰ g/g ÷ 1000 = 5.55 × 10⁻¹³ kg/g';
+          el.h2oWorkStep3.textContent = 'E = Δm · c² = (5.55 × 10⁻¹³ kg/g)(3.00 × 10⁸ m/s)²';
+          el.h2oWorkFinalLabel.textContent = 'Energy Released per Gram (J/g)';
+          el.h2oWorkFinal.textContent = 'E = 5.00 × 10⁴ J/g';
+        }
+
+        renderTakeawaySlide();
+      }
+
+      // =======================================================================
+      // 8. RENDER STUDENT FAQ (WITH 4-LEVEL SWITCHER IN EVERY ANSWER)
+      // =======================================================================
+      function buildLevelButtonsHtml(activeLevel) {
+        return READING_LEVELS.map((rl) => `
+          <button
+            type="button"
+            class="unit-btn ${rl.key === activeLevel ? 'active' : ''}"
+            data-level="${rl.key}"
+            aria-pressed="${String(rl.key === activeLevel)}"
+          >${rl.label}</button>
+        `).join('');
+      }
+
+      function renderFaq(animateMode = 'panel') {
+        const lvl = state.faqLevel;
+        el.faqLevelBtns.forEach((btn) => {
+          const active = btn.dataset.level === lvl;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-pressed', String(active));
+        });
+
+        const allOpen = state.faqOpenIds.size === FAQ_ITEMS.length;
+        el.btnFaqToggleAll.textContent = allOpen ? 'Collapse All' : 'Expand All';
+
+        const panelAnimClass = animateMode === 'panel' ? 'animate-pop' : '';
+        const textAnimClass = animateMode === 'level' ? 'animate-pop' : '';
+
+        el.faqListContainer.innerHTML = FAQ_ITEMS.map((item) => {
+          const isOpen = state.faqOpenIds.has(item.id);
+          const content = item.levels[lvl];
+          return `
+            <article class="faq-item ${isOpen ? 'is-open' : ''}">
+              <button
+                type="button"
+                class="faq-trigger"
+                data-faq-id="${item.id}"
+                aria-expanded="${String(isOpen)}"
+              >
+                <div class="faq-q-left">
+                  <span class="pill-badge tone-${item.tone}">${item.category}</span>
+                  <span class="faq-q-text">${item.question}</span>
+                </div>
+                <span class="faq-toggle-icon" aria-hidden="true">${isOpen ? '−' : '+'}</span>
+              </button>
+              ${isOpen ? `
+                <div class="faq-answer-panel ${panelAnimClass}">
+                  <div class="faq-inline-level-bar">
+                    <span class="stage-kicker">Answer Level:</span>
+                    <div class="unit-toggle-group faq-inline-levels" role="group" aria-label="Choose explanation level">
+                      ${buildLevelButtonsHtml(lvl)}
+                    </div>
+                  </div>
+                  <p class="faq-answer-body ${textAnimClass}">${content.body}</p>
+                  <div class="faq-number-callout ${textAnimClass}">
+                    <span class="stage-kicker">${content.calloutLabel}</span>
+                    <span>${content.calloutValue}</span>
+                  </div>
+                </div>
+              ` : ''}
+            </article>
+          `;
+        }).join('');
+
+        el.faqListContainer.querySelectorAll('.faq-trigger').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.faqId;
+            if (state.faqOpenIds.has(id)) {
+              state.faqOpenIds.delete(id);
+            } else {
+              state.faqOpenIds.add(id);
+            }
+            renderFaq('panel');
+          });
+        });
+
+        el.faqListContainer.querySelectorAll('.faq-inline-levels .unit-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const chosen = btn.dataset.level;
+            if (chosen === state.faqLevel) return;
+            state.faqLevel = chosen;
+            renderFaq('level');
+          });
+        });
+      }
+
+      // =======================================================================
+      // 9. RENDER QUICK CHECK QUIZ
+      // =======================================================================
+      function renderQuiz() {
+        const correctTotal = state.quizResults.filter(Boolean).length;
+        el.quizScorePill.textContent = `Score: ${correctTotal} / ${QUIZ.length}`;
+
+        if (state.quizFinished) {
+          el.quizCounter.textContent = `Completed • ${QUIZ.length} of ${QUIZ.length}`;
+          el.quizTopicBadge.textContent = 'Summary';
+          el.quizTopicBadge.className = 'pill-badge tone-stable';
+          el.quizQuestionView.classList.add('hidden');
+          el.quizCompleteView.classList.remove('hidden');
+
+          const pct = Math.round((correctTotal / QUIZ.length) * 100);
+          el.quizFinalScoreText.textContent = `You scored ${correctTotal} out of ${QUIZ.length} (${pct}%)`;
+          el.quizReviewPills.innerHTML = state.quizResults.map((ok, i) => `
+            <span class="pill-badge ${ok ? 'tone-stable' : 'tone-error'}">
+              Q${i + 1}: ${ok ? '✓' : '✗'}
+            </span>
+          `).join('');
+          return;
+        }
+
+        el.quizQuestionView.classList.remove('hidden');
+        el.quizCompleteView.classList.add('hidden');
+
+        const q = QUIZ[state.quizIdx];
+        const isLast = state.quizIdx === QUIZ.length - 1;
+        el.quizCounter.textContent = `Question ${state.quizIdx + 1} of ${QUIZ.length}`;
+        el.quizTopicBadge.textContent = q.topic;
+        el.quizTopicBadge.className = 'pill-badge tone-' + q.tone;
+        el.quizPrompt.textContent = q.prompt;
+
+        const letters = ['A', 'B', 'C', 'D'];
+        el.quizOptions.innerHTML = q.options.map((opt, idx) => {
+          let cls = 'quiz-opt';
+          if (state.quizAnswered) {
+            if (idx === q.correct) cls += ' correct';
+            else if (idx === state.quizSelected) cls += ' wrong';
+          }
+          return `
+            <button type="button" class="${cls}" data-idx="${idx}" ${state.quizAnswered ? 'disabled' : ''}>
+              <span class="quiz-letter">${letters[idx]}</span>
+              <span>${opt}</span>
+            </button>
+          `;
+        }).join('');
+
+        el.quizOptions.querySelectorAll('.quiz-opt').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (state.quizAnswered) return;
+            state.quizSelected = Number(btn.dataset.idx);
+            state.quizAnswered = true;
+            const isRight = state.quizSelected === q.correct;
+            state.quizResults[state.quizIdx] = isRight;
+
+            if (!isRight) {
+              el.screenQuiz.classList.remove('animate-shake');
+              void el.screenQuiz.offsetWidth;
+              el.screenQuiz.classList.add('animate-shake');
+            }
+            renderQuiz();
+          });
+        });
+
+        if (state.quizAnswered) {
+          const isRight = state.quizSelected === q.correct;
+          el.quizFeedback.className = 'feedback-box animate-pop ' + (isRight ? 'tone-stable' : 'tone-error');
+          el.quizFeedback.innerHTML = `
+            <div><strong>${isRight ? '✓ Correct:' : 'Review:'}</strong> ${q.explanation}</div>
+            <button type="button" class="btn-primary" id="btnQuizNextInline">
+              ${isLast ? 'See Final Results →' : 'Next Question →'}
+            </button>
+          `;
+          el.quizFeedback.classList.remove('hidden');
+          document.getElementById('btnQuizNextInline').addEventListener('click', advanceQuiz);
+        } else {
+          el.quizFeedback.classList.add('hidden');
+        }
+      }
+
+      function advanceQuiz() {
+        if (state.quizIdx >= QUIZ.length - 1) {
+          state.quizFinished = true;
+        } else {
+          state.quizIdx += 1;
+          state.quizSelected = null;
+          state.quizAnswered = false;
+        }
+        renderQuiz();
+      }
+
+      function resetQuiz() {
+        state.quizIdx = 0;
+        state.quizSelected = null;
+        state.quizAnswered = false;
+        state.quizResults = [];
+        state.quizFinished = false;
+        renderQuiz();
+      }
+
+      function switchScreen(target) {
+        state.screen = target;
+        el.modePills.forEach((p) => p.classList.toggle('active', p.dataset.screen === target));
+        el.screenLab.classList.toggle('hidden', target !== 'lab');
+        el.screenExplain.classList.toggle('hidden', target !== 'explain');
+        el.screenFaq.classList.toggle('hidden', target !== 'faq');
+        el.screenQuiz.classList.toggle('hidden', target !== 'quiz');
+
+        if (target === 'lab') renderLab();
+        else if (target === 'explain') renderExplain();
+        else if (target === 'faq') renderFaq('panel');
+        else renderQuiz();
+      }
+
+      function triggerPulse(ringEl, direction) {
+        ringEl.classList.remove('fire-out', 'fire-in');
+        void ringEl.offsetWidth;
+        ringEl.classList.add(direction === 'in' ? 'fire-in' : 'fire-out');
+      }
+
+      // =======================================================================
+      // 10. EVENT LISTENERS & INITIALIZATION
+      // =======================================================================
+      el.modePills.forEach((pill) => {
+        pill.addEventListener('click', () => switchScreen(pill.dataset.screen));
+      });
+
+      el.btnTheme.addEventListener('click', () => {
+        state.theme = state.theme === 'light' ? 'dark' : 'light';
+        el.html.setAttribute('data-theme', state.theme);
+        el.btnTheme.textContent = state.theme === 'light' ? '🌙 Dark' : '☀️ Light';
+      });
+
+      el.btnDecDown.addEventListener('click', () => {
+        if (state.decimals > 1) {
+          state.decimals -= 1;
+          renderLab();
+        }
+      });
+
+      el.btnDecUp.addEventListener('click', () => {
+        if (state.decimals < 9) {
+          state.decimals += 1;
+          renderLab();
+        }
+      });
+
+      el.resSlider.addEventListener('input', (e) => {
+        state.decimals = Number(e.target.value);
+        renderLab();
+      });
+
+      function toggleHelium() {
+        if (!state.heBound) {
+          state.heBound = true;
+          state.heEverBound = true;
+          state.lastAction = 'bind-he';
+          renderLab();
+          triggerPulse(el.hePulseRing, 'out');
+        } else {
+          state.heBound = false;
+          state.lastAction = 'unbind-he';
+          renderLab();
+          triggerPulse(el.hePulseRing, 'in');
+        }
+      }
+
+      function toggleWater() {
+        if (!state.h2oBound) {
+          state.h2oBound = true;
+          state.h2oEverBound = true;
+          state.lastAction = 'bind-h2o';
+          renderLab();
+          triggerPulse(el.h2oPulseRing, 'out');
+        } else {
+          state.h2oBound = false;
+          state.lastAction = 'unbind-h2o';
+          renderLab();
+          triggerPulse(el.h2oPulseRing, 'in');
+        }
+      }
+
+      el.btnToggleHe.addEventListener('click', toggleHelium);
+      el.heStageBox.addEventListener('click', toggleHelium);
+      el.heStageBox.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleHelium(); }
+      });
+
+      el.btnToggleH2O.addEventListener('click', toggleWater);
+      el.h2oStageBox.addEventListener('click', toggleWater);
+      el.h2oStageBox.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleWater(); }
+      });
+
+      el.btnGoExplain.addEventListener('click', () => switchScreen('explain'));
+      el.btnBackToLab.addEventListener('click', () => switchScreen('lab'));
+      el.btnGoFaq.addEventListener('click', () => switchScreen('faq'));
+      el.btnBackToExplain.addEventListener('click', () => switchScreen('explain'));
+      el.btnGoQuizFromFaq.addEventListener('click', () => switchScreen('quiz'));
+
+      el.unitBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.calcBasis = btn.dataset.basis;
+          renderExplain();
+        });
+      });
+
+      // Takeaway Slide Deck Navigation (3 Slides)
+      el.btnPrevSlide.addEventListener('click', () => {
+        if (state.slideIdx > 0) {
+          state.slideDir = 'left';
+          state.slideIdx -= 1;
+          renderTakeawaySlide();
+        }
+      });
+
+      el.btnNextSlide.addEventListener('click', () => {
+        state.slideDir = 'right';
+        state.slideIdx = (state.slideIdx + 1) % TAKEAWAY_SLIDES.length;
+        renderTakeawaySlide();
+      });
+
+      el.deckDots.forEach((dot) => {
+        dot.addEventListener('click', () => {
+          const targetIdx = Number(dot.dataset.slide);
+          if (targetIdx === state.slideIdx) return;
+          state.slideDir = targetIdx > state.slideIdx ? 'right' : 'left';
+          state.slideIdx = targetIdx;
+          renderTakeawaySlide();
+        });
+      });
+
+      // Top FAQ Reading Level Switcher & Expand/Collapse All
+      el.faqLevelBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const chosen = btn.dataset.level;
+          if (chosen === state.faqLevel) return;
+          state.faqLevel = chosen;
+          renderFaq('level');
+        });
+      });
+
+      el.btnFaqToggleAll.addEventListener('click', () => {
+        if (state.faqOpenIds.size === FAQ_ITEMS.length) {
+          state.faqOpenIds.clear();
+        } else {
+          FAQ_ITEMS.forEach((item) => state.faqOpenIds.add(item.id));
+        }
+        renderFaq('panel');
+      });
+
+      el.btnRetakeQuiz.addEventListener('click', resetQuiz);
+      el.btnBackLabFromQuiz.addEventListener('click', () => switchScreen('lab'));
+
+      // Initial render
+      renderLab();
+    })();
+  </script>
+</body>
+</html>
