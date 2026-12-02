@@ -1,0 +1,3047 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nuclear Bomb vs. Nuclear Reactor — Interactive Chemistry Lab</title>
+  <style>
+    /* =========================================================================
+       THEME TOKENS — ZERO EXTERNAL DEPENDENCIES (LIGHT DEFAULT / DARK TOGGLE)
+       ========================================================================= */
+    :root {
+      --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-eq: "Outfit", ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+
+      --bg-app: #f1f5fb;
+      --bg-panel: #ffffff;
+      --bg-card: #f8fafc;
+      --bg-card-soft: #eaf0f8;
+      --border: #d5dfec;
+      --border-bright: #b4c2d8;
+      --text-main: #0f172a;
+      --text-body: #1e293b;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 12px 28px rgba(15, 23, 42, 0.11);
+
+      /* Semantic State Tuples */
+      --subcrit: #0284c7;
+      --subcrit-strong: #0369a1;
+      --subcrit-bg: #f0f9ff;
+      --subcrit-border: #7dd3fc;
+
+      --crit: #059669;
+      --crit-strong: #047857;
+      --crit-bg: #ecfdf5;
+      --crit-border: #6ee7b7;
+
+      --supercrit: #dc2626;
+      --supercrit-strong: #b91c1c;
+      --supercrit-bg: #fef2f2;
+      --supercrit-border: #fca5a5;
+
+      --fizzle: #d97706;
+      --fizzle-strong: #b45309;
+      --fizzle-bg: #fffbeb;
+      --fizzle-border: #fcd34d;
+
+      --chem: #7c3aed;
+      --chem-strong: #6d28d9;
+      --chem-bg: #f5f3ff;
+      --chem-border: #c4b5fd;
+
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #080d19;
+      --bg-panel: #111827;
+      --bg-card: #162033;
+      --bg-card-soft: #1e2942;
+      --border: #28354f;
+      --border-bright: #3b4d70;
+      --text-main: #f8fafc;
+      --text-body: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 14px 32px rgba(0, 0, 0, 0.5);
+
+      --subcrit: #0ea5e9;
+      --subcrit-strong: #38bdf8;
+      --subcrit-bg: rgba(14, 165, 233, 0.16);
+      --subcrit-border: rgba(56, 189, 248, 0.5);
+
+      --crit: #10b981;
+      --crit-strong: #34d399;
+      --crit-bg: rgba(16, 185, 129, 0.16);
+      --crit-border: rgba(52, 211, 153, 0.5);
+
+      --supercrit: #ef4444;
+      --supercrit-strong: #f87171;
+      --supercrit-bg: rgba(239, 68, 68, 0.18);
+      --supercrit-border: rgba(248, 113, 113, 0.55);
+
+      --fizzle: #f59e0b;
+      --fizzle-strong: #fbbf24;
+      --fizzle-bg: rgba(245, 158, 11, 0.16);
+      --fizzle-border: rgba(251, 191, 36, 0.55);
+
+      --chem: #a855f7;
+      --chem-strong: #d8b4fe;
+      --chem-bg: rgba(168, 85, 247, 0.18);
+      --chem-border: rgba(192, 132, 252, 0.55);
+
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-ui);
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    input[type="text"], select {
+      font-size: 16px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .surface-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .surface-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+
+    /* =========================================================================
+       TOP BAR
+       ========================================================================= */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      border-top: 0;
+      border-left: 0;
+      border-right: 0;
+    }
+
+    .top-bar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: #10b981;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .mode-nav {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .mode-pill {
+      border: 1px solid var(--border-bright);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-family: var(--font-eq);
+      font-size: 0.78rem;
+      font-weight: 700;
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .mode-pill:hover {
+      border-color: var(--accent);
+      color: var(--text-main);
+    }
+
+    .mode-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    }
+
+    .pill-check {
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: #10b981;
+    }
+
+    .mode-pill.active .pill-check {
+      color: #bbf7d0;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .score-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-family: var(--font-eq);
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .score-check {
+      color: #10b981;
+    }
+
+    .btn-subtle {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 0.76rem;
+      font-weight: 700;
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-subtle:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+
+    .btn-subtle:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-subtle.muted {
+      color: var(--text-muted);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border: 1px solid var(--accent);
+      color: #ffffff;
+      font-family: var(--font-eq);
+      font-size: 0.84rem;
+      font-weight: 800;
+      min-height: 44px;
+      padding: 8px 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      box-shadow: var(--shadow-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-danger {
+      background: #dc2626;
+      border-color: #dc2626;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #b91c1c;
+    }
+
+    .btn-chem {
+      background: #7c3aed;
+      border-color: #7c3aed;
+    }
+
+    .btn-chem:hover:not(:disabled) {
+      background: #6d28d9;
+    }
+
+    .btn-success {
+      background: #059669;
+      border: 1px solid #059669;
+      color: #ffffff;
+      font-family: var(--font-eq);
+      font-size: 0.84rem;
+      font-weight: 800;
+      min-height: 44px;
+      padding: 8px 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      box-shadow: var(--shadow-sm);
+      transition: background 0.15s ease;
+    }
+
+    .btn-success:hover {
+      background: #047857;
+    }
+
+    /* =========================================================================
+       MAIN WORKSPACE
+       ========================================================================= */
+    .main-stage {
+      flex: 1;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 12px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Tier 1: Context & Clue Strip */
+    .clue-strip {
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .clue-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .clue-info {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex: 1 1 320px;
+      flex-wrap: wrap;
+    }
+
+    .pill-badge {
+      font-family: var(--font-eq);
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .clue-diagnosis {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-body);
+    }
+
+    .clue-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .hint-drawer {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .hint-item {
+      border-radius: 11px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      color: var(--text-body);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .hint-label {
+      font-weight: 800;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* Tier 2: Hero Interactive Stage */
+    .hero-stage {
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stage-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stage-kicker-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stage-kicker {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .segmented-switch {
+      display: inline-flex;
+      background: var(--bg-card-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-eq);
+      font-size: 0.78rem;
+      font-weight: 800;
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--bg-panel);
+      color: var(--text-main);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Canvas Container + Choreographed Pause Spotlight Overlay */
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      overflow: hidden;
+    }
+
+    #simCanvas {
+      display: block;
+      width: 100%;
+      height: 365px;
+      touch-action: none;
+      cursor: default;
+    }
+
+    .inspect-tag {
+      position: absolute;
+      pointer-events: none;
+      background: var(--bg-panel);
+      color: var(--text-main);
+      border: 1px solid var(--border-bright);
+      box-shadow: var(--shadow-md);
+      font-family: var(--font-eq);
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+      z-index: 10;
+      transform: translate(-50%, -120%);
+    }
+
+    /* Choreographed Pause Callout Card (Before Roof Blows Off!) */
+    .pause-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 20;
+    }
+
+    .pause-card {
+      max-width: 470px;
+      width: 100%;
+      background: var(--bg-panel);
+      border: 2px solid var(--chem-border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .pause-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pause-title {
+      margin: 0;
+      font-family: var(--font-eq);
+      font-size: 0.98rem;
+      font-weight: 900;
+      color: var(--chem-strong);
+    }
+
+    .pause-steps {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      color: var(--text-body);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .pause-steps strong {
+      color: var(--text-main);
+    }
+
+    /* Tier 3: Compact 3-Readout Ledger */
+    .ledger-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .readout-card {
+      border-radius: 13px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .readout-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .readout-val {
+      font-family: var(--font-eq);
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .readout-sub {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Visual Chain-Reaction Growth Meter Bar */
+    .growth-meter {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--bg-card-soft);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      position: relative;
+      margin-top: 2px;
+    }
+
+    .growth-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.15s ease, background-color 0.15s ease;
+    }
+
+    .growth-tick {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      background: var(--text-main);
+      opacity: 0.45;
+    }
+
+    /* Tier 4: Primary Controls Bar (Max 2 Controls) */
+    .controls-bar {
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .slider-control {
+      flex: 1 1 260px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .slider-label {
+      font-family: var(--font-eq);
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .slider-readout {
+      font-family: var(--font-eq);
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg-card-soft);
+      border: 1px solid var(--border-bright);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--accent);
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.25);
+      cursor: grab;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--accent);
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.25);
+      cursor: grab;
+    }
+
+    .action-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Post-Action Punchy Reveal Card */
+    .reveal-card {
+      border-radius: 16px;
+      border: 2px solid transparent;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .reveal-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .reveal-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .reveal-title {
+      margin: 0;
+      font-family: var(--font-eq);
+      font-size: 1.02rem;
+      font-weight: 900;
+    }
+
+    .reveal-body {
+      margin: 0;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: var(--text-body);
+      font-weight: 500;
+    }
+
+    .reveal-contrast {
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* =========================================================================
+       TAB 4: SIDE-BY-SIDE COMPARISON & QUICK CHECK
+       ========================================================================= */
+    .compare-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+
+    table.compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 640px;
+      font-size: 0.84rem;
+    }
+
+    table.compare-table th,
+    table.compare-table td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    table.compare-table th {
+      background: var(--bg-card-soft);
+      font-family: var(--font-eq);
+      font-weight: 800;
+      font-size: 0.82rem;
+      color: var(--text-main);
+    }
+
+    table.compare-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .quiz-box {
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .quiz-q {
+      font-family: var(--font-eq);
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 0;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .quiz-opt {
+      text-align: left;
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border-bright);
+      color: var(--text-body);
+      font-size: 0.82rem;
+      font-weight: 700;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: all 0.15s ease;
+    }
+
+    .quiz-opt:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .quiz-opt.correct {
+      background: var(--crit-bg);
+      border-color: var(--crit-border);
+      color: var(--crit-strong);
+    }
+
+    .quiz-opt.wrong {
+      background: var(--supercrit-bg);
+      border-color: var(--supercrit-border);
+      color: var(--supercrit-strong);
+    }
+
+    .quiz-feedback {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 10px;
+    }
+
+    /* Semantic Tone Utilities */
+    .tone-subcrit { background: var(--subcrit-bg); border-color: var(--subcrit-border); color: var(--subcrit-strong); }
+    .tone-crit { background: var(--crit-bg); border-color: var(--crit-border); color: var(--crit-strong); }
+    .tone-supercrit { background: var(--supercrit-bg); border-color: var(--supercrit-border); color: var(--supercrit-strong); }
+    .tone-fizzle { background: var(--fizzle-bg); border-color: var(--fizzle-border); color: var(--fizzle-strong); }
+    .tone-chem { background: var(--chem-bg); border-color: var(--chem-border); color: var(--chem-strong); }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.95); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 720px) {
+      .ledger-grid {
+        grid-template-columns: 1fr;
+      }
+      .quiz-options {
+        grid-template-columns: 1fr;
+      }
+      #simCanvas {
+        height: 325px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .top-bar-inner {
+        padding: 6px 10px;
+      }
+      .main-stage {
+        padding: 8px 10px 16px;
+        gap: 10px;
+      }
+      .hero-stage {
+        padding: 11px 12px;
+      }
+      #simCanvas {
+        height: 295px;
+      }
+      .readout-val {
+        font-size: 1.02rem;
+      }
+      .mode-pill, .btn-subtle {
+        min-height: 40px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP BAR -->
+  <header class="surface-panel top-bar">
+    <div class="top-bar-inner">
+      <div class="brand">
+        <span class="status-dot" aria-hidden="true"></span>
+        <h1 class="brand-title">Nuclear Bomb vs. Reactor</h1>
+      </div>
+
+      <nav class="mode-nav" aria-label="Interactive Scenarios">
+        <button type="button" class="mode-pill active" data-tab="littleboy">
+          <span>1. Little Boy (U-235)</span>
+          <span id="check-littleboy" class="pill-check hidden">✓</span>
+        </button>
+        <button type="button" class="mode-pill" data-tab="fatman">
+          <span>2. Fat Man (Pu-239)</span>
+          <span id="check-fatman" class="pill-check hidden">✓</span>
+        </button>
+        <button type="button" class="mode-pill" data-tab="reactor">
+          <span>3. Power Plant (4% U-235)</span>
+          <span id="check-reactor" class="pill-check hidden">✓</span>
+        </button>
+        <button type="button" class="mode-pill" data-tab="compare">
+          <span>4. Compare All 3</span>
+        </button>
+      </nav>
+
+      <div class="top-actions">
+        <div class="surface-card score-pill" title="Key concepts discovered">
+          <span class="score-check">✓</span>
+          <span id="discoveryCount">0/3</span>
+        </div>
+        <button id="btnSound" type="button" class="btn-subtle muted" title="Toggle sound effects">🔇 Sound</button>
+        <button id="btnTheme" type="button" class="btn-subtle">🌙 Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="main-stage">
+    <!-- TIER 1: CONTEXT CLUE & PROGRESSIVE HINTS -->
+    <section id="clueStrip" class="surface-panel clue-strip" aria-label="Scenario Clue and Hints">
+      <div class="clue-row">
+        <div class="clue-info">
+          <span id="clueBadge" class="pill-badge tone-subcrit">85% Enriched U-235 • Gun-Type Bomb</span>
+          <span id="clueDiagnosis" class="clue-diagnosis">Two separate pieces leak too many neutrons to explode—until slammed together.</span>
+        </div>
+        <div class="clue-controls">
+          <button id="btnHint" type="button" class="btn-subtle">
+            <span aria-hidden="true">💡</span>
+            <span id="btnHintText">Hint (0/3)</span>
+          </button>
+          <button id="btnReset" type="button" class="btn-subtle muted">↻ Reset</button>
+        </div>
+      </div>
+      <div id="hintDrawer" class="hint-drawer hidden"></div>
+    </section>
+
+    <!-- TIER 2–4: INTERACTIVE SIMULATION STAGE (TABS 1–3) -->
+    <section id="simStage" class="surface-panel hero-stage" aria-label="Interactive Chemistry Simulation">
+      <div class="stage-header">
+        <div class="stage-kicker-wrap">
+          <span id="stageKicker" class="stage-kicker">Drag the U-235 Bullet Rightward or Click Fire Propellant</span>
+          <span id="outcomeBadge" class="pill-badge hidden"></span>
+        </div>
+
+        <!-- Fat Man Assembly Switch (Only shown on Tab 2) -->
+        <div id="fatmanSwitch" class="segmented-switch hidden" role="group" aria-label="Fat Man Assembly Design">
+          <button type="button" class="seg-btn active" data-fmmode="gun">🔫 Gun Barrel (Test First)</button>
+          <button type="button" class="seg-btn" data-fmmode="implosion">💥 Implosion Lenses</button>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE CANVAS + PAUSE SPOTLIGHT OVERLAY -->
+      <div class="canvas-wrap">
+        <canvas id="simCanvas" aria-label="Interactive Nuclear Apparatus Cutaway"></canvas>
+        <div id="inspectTag" class="inspect-tag hidden"></div>
+
+        <!-- Choreographed Pause Overlay (Explains why fission stopped BEFORE roof blows off!) -->
+        <div id="pauseOverlay" class="pause-overlay hidden" role="dialog" aria-labelledby="pauseTitle">
+          <div class="pause-card animate-pop">
+            <div class="pause-header">
+              <h3 id="pauseTitle" class="pause-title">⏸ PAUSED: Why Isn't This a Nuclear Bomb?</h3>
+              <span class="pill-badge tone-subcrit">Fission Stopped (0.6×)</span>
+            </div>
+            <ol class="pause-steps">
+              <li><strong>No Nuclear Detonation:</strong> When the water boiled to steam, neutrons stayed too fast and got swallowed by the <strong>96% U-238</strong> fuel. The nuclear chain reaction died out!</li>
+              <li><strong>Chemical Gas Danger Ahead:</strong> Leftover decay heat overheated the fuel rods, splitting steam into trapped <strong>Hydrogen gas (H₂)</strong> at explosive pressure inside the roof.</li>
+            </ol>
+            <button id="btnResumeBlow" type="button" class="btn-primary btn-chem">💥 Ignite H₂ Gas &amp; See Containment Breach →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TIER 3: PLAIN-LANGUAGE 3-READOUT LEDGER -->
+      <div class="ledger-grid" aria-label="Live Reaction Telemetry">
+        <div class="surface-card readout-card">
+          <span id="r1Label" class="readout-label">Chain Reaction Growth</span>
+          <div id="r1Val" class="readout-val">0.6× • Dying Out</div>
+          <div class="growth-meter" aria-hidden="true">
+            <div id="growthFill" class="growth-fill" style="width: 30%; background: var(--subcrit);"></div>
+            <div class="growth-tick" title="1.0× Steady Chain Reaction Threshold"></div>
+          </div>
+          <span id="r1Sub" class="readout-sub">Each split triggers &lt; 1 new split (needs &gt; 1.0× to explode)</span>
+        </div>
+
+        <div class="surface-card readout-card">
+          <span id="r2Label" class="readout-label">Neutrons Escaping</span>
+          <div id="r2Val" class="readout-val">78% Leaking Out</div>
+          <span id="r2Sub" class="readout-sub">Small pieces have too much open surface area</span>
+        </div>
+
+        <div class="surface-card readout-card">
+          <span id="r3Label" class="readout-label">What's Happening</span>
+          <div id="r3Val" class="readout-val">Two Separate Pieces</div>
+          <span id="r3Sub" class="readout-sub">Safe until slammed into one dense mass</span>
+        </div>
+      </div>
+
+      <!-- TIER 4: PRIMARY CONTROLS BAR (MAX 2 CONTROLS) -->
+      <div id="controlsBar" class="surface-card controls-bar">
+        <div id="primarySliderWrap" class="slider-control">
+          <div class="slider-top">
+            <label id="primarySliderLabel" for="primarySlider" class="slider-label">U-235 Bullet Position</label>
+            <span id="primarySliderVal" class="slider-readout">0% (Separated)</span>
+          </div>
+          <input id="primarySlider" type="range" min="0" max="100" value="0" />
+        </div>
+
+        <div class="action-group">
+          <button id="btnPrimaryAction" type="button" class="btn-primary">🔥 Fire Propellant Charge</button>
+          <button id="btnSecondaryAction" type="button" class="btn-subtle hidden">⬆️ Pull All Rods Out</button>
+        </div>
+      </div>
+
+      <!-- PUNCHY POST-ACTION REVEAL CARD -->
+      <div id="revealCard" class="reveal-card hidden">
+        <div class="reveal-top">
+          <div class="reveal-title-wrap">
+            <span id="revealIcon" aria-hidden="true">💡</span>
+            <h2 id="revealTitle" class="reveal-title"></h2>
+          </div>
+          <button id="btnNextTab" type="button" class="btn-success">Next Scenario →</button>
+        </div>
+        <p id="revealBody" class="reveal-body"></p>
+        <div id="revealContrast" class="surface-panel reveal-contrast"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: COMPARE ALL 3 & QUICK CONCEPT CHECK -->
+    <section id="compareStage" class="surface-panel hero-stage hidden" aria-label="Side-by-Side Comparison">
+      <div class="stage-header">
+        <div class="stage-kicker-wrap">
+          <span class="stage-kicker">Side-by-Side Chemistry Summary</span>
+          <span class="pill-badge tone-crit">Why Power Plants Cannot Detonate Like Bombs</span>
+        </div>
+      </div>
+
+      <div class="compare-wrap">
+        <div class="table-scroll">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>1. Little Boy (Gun-Type Bomb)</th>
+                <th>2. Fat Man (Implosion Bomb)</th>
+                <th>3. Nuclear Power Plant</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Fissile Fuel Purity</strong></td>
+                <td>~85% U-235 (Weapons-Grade)</td>
+                <td>~93% Pu-239 (Weapons-Grade)</td>
+                <td><strong>Only 3–5% U-235</strong> (95%+ U-238 absorber)</td>
+              </tr>
+              <tr>
+                <td><strong>How Runaway Starts</strong></td>
+                <td>Slams two U-235 pieces together in a barrel</td>
+                <td>Crushes Pu-239 sphere inward to ~2× density</td>
+                <td><strong>Never runs away:</strong> rods &amp; water keep growth at 1.0×</td>
+              </tr>
+              <tr>
+                <td><strong>Neutron Speed Needed</strong></td>
+                <td>Fast neutrons (direct hits)</td>
+                <td>Fast neutrons (direct hits)</td>
+                <td><strong>Slow neutrons</strong> (must bounce through liquid water)</td>
+              </tr>
+              <tr>
+                <td><strong>What Happens If Overheated</strong></td>
+                <td>Heavy shield holds core for ~1 µs during blast</td>
+                <td>Implosion momentum holds core during blast</td>
+                <td><strong>Water boils to steam → neutrons stay fast → U-238 eats them (fission stops!)</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Worst-Case Explosion</strong></td>
+                <td>💥 Nuclear Detonation (~15,000 tons TNT)</td>
+                <td>💥 Nuclear Detonation (~21,000 tons TNT)</td>
+                <td>🔥 <strong>Meltdown + Chemical H₂ Gas Roof Blow-Off</strong> (No nuclear blast)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="surface-card quiz-box">
+          <p class="quiz-q" id="quizQuestion"></p>
+          <div class="quiz-options" id="quizOptions"></div>
+          <div id="quizFeedback" class="quiz-feedback hidden"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =======================================================================
+      // 1. SCENARIO DATA & HINTS (INTRO-CHEM FRIENDLY — ZERO UNEXPLAINED JARGON)
+      // =======================================================================
+      const SCENARIOS = {
+        littleboy: {
+          badge: '85% Enriched U-235 • Gun-Type Bomb',
+          badgeTone: 'tone-subcrit',
+          diagnosis: 'Two separate pieces leak too many neutrons to explode—until slammed together.',
+          kicker: 'Drag the U-235 Bullet Rightward or Click Fire Propellant',
+          hints: [
+            'Watch the orange neutrons flying out of the two separated U-235 pieces: 78% escape into the air before hitting another U-235 atom, so the chain reaction dies out (0.6×).',
+            'Drag the glowing U-235 bullet handle rightward on the bomb cutaway—or slide the bar below to 100%.',
+            'Click "🔥 Fire Propellant Charge" to slam both pieces inside the neutron reflector, trapping neutrons so every split triggers ~2 more splits!'
+          ],
+          reveal: {
+            tone: 'tone-supercrit',
+            icon: '💥',
+            title: 'Nuclear Detonation! Chain Reaction Doubled Every Billionth of a Second',
+            body: 'Slamming two pieces of 85% U-235 together suddenly reduces open surface area. Instead of escaping, neutrons bounce off the heavy reflector and split atoms exponentially (2.0× growth per step) in less than 1 microsecond.',
+            contrast: 'Key Takeaway: A gun-type bomb works ONLY because U-235 is ~85% pure and waits patiently until slammed together.',
+            nextTab: 'fatman'
+          }
+        },
+        fatman: {
+          badge: '93% Pu-239 + Trace Pu-240 • Implosion Bomb',
+          badgeTone: 'tone-fizzle',
+          diagnosis: 'Plutonium fires stray neutrons too early—see why a gun barrel fizzles, then crush it inward.',
+          kicker: 'Test the Gun Barrel First, Then Switch to Implosion Lenses',
+          hints: [
+            'In Gun Barrel mode, watch the glowing amber Pu-240 impurity atoms: they randomly spit out stray neutrons before the two pieces finish meeting.',
+            'Switch the toggle at top-right of the stage from "🔫 Gun Barrel" to "💥 Implosion Lenses".',
+            'In Implosion Lenses mode, drag the outer explosive ring inward or click "💥 Trigger Implosion Lenses" to crush the Pu-239 sphere to 2.1× density.'
+          ],
+          revealFizzle: {
+            tone: 'tone-fizzle',
+            icon: '💨',
+            title: 'Pre-Detonation "Fizzle"! Stray Neutrons Blew It Apart Too Early',
+            body: 'Plutonium-239 always contains trace Plutonium-240, which spits out stray neutrons on its own. A gun barrel moves too slowly: those early neutrons start a weak reaction while the pieces are still apart, blowing the bomb apart before 99% of the fuel reacts.',
+            contrast: 'Next Step: Switch to "💥 Implosion Lenses" above the bomb to crush the plutonium sphere inward faster than stray neutrons can expand it!',
+            nextTab: null
+          },
+          revealImplosion: {
+            tone: 'tone-supercrit',
+            icon: '💥',
+            title: 'Implosion Detonation! Crushed to 2.1× Density in Microseconds',
+            body: 'Explosive lenses detonate inward from every direction at once, squeezing the Pu-239 sphere to more than double its normal density. Packing atoms twice as close traps neutrons immediately—triggering a 2.2× runaway chain reaction.',
+            contrast: 'Key Takeaway: Both atomic bombs require ~85–93% weapons-grade fuel and violent rapid assembly to force a runaway nuclear blast.',
+            nextTab: 'reactor'
+          }
+        },
+        reactor: {
+          badge: '4% U-235 / 96% U-238 • Nuclear Power Plant',
+          badgeTone: 'tone-crit',
+          diagnosis: 'Challenge: Try to make the power plant explode like a bomb—pull the rods and cut the water!',
+          kicker: 'Pull Control Rods Out (0%) and Cut Cooling Water to Push the Plant to Failure',
+          hints: [
+            'Look at the fuel pellets: 96% are dark gray U-238 ("neutron sponges"). Fast neutrons only split green U-235 pellets if liquid water slows them down first.',
+            'Click "⬆️ Pull All Rods Out" (0% inserted) AND click "🔥 Cut Cooling Water" to overheat the reactor.',
+            'Watch the pause screen when the water boils away: fission stops completely (0.6×), while leftover decay heat makes Hydrogen gas (H₂) that blows the concrete roof off!'
+          ],
+          reveal: {
+            tone: 'tone-chem',
+            icon: '🏚️',
+            title: 'No Nuclear Mushroom Cloud — Chemical H₂ Gas Explosion Blew the Roof Off!',
+            body: 'Boiling the water away automatically shut down the nuclear chain reaction (0.6×), because fast neutrons get swallowed by the 96% U-238 fuel. However, leftover radioactive heat melted the uncooled rods and split steam into explosive Hydrogen gas (H₂)—causing a chemical gas explosion that blew off the containment roof.',
+            contrast: 'Bottom Line: A nuclear power plant physically CANNOT explode like a nuclear bomb—its worst-case failure is a meltdown and chemical H₂ gas explosion.',
+            nextTab: 'compare'
+          }
+        }
+      };
+
+      const QUIZ_ITEMS = [
+        {
+          q: '1. If control rods fail and cooling water boils away in a nuclear power plant, why doesn’t it explode like Little Boy?',
+          options: [
+            'Without liquid water to slow neutrons down, fast neutrons get absorbed by the 96% U-238 fuel and fission stops',
+            'The concrete containment dome crushes the uranium into plutonium',
+            'Control rods automatically melt into pure lead that freezes the core',
+            '4% U-235 turns into non-radioactive iron above 500 °C'
+          ],
+          correct: 0,
+          explain: 'Correct! With 96% U-238, a power plant needs liquid water to slow neutrons down. Once water boils to steam, the nuclear chain reaction shuts itself off (< 1.0×).'
+        },
+        {
+          q: '2. What actually blew the roof off the reactor building in a worst-case power plant meltdown (like Fukushima)?',
+          options: [
+            'A runaway nuclear fission blast equal to 15,000 tons of TNT',
+            'Overheated fuel rods splitting steam into Hydrogen gas (H₂), which exploded chemically inside the roof',
+            'Spontaneous fission of Plutonium-240 inside the cooling tower',
+            'Liquid water freezing inside the steel pressure vessel'
+          ],
+          correct: 1,
+          explain: 'Spot on! Even after fission stops, leftover decay heat cooks uncooled metal fuel cladding in steam, releasing H₂ gas that explodes chemically and breaches the roof.'
+        },
+        {
+          q: '3. Why couldn’t Fat Man (Pu-239) use the same simple gun-barrel design as Little Boy (U-235)?',
+          options: [
+            'Plutonium-239 is a gas at room temperature',
+            'Plutonium requires liquid water to slow neutrons down',
+            'Trace Pu-240 spits out stray neutrons too early, blowing a slow gun assembly apart in a fizzle',
+            'Pu-239 cannot be split by fast neutrons'
+          ],
+          correct: 2,
+          explain: 'Exactly! Trace Pu-240 spontaneously emits neutrons too frequently, causing a slow gun barrel to fizzle apart early; explosive lenses crush the sphere inward in microseconds.'
+        }
+      ];
+
+      // =======================================================================
+      // 2. APPLICATION STATE (IN-MEMORY ONLY — IFRAME SAFE)
+      // =======================================================================
+      const state = {
+        theme: 'light',
+        sound: false,
+        tab: 'littleboy',
+        hintsRevealed: 0,
+        discovered: {
+          littleboy: false,
+          fatman: false,
+          reactor: false
+        },
+
+        // Tab 1: Little Boy
+        lb: {
+          slugPos: 0,
+          firing: false,
+          detonated: false,
+          flash: 0,
+          shake: 0,
+          sparks: []
+        },
+
+        // Tab 2: Fat Man
+        fm: {
+          mode: 'gun',      // 'gun' | 'implosion'
+          progress: 0,
+          triggering: false,
+          outcome: 'idle',  // 'idle' | 'fizzle' | 'detonated'
+          flash: 0,
+          shake: 0,
+          fizzleTime: 0
+        },
+
+        // Tab 3: Reactor
+        rx: {
+          rodInserted: 0.65,
+          coolingOn: true,
+          temp: 315,
+          waterLevel: 1.0,
+          h2Level: 0.0,
+          pausedForH2: false,
+          pauseAck: false,
+          breached: false,
+          breachTime: 0,
+          flash: 0,
+          shake: 0,
+          growthRate: 1.0,
+          bubbles: [],
+          debris: []
+        },
+
+        // Tab 4: Quiz
+        quizIdx: 0,
+        quizAnswered: null,
+
+        // Canvas particles & hitboxes
+        particles: [],
+        hitboxes: [],
+        draggingId: null,
+        lastTime: 0
+      };
+
+      // =======================================================================
+      // 3. PROCEDURAL WEB AUDIO (OPTIONAL, ZERO EXTERNAL FILES)
+      // =======================================================================
+      let audioCtx = null;
+
+      function playSound(type) {
+        if (!state.sound) return;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (!audioCtx) return;
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          if (type === 'click') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.exponentialRampToValueAtTime(280, now + 0.05);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+            osc.start(now);
+            osc.stop(now + 0.055);
+          } else if (type === 'alert') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(660, now);
+            osc.frequency.setValueAtTime(880, now + 0.09);
+            gain.gain.setValueAtTime(0.11, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+            osc.start(now);
+            osc.stop(now + 0.24);
+          } else if (type === 'fizzle') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(190, now);
+            osc.frequency.exponentialRampToValueAtTime(55, now + 0.35);
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+            osc.start(now);
+            osc.stop(now + 0.37);
+          } else if (type === 'boom') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(115, now);
+            osc.frequency.exponentialRampToValueAtTime(26, now + 0.85);
+            gain.gain.setValueAtTime(0.32, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.88);
+            osc.start(now);
+            osc.stop(now + 0.9);
+          }
+        } catch (_) {}
+      }
+
+      // =======================================================================
+      // 4. DOM REFERENCES
+      // =======================================================================
+      const el = {
+        html: document.documentElement,
+        modePills: document.querySelectorAll('.mode-pill'),
+        discoveryCount: document.getElementById('discoveryCount'),
+        btnSound: document.getElementById('btnSound'),
+        btnTheme: document.getElementById('btnTheme'),
+
+        clueStrip: document.getElementById('clueStrip'),
+        clueBadge: document.getElementById('clueBadge'),
+        clueDiagnosis: document.getElementById('clueDiagnosis'),
+        btnHint: document.getElementById('btnHint'),
+        btnHintText: document.getElementById('btnHintText'),
+        btnReset: document.getElementById('btnReset'),
+        hintDrawer: document.getElementById('hintDrawer'),
+
+        simStage: document.getElementById('simStage'),
+        stageKicker: document.getElementById('stageKicker'),
+        outcomeBadge: document.getElementById('outcomeBadge'),
+        fatmanSwitch: document.getElementById('fatmanSwitch'),
+        fmSegBtns: document.querySelectorAll('.seg-btn'),
+
+        canvas: document.getElementById('simCanvas'),
+        inspectTag: document.getElementById('inspectTag'),
+        pauseOverlay: document.getElementById('pauseOverlay'),
+        btnResumeBlow: document.getElementById('btnResumeBlow'),
+
+        r1Label: document.getElementById('r1Label'),
+        r1Val: document.getElementById('r1Val'),
+        growthFill: document.getElementById('growthFill'),
+        r1Sub: document.getElementById('r1Sub'),
+        r2Label: document.getElementById('r2Label'),
+        r2Val: document.getElementById('r2Val'),
+        r2Sub: document.getElementById('r2Sub'),
+        r3Label: document.getElementById('r3Label'),
+        r3Val: document.getElementById('r3Val'),
+        r3Sub: document.getElementById('r3Sub'),
+
+        controlsBar: document.getElementById('controlsBar'),
+        primarySliderLabel: document.getElementById('primarySliderLabel'),
+        primarySliderVal: document.getElementById('primarySliderVal'),
+        primarySlider: document.getElementById('primarySlider'),
+        btnPrimaryAction: document.getElementById('btnPrimaryAction'),
+        btnSecondaryAction: document.getElementById('btnSecondaryAction'),
+
+        revealCard: document.getElementById('revealCard'),
+        revealIcon: document.getElementById('revealIcon'),
+        revealTitle: document.getElementById('revealTitle'),
+        revealBody: document.getElementById('revealBody'),
+        revealContrast: document.getElementById('revealContrast'),
+        btnNextTab: document.getElementById('btnNextTab'),
+
+        compareStage: document.getElementById('compareStage'),
+        quizQuestion: document.getElementById('quizQuestion'),
+        quizOptions: document.getElementById('quizOptions'),
+        quizFeedback: document.getElementById('quizFeedback')
+      };
+
+      // =======================================================================
+      // 5. NEUTRON PARTICLE POOL INITIALIZATION
+      // =======================================================================
+      function seedNeutrons(count) {
+        state.particles = [];
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 105 + Math.random() * 70;
+          state.particles.push({
+            x: 0.25 + Math.random() * 0.5,
+            y: 0.3 + Math.random() * 0.4,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            trail: [],
+            flash: 0
+          });
+        }
+      }
+
+      // =======================================================================
+      // 6. RESET & TAB SWITCHING
+      // =======================================================================
+      function resetScenario(tabName) {
+        state.hintsRevealed = 0;
+        state.draggingId = null;
+        el.inspectTag.classList.add('hidden');
+        el.pauseOverlay.classList.add('hidden');
+
+        if (tabName === 'littleboy') {
+          state.lb = { slugPos: 0, firing: false, detonated: false, flash: 0, shake: 0, sparks: [] };
+          seedNeutrons(18);
+        } else if (tabName === 'fatman') {
+          const prevMode = state.fm.mode;
+          state.fm = {
+            mode: prevMode,
+            progress: 0,
+            triggering: false,
+            outcome: 'idle',
+            flash: 0,
+            shake: 0,
+            fizzleTime: 0
+          };
+          seedNeutrons(16);
+        } else if (tabName === 'reactor') {
+          state.rx = {
+            rodInserted: 0.65,
+            coolingOn: true,
+            temp: 315,
+            waterLevel: 1.0,
+            h2Level: 0.0,
+            pausedForH2: false,
+            pauseAck: false,
+            breached: false,
+            breachTime: 0,
+            flash: 0,
+            shake: 0,
+            growthRate: 1.0,
+            bubbles: [],
+            debris: []
+          };
+          seedNeutrons(24);
+        }
+        syncUI();
+      }
+
+      function markDiscovered(tabName) {
+        if (!state.discovered[tabName]) {
+          state.discovered[tabName] = true;
+          const total = Object.values(state.discovered).filter(Boolean).length;
+          el.discoveryCount.textContent = `${total}/3`;
+          const badge = document.getElementById(`check-${tabName}`);
+          if (badge) badge.classList.remove('hidden');
+        }
+      }
+
+      function switchTab(tabName) {
+        state.tab = tabName;
+        el.modePills.forEach((p) => {
+          p.classList.toggle('active', p.dataset.tab === tabName);
+        });
+
+        if (tabName === 'compare') {
+          el.clueStrip.classList.add('hidden');
+          el.simStage.classList.add('hidden');
+          el.compareStage.classList.remove('hidden');
+          renderQuiz();
+          return;
+        }
+
+        el.clueStrip.classList.remove('hidden');
+        el.simStage.classList.remove('hidden');
+        el.compareStage.classList.add('hidden');
+        resetScenario(tabName);
+      }
+
+      // =======================================================================
+      // 7. UI & CONTROL SYNCHRONIZATION
+      // =======================================================================
+      function renderHints() {
+        const sc = SCENARIOS[state.tab];
+        if (!sc) return;
+        const total = sc.hints.length;
+        el.btnHintText.textContent = `Hint (${state.hintsRevealed}/${total})`;
+        el.btnHint.disabled = state.hintsRevealed >= total;
+
+        if (state.hintsRevealed === 0) {
+          el.hintDrawer.classList.add('hidden');
+          el.hintDrawer.innerHTML = '';
+        } else {
+          el.hintDrawer.classList.remove('hidden');
+          el.hintDrawer.innerHTML = sc.hints.slice(0, state.hintsRevealed).map((txt, i) => `
+            <div class="surface-card hint-item animate-pop">
+              <span class="hint-label">Hint ${i + 1}:</span>
+              <span>${txt}</span>
+            </div>
+          `).join('');
+        }
+      }
+
+      function setGrowthMeter(rate, tone) {
+        const pct = Math.max(8, Math.min(100, (rate / 2.0) * 100));
+        el.growthFill.style.width = `${pct}%`;
+        const colors = {
+          'tone-subcrit': 'var(--subcrit)',
+          'tone-crit': 'var(--crit)',
+          'tone-supercrit': 'var(--supercrit)',
+          'tone-fizzle': 'var(--fizzle)',
+          'tone-chem': 'var(--chem)'
+        };
+        el.growthFill.style.background = colors[tone] || 'var(--accent)';
+      }
+
+      function showRevealCard(data) {
+        el.revealCard.className = `reveal-card animate-pop ${data.tone}`;
+        el.revealIcon.textContent = data.icon;
+        el.revealTitle.textContent = data.title;
+        el.revealBody.textContent = data.body;
+        el.revealContrast.textContent = data.contrast;
+        if (data.nextTab) {
+          el.btnNextTab.classList.remove('hidden');
+          el.btnNextTab.dataset.next = data.nextTab;
+          el.btnNextTab.textContent = data.nextTab === 'compare' ? 'Compare All 3 →' : 'Next Scenario →';
+        } else {
+          el.btnNextTab.className = 'btn-success hidden';
+        }
+      }
+
+      function syncUI() {
+        const tab = state.tab;
+        if (tab === 'compare') return;
+        const sc = SCENARIOS[tab];
+
+        el.clueBadge.textContent = sc.badge;
+        el.clueBadge.className = `pill-badge ${sc.badgeTone}`;
+        el.clueDiagnosis.textContent = sc.diagnosis;
+        el.stageKicker.textContent = sc.kicker;
+        renderHints();
+
+        if (tab === 'littleboy') {
+          el.fatmanSwitch.classList.add('hidden');
+          el.btnSecondaryAction.classList.add('hidden');
+          el.primarySliderLabel.textContent = 'U-235 Bullet Position';
+          const pct = Math.round(state.lb.slugPos * 100);
+          el.primarySlider.value = pct;
+          el.primarySlider.disabled = state.lb.detonated;
+          el.primarySliderVal.textContent = state.lb.detonated ? '100% (Slammed Together!)' : `${pct}% (${pct < 85 ? 'Separated' : 'Almost Merged'})`;
+
+          el.btnPrimaryAction.className = 'btn-primary btn-danger';
+          el.btnPrimaryAction.textContent = state.lb.detonated ? '💥 Detonated!' : '🔥 Fire Propellant Charge';
+          el.btnPrimaryAction.disabled = state.lb.detonated || state.lb.firing;
+
+          const rate = state.lb.detonated ? 2.0 : +(0.60 + Math.pow(state.lb.slugPos, 2.2) * 0.44).toFixed(2);
+          const leak = state.lb.detonated ? 10 : Math.round(78 - Math.pow(state.lb.slugPos, 1.8) * 64);
+          const tone = state.lb.detonated || rate >= 1.0 ? 'tone-supercrit' : 'tone-subcrit';
+
+          el.r1Label.textContent = 'Chain Reaction Growth (Per Split)';
+          el.r1Val.innerHTML = state.lb.detonated
+            ? `<span class="pill-badge tone-supercrit">2.0× • Runaway Explosion!</span>`
+            : `<span class="pill-badge ${tone}">${rate.toFixed(1)}× • ${rate >= 1 ? 'Runaway!' : 'Dying Out'}</span>`;
+          setGrowthMeter(rate, tone);
+          el.r1Sub.textContent = state.lb.detonated
+            ? 'Every split triggers 2 new splits → doubles in billionths of a second'
+            : 'Needs > 1.0× (1+ new split per atom) to explode';
+
+          el.r2Label.textContent = 'Neutrons Escaping Out the Sides';
+          el.r2Val.textContent = `${leak}% Leaking Out`;
+          el.r2Sub.textContent = state.lb.detonated ? 'Heavy reflector bounces neutrons back in' : 'Two small pieces have too much open surface';
+
+          el.r3Label.textContent = 'Bomb Status';
+          el.r3Val.textContent = state.lb.detonated ? '💥 Nuclear Detonation' : 'Safe (Separated Pieces)';
+          el.r3Sub.textContent = state.lb.detonated ? '~15,000 tons of TNT energy' : 'Drag bullet right or fire propellant';
+
+          if (state.lb.detonated) {
+            el.outcomeBadge.textContent = '💥 Runaway Nuclear Blast';
+            el.outcomeBadge.className = 'pill-badge tone-supercrit';
+            showRevealCard(sc.reveal);
+          } else {
+            el.outcomeBadge.className = 'pill-badge hidden';
+            el.revealCard.className = 'reveal-card hidden';
+          }
+        } else if (tab === 'fatman') {
+          el.fatmanSwitch.classList.remove('hidden');
+          el.btnSecondaryAction.classList.add('hidden');
+          el.fmSegBtns.forEach((b) => b.classList.toggle('active', b.dataset.fmmode === state.fm.mode));
+
+          const isGun = state.fm.mode === 'gun';
+          const pct = Math.round(state.fm.progress * 100);
+          el.primarySliderLabel.textContent = isGun ? 'Pu-239 Bullet Position' : 'Explosive Lens Squeeze';
+          el.primarySlider.value = pct;
+          el.primarySlider.disabled = state.fm.outcome !== 'idle';
+          el.primarySliderVal.textContent = isGun
+            ? `${pct}% Travel`
+            : `${(1 + state.fm.progress * 1.1).toFixed(2)}× Density`;
+
+          el.btnPrimaryAction.className = isGun ? 'btn-primary' : 'btn-primary btn-danger';
+          el.btnPrimaryAction.textContent = isGun
+            ? (state.fm.outcome === 'fizzle' ? '💨 Fizzled!' : '🔫 Test Gun Barrel')
+            : (state.fm.outcome === 'detonated' ? '💥 Detonated!' : '💥 Trigger Implosion Lenses');
+          el.btnPrimaryAction.disabled = state.fm.outcome !== 'idle' || state.fm.triggering;
+
+          if (isGun) {
+            const fizzled = state.fm.outcome === 'fizzle';
+            const rate = fizzled ? 0.30 : +(0.65 + state.fm.progress * 0.38).toFixed(2);
+            const tone = fizzled ? 'tone-fizzle' : 'tone-subcrit';
+
+            el.r1Label.textContent = 'Chain Reaction Growth (Per Split)';
+            el.r1Val.innerHTML = fizzled
+              ? `<span class="pill-badge tone-fizzle">1.04× → 0.3× • Fizzled Out!</span>`
+              : `<span class="pill-badge tone-subcrit">${rate.toFixed(1)}× • Not Ready</span>`;
+            setGrowthMeter(rate, tone);
+            el.r1Sub.textContent = fizzled ? 'Stray Pu-240 neutron started reaction way too early' : 'Trace Pu-240 randomly spits out stray neutrons';
+
+            el.r2Label.textContent = 'Plutonium Core State';
+            el.r2Val.textContent = fizzled ? 'Blown Apart Early' : '1.0× Normal Density';
+            el.r2Sub.textContent = fizzled ? '99.9% of fuel scattered unreacted' : 'Gun barrel moves too slowly for Plutonium';
+
+            el.r3Label.textContent = 'Result';
+            el.r3Val.textContent = fizzled ? '💨 Weak Fizzle (~0.1% yield)' : 'Ready to Test';
+            el.r3Sub.textContent = fizzled ? 'Switch to Implosion Lenses above!' : 'Click "Test Gun Barrel" to see what happens';
+
+            if (fizzled) {
+              el.outcomeBadge.textContent = '💨 Pre-Detonation Fizzle';
+              el.outcomeBadge.className = 'pill-badge tone-fizzle';
+              showRevealCard(sc.revealFizzle);
+            } else {
+              el.outcomeBadge.className = 'pill-badge hidden';
+              el.revealCard.className = 'reveal-card hidden';
+            }
+          } else {
+            const boom = state.fm.outcome === 'detonated';
+            const density = boom ? 2.10 : +(1.0 + state.fm.progress * 1.1).toFixed(2);
+            const rate = boom ? 2.20 : +(0.75 + Math.pow(state.fm.progress, 1.6) * 0.38).toFixed(2);
+            const tone = boom ? 'tone-supercrit' : 'tone-subcrit';
+
+            el.r1Label.textContent = 'Chain Reaction Growth (Per Split)';
+            el.r1Val.innerHTML = boom
+              ? `<span class="pill-badge tone-supercrit">2.2× • Runaway Explosion!</span>`
+              : `<span class="pill-badge tone-subcrit">${rate.toFixed(1)}× • ${rate >= 1 ? 'Ready!' : 'Needs Squeeze'}</span>`;
+            setGrowthMeter(rate, tone);
+            el.r1Sub.textContent = boom ? 'Crushed inward faster than Pu-240 can fizzle' : 'Squeezing atoms closer traps neutrons';
+
+            el.r2Label.textContent = 'Plutonium Sphere Density';
+            el.r2Val.textContent = `${density.toFixed(2)}× Normal`;
+            el.r2Sub.textContent = boom ? 'Squeezed symmetrically from all sides' : 'Drag outer ring inward or trigger lenses';
+
+            el.r3Label.textContent = 'Result';
+            el.r3Val.textContent = boom ? '💥 Nuclear Detonation' : 'Subcritical Sphere';
+            el.r3Sub.textContent = boom ? '~21,000 tons of TNT energy' : 'Needs ~2× compression to detonate';
+
+            if (boom) {
+              el.outcomeBadge.textContent = '💥 Implosion Detonation';
+              el.outcomeBadge.className = 'pill-badge tone-supercrit';
+              showRevealCard(sc.revealImplosion);
+            } else {
+              el.outcomeBadge.className = 'pill-badge hidden';
+              el.revealCard.className = 'reveal-card hidden';
+            }
+          }
+        } else if (tab === 'reactor') {
+          el.fatmanSwitch.classList.add('hidden');
+          el.btnSecondaryAction.classList.remove('hidden');
+
+          const pct = Math.round(state.rx.rodInserted * 100);
+          el.primarySliderLabel.textContent = 'Boron Control Rods (or Drag on Reactor)';
+          el.primarySlider.value = pct;
+          el.primarySlider.disabled = state.rx.pausedForH2 || state.rx.breached;
+          el.primarySliderVal.textContent = pct === 0
+            ? '0% (All Rods Pulled Out!)'
+            : (pct === 100 ? '100% Inserted (Fission Off)' : `${pct}% Inserted`);
+
+          el.btnPrimaryAction.className = state.rx.coolingOn ? 'btn-primary btn-danger' : 'btn-primary';
+          el.btnPrimaryAction.disabled = state.rx.pausedForH2 || state.rx.breached;
+          el.btnPrimaryAction.textContent = state.rx.coolingOn ? '🔥 Cut Cooling Water' : '💧 Restore Cooling Water';
+
+          el.btnSecondaryAction.className = 'btn-subtle';
+          el.btnSecondaryAction.disabled = state.rx.pausedForH2 || state.rx.breached;
+          el.btnSecondaryAction.textContent = state.rx.rodInserted > 0.05 ? '⬆️ Pull All Rods Out' : '⬇️ Drop Rods (SCRAM)';
+
+          const g = state.rx.growthRate;
+          let gTone = 'tone-crit';
+          let gLabel = 'Steady (1.0×)';
+          if (g < 0.96) {
+            gTone = 'tone-subcrit';
+            gLabel = state.rx.waterLevel < 0.35 ? 'Dying Out (Fission Stopped!)' : 'Dying Out (< 1.0×)';
+          } else if (g > 1.01) {
+            gTone = 'tone-fizzle';
+            gLabel = 'Brief Surge (1.04×)';
+          }
+
+          el.r1Label.textContent = 'Chain Reaction Growth (Per Split)';
+          el.r1Val.innerHTML = `<span class="pill-badge ${gTone}">${g.toFixed(1)}× • ${gLabel}</span>`;
+          setGrowthMeter(g, gTone);
+          el.r1Sub.textContent = state.rx.waterLevel < 0.35
+            ? 'No water to slow neutrons → 96% U-238 swallows them!'
+            : 'Liquid water slows neutrons so 4% U-235 can split';
+
+          el.r2Label.textContent = 'Core Temp & Cooling Water';
+          el.r2Val.textContent = `${Math.round(state.rx.temp)} °C • ${state.rx.waterLevel > 0.65 ? 'Liquid Water' : (state.rx.waterLevel > 0.2 ? 'Boiling to Steam' : 'Boiled Dry (Steam)')}`;
+          el.r2Sub.textContent = state.rx.waterLevel < 0.35
+            ? 'Loss of water automatically shuts off nuclear fission'
+            : 'Water cools fuel and slows down neutrons';
+
+          el.r3Label.textContent = 'Containment Roof & H₂ Gas';
+          if (state.rx.breached) {
+            el.r3Val.innerHTML = `<span class="pill-badge tone-chem">🏚️ Roof Blown Off (H₂ Blast)</span>`;
+            el.r3Sub.textContent = 'Chemical hydrogen explosion (NOT a nuclear blast)';
+          } else if (state.rx.h2Level > 0.12) {
+            el.r3Val.innerHTML = `<span class="pill-badge tone-fizzle">⚠️ H₂ Gas Trapped (${Math.round(state.rx.h2Level * 100)}%)</span>`;
+            el.r3Sub.textContent = 'Decay heat + steam making explosive H₂ gas';
+          } else {
+            el.r3Val.textContent = '🛡️ Roof & Containment Intact';
+            el.r3Sub.textContent = 'Zero hydrogen gas buildup';
+          }
+
+          if (state.rx.breached) {
+            el.outcomeBadge.textContent = '🏚️ Chemical H₂ Roof Breach (Fission Off)';
+            el.outcomeBadge.className = 'pill-badge tone-chem';
+            showRevealCard(sc.reveal);
+          } else {
+            el.outcomeBadge.className = 'pill-badge hidden';
+            el.revealCard.className = 'reveal-card hidden';
+          }
+        }
+      }
+
+      // =======================================================================
+      // 8. TAB 4 QUIZ RENDERING
+      // =======================================================================
+      function renderQuiz() {
+        const item = QUIZ_ITEMS[state.quizIdx];
+        el.quizQuestion.textContent = item.q;
+        el.quizOptions.innerHTML = item.options.map((opt, idx) => {
+          let cls = 'quiz-opt';
+          if (state.quizAnswered !== null) {
+            if (idx === item.correct) cls += ' correct';
+            else if (idx === state.quizAnswered) cls += ' wrong';
+          }
+          return `<button type="button" class="${cls}" data-qidx="${idx}">${opt}</button>`;
+        }).join('');
+
+        el.quizOptions.querySelectorAll('.quiz-opt').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const chosen = Number(btn.dataset.qidx);
+            state.quizAnswered = chosen;
+            playSound('click');
+            renderQuiz();
+          });
+        });
+
+        if (state.quizAnswered !== null) {
+          const isRight = state.quizAnswered === item.correct;
+          el.quizFeedback.className = `quiz-feedback animate-pop ${isRight ? 'tone-crit' : 'tone-fizzle'}`;
+          el.quizFeedback.innerHTML = `${item.explain} ` +
+            (state.quizIdx < QUIZ_ITEMS.length - 1
+              ? `<button type="button" id="btnNextQ" class="btn-subtle" style="margin-left:8px;">Next Question →</button>`
+              : `<button type="button" id="btnNextQ" class="btn-subtle" style="margin-left:8px;">↻ Restart Questions</button>`);
+          const nextBtn = document.getElementById('btnNextQ');
+          if (nextBtn) {
+            nextBtn.addEventListener('click', () => {
+              state.quizIdx = (state.quizIdx + 1) % QUIZ_ITEMS.length;
+              state.quizAnswered = null;
+              renderQuiz();
+            });
+          }
+        } else {
+          el.quizFeedback.className = 'quiz-feedback hidden';
+        }
+      }
+
+      // =======================================================================
+      // 9. PHYSICS STEP & CANVAS RENDERING (DPR-SCALED + FRAME-SYNCED HITBOXES)
+      // =======================================================================
+      function resizeCanvas() {
+        const rect = el.canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const targetW = Math.floor(rect.width * dpr);
+        const targetH = Math.floor(rect.height * dpr);
+        if (el.canvas.width !== targetW || el.canvas.height !== targetH) {
+          el.canvas.width = targetW;
+          el.canvas.height = targetH;
+        }
+      }
+
+      function triggerLittleBoyBlast() {
+        state.lb.slugPos = 1;
+        state.lb.firing = false;
+        state.lb.detonated = true;
+        state.lb.flash = 1.0;
+        state.lb.shake = 1.0;
+        markDiscovered('littleboy');
+        playSound('boom');
+      }
+
+      function triggerFatManBlast() {
+        state.fm.progress = 1;
+        state.fm.triggering = false;
+        state.fm.outcome = 'detonated';
+        state.fm.flash = 1.0;
+        state.fm.shake = 1.0;
+        markDiscovered('fatman');
+        playSound('boom');
+      }
+
+      function triggerReactorRoofBlow() {
+        const rx = state.rx;
+        rx.pausedForH2 = false;
+        rx.pauseAck = true;
+        rx.breached = true;
+        rx.breachTime = 0;
+        rx.flash = 1.0;
+        rx.shake = 1.0;
+        el.pauseOverlay.classList.add('hidden');
+
+        rx.debris = [];
+        for (let i = 0; i < 16; i++) {
+          const ang = -Math.PI * 0.15 - Math.random() * Math.PI * 0.7;
+          const spd = 160 + Math.random() * 210;
+          rx.debris.push({
+            x: 0.35 + Math.random() * 0.3,
+            y: 0.24,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 60,
+            rot: Math.random() * Math.PI,
+            vrot: (Math.random() - 0.5) * 9,
+            size: 7 + Math.random() * 9
+          });
+        }
+        markDiscovered('reactor');
+        playSound('boom');
+        syncUI();
+      }
+
+      function stepPhysics(dt) {
+        if (state.tab === 'littleboy') {
+          if (state.lb.firing && !state.lb.detonated) {
+            state.lb.slugPos = Math.min(1, state.lb.slugPos + dt * 2.5);
+            if (state.lb.slugPos >= 0.98) {
+              triggerLittleBoyBlast();
+            }
+            syncUI();
+          }
+          if (state.lb.flash > 0) state.lb.flash = Math.max(0, state.lb.flash - dt * 0.75);
+          if (state.lb.shake > 0) state.lb.shake = Math.max(0, state.lb.shake - dt * 1.8);
+        } else if (state.tab === 'fatman') {
+          if (state.fm.triggering && state.fm.outcome === 'idle') {
+            const speed = state.fm.mode === 'gun' ? 0.85 : 2.3;
+            state.fm.progress = Math.min(1, state.fm.progress + dt * speed);
+            if (state.fm.mode === 'gun' && state.fm.progress >= 0.62) {
+              state.fm.triggering = false;
+              state.fm.outcome = 'fizzle';
+              state.fm.fizzleTime = 1.0;
+              state.fm.shake = 0.55;
+              playSound('fizzle');
+            } else if (state.fm.mode === 'implosion' && state.fm.progress >= 0.98) {
+              triggerFatManBlast();
+            }
+            syncUI();
+          }
+          if (state.fm.flash > 0) state.fm.flash = Math.max(0, state.fm.flash - dt * 0.75);
+          if (state.fm.shake > 0) state.fm.shake = Math.max(0, state.fm.shake - dt * 1.8);
+          if (state.fm.fizzleTime > 0) state.fm.fizzleTime = Math.max(0, state.fm.fizzleTime - dt * 0.5);
+        } else if (state.tab === 'reactor') {
+          const rx = state.rx;
+          if (rx.pausedForH2) return;
+
+          const rodOpen = 1 - rx.rodInserted;
+          let targetTemp = 280 + rodOpen * 90;
+          if (!rx.coolingOn) {
+            targetTemp = 540 + rodOpen * 1850;
+          } else if (rodOpen > 0.85) {
+            targetTemp = 440;
+          }
+
+          const rate = rx.coolingOn ? 1.8 : 0.72;
+          rx.temp += (targetTemp - rx.temp) * Math.min(1, dt * rate);
+
+          if (!rx.coolingOn && rx.temp > 360) {
+            rx.waterLevel = Math.max(0, rx.waterLevel - dt * (0.24 + rodOpen * 0.28));
+          } else if (rx.coolingOn) {
+            rx.waterLevel = Math.min(1, rx.waterLevel + dt * 0.45);
+          }
+
+          const moderatorEffectiveness = 0.25 + 0.75 * rx.waterLevel;
+          const rawGrowth = (0.72 + rodOpen * 0.34) * moderatorEffectiveness;
+          rx.growthRate = Math.max(0.58, Math.min(1.04, rawGrowth));
+
+          if (rx.waterLevel < 0.35 && !rx.breached) {
+            rx.h2Level = Math.min(1, rx.h2Level + dt * 0.30);
+            if (rx.h2Level >= 1.0 && !rx.pauseAck) {
+              rx.h2Level = 1.0;
+              rx.pausedForH2 = true;
+              el.pauseOverlay.classList.remove('hidden');
+              playSound('alert');
+            }
+          } else if (rx.coolingOn && !rx.breached) {
+            rx.h2Level = Math.max(0, rx.h2Level - dt * 0.3);
+          }
+
+          if (rx.breached) {
+            rx.breachTime += dt;
+          }
+          if (rx.flash > 0) rx.flash = Math.max(0, rx.flash - dt * 0.65);
+          if (rx.shake > 0) rx.shake = Math.max(0, rx.shake - dt * 1.5);
+          syncUI();
+        }
+      }
+
+      function renderCanvas(dt) {
+        if (state.tab === 'compare') return;
+        resizeCanvas();
+        const canvas = el.canvas;
+        const ctx = canvas.getContext('2d');
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = canvas.width / dpr;
+        const h = canvas.height / dpr;
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        let shakeAmt = 0;
+        if (state.tab === 'littleboy') shakeAmt = state.lb.shake * 8;
+        else if (state.tab === 'fatman') shakeAmt = state.fm.shake * 8;
+        else if (state.tab === 'reactor') shakeAmt = state.rx.shake * 10;
+        if (shakeAmt > 0.1) {
+          ctx.translate((Math.random() - 0.5) * shakeAmt, (Math.random() - 0.5) * shakeAmt);
+        }
+
+        const isDark = state.theme === 'dark';
+        const cBg = isDark ? '#0f172a' : '#f1f5f9';
+        const cSteel = isDark ? '#334155' : '#cbd5e1';
+        const cSteelDark = isDark ? '#1e293b' : '#64748b';
+        const cText = isDark ? '#f8fafc' : '#0f172a';
+        const cMuted = isDark ? '#94a3b8' : '#475569';
+
+        ctx.fillStyle = cBg;
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.06)' : 'rgba(15, 23, 42, 0.045)';
+        ctx.lineWidth = 1;
+        const gridStep = 28;
+        for (let gx = 0; gx < w; gx += gridStep) {
+          ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+        }
+        for (let gy = 0; gy < h; gy += gridStep) {
+          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+        }
+
+        state.hitboxes = [];
+
+        if (state.tab === 'littleboy') {
+          drawLittleBoy(ctx, w, h, dt, { isDark, cSteel, cSteelDark, cText, cMuted });
+        } else if (state.tab === 'fatman') {
+          drawFatMan(ctx, w, h, dt, { isDark, cSteel, cSteelDark, cText, cMuted });
+        } else if (state.tab === 'reactor') {
+          drawReactor(ctx, w, h, dt, { isDark, cSteel, cSteelDark, cText, cMuted });
+        }
+
+        ctx.restore();
+      }
+
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+      }
+
+      // -----------------------------------------------------------------------
+      // CANVAS SCENE 1: LITTLE BOY (ICONIC GUN-TYPE BOMB CUTAWAY)
+      // -----------------------------------------------------------------------
+      function drawLittleBoy(ctx, w, h, dt, pal) {
+        const cy = h * 0.48;
+        const bombLeft = Math.max(28, w * 0.07);
+        const bombRight = w - Math.max(28, w * 0.07);
+        const bombW = bombRight - bombLeft;
+        const bodyH = Math.min(138, h * 0.40);
+        const bodyTop = cy - bodyH / 2;
+
+        const finW = Math.min(54, bombW * 0.11);
+        const noseW = Math.min(72, bombW * 0.15);
+        const cylX = bombLeft + finW;
+        const cylW = bombW - finW - noseW;
+
+        ctx.fillStyle = pal.isDark ? '#334155' : '#475569';
+        ctx.beginPath();
+        ctx.moveTo(bombLeft, bodyTop - 16);
+        ctx.lineTo(cylX + 8, bodyTop + 4);
+        ctx.lineTo(cylX + 8, bodyTop + bodyH - 4);
+        ctx.lineTo(bombLeft, bodyTop + bodyH + 16);
+        ctx.closePath();
+        ctx.fill();
+
+        const casingGrad = ctx.createLinearGradient(0, bodyTop - 14, 0, bodyTop + bodyH + 14);
+        casingGrad.addColorStop(0, pal.isDark ? '#475569' : '#64748b');
+        casingGrad.addColorStop(0.5, pal.isDark ? '#1e293b' : '#334155');
+        casingGrad.addColorStop(1, pal.isDark ? '#0f172a' : '#1e293b');
+        ctx.fillStyle = casingGrad;
+        ctx.beginPath();
+        ctx.moveTo(cylX, bodyTop - 12);
+        ctx.lineTo(cylX + cylW, bodyTop - 12);
+        ctx.quadraticCurveTo(bombRight + 14, cy, cylX + cylW, bodyTop + bodyH + 12);
+        ctx.lineTo(cylX, bodyTop + bodyH + 12);
+        ctx.closePath();
+        ctx.fill();
+
+        const barrelX = cylX + 12;
+        const barrelW = cylW + noseW * 0.42;
+        const barrelH = bodyH * 0.76;
+        const barrelY = cy - barrelH / 2;
+        ctx.fillStyle = pal.isDark ? '#090e1a' : '#e2e8f0';
+        drawRoundedRect(ctx, barrelX, barrelY, barrelW, barrelH, 12);
+        ctx.fill();
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        const tamperW = Math.min(165, barrelW * 0.36);
+        const tamperX = barrelX + barrelW - tamperW - 6;
+        const tamperGrad = ctx.createLinearGradient(tamperX, 0, tamperX + tamperW, 0);
+        tamperGrad.addColorStop(0, '#475569');
+        tamperGrad.addColorStop(1, '#1e293b');
+        ctx.fillStyle = tamperGrad;
+        drawRoundedRect(ctx, tamperX, barrelY + 5, tamperW, barrelH - 10, 10);
+        ctx.fill();
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 3]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = pal.cMuted;
+        ctx.font = '800 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('NEUTRON REFLECTOR SHIELD', tamperX + tamperW / 2, bodyTop - 20);
+
+        const targetW = tamperW * 0.56;
+        const targetH = barrelH * 0.68;
+        const targetX = tamperX + (tamperW - targetW) / 2;
+        const targetY = cy - targetH / 2;
+
+        const slugW = targetW * 0.88;
+        const slugH = targetH * 0.88;
+        const startX = barrelX + 26;
+        const endX = targetX - slugW + 8;
+        const slugX = startX + (endX - startX) * state.lb.slugPos;
+        const slugY = cy - slugH / 2;
+
+        if (state.lb.slugPos > 0.02) {
+          const flameGrad = ctx.createLinearGradient(barrelX + 4, 0, slugX, 0);
+          flameGrad.addColorStop(0, '#ef4444');
+          flameGrad.addColorStop(0.6, '#f59e0b');
+          flameGrad.addColorStop(1, 'rgba(253, 224, 71, 0.2)');
+          ctx.fillStyle = flameGrad;
+          ctx.fillRect(barrelX + 4, barrelY + 12, Math.max(0, slugX - barrelX - 4), barrelH - 24);
+        } else {
+          ctx.fillStyle = '#dc2626';
+          drawRoundedRect(ctx, barrelX + 4, barrelY + 14, 16, barrelH - 28, 4);
+          ctx.fill();
+        }
+
+        function drawUraniumBlock(bx, by, bw, bh, title, sub, isHot) {
+          const g = ctx.createRadialGradient(bx + bw / 2, by + bh / 2, 4, bx + bw / 2, by + bh / 2, bw * 0.8);
+          if (isHot) {
+            g.addColorStop(0, '#fef08a');
+            g.addColorStop(0.45, '#ef4444');
+            g.addColorStop(1, '#991b1b');
+          } else {
+            g.addColorStop(0, '#38bdf8');
+            g.addColorStop(1, '#0369a1');
+          }
+          ctx.fillStyle = g;
+          drawRoundedRect(ctx, bx, by, bw, bh, 9);
+          ctx.fill();
+          ctx.strokeStyle = isHot ? '#fef08a' : '#bae6fd';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = isHot ? 'rgba(255,255,255,0.75)' : 'rgba(186,230,253,0.45)';
+          for (let r = 0; r < 3; r++) {
+            for (let c = 0; c < 3; c++) {
+              ctx.beginPath();
+              ctx.arc(bx + (c + 0.5) * (bw / 3), by + (r + 0.5) * (bh / 3), 2.5, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '900 13px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(title, bx + bw / 2, by + bh / 2 - 2);
+          ctx.font = '700 10px system-ui, sans-serif';
+          ctx.fillText(sub, bx + bw / 2, by + bh / 2 + 12);
+        }
+
+        drawUraniumBlock(targetX, targetY, targetW, targetH, 'U-235', 'Target (65%)', state.lb.detonated);
+        drawUraniumBlock(slugX, slugY, slugW, slugH, 'U-235', 'Bullet (35%)', state.lb.detonated);
+
+        if (!state.lb.detonated) {
+          ctx.fillStyle = '#2563eb';
+          drawRoundedRect(ctx, slugX + slugW / 2 - 48, bodyTop + bodyH + 18, 96, 26, 999);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 11px system-ui, sans-serif';
+          ctx.fillText('⇔ Drag Bullet', slugX + slugW / 2, bodyTop + bodyH + 35);
+
+          state.hitboxes.push({
+            id: 'lb_slug',
+            label: '⇔ Drag U-235 Bullet Rightward to Slam Together',
+            x: slugX - 12,
+            y: slugY - 12,
+            w: slugW + 24,
+            h: slugH + 62,
+            minX: startX,
+            maxX: endX
+          });
+        }
+
+        const activeCount = state.lb.detonated ? 40 : 16;
+        while (state.particles.length < activeCount) {
+          const a = Math.random() * Math.PI * 2;
+          state.particles.push({
+            x: (targetX + targetW * 0.3) / w,
+            y: cy / h,
+            vx: Math.cos(a) * 230,
+            vy: Math.sin(a) * 230,
+            flash: 0
+          });
+        }
+
+        for (let i = 0; i < activeCount; i++) {
+          const p = state.particles[i];
+          let px = p.x * w + p.vx * dt;
+          let py = p.y * h + p.vy * dt;
+
+          if (state.lb.detonated) {
+            const minBx = slugX + 6;
+            const maxBx = targetX + targetW - 6;
+            const minBy = targetY + 6;
+            const maxBy = targetY + targetH - 6;
+            if (px < minBx || px > maxBx) { p.vx *= -1; p.flash = 1; }
+            if (py < minBy || py > maxBy) { p.vy *= -1; p.flash = 1; }
+            px = Math.max(minBx, Math.min(maxBx, px));
+            py = Math.max(minBy, Math.min(maxBy, py));
+          } else {
+            if (px < bombLeft || px > bombRight || py < 10 || py > h - 10) {
+              const inLeft = Math.random() < 0.45;
+              px = inLeft ? slugX + Math.random() * slugW : targetX + Math.random() * targetW;
+              py = targetY + Math.random() * targetH;
+              const ang = Math.random() * Math.PI * 2;
+              const spd = 135 + Math.random() * 75;
+              p.vx = Math.cos(ang) * spd;
+              p.vy = Math.sin(ang) * spd;
+            }
+          }
+          p.x = px / w;
+          p.y = py / h;
+
+          ctx.strokeStyle = state.lb.detonated ? 'rgba(253, 224, 71, 0.55)' : 'rgba(249, 115, 22, 0.45)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(px - p.vx * 0.035, py - p.vy * 0.035);
+          ctx.lineTo(px, py);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(px, py, state.lb.detonated ? 4.2 : 3.6, 0, Math.PI * 2);
+          ctx.fillStyle = state.lb.detonated ? '#fef08a' : '#f97316';
+          ctx.fill();
+        }
+
+        if (!state.lb.detonated) {
+          ctx.fillStyle = '#ea580c';
+          ctx.font = '800 11px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText('↗ Neutrons leaking out (78% lost)', barrelX + 8, bodyTop - 20);
+        } else {
+          const cx = (slugX + targetX + targetW) / 2;
+          const progress = 1 - state.lb.flash;
+          for (let ring = 0; ring < 3; ring++) {
+            const r = 38 + progress * (115 + ring * 35);
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(239, 68, 68, ${Math.max(0.15, (1 - progress) * (0.85 - ring * 0.2))})`;
+            ctx.lineWidth = 6 - ring * 1.5;
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = pal.isDark ? 'rgba(15, 23, 42, 0.94)' : 'rgba(255, 255, 255, 0.96)';
+          drawRoundedRect(ctx, w / 2 - 165, 12, 330, 34, 999);
+          ctx.fill();
+          ctx.strokeStyle = '#dc2626';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.fillStyle = '#dc2626';
+          ctx.font = '900 12.5px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('💥 2.0× RUNAWAY CHAIN REACTION • ~15,000 TONS TNT', w / 2, 33);
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // CANVAS SCENE 2: FAT MAN (PU-239 GUN FIZZLE VS IMPLOSION LENSES)
+      // -----------------------------------------------------------------------
+      function drawFatMan(ctx, w, h, dt, pal) {
+        if (state.fm.mode === 'gun') {
+          const padX = Math.max(24, w * 0.08);
+          const barrelY = h * 0.36;
+          const barrelH = h * 0.30;
+          const barrelW = w - padX * 2;
+
+          ctx.fillStyle = pal.cSteelDark;
+          drawRoundedRect(ctx, padX - 8, barrelY - 12, barrelW + 16, barrelH + 24, 16);
+          ctx.fill();
+          ctx.fillStyle = pal.isDark ? '#090e1a' : '#e2e8f0';
+          drawRoundedRect(ctx, padX, barrelY, barrelW, barrelH, 10);
+          ctx.fill();
+
+          const fizzleOffset = state.fm.outcome === 'fizzle' ? 32 : 0;
+          const targetW = Math.min(122, barrelW * 0.25);
+          const targetH = barrelH * 0.68;
+          const targetX = padX + barrelW - targetW - 22 + fizzleOffset;
+          const targetY = barrelY + (barrelH - targetH) / 2;
+
+          const slugW = targetW * 0.88;
+          const slugH = targetH * 0.88;
+          const startX = padX + 22;
+          const endX = targetX - slugW - 14;
+          const slugX = startX + (endX - startX) * state.fm.progress - fizzleOffset;
+          const slugY = barrelY + (barrelH - slugH) / 2;
+
+          function drawPuBlock(bx, by, bw, bh, title) {
+            const g = ctx.createLinearGradient(bx, by, bx, by + bh);
+            g.addColorStop(0, '#9333ea');
+            g.addColorStop(1, '#581c87');
+            ctx.fillStyle = g;
+            drawRoundedRect(ctx, bx, by, bw, bh, 9);
+            ctx.fill();
+            ctx.strokeStyle = '#e9d5ff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath();
+            ctx.arc(bx + bw * 0.24, by + bh * 0.28, 4, 0, Math.PI * 2);
+            ctx.arc(bx + bw * 0.76, by + bh * 0.72, 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '900 12px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(title, bx + bw / 2, by + bh / 2 - 2);
+            ctx.font = '700 9.5px system-ui, sans-serif';
+            ctx.fillStyle = '#fde68a';
+            ctx.fillText('+ stray Pu-240', bx + bw / 2, by + bh / 2 + 12);
+          }
+
+          drawPuBlock(targetX, targetY, targetW, targetH, 'Pu-239 Target');
+          drawPuBlock(slugX, slugY, slugW, slugH, 'Pu-239 Bullet');
+
+          for (let i = 0; i < 14; i++) {
+            const p = state.particles[i];
+            let px = p.x * w + p.vx * dt * 1.45;
+            let py = p.y * h + p.vy * dt * 1.45;
+            if (px < 10 || px > w - 10 || py < 10 || py > h - 10) {
+              px = (Math.random() < 0.5 ? slugX + slugW / 2 : targetX + targetW / 2);
+              py = targetY + targetH / 2;
+              const ang = Math.random() * Math.PI * 2;
+              p.vx = Math.cos(ang) * 190;
+              p.vy = Math.sin(ang) * 190;
+            }
+            p.x = px / w;
+            p.y = py / h;
+            ctx.beginPath();
+            ctx.arc(px, py, 3.8, 0, Math.PI * 2);
+            ctx.fillStyle = '#f59e0b';
+            ctx.fill();
+          }
+
+          if (state.fm.outcome === 'fizzle') {
+            const cx = (slugX + slugW + targetX) / 2;
+            const cy = barrelY + barrelH / 2;
+
+            ctx.fillStyle = 'rgba(245, 158, 11, 0.35)';
+            ctx.beginPath();
+            ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = pal.isDark ? 'rgba(15,23,42,0.94)' : 'rgba(255,255,255,0.96)';
+            drawRoundedRect(ctx, w / 2 - 170, 12, 340, 34, 999);
+            ctx.fill();
+            ctx.strokeStyle = '#d97706';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+            ctx.fillStyle = '#d97706';
+            ctx.font = '900 12px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('💨 FIZZLE! Pu-240 Fired Early & Blew Pieces Apart', w / 2, 33);
+
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.moveTo(cx - 8, cy); ctx.lineTo(cx - 48, cy);
+            ctx.moveTo(cx + 8, cy); ctx.lineTo(cx + 48, cy);
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = '#d97706';
+            ctx.font = '800 11px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('🟡 Yellow dots = Pu-240 atoms spitting stray neutrons randomly', w / 2, barrelY - 20);
+
+            state.hitboxes.push({
+              id: 'fm_gun_slug',
+              label: '🔫 Drag Plutonium Bullet Rightward',
+              x: slugX - 10,
+              y: slugY - 10,
+              w: slugW + 20,
+              h: slugH + 20,
+              minX: startX,
+              maxX: endX
+            });
+          }
+          return;
+        }
+
+        // IMPLOSION LENSES MODE
+        const cx = w / 2;
+        const cy = h * 0.51;
+        const maxOuterR = Math.min(w, h) * 0.37;
+        const minOuterR = maxOuterR * 0.60;
+        const outerR = maxOuterR - (maxOuterR - minOuterR) * state.fm.progress;
+        const coreR = outerR * 0.52;
+
+        ctx.strokeStyle = pal.isDark ? 'rgba(148, 163, 184, 0.25)' : 'rgba(71, 85, 105, 0.22)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(cx - 10, cy, maxOuterR * 1.42, maxOuterR * 1.12, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const numLenses = 8;
+        for (let i = 0; i < numLenses; i++) {
+          const a1 = (i / numLenses) * Math.PI * 2 + 0.06;
+          const a2 = ((i + 1) / numLenses) * Math.PI * 2 - 0.06;
+          const midA = (a1 + a2) / 2;
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, outerR, a1, a2);
+          ctx.arc(cx, cy, coreR + 7, a2, a1, true);
+          ctx.closePath();
+
+          const lensGrad = ctx.createRadialGradient(cx, cy, coreR, cx, cy, outerR);
+          if (state.fm.outcome === 'detonated') {
+            lensGrad.addColorStop(0, '#fef08a');
+            lensGrad.addColorStop(1, '#dc2626');
+          } else {
+            lensGrad.addColorStop(0, pal.isDark ? '#d97706' : '#fbbf24');
+            lensGrad.addColorStop(1, pal.isDark ? '#92400e' : '#d97706');
+          }
+          ctx.fillStyle = lensGrad;
+          ctx.fill();
+          ctx.strokeStyle = pal.isDark ? '#fef3c7' : '#78350f';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          const detX = cx + Math.cos(midA) * (outerR + 5);
+          const detY = cy + Math.sin(midA) * (outerR + 5);
+          ctx.beginPath();
+          ctx.arc(detX, detY, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = state.fm.progress > 0.1 ? '#38bdf8' : '#2563eb';
+          ctx.fill();
+
+          const rStart = outerR + 22;
+          const rEnd = outerR + 10;
+          ctx.strokeStyle = '#dc2626';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(midA) * rStart, cy + Math.sin(midA) * rStart);
+          ctx.lineTo(cx + Math.cos(midA) * rEnd, cy + Math.sin(midA) * rEnd);
+          ctx.stroke();
+        }
+
+        const coreGrad = ctx.createRadialGradient(cx - coreR * 0.25, cy - coreR * 0.25, 4, cx, cy, coreR);
+        if (state.fm.outcome === 'detonated') {
+          coreGrad.addColorStop(0, '#ffffff');
+          coreGrad.addColorStop(0.45, '#ef4444');
+          coreGrad.addColorStop(1, '#991b1b');
+        } else {
+          coreGrad.addColorStop(0, '#c084fc');
+          coreGrad.addColorStop(1, '#6b21a8');
+        }
+        ctx.beginPath();
+        ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
+        ctx.fillStyle = coreGrad;
+        ctx.fill();
+        ctx.strokeStyle = '#f3e8ff';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 13px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Pu-239', cx, cy - 2);
+        ctx.font = '800 10.5px system-ui, sans-serif';
+        const dens = (1 + state.fm.progress * 1.1).toFixed(1);
+        ctx.fillText(`${dens}× Density`, cx, cy + 12);
+
+        const nCount = state.fm.outcome === 'detonated' ? 32 : 14;
+        while (state.particles.length < nCount) {
+          const a = Math.random() * Math.PI * 2;
+          state.particles.push({ x: 0.5, y: 0.5, vx: Math.cos(a) * 200, vy: Math.sin(a) * 200 });
+        }
+        for (let i = 0; i < nCount; i++) {
+          const p = state.particles[i];
+          let px = p.x * w + p.vx * dt;
+          let py = p.y * h + p.vy * dt;
+          const dx = px - cx;
+          const dy = py - cy;
+          const dist = Math.hypot(dx, dy);
+          if (state.fm.outcome === 'detonated') {
+            if (dist > coreR - 4) {
+              px = cx + (Math.random() - 0.5) * coreR;
+              py = cy + (Math.random() - 0.5) * coreR;
+            }
+          } else if (dist > maxOuterR + 18) {
+            px = cx + (Math.random() - 0.5) * coreR;
+            py = cy + (Math.random() - 0.5) * coreR;
+          }
+          p.x = px / w;
+          p.y = py / h;
+          ctx.beginPath();
+          ctx.arc(px, py, 3.6, 0, Math.PI * 2);
+          ctx.fillStyle = state.fm.outcome === 'detonated' ? '#fef08a' : '#38bdf8';
+          ctx.fill();
+        }
+
+        if (state.fm.outcome !== 'detonated') {
+          state.hitboxes.push({
+            id: 'fm_ring',
+            label: '💥 Drag Outer Explosive Ring Inward to Crush Core',
+            x: cx - outerR - 18,
+            y: cy - outerR - 18,
+            w: (outerR + 18) * 2,
+            h: (outerR + 18) * 2,
+            cx, cy, maxOuterR, minOuterR
+          });
+        } else {
+          const progress = 1 - state.fm.flash;
+          for (let ring = 0; ring < 3; ring++) {
+            const r = coreR + progress * (95 + ring * 30);
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(239, 68, 68, ${Math.max(0.15, (1 - progress) * (0.85 - ring * 0.2))})`;
+            ctx.lineWidth = 5 - ring * 1.2;
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = pal.isDark ? 'rgba(15,23,42,0.94)' : 'rgba(255,255,255,0.96)';
+          drawRoundedRect(ctx, w / 2 - 165, 10, 330, 32, 999);
+          ctx.fill();
+          ctx.strokeStyle = '#dc2626';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.fillStyle = '#dc2626';
+          ctx.font = '900 12px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('💥 2.1× DENSITY CRUSH • 2.2× RUNAWAY BLAST', w / 2, 31);
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // CANVAS SCENE 3: POWER PLANT (CONTAINMENT ROOF BLOW-OFF + H2 GAS)
+      // -----------------------------------------------------------------------
+      function drawReactor(ctx, w, h, dt, pal) {
+        const rx = state.rx;
+        const domeW = Math.min(370, w * 0.56);
+        const domeX = w * 0.42 - domeW / 2;
+        const domeTop = 44;
+        const domeBottom = h - 22;
+        const domeH = domeBottom - domeTop;
+        const roofSplitY = domeTop + domeH * 0.28;
+
+        // 1. Iconic Cooling Tower on Right
+        const towerX = domeX + domeW + Math.min(34, w * 0.04);
+        const towerW = Math.min(115, w - towerX - 18);
+        if (towerW > 58) {
+          const tTop = domeTop + domeH * 0.22;
+          const tBot = domeBottom;
+          ctx.fillStyle = pal.isDark ? '#1e293b' : '#cbd5e1';
+          ctx.strokeStyle = pal.cSteelDark;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(towerX + towerW * 0.22, tTop);
+          ctx.quadraticCurveTo(towerX + towerW * 0.30, (tTop + tBot) / 2, towerX + 6, tBot);
+          ctx.lineTo(towerX + towerW - 6, tBot);
+          ctx.quadraticCurveTo(towerX + towerW * 0.70, (tTop + tBot) / 2, towerX + towerW * 0.78, tTop);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.strokeStyle = rx.coolingOn ? '#0ea5e9' : '#ef4444';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(domeX + domeW - 2, domeBottom - 44);
+          ctx.lineTo(towerX + 12, domeBottom - 44);
+          ctx.moveTo(domeX + domeW - 2, domeBottom - 26);
+          ctx.lineTo(towerX + 10, domeBottom - 26);
+          ctx.stroke();
+
+          if (rx.coolingOn) {
+            ctx.fillStyle = pal.isDark ? 'rgba(226, 232, 240, 0.22)' : 'rgba(148, 163, 184, 0.35)';
+            for (let p = 0; p < 3; p++) {
+              ctx.beginPath();
+              ctx.arc(towerX + towerW * (0.42 + p * 0.08), tTop - 12 - p * 13, 12 + p * 4, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          ctx.fillStyle = pal.cMuted;
+          ctx.font = '700 10px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('COOLING TOWER', towerX + towerW / 2, tBot + 13);
+        }
+
+        // 2. Lower Concrete Containment Walls
+        ctx.fillStyle = pal.isDark ? '#1e293b' : '#e2e8f0';
+        ctx.strokeStyle = rx.breached ? '#7c3aed' : pal.cSteelDark;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(domeX, roofSplitY);
+        ctx.lineTo(domeX, domeBottom - 10);
+        ctx.quadraticCurveTo(domeX, domeBottom, domeX + 10, domeBottom);
+        ctx.lineTo(domeX + domeW - 10, domeBottom);
+        ctx.quadraticCurveTo(domeX + domeW, domeBottom, domeX + domeW, domeBottom - 10);
+        ctx.lineTo(domeX + domeW, roofSplitY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // 3. Hydrogen Gas Cloud in Upper Headspace
+        if (rx.h2Level > 0.04 && !rx.breached) {
+          const h2Alpha = Math.min(0.76, rx.h2Level * 0.72);
+          ctx.fillStyle = `rgba(168, 85, 247, ${h2Alpha})`;
+          ctx.beginPath();
+          ctx.arc(domeX + domeW / 2, roofSplitY, domeW * 0.47, Math.PI, 0);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // 4. Detachable Reinforced Concrete Dome Roof Cap
+        ctx.save();
+        if (rx.breached) {
+          const fly = Math.min(1, rx.breachTime * 1.4);
+          const liftY = -fly * 135;
+          const shiftX = fly * 48;
+          const tilt = fly * 0.42;
+          ctx.translate(domeX + domeW / 2 + shiftX, roofSplitY + liftY);
+          ctx.rotate(tilt);
+          ctx.translate(-(domeX + domeW / 2), -roofSplitY);
+        }
+        ctx.fillStyle = pal.isDark ? '#334155' : '#cbd5e1';
+        ctx.strokeStyle = rx.breached ? '#7c3aed' : pal.cSteelDark;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(domeX + domeW / 2, roofSplitY, domeW / 2, Math.PI, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#64748b';
+        for (let b = 1; b <= 5; b++) {
+          ctx.beginPath();
+          ctx.arc(domeX + (domeW / 6) * b, roofSplitY - 4, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Chemical H2 Explosion Fireball & Flying Concrete Debris
+        if (rx.breached) {
+          const cx = domeX + domeW / 2;
+          const cy = roofSplitY - 12;
+          const blastR = 45 + Math.min(1, rx.breachTime * 1.6) * 85;
+          const fireGrad = ctx.createRadialGradient(cx, cy, 8, cx, cy, blastR);
+          fireGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+          fireGrad.addColorStop(0.35, 'rgba(245, 158, 11, 0.85)');
+          fireGrad.addColorStop(0.7, 'rgba(147, 51, 234, 0.65)');
+          fireGrad.addColorStop(1, 'rgba(124, 58, 237, 0)');
+          ctx.fillStyle = fireGrad;
+          ctx.beginPath();
+          ctx.arc(cx, cy, blastR, 0, Math.PI * 2);
+          ctx.fill();
+
+          rx.debris.forEach((d) => {
+            if (!rx.pausedForH2) {
+              d.x += (d.vx * dt) / w;
+              d.y += (d.vy * dt) / h;
+              d.vy += 320 * dt;
+              d.rot += d.vrot * dt;
+            }
+            const dx = d.x * w;
+            const dy = d.y * h;
+            if (dy < h + 20) {
+              ctx.save();
+              ctx.translate(dx, dy);
+              ctx.rotate(d.rot);
+              ctx.fillStyle = pal.isDark ? '#64748b' : '#475569';
+              ctx.fillRect(-d.size / 2, -d.size / 2, d.size, d.size * 0.7);
+              ctx.restore();
+            }
+          });
+        }
+
+        if (rx.h2Level > 0.06) {
+          ctx.fillStyle = pal.isDark ? '#f3e8ff' : '#4c1d95';
+          ctx.font = '900 11px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(
+            rx.breached ? '💥 H₂ CHEMICAL BLAST BLEW THE ROOF OFF!' : `⚠️ H₂ GAS TRAPPED IN ROOF (${Math.round(rx.h2Level * 100)}%)`,
+            domeX + domeW / 2,
+            roofSplitY - 14
+          );
+        }
+
+        // 5. Inner Reactor Pressure Vessel
+        const vesselW = domeW * 0.72;
+        const vesselH = domeH * 0.60;
+        const vesselX = domeX + (domeW - vesselW) / 2;
+        const vesselY = domeBottom - vesselH - 10;
+
+        ctx.fillStyle = pal.isDark ? '#090e1a' : '#f8fafc';
+        drawRoundedRect(ctx, vesselX, vesselY, vesselW, vesselH, 12);
+        ctx.fill();
+        ctx.strokeStyle = pal.cSteelDark;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Liquid Water Moderator Fill
+        if (rx.waterLevel > 0.02) {
+          const waterH = (vesselH - 8) * rx.waterLevel;
+          const waterY = vesselY + vesselH - 4 - waterH;
+          const wGrad = ctx.createLinearGradient(0, waterY, 0, vesselY + vesselH);
+          wGrad.addColorStop(0, 'rgba(56, 189, 248, 0.42)');
+          wGrad.addColorStop(1, 'rgba(2, 132, 199, 0.28)');
+          ctx.fillStyle = wGrad;
+          drawRoundedRect(ctx, vesselX + 4, waterY, vesselW - 8, waterH, 8);
+          ctx.fill();
+        }
+
+        // Fuel Assembly Pellets: 26 Dark U-238 (96%) + 2 Glowing Green U-235 (4%)
+        const cols = 7;
+        const rows = 4;
+        const gridW = vesselW * 0.74;
+        const gridH = vesselH * 0.62;
+        const gridX = vesselX + (vesselW - gridW) / 2;
+        const gridY = vesselY + vesselH - gridH - 12;
+        const cellW = gridW / cols;
+        const cellH = gridH / rows;
+
+        const melted = rx.temp > 1350;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const idx = r * cols + c;
+            const isU235 = (idx === 9 || idx === 18);
+            const px = gridX + c * cellW + cellW / 2;
+            const py = gridY + r * cellH + cellH / 2 + (melted ? Math.min(14, (rx.temp - 1350) * 0.015) : 0);
+
+            ctx.beginPath();
+            ctx.arc(px, py, Math.min(cellW, cellH) * 0.31, 0, Math.PI * 2);
+            if (isU235) {
+              ctx.fillStyle = rx.growthRate >= 0.96 ? '#10b981' : '#f59e0b';
+            } else {
+              ctx.fillStyle = melted ? '#ef4444' : (pal.isDark ? '#475569' : '#64748b');
+            }
+            ctx.fill();
+          }
+        }
+
+        // 6. Draggable Boron Control Rods
+        const rodXPositions = [gridX + cellW * 1.5, gridX + cellW * 3.5, gridX + cellW * 5.5];
+        const maxRodTravel = gridH * 0.95;
+        const rodBottomY = gridY - 4 + rx.rodInserted * maxRodTravel;
+        const rodTopY = vesselY - 16;
+
+        ctx.fillStyle = pal.isDark ? '#cbd5e1' : '#0f172a';
+        rodXPositions.forEach((rxPos) => {
+          drawRoundedRect(ctx, rxPos - 4, rodTopY, 8, Math.max(18, rodBottomY - rodTopY), 4);
+          ctx.fill();
+        });
+
+        ctx.fillStyle = '#2563eb';
+        drawRoundedRect(ctx, rodXPositions[0] - 14, rodTopY - 7, rodXPositions[2] - rodXPositions[0] + 28, 15, 999);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 9.5px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('↕ CONTROL RODS', (rodXPositions[0] + rodXPositions[2]) / 2, rodTopY + 3.5);
+
+        if (!rx.pausedForH2 && !rx.breached) {
+          state.hitboxes.push({
+            id: 'rx_rods',
+            label: '↕ Drag Boron Control Rods Up/Down',
+            x: rodXPositions[0] - 20,
+            y: rodTopY - 14,
+            w: rodXPositions[2] - rodXPositions[0] + 40,
+            h: Math.max(38, rodBottomY - rodTopY + 20),
+            minY: vesselY - 16,
+            maxY: vesselY - 16 + maxRodTravel
+          });
+        }
+
+        state.hitboxes.push({
+          id: 'rx_fuel',
+          label: '🟢 4% U-235 Fuel • ⚫ 96% U-238 (Swallows Fast Neutrons)',
+          x: gridX,
+          y: gridY,
+          w: gridW,
+          h: gridH
+        });
+
+        // 7. Neutrons: Blue = Slowed by Water vs Orange = Fast & Swallowed by U-238!
+        const activeN = rx.growthRate < 0.75 ? 10 : 24;
+        for (let i = 0; i < activeN; i++) {
+          const p = state.particles[i % state.particles.length];
+          const speedMult = rx.waterLevel > 0.4 ? 0.52 : 1.55;
+          let px = p.x * w + (rx.pausedForH2 ? 0 : p.vx * dt * speedMult);
+          let py = p.y * h + (rx.pausedForH2 ? 0 : p.vy * dt * speedMult);
+
+          if (px < gridX || px > gridX + gridW || py < gridY || py > gridY + gridH) {
+            px = gridX + Math.random() * gridW;
+            py = gridY + Math.random() * gridH;
+            const ang = Math.random() * Math.PI * 2;
+            p.vx = Math.cos(ang) * 130;
+            p.vy = Math.sin(ang) * 130;
+          }
+          p.x = px / w;
+          p.y = py / h;
+
+          ctx.beginPath();
+          ctx.arc(px, py, 3.6, 0, Math.PI * 2);
+          ctx.fillStyle = rx.waterLevel > 0.4 ? '#0284c7' : '#f97316';
+          ctx.fill();
+        }
+
+        ctx.fillStyle = pal.cMuted;
+        ctx.font = '700 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(
+          rx.waterLevel > 0.4
+            ? '🟢 4% U-235   ⚫ 96% U-238   🔵 Slow Neutrons (Moderated by Water → 1.0× Steady)'
+            : '🔴 Melted Fuel   🟠 Fast Neutrons Swallowed by U-238 (No Water → 0.6× Fission Off!)',
+          w / 2,
+          h - 5
+        );
+      }
+
+      // =======================================================================
+      // 10. UNIFIED POINTER EVENTS ENGINE (BIDIRECTIONAL CANVAS DRAG + HOVER)
+      // =======================================================================
+      function getCanvasPoint(e) {
+        const rect = el.canvas.getBoundingClientRect();
+        return {
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top
+        };
+      }
+
+      el.canvas.addEventListener('pointerdown', (e) => {
+        const pt = getCanvasPoint(e);
+        for (let i = state.hitboxes.length - 1; i >= 0; i--) {
+          const hb = state.hitboxes[i];
+          if (pt.x >= hb.x && pt.x <= hb.x + hb.w && pt.y >= hb.y && pt.y <= hb.y + hb.h) {
+            if (hb.id === 'rx_fuel') return;
+            state.draggingId = hb.id;
+            el.canvas.setPointerCapture(e.pointerId);
+            el.canvas.style.cursor = 'grabbing';
+            handleCanvasDrag(pt, hb);
+            break;
+          }
+        }
+      });
+
+      el.canvas.addEventListener('pointermove', (e) => {
+        const pt = getCanvasPoint(e);
+        if (state.draggingId) {
+          const hb = state.hitboxes.find((h) => h.id === state.draggingId);
+          if (hb) handleCanvasDrag(pt, hb);
+          return;
+        }
+
+        let found = null;
+        for (let i = state.hitboxes.length - 1; i >= 0; i--) {
+          const hb = state.hitboxes[i];
+          if (pt.x >= hb.x && pt.x <= hb.x + hb.w && pt.y >= hb.y && pt.y <= hb.y + hb.h) {
+            found = hb;
+            break;
+          }
+        }
+
+        if (found) {
+          el.canvas.style.cursor = found.id === 'rx_fuel' ? 'help' : 'grab';
+          el.inspectTag.textContent = found.label;
+          el.inspectTag.style.left = `${Math.max(110, Math.min(el.canvas.clientWidth - 110, pt.x))}px`;
+          el.inspectTag.style.top = `${Math.max(36, pt.y)}px`;
+          el.inspectTag.classList.remove('hidden');
+        } else {
+          el.canvas.style.cursor = 'default';
+          el.inspectTag.classList.add('hidden');
+        }
+      });
+
+      el.canvas.addEventListener('pointerup', (e) => {
+        if (state.draggingId) {
+          state.draggingId = null;
+          el.canvas.style.cursor = 'default';
+          try { el.canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+        }
+      });
+
+      function handleCanvasDrag(pt, hb) {
+        if (hb.id === 'lb_slug' && !state.lb.detonated) {
+          const norm = Math.max(0, Math.min(1, (pt.x - hb.minX) / (hb.maxX - hb.minX)));
+          state.lb.slugPos = norm;
+          if (norm >= 0.96) triggerLittleBoyBlast();
+          syncUI();
+        } else if (hb.id === 'fm_gun_slug' && state.fm.outcome === 'idle') {
+          const norm = Math.max(0, Math.min(1, (pt.x - hb.minX) / (hb.maxX - hb.minX)));
+          state.fm.progress = norm;
+          if (norm >= 0.60) {
+            state.fm.outcome = 'fizzle';
+            state.fm.fizzleTime = 1.0;
+            state.fm.shake = 0.55;
+            playSound('fizzle');
+          }
+          syncUI();
+        } else if (hb.id === 'fm_ring' && state.fm.outcome === 'idle') {
+          const dist = Math.hypot(pt.x - hb.cx, pt.y - hb.cy);
+          const norm = Math.max(0, Math.min(1, (hb.maxOuterR - dist) / (hb.maxOuterR - hb.minOuterR)));
+          state.fm.progress = norm;
+          if (norm >= 0.95) triggerFatManBlast();
+          syncUI();
+        } else if (hb.id === 'rx_rods' && !state.rx.pausedForH2 && !state.rx.breached) {
+          const norm = Math.max(0, Math.min(1, (pt.y - hb.minY) / (hb.maxY - hb.minY)));
+          state.rx.rodInserted = norm;
+          syncUI();
+        }
+      }
+
+      // =======================================================================
+      // 11. DOM CONTROL LISTENERS & ANIMATION LOOP
+      // =======================================================================
+      el.modePills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          playSound('click');
+          switchTab(pill.dataset.tab);
+        });
+      });
+
+      el.fmSegBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          playSound('click');
+          state.fm.mode = btn.dataset.fmmode;
+          resetScenario('fatman');
+        });
+      });
+
+      el.primarySlider.addEventListener('input', () => {
+        const val = Number(el.primarySlider.value) / 100;
+        if (state.tab === 'littleboy' && !state.lb.detonated) {
+          state.lb.slugPos = val;
+          if (val >= 0.98) triggerLittleBoyBlast();
+          syncUI();
+        } else if (state.tab === 'fatman' && state.fm.outcome === 'idle') {
+          state.fm.progress = val;
+          if (state.fm.mode === 'gun' && val >= 0.62) {
+            state.fm.outcome = 'fizzle';
+            state.fm.fizzleTime = 1.0;
+            state.fm.shake = 0.55;
+            playSound('fizzle');
+          } else if (state.fm.mode === 'implosion' && val >= 0.98) {
+            triggerFatManBlast();
+          }
+          syncUI();
+        } else if (state.tab === 'reactor' && !state.rx.pausedForH2 && !state.rx.breached) {
+          state.rx.rodInserted = val;
+          syncUI();
+        }
+      });
+
+      el.btnPrimaryAction.addEventListener('click', () => {
+        playSound('click');
+        if (state.tab === 'littleboy' && !state.lb.detonated) {
+          state.lb.firing = true;
+          syncUI();
+        } else if (state.tab === 'fatman' && state.fm.outcome === 'idle') {
+          state.fm.triggering = true;
+          syncUI();
+        } else if (state.tab === 'reactor' && !state.rx.pausedForH2 && !state.rx.breached) {
+          state.rx.coolingOn = !state.rx.coolingOn;
+          syncUI();
+        }
+      });
+
+      el.btnSecondaryAction.addEventListener('click', () => {
+        if (state.tab === 'reactor' && !state.rx.pausedForH2 && !state.rx.breached) {
+          playSound('click');
+          state.rx.rodInserted = state.rx.rodInserted > 0.05 ? 0 : 1;
+          syncUI();
+        }
+      });
+
+      el.btnResumeBlow.addEventListener('click', () => {
+        triggerReactorRoofBlow();
+      });
+
+      el.btnHint.addEventListener('click', () => {
+        const sc = SCENARIOS[state.tab];
+        if (!sc) return;
+        if (state.hintsRevealed < sc.hints.length) {
+          playSound('click');
+          state.hintsRevealed += 1;
+          renderHints();
+        }
+      });
+
+      el.btnReset.addEventListener('click', () => {
+        playSound('click');
+        resetScenario(state.tab);
+      });
+
+      el.btnNextTab.addEventListener('click', () => {
+        const next = el.btnNextTab.dataset.next;
+        if (next) {
+          playSound('click');
+          switchTab(next);
+        }
+      });
+
+      el.btnSound.addEventListener('click', () => {
+        state.sound = !state.sound;
+        el.btnSound.textContent = state.sound ? '🔊 Sound' : '🔇 Sound';
+        el.btnSound.classList.toggle('muted', !state.sound);
+        if (state.sound) playSound('click');
+      });
+
+      el.btnTheme.addEventListener('click', () => {
+        state.theme = state.theme === 'light' ? 'dark' : 'light';
+        el.html.setAttribute('data-theme', state.theme);
+        el.btnTheme.textContent = state.theme === 'light' ? '🌙 Dark' : '☀️ Light';
+      });
+
+      function loop(ts) {
+        if (!state.lastTime) state.lastTime = ts;
+        const dt = Math.min(0.05, (ts - state.lastTime) / 1000);
+        state.lastTime = ts;
+        stepPhysics(dt);
+        renderCanvas(dt);
+        requestAnimationFrame(loop);
+      }
+
+      switchTab('littleboy');
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
