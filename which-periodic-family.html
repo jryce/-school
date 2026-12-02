@@ -1,0 +1,2067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Which Periodic Table Family Are You? | Chemistry Personality Quiz</title>
+<style>
+  :root {
+    --bg-app: #f6f7fb;
+    --bg-panel: #ffffff;
+    --bg-card: #f8fafc;
+    --bg-card-hover: #eef2ff;
+    --text-main: #0f172a;
+    --text-muted: #475569;
+    --text-subtle: #64748b;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --accent: #4f46e5;
+    --accent-strong: #4338ca;
+    --accent-bg: #eef2ff;
+    --accent-border: #c7d2fe;
+    --buzz: #e11d48;
+    --buzz-bg: #ffe4e6;
+    --buzz-border: #fecdd3;
+    --ok: #059669;
+    --ok-bg: #d1fae5;
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 14px 32px -6px rgba(15, 23, 42, 0.1), 0 4px 12px -6px rgba(15, 23, 42, 0.05);
+    --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-eq: "Outfit", ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+  }
+
+  [data-theme="dark"] {
+    --bg-app: #0b1120;
+    --bg-panel: #131c31;
+    --bg-card: #19243d;
+    --bg-card-hover: #213052;
+    --text-main: #f1f5f9;
+    --text-muted: #cbd5e1;
+    --text-subtle: #94a3b8;
+    --border: #26334d;
+    --border-strong: #364769;
+    --accent: #818cf8;
+    --accent-strong: #6366f1;
+    --accent-bg: rgba(99, 102, 241, 0.16);
+    --accent-border: rgba(129, 140, 248, 0.35);
+    --buzz: #fb7185;
+    --buzz-bg: rgba(251, 113, 133, 0.16);
+    --buzz-border: rgba(251, 113, 133, 0.35);
+    --ok: #34d399;
+    --ok-bg: rgba(52, 211, 153, 0.15);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 14px 32px -6px rgba(0, 0, 0, 0.5);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: var(--font-ui);
+    background: var(--bg-app);
+    color: var(--text-main);
+    min-height: 100dvh;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  /* Top Navigation Bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+  }
+
+  .status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--buzz);
+    box-shadow: 0 0 0 3px var(--buzz-bg);
+    flex-shrink: 0;
+  }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pill-btn {
+    font-family: var(--font-ui);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-main);
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 7px 14px;
+    min-height: 40px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+
+  .pill-btn:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--accent-border);
+  }
+
+  .pill-btn.active {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+
+  /* Main Fluid Container */
+  .container {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 20px 16px 48px;
+  }
+
+  /* Animations for Atomic & Banner Graphics */
+  @keyframes molFloat {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-5px) rotate(1.8deg); }
+  }
+
+  @keyframes molPulse {
+    0%, 100% { transform: scale(1); opacity: 0.75; }
+    50% { transform: scale(1.06); opacity: 1; }
+  }
+
+  @keyframes molSpinSlow {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  @keyframes molSpinReverse {
+    0% { transform: rotate(360deg); }
+    100% { transform: rotate(0deg); }
+  }
+
+  @keyframes bubbleRise {
+    0%, 100% { transform: translateY(0px) scale(1); opacity: 0.85; }
+    50% { transform: translateY(-8px) scale(1.06); opacity: 1; }
+  }
+
+  @keyframes bannerBob {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+  }
+
+  @keyframes bannerSway {
+    0%, 100% { transform: rotate(-2deg) translateY(0px); }
+    50% { transform: rotate(2deg) translateY(-4px); }
+  }
+
+  @keyframes bannerPulseSoft {
+    0%, 100% { transform: scale(1); opacity: 0.82; }
+    50% { transform: scale(1.07); opacity: 1; }
+  }
+
+  @keyframes shimmerSweep {
+    0% { transform: translateX(-120%) skewX(-20deg); }
+    100% { transform: translateX(220%) skewX(-20deg); }
+  }
+
+  .mol-group-float {
+    transform-origin: 110px 110px;
+    animation: molFloat 4.2s ease-in-out infinite;
+  }
+
+  .mol-orbit-spin {
+    transform-origin: 110px 115px;
+    animation: molSpinSlow 24s linear infinite;
+  }
+
+  .mol-orbit-rev {
+    transform-origin: 110px 115px;
+    animation: molSpinReverse 18s linear infinite;
+  }
+
+  .mol-pulse-ring {
+    transform-origin: 110px 115px;
+    animation: molPulse 3s ease-in-out infinite;
+  }
+
+  .mol-bubble-1 { animation: bubbleRise 2.8s ease-in-out infinite; }
+  .mol-bubble-2 { animation: bubbleRise 3.4s ease-in-out 0.6s infinite; }
+  .mol-bubble-3 { animation: bubbleRise 3.1s ease-in-out 1.2s infinite; }
+
+  .anim-bob-1 { animation: bannerBob 3.4s ease-in-out infinite; }
+  .anim-bob-2 { animation: bannerBob 4.1s ease-in-out 0.7s infinite; }
+  .anim-bob-3 { animation: bannerBob 3.7s ease-in-out 1.3s infinite; }
+  .anim-sway { transform-box: fill-box; transform-origin: center; animation: bannerSway 4.2s ease-in-out infinite; }
+  .anim-pulse-soft { transform-box: fill-box; transform-origin: center; animation: bannerPulseSoft 3.2s ease-in-out infinite; }
+  .anim-spin-orbit { transform-box: fill-box; transform-origin: center; animation: molSpinSlow 28s linear infinite; }
+  .anim-spin-rev { transform-box: fill-box; transform-origin: center; animation: molSpinReverse 22s linear infinite; }
+
+  /* Title / Landing Page */
+  .hero-splash {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    animation: fadeSlideIn 0.3s ease-out;
+  }
+
+  .splash-banner {
+    width: 100%;
+    height: 250px;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .splash-banner svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .splash-body {
+    padding: 30px 28px 34px;
+    text-align: center;
+  }
+
+  .buzz-badge-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .buzz-tag {
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--buzz-bg);
+    color: var(--buzz);
+    border: 1px solid var(--buzz-border);
+  }
+
+  .time-tag {
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--accent-bg);
+    color: var(--accent);
+    border: 1px solid var(--accent-border);
+  }
+
+  .splash-title {
+    font-family: var(--font-eq);
+    font-size: 2.35rem;
+    font-weight: 900;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+    color: var(--text-main);
+  }
+
+  .splash-desc {
+    max-width: 610px;
+    margin: 0 auto 26px;
+    font-size: 1.04rem;
+    color: var(--text-muted);
+    line-height: 1.55;
+  }
+
+  .splash-cta-row {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .btn-hero {
+    font-family: var(--font-eq);
+    font-size: 1.12rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #4f46e5 0%, #e11d48 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 14px;
+    padding: 14px 32px;
+    min-height: 52px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px -4px rgba(79, 70, 229, 0.4);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .btn-hero:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -4px rgba(225, 29, 72, 0.42);
+  }
+
+  /* Progress Strip */
+  .progress-strip {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .progress-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 10px;
+    background: var(--bg-card);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4f46e5, #e11d48);
+    border-radius: 999px;
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Question Stage Card */
+  .stage-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    animation: fadeSlideIn 0.28s ease-out;
+  }
+
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .scenario-banner {
+    width: 100%;
+    height: 225px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .scenario-banner svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .q-body {
+    padding: 22px 24px 26px;
+  }
+
+  .q-kicker {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-bg);
+    border: 1px solid var(--accent-border);
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+
+  .q-title {
+    font-family: var(--font-eq);
+    font-size: 1.55rem;
+    font-weight: 800;
+    line-height: 1.25;
+    margin-bottom: 6px;
+    color: var(--text-main);
+  }
+
+  .q-subtitle {
+    font-size: 0.94rem;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+  }
+
+  /* Answer Grid */
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .option-card {
+    text-align: left;
+    font-family: var(--font-ui);
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    min-height: 68px;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    color: var(--text-main);
+    transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+  }
+
+  .option-card:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .option-card.selected {
+    background: var(--accent-bg);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-border);
+  }
+
+  .opt-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-eq);
+    font-weight: 800;
+    font-size: 0.9rem;
+    color: var(--accent);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .option-card.selected .opt-badge {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .opt-text {
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.38;
+  }
+
+  .q-footer {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .btn-primary {
+    font-family: var(--font-eq);
+    font-size: 1rem;
+    font-weight: 700;
+    background: var(--accent);
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    padding: 11px 22px;
+    min-height: 44px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--accent-strong);
+    transform: translateY(-1px);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-ghost {
+    font-family: var(--font-ui);
+    font-size: 0.9rem;
+    font-weight: 600;
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 16px;
+    min-height: 44px;
+    cursor: pointer;
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--bg-card);
+    color: var(--text-main);
+  }
+
+  .btn-ghost:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  /* Result Reveal View */
+  .result-hero {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    animation: fadeSlideIn 0.35s ease-out;
+  }
+
+  .result-banner {
+    padding: 28px 24px;
+    display: grid;
+    grid-template-columns: 236px 1fr;
+    gap: 24px;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ion-art-frame {
+    width: 236px;
+    height: 236px;
+    border-radius: 22px;
+    background: var(--bg-panel);
+    border: 3px solid rgba(255, 255, 255, 0.45);
+    box-shadow: 0 14px 28px rgba(15, 23, 42, 0.2);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .ion-art-frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.38) 50%, transparent 70%);
+    animation: shimmerSweep 4.5s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  .ion-art-frame svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .result-kicker {
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    opacity: 0.9;
+    margin-bottom: 4px;
+  }
+
+  .result-title-row {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+
+  .result-name {
+    font-family: var(--font-eq);
+    font-size: 2.3rem;
+    font-weight: 900;
+    line-height: 1.1;
+  }
+
+  .result-formula {
+    font-family: var(--font-eq);
+    font-size: 1.35rem;
+    font-weight: 800;
+    padding: 3px 12px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(4px);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .result-archetype {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+    opacity: 0.95;
+  }
+
+  .result-bio {
+    font-size: 0.98rem;
+    line-height: 1.55;
+    opacity: 0.95;
+  }
+
+  .result-details {
+    padding: 24px;
+  }
+
+  /* Quick Chem Facts Row */
+  .chem-facts-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .fact-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+  }
+
+  .fact-label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-subtle);
+    margin-bottom: 4px;
+  }
+
+  .fact-val {
+    font-family: var(--font-eq);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  /* Personalized Match Receipt */
+  .receipt-section {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 20px;
+    margin-bottom: 22px;
+  }
+
+  .receipt-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    gap: 8px;
+  }
+
+  .receipt-title {
+    font-family: var(--font-eq);
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--text-main);
+  }
+
+  .receipt-tag {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--ok-bg);
+    color: var(--ok);
+  }
+
+  .match-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .match-row {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+
+  .match-quote {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .match-chem {
+    font-size: 0.92rem;
+    color: var(--text-main);
+    line-height: 1.45;
+  }
+
+  .result-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* All 10 Families Gallery */
+  .gallery-header {
+    margin-bottom: 18px;
+  }
+
+  .gallery-header h2 {
+    font-family: var(--font-eq);
+    font-size: 1.65rem;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+
+  .gallery-header p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+    gap: 14px;
+  }
+
+  .gal-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .gal-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--accent-border);
+  }
+
+  .gal-thumb {
+    height: 150px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .gal-thumb svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .gal-body {
+    padding: 14px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .gal-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .gal-name {
+    font-family: var(--font-eq);
+    font-weight: 800;
+    font-size: 1.06rem;
+  }
+
+  .gal-formula {
+    font-family: var(--font-eq);
+    font-weight: 800;
+    font-size: 0.82rem;
+    padding: 2px 8px;
+    border-radius: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  .gal-arch {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .gal-desc {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  /* Confetti Canvas */
+  #confettiCanvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  /* Responsive Breakpoints */
+  @media (max-width: 680px) {
+    .options-grid {
+      grid-template-columns: 1fr;
+    }
+    .result-banner {
+      grid-template-columns: 1fr;
+      text-align: center;
+      padding: 22px 18px;
+    }
+    .result-title-row {
+      justify-content: center;
+    }
+    .chem-facts-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .container {
+      padding: 12px 10px 36px;
+    }
+    .splash-body {
+      padding: 20px 16px 24px;
+    }
+    .splash-title {
+      font-size: 1.85rem;
+    }
+    .splash-banner {
+      height: 185px;
+    }
+    .q-body {
+      padding: 16px 16px 20px;
+    }
+    .q-title {
+      font-size: 1.3rem;
+    }
+    .result-name {
+      font-size: 1.85rem;
+    }
+    .scenario-banner {
+      height: 175px;
+    }
+    .brand span {
+      font-size: 0.9rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="confettiCanvas"></canvas>
+
+<header class="topbar">
+  <div class="brand" onclick="goHome()">
+    <span class="status-dot"></span>
+    <span>Which Periodic Family Are You?</span>
+  </div>
+  <div class="nav-actions">
+    <button id="btnQuizTab" class="pill-btn active" onclick="switchTab('quiz')">Quiz</button>
+    <button id="btnGalleryTab" class="pill-btn" onclick="switchTab('gallery')">All 10 Families</button>
+    <button id="btnTheme" class="pill-btn" onclick="toggleTheme()" aria-label="Toggle color theme">🌙 Dark</button>
+  </div>
+</header>
+
+<main class="container" id="appRoot"></main>
+
+<script>
+const FAMILIES = {
+  alkali: {
+    id: "alkali",
+    name: "Alkali Metals",
+    groupTag: "Group 1 • 1 Valence e⁻",
+    valence: "1 Valence Electron (Forms +1 Ions)",
+    members: "Li, Na, K, Rb, Cs, Fr",
+    buddy: "Halogens (Group 17 — instant ionic match!)",
+    archetype: "The Explosive Hype-Beast With Zero Chill",
+    gradient: "linear-gradient(135deg, #e11d48 0%, #f97316 100%)",
+    textColor: "#ffffff",
+    bio: "You are holding onto ONE single loose valence electron and cannot wait to give it away. Add a drop of water or a tiny spark of excitement and you immediately pop off with fireworks, heat, and maximum main-character energy.",
+    defaultChemLink: "Alkali metals (Group 1) have 1 loosely held valence electron, making them soft, shiny, and violently reactive with water to form +1 cations.",
+    art: `
+      <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="gAlkCore" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#fb7185"/><stop offset="100%" stop-color="#be123c"/></radialGradient>
+        </defs>
+        <rect width="220" height="220" fill="#fff1f2"/>
+        <circle class="mol-pulse-ring" cx="110" cy="115" r="76" fill="none" stroke="#fda4af" stroke-width="2.5" stroke-dasharray="6 5"/>
+        <g class="mol-orbit-spin">
+          <circle cx="110" cy="115" r="68" fill="none" stroke="#f43f5e" stroke-width="2"/>
+          <circle cx="110" cy="47" r="11" fill="#f59e0b" stroke="#ffffff" stroke-width="2.5"/>
+          <text x="110" y="51" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="11">e⁻</text>
+        </g>
+        <g class="mol-group-float">
+          <polygon class="mol-bubble-1" points="54,48 44,68 54,68 48,86 66,62 55,62" fill="#f59e0b"/>
+          <polygon class="mol-bubble-2" points="168,142 158,162 168,162 162,180 180,156 169,156" fill="#f97316"/>
+          <circle cx="110" cy="115" r="34" fill="url(#gAlkCore)" stroke="#881337" stroke-width="2.5"/>
+          <text x="110" y="114" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="18">Na • K</text>
+          <text x="110" y="131" text-anchor="middle" fill="#ffe4e6" font-family="system-ui" font-weight="800" font-size="11">GROUP 1</text>
+        </g>
+        <rect x="156" y="16" width="48" height="28" rx="14" fill="#e11d48"/>
+        <text x="180" y="35" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="15">+1</text>
+      </svg>`
+  },
+  alkalineEarth: {
+    id: "alkalineEarth",
+    name: "Alkaline Earth Metals",
+    groupTag: "Group 2 • 2 Valence e⁻",
+    valence: "2 Valence Electrons (Forms +2 Ions)",
+    members: "Be, Mg, Ca, Sr, Ba, Ra",
+    buddy: "Oxygen & Carbonate (Bones, Shells & Fireworks)",
+    archetype: "The Dependable Backbone Who Still Brings the Spark",
+    gradient: "linear-gradient(135deg, #ea580c 0%, #eab308 100%)",
+    textColor: "#ffffff",
+    bio: "Tougher and steadier than your Group 1 neighbors, you literally build the skeleton of the team (hello, Calcium) while still lighting up the sky in blinding white and crimson fireworks when it's time to celebrate.",
+    defaultChemLink: "Alkaline earth metals (Group 2) have 2 valence electrons, forming +2 cations; they are harder and less reactive than Group 1, and burn with bright flame colors.",
+    art: `
+      <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="gAeCore" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#fdba74"/><stop offset="100%" stop-color="#c2410c"/></radialGradient>
+        </defs>
+        <rect width="220" height="220" fill="#fffbeb"/>
+        <g class="mol-orbit-spin">
+          <circle cx="110" cy="115" r="66" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="10 6"/>
+          <circle cx="44" cy="115" r="10" fill="#ea580c" stroke="#fff" stroke-width="2"/>
+          <circle cx="176" cy="115" r="10" fill="#ea580c" stroke="#fff" stroke-width="2"/>
+        </g>
+        <g class="mol-group-float">
+          <circle cx="110" cy="115" r="35" fill="url(#gAeCore)" stroke="#7c2d12" stroke-width="2.5"/>
+          <text x="110" y="114" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="17">Mg • Ca</text>
+          <text x="110" y="131" text-anchor="middle" fill="#fef3c7" font-family="system-ui" font-weight="800" font-size="11">GROUP 2</text>
+        </g>
+        <rect x="156" y="16" width="48" height="28" rx="14" fill="#d97706"/>
+        <text x="180" y="35" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="15">+2</text>
+      </svg>`
+  },
+  transition: {
+    id: "transition",
+    name: "Transition Metals",
+    groupTag: "Groups 3–12 • d-Block",
+    valence: "Variable Valence / Multiple Charges (+1 to +7)",
+    members: "Fe, Cu, Au, Ag, Ti, Cr, Mn, Zn",
+    buddy: "Ligands & Nonmetals (Colorful Complexes & Alloys)",
+    archetype: "The Multi-Talented Chameleon & Aesthetic Icon",
+    gradient: "linear-gradient(135deg, #2563eb 0%, #9333ea 100%)",
+    textColor: "#ffffff",
+    bio: "Why pick one personality when you can switch oxidation states to fit any situation? From conducting electricity in copper wires to painting stained-glass windows in emerald, cobalt, and violet, you bring color and strength everywhere.",
+    defaultChemLink: "Transition metals (Groups 3–12) have partially filled d-orbitals, giving them multiple oxidation states, catalytic power, and vivid colored compounds.",
+    art: `
+      <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="gTrans" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#38bdf8"/><stop offset="50%" stop-color="#818cf8"/><stop offset="100%" stop-color="#e879f9"/></linearGradient>
+        </defs>
+        <rect width="220" height="220" fill="#eef2ff"/>
+        <ellipse class="mol-orbit-spin" cx="110" cy="115" rx="76" ry="30" fill="none" stroke="#6366f1" stroke-width="2.2"/>
+        <ellipse class="mol-orbit-rev" cx="110" cy="115" rx="30" ry="76" fill="none" stroke="#ec4899" stroke-width="2.2"/>
+        <g class="mol-group-float">
+          <polygon points="110,74 146,95 146,135 110,156 74,135 74,95" fill="url(#gTrans)" stroke="#1e1b4b" stroke-width="2.5"/>
+          <text x="110" y="114" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="16">Fe • Cu</text>
+          <text x="110" y="131" text-anchor="middle" fill="#f8fafc" font-family="system-ui" font-weight="800" font-size="10.5">d-BLOCK</text>
+        </g>
+        <rect x="148" y="16" width="56" height="28" rx="14" fill="#4f46e5"/>
+        <text x="176" y="35" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="13">+1..+7</text>
+      </svg>`
+  },
+  postTransition: {
+    id: "postTransition",
+    name: "Post-Transition Metals",
+    groupTag: "p-Block Metals • Groups 13–16",
+    valence: "3 to 4 Valence e⁻ (Often +2, +3, or +4)",
+    members: "Al, Ga, In, Sn, Tl, Pb, Bi",
+    buddy: "Oxygen & Carbon (Alloys, Cans & Solder)",
+    archetype: "The Chill, Low-Key Practical Problem Solver",
+    gradient: "linear-gradient(135deg, #475569 0%, #0284c7 100%)",
+    textColor: "#ffffff",
+    bio: "You don't need flashy fireworks to be indispensable. Lightweight like Aluminum, adaptable like Gallium (which literally melts in your hand), and super cooperative in alloys, you quietly keep everyday life running smoothly.",
+    defaultChemLink: "Post-transition metals sit between the transition metals and metalloids; they are softer, have lower melting points, and include everyday staples like Al, Sn, and Bi.",
+    art: `
+      <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="gPost" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#475569"/></radialGradient>
+        </defs>
+        <rect width="220" height="220" fill="#f1f5f9"/>
+        <rect class="mol-pulse-ring" x="46" y="52" width="128" height="128" rx="28" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="8 6"/>
+        <g class="mol-group-float">
+          <rect x="66" y="72" width="88" height="88" rx="20" fill="url(#gPost)" stroke="#1e293b" stroke-width="2.5"/>
+          <text x="110" y="114" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="17">Al • Sn</text>
+          <text x="110" y="132" text-anchor="middle" fill="#e2e8f0" font-family="system-ui" font-weight="800" font-size="10.5">p-METAL</text>
+        </g>
+        <rect x="150" y="16" width="54" height="28" rx="14" fill="#334155"/>
+        <text x="177" y="35" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="14">+3/+4</text>
+      </svg>`
+  },
+  metalloids: {
+    id: "metalloids",
+    name: "Metalloids",
+    groupTag: "The Staircase • Semi-Metals",
+    valence: "3 to 6 Valence e⁻ (Semiconductors)",
+    members: "B, Si, Ge, As, Sb, Te",
+    buddy: "Oxygen & Dopants (Computer Chips & Glass)",
+    archetype: "The Effortless Code-Switcher & Bridge-Builder",
+    gradient: "linear-gradient(135deg, #0d9488 0%, #4f46e5 100%)",
+    textColor: "#ffffff",
+    bio: "Sitting right on the periodic staircase between metals and nonmetals, you speak both languages fluently. You can translate between any two friend groups—and just like Silicon in every phone and laptop, you're the brain behind the operation.",
+    defaultChemLink: "Metalloids border the metal–nonmetal dividing line and act as semiconductors whose electrical conductivity can be tuned with temperature or impurities.",
+    art: `
+      <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="gMet" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#14b8a6"/><stop offset="100%" stop-color="#6366f1"/></linearGradient>
+        </defs>
+        <rect width="220" height="220" fill="#f0fdfa"/>
+        <polyline points="38,168 74,168 74,132 110,132 110,96 146,96 146,60 182,60" fill="none" stroke="#99f6e4" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        <g class="mol-group-float">
+          <rect x="68" y="74" width="84" height="84" rx="18" fill="url(#gMet)" stroke="#115e59" stroke-width="2.5"/>
+          <line x1="54" y1="98" x2="68" y2="98" stroke="#0f766e" stroke-width="4" stroke-linecap="round"/>
+          <line x1="54" y1="132" x2="68" y2="132" stroke="#0f766e" stroke-width="4" stroke-linecap="round"/>
+          <line x1="152" y1="98" x2="166" y2="98" stroke="#0f766e" stroke-width="4" stroke-linecap="round"/>
+          <line x1="152" y1="132" x2="166" y2="132" stroke="#0f766e" stroke-width="4" stroke-linecap="round"/>
+          <text x="110" y="114" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="18">Si • B</text>
+          <text x="110" y="132" text-anchor="middle" fill="#ccfbf1" font-family="system-ui" font-weight="800" font-size="10.5">STAIRCASE</text>
+        </g>
+        <rect x="148" y="16" width="56" height="28" rx="14" fill="#0d9488"/>
+        <text x="176" y="35" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="13">SEMI</text>
+      </svg>`
+  },
+  nonmetals: {
+    id: "nonmetals",
+    name: "Reactive Nonmetals",
+    groupTag: "CHNOPS • Groups 1, 14–16",
+    valence: "4 to 6 Valence e⁻ (Covalent Builders)",
+    members: "H, C, N, O, P, S, Se",
+    buddy: "Each Other (DNA, Proteins, Water & Atmosphere)",
+    archetype: "The Creative Glue Who Holds Everything Together",
+    gradient: "linear-gradient(135deg, #059669 0%, #10b981 100%)",
+    textColor: "#ffffff",
+    bio: "Forget hoarding electrons—you love sharing them in covalent bonds to build literally everything that matters. From Carbon chains in DNA to Oxygen in the air, you are the creative connector who turns a random crowd into a real community.",
+    defaultChemLink: "Reactive nonmetals (including H, C, N, O, P, S) readily share electrons in covalent bonds and make up over 96% of all living matter.",
+    art: `
+      <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="gNon" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#047857"/></radialGradient>
+        </defs>
+        <rect width="220" height="220" fill="#ecfdf5"/>
+        <g class="mol-group-float">
+          <line x1="110" y1="115" x2="110" y2="54" stroke="#065f46" stroke-width="6" stroke-linecap="round"/>
+          <line x1="110" y1="115" x2="54" y2="148" stroke="#065f46" stroke-width="6" stroke-linecap="round"/>
+          <line x1="110" y1="115" x2="166" y2="148" stroke="#065f46" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="110" cy="54" r="16" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/>
+          <text x="110" y="59" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="800" font-size="13">N</text>
+          <circle cx="54" cy="148" r="16" fill="#fb7185" stroke="#9f1239" stroke-width="2"/>
+          <text x="54" y="153" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="800" font-size="13">O</text>
+          <circle cx="166" cy="148" r="16" fill="#f59e0b" stroke="#92400e" stroke-width="2"/>
+          <text x="166" y="153" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="800" font-size="13">H</text>
+          <circle cx="110" cy="115" r="32" fill="url(#gNon)" stroke="#064e3b" stroke-width="2.5"/>
+          <text x="110" y="114" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="16">C • O</text>
+          <text x="110" y="130" text-anchor="middle" fill="#d1fae5" font-family="system-ui" font-weight="800" font-size="10">CHNOPS</text>
+        </g>
+        <rect x="148" y="16" width="56" height="28" rx="14" fill="#059669"/>
+        <text x="176" y="35" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="13">SHARE</text>
+      </svg>`
+  },
+  halogens: {
+    id: "halogens",
+    name: "Halogens",
+    groupTag: "Group 17 • 7 Valence e⁻",
+    valence: "7 Valence Electrons (Forms −1 Ions)",
+    members: "F, Cl, Br, I, At",
+    buddy: "Alkali Metals (Group 1 — Salt Formers!)",
+    archetype: "The Laser-Focused Perfectionist Who Always Closes the Deal",
+    gradient: "linear-gradient(135deg, #65a30d 0%, #0d9488 100%)",
+    textColor: "#ffffff",
+    bio: "You are ONE electron away from a complete octet, and nothing on Earth will stop you from grabbing it. Sharp, intense, and hyper-electronegative (especially Fluorine), you never leave a goal 99% finished.",
+    defaultChemLink: "Halogens (Group 17) have 7 valence electrons and extreme electronegativity, eagerly gaining 1 electron to form −1 halide ions or diatomic molecules (F₂, Cl₂, Br₂, I₂).",
+    art: `
+      <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="gHal" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#a3e635"/><stop offset="100%" stop-color="#3f6212"/></radialGradient>
+        </defs>
+        <rect width="220" height="220" fill="#f7fee7"/>
+        <circle class="mol-orbit-spin" cx="110" cy="115" r="68" fill="none" stroke="#65a30d" stroke-width="3" stroke-dasharray="14 7"/>
+        <g class="mol-group-float">
+          <circle cx="110" cy="115" r="35" fill="url(#gHal)" stroke="#365314" stroke-width="2.5"/>
+          <text x="110" y="114" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="18">F • Cl</text>
+          <text x="110" y="131" text-anchor="middle" fill="#ecfccb" font-family="system-ui" font-weight="800" font-size="10.5">GROUP 17</text>
+        </g>
+        <rect x="156" y="16" width="48" height="28" rx="14" fill="#4d7c0f"/>
+        <text x="180" y="35" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="15">−1</text>
+      </svg>`
+  },
+  nobleGases: {
+    id: "nobleGases",
+    name: "Noble Gases",
+    groupTag: "Group 18 • Full Octet",
+    valence: "8 Valence Electrons (2 for He • Zero Charge)",
+    members: "He, Ne, Ar, Kr, Xe, Rn",
+    buddy: "Solo VIP (Unbothered & Complete)",
+    archetype: "The Unbothered Royalty Who Needs Zero Validation",
+    gradient: "linear-gradient(135deg, #7e22ce 0%, #4338ca 100%)",
+    textColor: "#ffffff",
+    bio: "Your outer valence shell is 100% full, and your peace is completely protected. While everyone else panics over gaining or losing electrons, you sit back glowing like a neon sign—unreactive, drama-free, and effortlessly iconic.",
+    defaultChemLink: "Noble gases (Group 18) possess a completely filled valence shell, making them monatomic, chemically inert under normal conditions, and luminous in discharge tubes.",
+    art: `
+      <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="gNob" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#c084fc"/><stop offset="100%" stop-color="#581c87"/></radialGradient>
+        </defs>
+        <rect width="220" height="220" fill="#faf5ff"/>
+        <circle class="mol-pulse-ring" cx="110" cy="115" r="72" fill="none" stroke="#a855f7" stroke-width="3.5"/>
+        <circle cx="110" cy="115" r="58" fill="none" stroke="#d8b4fe" stroke-width="2"/>
+        <g class="mol-group-float">
+          <path d="M90 64 L98 48 L110 59 L122 48 L130 64 Z" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+          <circle cx="110" cy="115" r="35" fill="url(#gNob)" stroke="#3b0764" stroke-width="2.5"/>
+          <text x="110" y="114" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="18">He • Ne</text>
+          <text x="110" y="131" text-anchor="middle" fill="#f3e8ff" font-family="system-ui" font-weight="800" font-size="10.5">GROUP 18</text>
+        </g>
+        <rect x="156" y="16" width="48" height="28" rx="14" fill="#7e22ce"/>
+        <text x="180" y="35" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="15">0</text>
+      </svg>`
+  },
+  lanthanides: {
+    id: "lanthanides",
+    name: "Lanthanides",
+    groupTag: "f-Block Row 1 • Rare Earths",
+    valence: "4f Subshell (Commonly +3 Ions)",
+    members: "La, Ce, Nd, Sm, Eu, Gd, Yb, Lu",
+    buddy: "Modern Tech (Smartphones, Lasers & Super-Magnets)",
+    archetype: "The Hidden Gem Behind Every Big Success",
+    gradient: "linear-gradient(135deg, #0891b2 0%, #2563eb 100%)",
+    textColor: "#ffffff",
+    bio: "Tucked down in the first row at the bottom of the table, people might underestimate you at first glance—until they realize their smartphone screen, earbuds, and electric cars literally wouldn't work without your magnetic and glowing powers.",
+    defaultChemLink: "Lanthanides (elements 57–71) fill the 4f subshell, typically form +3 ions, and power high-strength neodymium magnets, lasers, and vivid display phosphors.",
+    art: `
+      <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="gLan" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#0369a1"/></radialGradient>
+        </defs>
+        <rect width="220" height="220" fill="#ecfeff"/>
+        <circle class="mol-orbit-spin" cx="110" cy="115" r="70" fill="none" stroke="#06b6d4" stroke-width="2.5" stroke-dasharray="5 5"/>
+        <g class="mol-group-float">
+          <polygon points="110,66 150,115 110,164 70,115" fill="url(#gLan)" stroke="#164e63" stroke-width="2.5"/>
+          <text x="110" y="114" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="16">Nd • Eu</text>
+          <text x="110" y="131" text-anchor="middle" fill="#cffafe" font-family="system-ui" font-weight="800" font-size="10">4f RARE</text>
+        </g>
+        <rect x="156" y="16" width="48" height="28" rx="14" fill="#0891b2"/>
+        <text x="180" y="35" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="15">+3</text>
+      </svg>`
+  },
+  actinides: {
+    id: "actinides",
+    name: "Actinides",
+    groupTag: "f-Block Row 2 • Radioactive",
+    valence: "5f Subshell (High-Energy & Unstable)",
+    members: "Ac, Th, U, Np, Pu, Am, Cm",
+    buddy: "Nuclear Reactors & Smoke Detectors (Am-241)",
+    archetype: "The Unstoppable Force With Intense Energy",
+    gradient: "linear-gradient(135deg, #be123c 0%, #7e22ce 100%)",
+    textColor: "#ffffff",
+    bio: "Every single member of your family is radioactive, high-energy, and impossible to contain in a boring box. You operate on an entirely different level of intensity—whether powering deep-space probes or saving lives in smoke detectors.",
+    defaultChemLink: "Actinides (elements 89–103) fill the 5f subshell; all isotopes are radioactive, releasing massive nuclear energy used in reactors, medicine, and spacecraft.",
+    art: `
+      <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="gAct" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#6b21a8"/></radialGradient>
+        </defs>
+        <rect width="220" height="220" fill="#fdf2f8"/>
+        <circle class="mol-pulse-ring" cx="110" cy="115" r="76" fill="none" stroke="#f43f5e" stroke-width="2.5" stroke-dasharray="12 6"/>
+        <circle class="mol-orbit-rev" cx="110" cy="115" r="58" fill="none" stroke="#a855f7" stroke-width="2.2" stroke-dasharray="6 6"/>
+        <g class="mol-group-float">
+          <circle cx="110" cy="115" r="35" fill="url(#gAct)" stroke="#4c0519" stroke-width="2.5"/>
+          <text x="110" y="114" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="17">U • Pu</text>
+          <text x="110" y="131" text-anchor="middle" fill="#fce7f3" font-family="system-ui" font-weight="800" font-size="10">5f RADIO</text>
+        </g>
+        <rect x="148" y="16" width="56" height="28" rx="14" fill="#be123c"/>
+        <text x="176" y="35" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="13">☢ MAX</text>
+      </svg>`
+  }
+};
+
+const TITLE_BANNER = `
+  <svg viewBox="0 0 880 250" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="splashBg" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#1e1b4b"/>
+        <stop offset="48%" stop-color="#312e81"/>
+        <stop offset="100%" stop-color="#be123c"/>
+      </linearGradient>
+      <radialGradient id="glowCenter" cx="50%" cy="50%" r="52%">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+        <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="880" height="250" fill="url(#splashBg)"/>
+    <!-- Subtle Periodic Grid Backdrop -->
+    <g stroke="#ffffff" stroke-opacity="0.08" stroke-width="1">
+      <line x1="0" y1="50" x2="880" y2="50"/>
+      <line x1="0" y1="100" x2="880" y2="100"/>
+      <line x1="0" y1="150" x2="880" y2="150"/>
+      <line x1="0" y1="200" x2="880" y2="200"/>
+      <line x1="146" y1="0" x2="146" y2="250"/>
+      <line x1="292" y1="0" x2="292" y2="250"/>
+      <line x1="588" y1="0" x2="588" y2="250"/>
+      <line x1="734" y1="0" x2="734" y2="250"/>
+    </g>
+    <circle cx="440" cy="125" r="215" fill="url(#glowCenter)"/>
+
+    <!-- Left Mini Periodic Table Silhouette -->
+    <g transform="translate(88, 76)"><g class="anim-bob-1">
+      <rect x="0" y="0" width="14" height="14" rx="2" fill="#fb7185"/>
+      <rect x="0" y="17" width="14" height="14" rx="2" fill="#fb7185"/>
+      <rect x="17" y="17" width="14" height="14" rx="2" fill="#fbbf24"/>
+      <rect x="0" y="34" width="14" height="14" rx="2" fill="#fb7185"/>
+      <rect x="17" y="34" width="14" height="14" rx="2" fill="#fbbf24"/>
+      <rect x="34" y="34" width="52" height="14" rx="2" fill="#60a5fa"/>
+      <rect x="89" y="17" width="34" height="31" rx="2" fill="#34d399"/>
+      <rect x="126" y="17" width="14" height="31" rx="2" fill="#a3e635"/>
+      <rect x="143" y="0" width="14" height="48" rx="2" fill="#c084fc"/>
+      <rect x="24" y="60" width="118" height="11" rx="2" fill="#22d3ee"/>
+      <rect x="24" y="74" width="118" height="11" rx="2" fill="#f472b6"/>
+    </g></g>
+
+    <!-- Center Mystery Reveal Crest -->
+    <g transform="translate(440, 125)"><g class="anim-pulse-soft">
+      <rect x="-188" y="-66" width="376" height="132" rx="24" fill="#0f172a" fill-opacity="0.34" stroke="#ffffff" stroke-opacity="0.4" stroke-width="2"/>
+      <text x="0" y="-26" text-anchor="middle" fill="#fde047" font-family="system-ui" font-weight="900" font-size="13" letter-spacing="2.8">PERIODIC TABLE PERSONALITY QUIZ</text>
+      <text x="0" y="14" text-anchor="middle" fill="#ffffff" font-family="system-ui" font-weight="900" font-size="29" letter-spacing="-0.5">MYSTERY FAMILY MATCH</text>
+      <text x="0" y="42" text-anchor="middle" fill="#cbd5e1" font-family="system-ui" font-weight="700" font-size="14">8 Scenarios • 10 Periodic Families</text>
+    </g></g>
+
+    <!-- Right Animated Bohr Atom & Octet -->
+    <g transform="translate(735, 128)"><g class="anim-bob-2">
+      <ellipse class="anim-spin-orbit" cx="0" cy="0" rx="64" ry="26" fill="none" stroke="#fda4af" stroke-opacity="0.7" stroke-width="2.2"/>
+      <ellipse class="anim-spin-rev" cx="0" cy="0" rx="26" ry="64" fill="none" stroke="#fde047" stroke-opacity="0.65" stroke-width="2.2"/>
+      <circle cx="0" cy="0" r="24" fill="#ec4899" stroke="#ffffff" stroke-width="2.5"/>
+      <text x="0" y="8" text-anchor="middle" fill="#ffffff" font-family="system-ui" font-weight="900" font-size="24">?</text>
+      <circle cx="48" cy="-34" r="4.5" fill="#fde047"/>
+      <circle cx="-50" cy="30" r="4" fill="#38bdf8"/>
+    </g></g>
+  </svg>
+`;
+
+const QUESTIONS = [
+  {
+    kicker: "Scenario 1 of 8 • Sharing vs. Keeping",
+    title: "You brought a fresh pack of 8 Sour Patch Kids to class. What happens?",
+    subtitle: "Your valence-electron instinct reveals itself immediately.",
+    banner: `
+      <svg viewBox="0 0 880 225" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgP1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#be123c"/><stop offset="50%" stop-color="#e11d48"/><stop offset="100%" stop-color="#f97316"/>
+          </linearGradient>
+        </defs>
+        <rect width="880" height="225" fill="url(#bgP1)"/>
+        <circle cx="440" cy="112" r="200" fill="#ffffff" fill-opacity="0.09"/>
+
+        <!-- Candy Pack Centerpiece -->
+        <g class="anim-bob-1">
+          <rect x="315" y="42" width="250" height="142" rx="22" fill="#fde047" stroke="#ffffff" stroke-width="3.5"/>
+          <rect x="335" y="60" width="210" height="44" rx="12" fill="#e11d48"/>
+          <text x="440" y="88" text-anchor="middle" fill="#ffffff" font-family="system-ui" font-weight="900" font-size="20">8-PACK OCTET</text>
+          <!-- 8 Candy Dots -->
+          <circle cx="358" cy="136" r="12" fill="#ef4444"/>
+          <circle cx="390" cy="136" r="12" fill="#f97316"/>
+          <circle cx="422" cy="136" r="12" fill="#eab308"/>
+          <circle cx="454" cy="136" r="12" fill="#22c55e"/>
+          <circle cx="486" cy="136" r="12" fill="#06b6d4"/>
+          <circle cx="518" cy="136" r="12" fill="#8b5cf6"/>
+        </g>
+
+        <!-- Floating +1 and -1 Badges -->
+        <g class="anim-bob-2">
+          <circle cx="215" cy="112" r="30" fill="#ffffff" fill-opacity="0.2" stroke="#ffffff" stroke-width="2"/>
+          <text x="215" y="119" text-anchor="middle" fill="#ffffff" font-family="system-ui" font-weight="900" font-size="18">GIVE 1</text>
+        </g>
+        <g class="anim-bob-3">
+          <circle cx="665" cy="112" r="30" fill="#ffffff" fill-opacity="0.2" stroke="#ffffff" stroke-width="2"/>
+          <text x="665" y="119" text-anchor="middle" fill="#ffffff" font-family="system-ui" font-weight="900" font-size="18">FULL 8</text>
+        </g>
+      </svg>`,
+    options: [
+      {
+        label: "I already have 7 in my pocket and aggressively trade to complete a full set of 8.",
+        scores: { halogens: 3, actinides: 1 },
+        chemNote: "You refuse to stop one short of a full set—just like Halogens (Group 17), which have 7 valence electrons and relentlessly pull in 1 more to complete their octet."
+      },
+      {
+        label: "I have 1 lonely piece left and practically throw it at the first person who asks.",
+        scores: { alkali: 3, alkalineEarth: 1 },
+        chemNote: "You shed that single extra piece with zero hesitation—mirroring Alkali Metals (Group 1), which eagerly give away their 1 loosely held valence electron."
+      },
+      {
+        label: "I split the bag evenly down the middle so my table partner and I both win.",
+        scores: { nonmetals: 3, metalloids: 2 },
+        chemNote: "Equal sharing is your superpower—just like Reactive Nonmetals (CHNOPS) forming strong covalent bonds by sharing electron pairs."
+      },
+      {
+        label: "My pack is sealed and full—I'm good on my own and don't need to trade with anyone.",
+        scores: { nobleGases: 3, postTransition: 1 },
+        chemNote: "Self-contained and completely unbothered—classic Noble Gas (Group 18) energy with a full outer shell and zero drive to react."
+      }
+    ]
+  },
+  {
+    kicker: "Scenario 2 of 8 • Social Energy & Crowds",
+    title: "You arrive at a huge Friday night school dance or pep rally. What's your move?",
+    subtitle: "How do you handle a crowded room full of energy?",
+    banner: `
+      <svg viewBox="0 0 880 225" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgP2" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#312e81"/><stop offset="50%" stop-color="#6d28d9"/><stop offset="100%" stop-color="#db2777"/>
+          </linearGradient>
+        </defs>
+        <rect width="880" height="225" fill="url(#bgP2)"/>
+        <!-- Spotlight Beams -->
+        <polygon points="440,0 230,225 380,225" fill="#fde047" fill-opacity="0.14"/>
+        <polygon points="440,0 500,225 650,225" fill="#38bdf8" fill-opacity="0.14"/>
+
+        <!-- Neon Glow Sign / Disco Sphere -->
+        <g class="anim-bob-1">
+          <line x1="440" y1="0" x2="440" y2="54" stroke="#cbd5e1" stroke-width="3"/>
+          <circle cx="440" cy="106" r="54" fill="#a855f7" stroke="#ffffff" stroke-width="3"/>
+          <ellipse cx="440" cy="106" rx="54" ry="18" fill="none" stroke="#f3e8ff" stroke-width="2"/>
+          <ellipse cx="440" cy="106" rx="18" ry="54" fill="none" stroke="#f3e8ff" stroke-width="2"/>
+          <circle class="anim-pulse-soft" cx="440" cy="106" r="66" fill="none" stroke="#fde047" stroke-width="2" stroke-dasharray="6 6"/>
+        </g>
+
+        <!-- Floating Neon Stars -->
+        <circle class="mol-bubble-1" cx="250" cy="76" r="8" fill="#38bdf8"/>
+        <circle class="mol-bubble-2" cx="630" cy="84" r="9" fill="#fb7185"/>
+        <circle class="mol-bubble-3" cx="290" cy="162" r="6" fill="#fde047"/>
+        <circle class="mol-bubble-1" cx="595" cy="158" r="7" fill="#34d399"/>
+      </svg>`,
+    options: [
+      {
+        label: "Instant hype explosion—I jump straight into the middle of the crowd and start chanting.",
+        scores: { alkali: 3, actinides: 2 },
+        chemNote: "High-energy reaction on contact—Alkali Metals (Group 1) ignite with instant energy, while Actinides radiate unstoppable nuclear intensity."
+      },
+      {
+        label: "VIP balcony vibes: glowing under the neon lights, chilling solo, zero drama.",
+        scores: { nobleGases: 3, lanthanides: 1 },
+        chemNote: "Glowing brightly without bonding to the crowd—Noble Gases (Group 18) light up neon signs while staying completely unreactive."
+      },
+      {
+        label: "I effortlessly bounce between the band kids, athletes, and tech crew—everyone knows me.",
+        scores: { metalloids: 3, transition: 2 },
+        chemNote: "You bridge every social clique—Metalloids sit right on the metal/nonmetal staircase, and Transition Metals form versatile bonds across the table."
+      },
+      {
+        label: "I'm behind the scenes running the soundboard, lights, and laser show.",
+        scores: { lanthanides: 3, postTransition: 2 },
+        chemNote: "Hidden-gem power—Lanthanides (rare earths) power lasers, speakers, and display screens while sitting quietly in the f-block."
+      }
+    ]
+  },
+  {
+    kicker: "Scenario 3 of 8 • Problem Solving Under Pressure",
+    title: "Your phone battery hits 2% right before a big trip. What's your strategy?",
+    subtitle: "Pick the instinct that matches your wiring.",
+    banner: `
+      <svg viewBox="0 0 880 225" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgP3" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#0f172a"/><stop offset="50%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#0d9488"/>
+          </linearGradient>
+        </defs>
+        <rect width="880" height="225" fill="url(#bgP3)"/>
+        <circle cx="440" cy="112" r="190" fill="#38bdf8" fill-opacity="0.09"/>
+
+        <!-- Microchip / Circuit Board Graphic -->
+        <g class="anim-bob-1">
+          <rect x="335" y="42" width="210" height="140" rx="22" fill="#1e293b" stroke="#38bdf8" stroke-width="3.5"/>
+          <!-- Circuit Pins -->
+          <line x1="305" y1="74" x2="335" y2="74" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+          <line x1="305" y1="112" x2="335" y2="112" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+          <line x1="305" y1="150" x2="335" y2="150" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+          <line x1="545" y1="74" x2="575" y2="74" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+          <line x1="545" y1="112" x2="575" y2="112" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+          <line x1="545" y1="150" x2="575" y2="150" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+          <!-- Inner Core -->
+          <rect x="365" y="66" width="150" height="92" rx="14" fill="#0f172a" stroke="#2dd4bf" stroke-width="2"/>
+          <text x="440" y="108" text-anchor="middle" fill="#fde047" font-family="system-ui" font-weight="900" font-size="22">⚡ 2% LEFT</text>
+          <text x="440" y="134" text-anchor="middle" fill="#5eead4" font-family="system-ui" font-weight="800" font-size="13" letter-spacing="1">POWER MODE</text>
+        </g>
+      </svg>`,
+    options: [
+      {
+        label: "Switch to ultra-efficient semiconductor mode—dim screen, close apps, stretch that 2% for hours.",
+        scores: { metalloids: 3, postTransition: 2 },
+        chemNote: "Precision control over energy flow—Metalloids like Silicon and Germanium are semiconductors that regulate electrical current in every microchip."
+      },
+      {
+        label: "Pull out a high-capacity magnetic battery pack and super-conductor cable I packed yesterday.",
+        scores: { lanthanides: 3, transition: 2 },
+        chemNote: "High-tech hardware mastery—Lanthanides build powerful neodymium magnets and rechargeable batteries, while Transition Metals like Copper conduct the current."
+      },
+      {
+        label: "I carry a literal nuclear reactor's worth of backup energy—I never run out of power.",
+        scores: { actinides: 3, alkalineEarth: 1 },
+        chemNote: "Massive energy density—Actinides like Uranium and Plutonium release millions of times more energy per gram than ordinary chemical reactions."
+      },
+      {
+        label: "Let it die peacefully. Being unreachable for a few hours actually sounds relaxing.",
+        scores: { nobleGases: 3, nonmetals: 1 },
+        chemNote: "Total serenity—Noble Gases (Group 18) resist external reactions and stay completely unperturbed no matter what happens around them."
+      }
+    ]
+  },
+  {
+    kicker: "Scenario 4 of 8 • Style & Aesthetic",
+    title: "You get to redesign your bedroom or locker from scratch. What's the vibe?",
+    subtitle: "Your visual signature says a lot about your electrons.",
+    banner: `
+      <svg viewBox="0 0 880 225" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgP4" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#1d4ed8"/><stop offset="50%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#ec4899"/>
+          </linearGradient>
+        </defs>
+        <rect width="880" height="225" fill="url(#bgP4)"/>
+        <circle cx="440" cy="112" r="200" fill="#ffffff" fill-opacity="0.08"/>
+
+        <!-- Paint Palette & Swatches -->
+        <g class="anim-bob-1">
+          <rect x="275" y="40" width="330" height="145" rx="24" fill="#ffffff" stroke="#1e1b4b" stroke-width="3"/>
+          <circle cx="345" cy="96" r="26" fill="#2563eb"/>
+          <circle cx="410" cy="96" r="26" fill="#10b981"/>
+          <circle cx="475" cy="96" r="26" fill="#f59e0b"/>
+          <circle cx="540" cy="96" r="26" fill="#a855f7"/>
+          <rect x="330" y="140" width="220" height="22" rx="11" fill="#f1f5f9"/>
+          <text x="440" y="155" text-anchor="middle" fill="#334155" font-family="system-ui" font-weight="800" font-size="11.5" letter-spacing="1.2">SIGNATURE SPECTRUM</text>
+        </g>
+      </svg>`,
+    options: [
+      {
+        label: "Bold stained-glass colors—cobalt blue, emerald green, and royal violet everywhere.",
+        scores: { transition: 3, lanthanides: 2 },
+        chemNote: "Vibrant d-orbital and f-orbital colors—Transition Metals give sapphires, emeralds, and stained glass their signature jewel tones, while Lanthanides create vivid display phosphors."
+      },
+      {
+        label: "Clean, minimalist metallic silver and matte slate—sleek, practical, and clutter-free.",
+        scores: { postTransition: 3, alkalineEarth: 2 },
+        chemNote: "Classic silvery luster—Post-Transition Metals like Aluminum and Tin bring clean, lightweight, practical metallic style."
+      },
+      {
+        label: "Plants, natural wood, fairy lights, and cozy organic textures that feel alive.",
+        scores: { nonmetals: 3, metalloids: 1 },
+        chemNote: "The building blocks of life—Reactive Nonmetals (C, H, N, O, P, S) form every living plant, molecule, and organic structure."
+      },
+      {
+        label: "Glowing neon tubes and UV-reactive posters that light up the whole room at night.",
+        scores: { nobleGases: 3, actinides: 1 },
+        chemNote: "Electric emission glow—Noble Gases (Ne, Ar, Kr, Xe) emit brilliant colored light when electricity excites their electrons."
+      }
+    ]
+  },
+  {
+    kicker: "Scenario 5 of 8 • Group Project Dynamics",
+    title: "Your 4-person lab group has 10 minutes left and the poster isn't done. What do you do?",
+    subtitle: "How do you act when the clock is ticking?",
+    banner: `
+      <svg viewBox="0 0 880 225" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgP5" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#047857"/><stop offset="50%" stop-color="#0d9488"/><stop offset="100%" stop-color="#0284c7"/>
+          </linearGradient>
+        </defs>
+        <rect width="880" height="225" fill="url(#bgP5)"/>
+        <circle cx="440" cy="112" r="195" fill="#ffffff" fill-opacity="0.08"/>
+
+        <!-- Stopwatch Badge -->
+        <g class="anim-bob-1">
+          <circle cx="440" cy="116" r="68" fill="#ffffff" stroke="#0f172a" stroke-width="4"/>
+          <rect x="424" y="34" width="32" height="14" rx="5" fill="#f59e0b" stroke="#0f172a" stroke-width="2.5"/>
+          <circle cx="440" cy="116" r="52" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5" stroke-dasharray="6 4"/>
+          <text x="440" y="114" text-anchor="middle" fill="#0f172a" font-family="system-ui" font-weight="900" font-size="22">10:00</text>
+          <text x="440" y="134" text-anchor="middle" fill="#e11d48" font-family="system-ui" font-weight="900" font-size="11" letter-spacing="1">CRUNCH TIME</text>
+        </g>
+      </svg>`,
+    options: [
+      {
+        label: "Take charge, grab the missing piece from the teacher's desk, and lock in the final grade.",
+        scores: { halogens: 3, transition: 1 },
+        chemNote: "High electronegativity in action—Halogens (Group 17) aggressively pull in the final missing electron to get the job done."
+      },
+      {
+        label: "Hold the whole structure together steadily so the poster doesn't collapse on stage.",
+        scores: { alkalineEarth: 3, postTransition: 2 },
+        chemNote: "Structural strength—Alkaline Earth Metals like Calcium and Magnesium build rigid bones, shells, and lightweight structural alloys."
+      },
+      {
+        label: "Connect everyone's separate index cards into one cohesive story.",
+        scores: { nonmetals: 3, metalloids: 2 },
+        chemNote: "Master bond-builder—Carbon and the Reactive Nonmetals form versatile chains and rings that link everything together."
+      },
+      {
+        label: "Bring such intense, unstoppable momentum that the whole table finishes in 3 minutes flat.",
+        scores: { actinides: 3, alkali: 2 },
+        chemNote: "Chain-reaction energy—Actinides release massive bursts of power, and Alkali Metals accelerate reactions instantaneously."
+      }
+    ]
+  },
+  {
+    kicker: "Scenario 6 of 8 • How You Handle Water & Drama",
+    title: "Someone spills cold water on the table (or drops fresh gossip in the hallway). Reaction?",
+    subtitle: "Your chemical stability is being tested.",
+    banner: `
+      <svg viewBox="0 0 880 225" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgP6" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#0369a1"/><stop offset="50%" stop-color="#0284c7"/><stop offset="100%" stop-color="#38bdf8"/>
+          </linearGradient>
+        </defs>
+        <rect width="880" height="225" fill="url(#bgP6)"/>
+        <circle cx="440" cy="112" r="200" fill="#ffffff" fill-opacity="0.1"/>
+
+        <!-- Splash Droplets -->
+        <g class="anim-bob-1">
+          <path d="M440 36 C440 36 492 104 492 140 C492 169 469 192 440 192 C411 192 388 169 388 140 C388 104 440 36 440 36 Z" fill="#ffffff" stroke="#0c4a6e" stroke-width="3.5"/>
+          <text x="440" y="146" text-anchor="middle" fill="#0284c7" font-family="system-ui" font-weight="900" font-size="24">H₂O</text>
+        </g>
+        <circle class="mol-bubble-1" cx="315" cy="94" r="14" fill="#bae6fd"/>
+        <circle class="mol-bubble-2" cx="565" cy="86" r="16" fill="#bae6fd"/>
+        <circle class="mol-bubble-3" cx="345" cy="158" r="10" fill="#e0f2fe"/>
+        <circle class="mol-bubble-1" cx="535" cy="162" r="11" fill="#e0f2fe"/>
+      </svg>`,
+    options: [
+      {
+        label: "BOOM—instant sparks, sizzle, and maximum dramatic reaction!",
+        scores: { alkali: 3, halogens: 1 },
+        chemNote: "Classic Alkali Metal (Group 1) signature: drop Sodium or Potassium into water and it fizzes, skates across the surface, and bursts into flame."
+      },
+      {
+        label: "A steady, controlled fizz—I react a little, then quickly form a calm protective shield.",
+        scores: { alkalineEarth: 3, postTransition: 2 },
+        chemNote: "Controlled reactivity—Alkaline Earth Metals (like Mg and Ca) react gently with water, and Post-Transition Metals (like Al) form a protective oxide coat."
+      },
+      {
+        label: "Completely waterproof—it rolls right off me without leaving a mark.",
+        scores: { nobleGases: 3, transition: 1 },
+        chemNote: "Zero corrosion or reaction—Noble Gases stay inert, and precious Transition Metals like Gold and Platinum never tarnish or rust."
+      },
+      {
+        label: "I quietly absorb the situation and turn it into something useful for everyone.",
+        scores: { nonmetals: 3, metalloids: 2 },
+        chemNote: "Essential life chemistry—Nonmetals like Carbon, Oxygen, and Phosphorus dissolve and cycle smoothly through biological systems."
+      }
+    ]
+  },
+  {
+    kicker: "Scenario 7 of 8 • Hidden Superpower",
+    title: "If you could unlock one low-key superpower for school, which one are you picking?",
+    subtitle: "Choose the ability that fits your personality best.",
+    banner: `
+      <svg viewBox="0 0 880 225" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgP7" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#4338ca"/><stop offset="50%" stop-color="#6366f1"/><stop offset="100%" stop-color="#06b6d4"/>
+          </linearGradient>
+        </defs>
+        <rect width="880" height="225" fill="url(#bgP7)"/>
+        <circle class="anim-spin-orbit" cx="440" cy="112" r="150" fill="none" stroke="#a5b4fc" stroke-opacity="0.35" stroke-width="2.5" stroke-dasharray="10 8"/>
+
+        <!-- Magnet & Star Crest -->
+        <g class="anim-bob-1">
+          <rect x="330" y="42" width="220" height="140" rx="24" fill="#0f172a" fill-opacity="0.35" stroke="#ffffff" stroke-width="3"/>
+          <polygon points="440,62 452,92 484,94 460,114 468,145 440,128 412,145 420,114 396,94 428,92" fill="#fde047" stroke="#ffffff" stroke-width="2"/>
+          <text x="440" y="168" text-anchor="middle" fill="#ffffff" font-family="system-ui" font-weight="900" font-size="13" letter-spacing="1.8">SUPERPOWER UNLOCK</text>
+        </g>
+      </svg>`,
+    options: [
+      {
+        label: "Magnetic charisma—pulling people and ideas together effortlessly without saying a word.",
+        scores: { lanthanides: 3, transition: 2 },
+        chemNote: "Unmatched magnetic power—Lanthanides (like Neodymium) create the strongest permanent magnets on Earth, alongside ferromagnetic Transition Metals (Fe, Co, Ni)."
+      },
+      {
+        label: "Shape-shifting versatility—adapting instantly to any role, sport, or subject.",
+        scores: { transition: 3, metalloids: 2 },
+        chemNote: "Multiple oxidation states—Transition Metals shift seamlessly between +2, +3, +4, and beyond depending on what a reaction demands."
+      },
+      {
+        label: "Unbreakable focus—locking onto a goal with 100% precision until it's finished.",
+        scores: { halogens: 3, actinides: 1 },
+        chemNote: "Maximum electron affinity—Halogens (Group 17) pull electrons with unmatched intensity to lock in stable bonds."
+      },
+      {
+        label: "Infinite stamina—radiating steady warmth and energy that never runs dry.",
+        scores: { actinides: 3, alkalineEarth: 1 },
+        chemNote: "Continuous radioactive heat—Actinides like Plutonium-238 power deep-space probes like Voyager for decades without refueling."
+      }
+    ]
+  },
+  {
+    kicker: "Scenario 8 of 8 • Your Place on the Table",
+    title: "Where do you naturally sit in a classroom?",
+    subtitle: "Last question—your seat maps straight to your periodic block!",
+    banner: `
+      <svg viewBox="0 0 880 225" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgP8" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#090d16"/><stop offset="50%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#311042"/>
+          </linearGradient>
+        </defs>
+        <rect width="880" height="225" fill="url(#bgP8)"/>
+        <!-- Classroom Desk Grid -->
+        <g class="anim-bob-1">
+          <rect x="240" y="44" width="76" height="52" rx="10" fill="#fb7185" stroke="#ffffff" stroke-width="2"/>
+          <text x="278" y="75" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="13">s-BLOCK</text>
+
+          <rect x="342" y="44" width="196" height="52" rx="10" fill="#38bdf8" stroke="#ffffff" stroke-width="2"/>
+          <text x="440" y="75" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="13">d-BLOCK CENTER</text>
+
+          <rect x="564" y="44" width="76" height="52" rx="10" fill="#a855f7" stroke="#ffffff" stroke-width="2"/>
+          <text x="602" y="75" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="13">p-BLOCK</text>
+
+          <rect x="300" y="122" width="280" height="48" rx="10" fill="#22d3ee" stroke="#ffffff" stroke-width="2"/>
+          <text x="440" y="151" text-anchor="middle" fill="#0f172a" font-family="system-ui" font-weight="900" font-size="13">f-BLOCK VIP ROW</text>
+        </g>
+      </svg>`,
+    options: [
+      {
+        label: "Front-left edge by the door—first one in, first one to react when class starts.",
+        scores: { alkali: 3, alkalineEarth: 3 },
+        chemNote: "Left-edge s-block leaders—Alkali (Group 1) and Alkaline Earth (Group 2) metals anchor the far left of the periodic table."
+      },
+      {
+        label: "Right in the middle of the room—surrounded by friends on all four sides.",
+        scores: { transition: 3, postTransition: 1 },
+        chemNote: "Heart of the periodic table—Transition Metals occupy the central d-block (Groups 3–12), bridging left and right."
+      },
+      {
+        label: "Far right window row—observing everything peacefully from my own corner.",
+        scores: { nobleGases: 3, halogens: 2 },
+        chemNote: "Far-right p-block crew—Halogens (Group 17) and Noble Gases (Group 18) anchor the right edge of the table."
+      },
+      {
+        label: "Back VIP table—quietly doing big-brain work away from the main seating chart.",
+        scores: { lanthanides: 3, actinides: 3 },
+        chemNote: "f-block VIPs—Lanthanides and Actinides sit in their own dedicated two-row island at the bottom of the periodic table."
+      }
+    ]
+  }
+];
+
+let state = {
+  tab: "title", // title | quiz | result | gallery
+  qIndex: 0,
+  answers: Array(QUESTIONS.length).fill(null),
+  dark: false,
+  selectedGalleryFamily: null
+};
+
+function toggleTheme() {
+  state.dark = !state.dark;
+  document.documentElement.setAttribute("data-theme", state.dark ? "dark" : "light");
+  document.getElementById("btnTheme").textContent = state.dark ? "☀️ Light" : "🌙 Dark";
+}
+
+function goHome() {
+  state.tab = "title";
+  state.selectedGalleryFamily = null;
+  document.getElementById("btnQuizTab").classList.add("active");
+  document.getElementById("btnGalleryTab").classList.remove("active");
+  render();
+}
+
+function startQuiz() {
+  state.tab = "quiz";
+  state.qIndex = 0;
+  state.answers = Array(QUESTIONS.length).fill(null);
+  state.selectedGalleryFamily = null;
+  document.getElementById("btnQuizTab").classList.add("active");
+  document.getElementById("btnGalleryTab").classList.remove("active");
+  render();
+}
+
+function switchTab(tabName) {
+  if (tabName === "quiz") {
+    const hasProgress = state.answers.some(a => a !== null);
+    state.tab = hasProgress ? "quiz" : "title";
+  } else {
+    state.tab = tabName;
+  }
+  state.selectedGalleryFamily = null;
+  document.getElementById("btnQuizTab").classList.toggle("active", tabName === "quiz");
+  document.getElementById("btnGalleryTab").classList.toggle("active", tabName === "gallery");
+  render();
+}
+
+function selectOption(optIndex) {
+  state.answers[state.qIndex] = optIndex;
+  render();
+}
+
+function nextQuestion() {
+  if (state.answers[state.qIndex] === null) return;
+  if (state.qIndex < QUESTIONS.length - 1) {
+    state.qIndex++;
+    render();
+  } else {
+    state.tab = "result";
+    render();
+    launchConfetti();
+  }
+}
+
+function prevQuestion() {
+  if (state.qIndex > 0) {
+    state.qIndex--;
+    render();
+  }
+}
+
+function restartQuiz() {
+  startQuiz();
+}
+
+function computeMatch() {
+  const tally = {};
+  Object.keys(FAMILIES).forEach(k => tally[k] = 0);
+
+  state.answers.forEach((optIdx, qIdx) => {
+    if (optIdx === null) return;
+    const opt = QUESTIONS[qIdx].options[optIdx];
+    Object.entries(opt.scores).forEach(([famKey, pts]) => {
+      tally[famKey] = (tally[famKey] || 0) + pts;
+    });
+  });
+
+  const ranked = Object.entries(tally).sort((a, b) => b[1] - a[1]);
+  const winnerKey = ranked[0][0];
+  const winnerFam = FAMILIES[winnerKey];
+
+  const reasons = [];
+  state.answers.forEach((optIdx, qIdx) => {
+    if (optIdx === null) return;
+    const opt = QUESTIONS[qIdx].options[optIdx];
+    const pts = opt.scores[winnerKey] || 0;
+    if (pts > 0) {
+      reasons.push({
+        pts,
+        quote: opt.label,
+        chemNote: opt.chemNote
+      });
+    }
+  });
+
+  reasons.sort((a, b) => b.pts - a.pts);
+  const topReasons = reasons.slice(0, 3);
+  if (topReasons.length === 0) {
+    topReasons.push({
+      pts: 1,
+      quote: "Your overall quiz balance",
+      chemNote: winnerFam.defaultChemLink
+    });
+  }
+
+  return { family: winnerFam, reasons: topReasons };
+}
+
+function renderFamilyProfile(fam, reasons, isGalleryPreview = false) {
+  return `
+    <section class="result-hero">
+      <div class="result-banner" style="background: ${fam.gradient}; color: ${fam.textColor};">
+        <div class="ion-art-frame">
+          ${fam.art}
+        </div>
+        <div>
+          <div class="result-kicker">${isGalleryPreview ? "Periodic Family Trading Card" : "Official Match Reveal"}</div>
+          <div class="result-title-row">
+            <h1 class="result-name">${fam.name}</h1>
+            <span class="result-formula">${fam.groupTag}</span>
+          </div>
+          <div class="result-archetype">${fam.archetype}</div>
+          <p class="result-bio">${fam.bio}</p>
+        </div>
+      </div>
+
+      <div class="result-details">
+        <div class="chem-facts-grid">
+          <div class="fact-box">
+            <div class="fact-label">Valence & Ion Charge</div>
+            <div class="fact-val">${fam.valence}</div>
+          </div>
+          <div class="fact-box">
+            <div class="fact-label">Famous Family Members</div>
+            <div class="fact-val">${fam.members}</div>
+          </div>
+          <div class="fact-box">
+            <div class="fact-label">Best Bonding Match</div>
+            <div class="fact-val">${fam.buddy}</div>
+          </div>
+        </div>
+
+        <div class="receipt-section">
+          <div class="receipt-header">
+            <h2 class="receipt-title">${isGalleryPreview ? "Key Periodic Trend" : "Why Your Answers Matched " + fam.name}</h2>
+            <span class="receipt-tag">Vibe ↔ Chemistry</span>
+          </div>
+          <div class="match-list">
+            ${reasons.map(r => `
+              <div class="match-row">
+                <div class="match-quote">You picked: “${r.quote}”</div>
+                <div class="match-chem">${r.chemNote}</div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="result-actions">
+          ${isGalleryPreview
+            ? `<button class="btn-ghost" onclick="switchTab('gallery')">← Back to All 10 Families</button>
+               <button class="btn-primary" onclick="startQuiz()">Take the Quiz →</button>`
+            : `<button class="btn-ghost" onclick="restartQuiz()">↻ Retake Quiz</button>
+               <button class="btn-primary" onclick="switchTab('gallery')">Compare All 10 Families →</button>`
+          }
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function render() {
+  const root = document.getElementById("appRoot");
+
+  if (state.tab === "title") {
+    root.innerHTML = `
+      <section class="hero-splash">
+        <div class="splash-banner">
+          ${TITLE_BANNER}
+        </div>
+        <div class="splash-body">
+          <div class="buzz-badge-row">
+            <span class="buzz-tag">BuzzFeed-Style Chem Break</span>
+            <span class="time-tag">⏱ ~2 Minutes</span>
+          </div>
+          <h1 class="splash-title">Which Periodic Table Family Are You?</h1>
+          <p class="splash-desc">
+            Answer 8 everyday scenarios—from sharing Sour Patch Kids to surviving a 2% phone battery—and discover which periodic table family matches your exact atomic energy.
+          </p>
+          <div class="splash-cta-row">
+            <button class="btn-hero" onclick="startQuiz()">Start the Quiz ✨</button>
+          </div>
+        </div>
+      </section>
+    `;
+    return;
+  }
+
+  if (state.tab === "gallery") {
+    if (state.selectedGalleryFamily) {
+      const fam = FAMILIES[state.selectedGalleryFamily];
+      root.innerHTML = renderFamilyProfile(
+        fam,
+        [{ quote: fam.archetype, chemNote: fam.defaultChemLink }],
+        true
+      );
+      return;
+    }
+
+    const cardsHtml = Object.values(FAMILIES).map(fam => `
+      <article class="gal-card" onclick="openGalleryFamily('${fam.id}')">
+        <div class="gal-thumb" style="background: ${fam.gradient};">
+          ${fam.art}
+        </div>
+        <div class="gal-body">
+          <div class="gal-top">
+            <span class="gal-name">${fam.name}</span>
+            <span class="gal-formula">${fam.members.split(", ").slice(0, 3).join(", ")}</span>
+          </div>
+          <div class="gal-arch">${fam.archetype}</div>
+          <p class="gal-desc">${fam.defaultChemLink}</p>
+        </div>
+      </article>
+    `).join("");
+
+    root.innerHTML = `
+      <div class="gallery-header">
+        <h2>Meet All 10 Periodic Table Families</h2>
+        <p>Click any trading card to inspect its valence electrons, famous elements, and periodic trends.</p>
+      </div>
+      <div class="gallery-grid">${cardsHtml}</div>
+    `;
+    return;
+  }
+
+  if (state.tab === "result") {
+    const { family, reasons } = computeMatch();
+    root.innerHTML = renderFamilyProfile(family, reasons, false);
+    return;
+  }
+
+  // Active Quiz Question View
+  const q = QUESTIONS[state.qIndex];
+  const selected = state.answers[state.qIndex];
+  const pct = Math.round(((state.qIndex + (selected !== null ? 1 : 0)) / QUESTIONS.length) * 100);
+  const letters = ["A", "B", "C", "D"];
+
+  root.innerHTML = `
+    <div class="progress-strip">
+      <div class="progress-meta">
+        <span>Question ${state.qIndex + 1} of ${QUESTIONS.length}</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" style="width: ${pct}%;"></div>
+      </div>
+      <div class="progress-meta">
+        <span>${pct}%</span>
+      </div>
+    </div>
+
+    <section class="stage-card">
+      <div class="scenario-banner">
+        ${q.banner}
+      </div>
+      <div class="q-body">
+        <span class="q-kicker">${q.kicker}</span>
+        <h1 class="q-title">${q.title}</h1>
+        <p class="q-subtitle">${q.subtitle}</p>
+
+        <div class="options-grid">
+          ${q.options.map((opt, idx) => `
+            <button class="option-card ${selected === idx ? "selected" : ""}" onclick="selectOption(${idx})">
+              <span class="opt-badge">${letters[idx]}</span>
+              <span class="opt-text">${opt.label}</span>
+            </button>
+          `).join("")}
+        </div>
+
+        <div class="q-footer">
+          <button class="btn-ghost" onclick="prevQuestion()" ${state.qIndex === 0 ? "disabled" : ""}>← Previous</button>
+          <button class="btn-primary" onclick="nextQuestion()" ${selected === null ? "disabled" : ""}>
+            ${state.qIndex === QUESTIONS.length - 1 ? "Reveal My Periodic Family ✨" : "Next Question →"}
+          </button>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function openGalleryFamily(id) {
+  state.selectedGalleryFamily = id;
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* Lightweight Celebration Confetti */
+function launchConfetti() {
+  const canvas = document.getElementById("confettiCanvas");
+  const ctx = canvas.getContext("2d");
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = window.innerWidth * dpr;
+  canvas.height = window.innerHeight * dpr;
+  ctx.scale(dpr, dpr);
+
+  const colors = ["#4f46e5", "#06b6d4", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6"];
+  const pieces = Array.from({ length: 65 }, () => ({
+    x: window.innerWidth * 0.5 + (Math.random() - 0.5) * 240,
+    y: window.innerHeight * 0.35,
+    vx: (Math.random() - 0.5) * 11,
+    vy: -Math.random() * 9 - 3,
+    size: Math.random() * 7 + 5,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    rot: Math.random() * Math.PI * 2,
+    vrot: (Math.random() - 0.5) * 0.2
+  }));
+
+  let frame = 0;
+  function step() {
+    frame++;
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    pieces.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.32;
+      p.rot += p.vrot;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = Math.max(0, 1 - frame / 95);
+      ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+      ctx.restore();
+    });
+    if (frame < 95) {
+      requestAnimationFrame(step);
+    } else {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    }
+  }
+  requestAnimationFrame(step);
+}
+
+render();
+</script>
+</body>
+</html>
