@@ -1,0 +1,3305 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solar Core Fusion Collider</title>
+  <style>
+    /* =========================================================================
+       THEME TOKENS — ZERO EXTERNAL DEPENDENCIES (LIGHT DEFAULT / DARK TOGGLE)
+       ========================================================================= */
+    :root {
+      --bg-app: #f4f6fb;
+      --bg-panel: #ffffff;
+      --bg-card: #f8fafc;
+      --bg-card-soft: #eef2f7;
+      --border: #d8e0ec;
+      --border-bright: #b8c4d9;
+      --text-main: #0f172a;
+      --text-body: #1e293b;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 24px rgba(15, 23, 42, 0.09);
+
+      --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-eq: "Outfit", ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+
+      /* Semantic State Tuples */
+      --solar: #d97706;
+      --solar-strong: #b45309;
+      --solar-bg: #fffbeb;
+      --solar-border: #fcd34d;
+
+      --safe: #059669;
+      --safe-strong: #047857;
+      --safe-bg: #ecfdf5;
+      --safe-border: #6ee7b7;
+
+      --info: #0284c7;
+      --info-strong: #0369a1;
+      --info-bg: #f0f9ff;
+      --info-border: #7dd3fc;
+
+      --warn: #dc2626;
+      --warn-strong: #b91c1c;
+      --warn-bg: #fef2f2;
+      --warn-border: #fca5a5;
+
+      --accent: #ea580c;
+      --accent-hover: #c2410c;
+      --accent-soft: #fff7ed;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #090e1a;
+      --bg-panel: #111827;
+      --bg-card: #172033;
+      --bg-card-soft: #1e2942;
+      --border: #28354f;
+      --border-bright: #3b4d70;
+      --text-main: #f8fafc;
+      --text-body: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 14px 32px rgba(0, 0, 0, 0.45);
+
+      --solar: #f59e0b;
+      --solar-strong: #fbbf24;
+      --solar-bg: rgba(245, 158, 11, 0.16);
+      --solar-border: rgba(251, 191, 36, 0.55);
+
+      --safe: #10b981;
+      --safe-strong: #34d399;
+      --safe-bg: rgba(16, 185, 129, 0.16);
+      --safe-border: rgba(52, 211, 153, 0.5);
+
+      --info: #0ea5e9;
+      --info-strong: #38bdf8;
+      --info-bg: rgba(14, 165, 233, 0.16);
+      --info-border: rgba(56, 189, 248, 0.55);
+
+      --warn: #ef4444;
+      --warn-strong: #fca5a5;
+      --warn-bg: rgba(239, 68, 68, 0.18);
+      --warn-border: rgba(248, 113, 113, 0.55);
+
+      --accent: #f97316;
+      --accent-hover: #ea580c;
+      --accent-soft: rgba(249, 115, 22, 0.16);
+    }
+
+    /* Concept Sub-Theme via data-mode */
+    body[data-mode="stellar"] {
+      --accent: #7c3aed;
+      --accent-hover: #6d28d9;
+      --accent-soft: #f5f3ff;
+    }
+    [data-theme="dark"] body[data-mode="stellar"] {
+      --accent: #a78bfa;
+      --accent-hover: #8b5cf6;
+      --accent-soft: rgba(167, 139, 250, 0.16);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      font-family: var(--font-ui);
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    button { font-family: inherit; }
+    input { font-family: inherit; font-size: 16px; }
+    .hidden { display: none !important; }
+
+    .surface-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .surface-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+
+    /* =========================================================================
+       TOP BAR
+       ========================================================================= */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      border-top: 0;
+      border-left: 0;
+      border-right: 0;
+    }
+
+    .top-bar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 6px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .status-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      background: var(--solar);
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.7);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-eq);
+      font-size: 1.35rem;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      color: var(--text-main);
+      line-height: 1.15;
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      background: var(--bg-card-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .mode-tab {
+      position: relative;
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-eq);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 6px 11px;
+      min-height: 34px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .mode-tab::after { content: ""; position: absolute; inset: -5px 0; }
+    .mode-tab:hover, .mode-tab:focus-visible { color: var(--text-main); }
+    .mode-tab.active {
+      background: var(--bg-panel);
+      color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-subtle {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 0.74rem;
+      font-weight: 700;
+      min-height: 34px;
+      padding: 4px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-subtle::after { content: ""; position: absolute; inset: -5px 0; }
+    .btn-subtle:hover:not(:disabled), .btn-subtle:focus-visible { border-color: var(--accent); }
+    .btn-subtle:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-subtle.muted { color: var(--text-muted); }
+
+    :focus-visible {
+      outline: 2.5px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* =========================================================================
+       MAIN STAGE
+       ========================================================================= */
+    .main-stage {
+      flex: 1;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 10px 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* COMPACT 3-STEP CHAIN STRIP */
+    .mission-strip {
+      border-radius: 13px;
+      padding: 9px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .mission-goal {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .goal-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .pill-badge {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .mission-prompt {
+      font-family: var(--font-eq);
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+
+    .step-tracker {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .step-chip {
+      border-radius: 9px;
+      padding: 5px 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      line-height: 1.2;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .step-chip.active-step {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--text-main);
+    }
+
+    .step-chip.done-step {
+      border-color: var(--safe-border);
+      background: var(--safe-bg);
+      color: var(--safe-strong);
+    }
+
+    .step-num {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-bright);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .step-chip.done-step .step-num {
+      background: var(--safe);
+      border-color: var(--safe);
+      color: #ffffff;
+    }
+
+    .hint-drawer {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    .hint-item {
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 0.76rem;
+      color: var(--text-body);
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .hint-label {
+      font-weight: 800;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       HERO STAGE + LIVE MASS-TO-ENERGY LEDGER
+       ========================================================================= */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .collider-panel {
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .canvas-shell {
+      position: relative;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #070b14;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @keyframes invitePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(249, 115, 22, 0); }
+    }
+
+    .canvas-shell.first-move-invite {
+      animation: invitePulse 2.2s ease-in-out infinite;
+      border-color: var(--accent);
+    }
+
+    #colliderCanvas, #stellarForgeCanvas {
+      display: block;
+      width: 100%;
+      height: clamp(275px, 44dvh, 365px);
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #colliderCanvas:active, #stellarForgeCanvas:active { cursor: grabbing; }
+
+    /* FLOATING CIRCULAR ACTION CLUSTER IN BOTTOM-RIGHT OF SIMULATION WINDOWS */
+    .canvas-fab-stack {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      z-index: 10;
+      display: flex;
+      flex-direction: row;
+      align-items: flex-end;
+      gap: 9px;
+      pointer-events: none;
+    }
+
+    .canvas-fab-stack > button {
+      pointer-events: auto;
+    }
+
+    .canvas-add-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      background: radial-gradient(circle at 32% 30%, #38bdf8, #0284c7 74%, #0369a1);
+      color: #ffffff;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5), 0 0 0 2.5px rgba(14, 165, 233, 0.32);
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0px;
+      padding: 2px;
+      transition: transform 0.14s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+
+    .canvas-add-btn:hover:not(:disabled), .canvas-add-btn:focus-visible {
+      transform: scale(1.07);
+      box-shadow: 0 7px 18px rgba(0, 0, 0, 0.6), 0 0 0 3.5px rgba(125, 211, 252, 0.55);
+    }
+
+    .canvas-add-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .canvas-add-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .canvas-add-plus {
+      font-family: var(--font-eq);
+      font-size: 0.95rem;
+      font-weight: 900;
+      line-height: 0.95;
+    }
+
+    .canvas-add-label {
+      font-family: var(--font-eq);
+      font-size: 0.56rem;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+      line-height: 1.05;
+      text-align: center;
+    }
+
+    .canvas-auto-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      background: radial-gradient(circle at 32% 30%, #fb923c, #ea580c 72%, #c2410c);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), 0 0 0 3px rgba(234, 88, 12, 0.32);
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      padding: 2px;
+      transition: transform 0.14s ease, box-shadow 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+
+    body[data-mode="stellar"] .canvas-auto-btn {
+      background: radial-gradient(circle at 32% 30%, #a78bfa, #7c3aed 72%, #5b21b6);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), 0 0 0 3px rgba(124, 58, 237, 0.36);
+    }
+
+    .canvas-auto-btn:hover:not(:disabled), .canvas-auto-btn:focus-visible {
+      transform: scale(1.07);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65), 0 0 0 4px rgba(251, 191, 36, 0.55);
+    }
+
+    .canvas-auto-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .canvas-auto-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .canvas-auto-bolt {
+      font-size: 1.05rem;
+      line-height: 1;
+    }
+
+    .canvas-auto-label {
+      font-family: var(--font-eq);
+      font-size: 0.56rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      line-height: 1.05;
+      text-align: center;
+    }
+
+    /* SUPERNOVA PAUSE / INSPECTION OVERLAY ON CANVAS */
+    .supernova-pause-card {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 15;
+      background: rgba(10, 15, 28, 0.92);
+      border: 1.5px solid #fbbf24;
+      border-radius: 11px;
+      padding: 10px 12px;
+      color: #f8fafc;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      backdrop-filter: blur(4px);
+    }
+
+    .sn-pause-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sn-pause-title {
+      font-family: var(--font-eq);
+      font-size: 0.88rem;
+      font-weight: 900;
+      color: #fde047;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sn-pause-body {
+      font-size: 0.76rem;
+      line-height: 1.36;
+      color: #e2e8f0;
+    }
+
+    .sn-pause-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Compact Controls Strip — Full room for Temperature Slider & Star Age Meter! */
+    .controls-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 11px;
+      border-radius: 10px;
+    }
+
+    .temp-control {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex: 1 1 260px;
+      min-width: 0;
+    }
+
+    .temp-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .temp-val {
+      font-family: var(--font-eq);
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      min-width: 6.4rem;
+      text-align: right;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    input[type="range"].core-slider {
+      flex: 1;
+      min-width: 90px;
+      height: 28px;
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .action-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* STAR AGE & EVOLUTION STAGE BAR IN ENRICHMENT CONTROLS STRIP */
+    .star-age-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .star-age-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .age-pill {
+      font-family: var(--font-eq);
+      font-size: 0.78rem;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .age-track-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1 1 160px;
+      min-width: 140px;
+    }
+
+    .age-track {
+      flex: 1;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--bg-card-soft);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .age-fill {
+      height: 100%;
+      width: 15%;
+      background: linear-gradient(90deg, #8b5cf6, #f59e0b, #ef4444);
+      transition: width 0.35s ease;
+    }
+
+    .btn-primary {
+      position: relative;
+      font-family: var(--font-eq);
+      background: var(--accent);
+      color: #ffffff;
+      border: 0;
+      border-radius: 9px;
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-primary::after { content: ""; position: absolute; inset: -4px 0; }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-supernova {
+      position: relative;
+      font-family: var(--font-eq);
+      background: linear-gradient(135deg, #ef4444, #d97706);
+      color: #ffffff;
+      border: 1.5px solid #fde047;
+      border-radius: 9px;
+      min-height: 36px;
+      padding: 6px 13px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      box-shadow: 0 3px 12px rgba(239, 68, 68, 0.35);
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-supernova::after { content: ""; position: absolute; inset: -4px 0; }
+    .btn-supernova:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 16px rgba(239, 68, 68, 0.5);
+    }
+
+    /* RIGHT COMPANION: MASS GOING DOWN → ENERGY RELEASED */
+    .telemetry-panel {
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .panel-heading {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .mev-trigger {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--solar-bg);
+      border: 1.5px solid var(--solar-border);
+      color: var(--solar-strong);
+      font-family: var(--font-eq);
+      font-size: 0.76rem;
+      font-weight: 900;
+      padding: 3px 9px;
+      min-height: 28px;
+      border-radius: 999px;
+      cursor: pointer;
+      text-transform: none;
+      letter-spacing: 0;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+    }
+
+    .mev-trigger::after { content: ""; position: absolute; inset: -8px -4px; }
+    .mev-trigger:hover, .mev-trigger:focus-visible {
+      box-shadow: 0 2px 8px rgba(217, 119, 6, 0.25);
+    }
+
+    .mev-info-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      border-radius: 999px;
+      background: var(--solar);
+      color: #ffffff;
+      font-size: 0.65rem;
+      font-weight: 900;
+    }
+
+    .mass-energy-card {
+      border-radius: 11px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .eq-line {
+      font-family: var(--font-eq);
+      font-size: 0.94rem;
+      font-weight: 900;
+      color: var(--text-main);
+      text-align: center;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+    }
+
+    /* Visual Mass Balance Bars */
+    .mass-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mass-meter-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .mass-meter-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .mass-meter-track {
+      height: 14px;
+      border-radius: 999px;
+      background: var(--bg-card-soft);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .bar-mass-in {
+      height: 100%;
+      width: 100%;
+      background: #64748b;
+    }
+
+    .bar-mass-out {
+      height: 100%;
+      width: 93%;
+      background: var(--info);
+      transition: width 0.35s ease;
+    }
+
+    .bar-mass-lost {
+      height: 100%;
+      width: 7%;
+      background: var(--solar);
+    }
+
+    .mass-compare-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 5px;
+    }
+
+    .metric-label {
+      font-size: 0.63rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .metric-val {
+      font-family: var(--font-eq);
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: var(--text-main);
+      margin-top: 1px;
+    }
+
+    /* Live Diagnostic Banner */
+    .status-banner {
+      border-radius: 10px;
+      border: 1.5px solid transparent;
+      padding: 8px 11px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.81rem;
+      line-height: 1.38;
+    }
+
+    .status-banner-icon {
+      font-size: 1.05rem;
+      line-height: 1.15;
+      flex-shrink: 0;
+    }
+
+    .banner-body {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .banner-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* =========================================================================
+       THE BIG REVEAL — ONE CARD AT A TIME PROGRESSIVE DISCLOSURE!
+       ========================================================================= */
+    .reveal-card {
+      border-radius: 14px;
+      border: 2px solid var(--solar-border);
+      background: var(--solar-bg);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .reveal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .reveal-title {
+      font-family: var(--font-eq);
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: var(--solar-strong);
+      letter-spacing: -0.015em;
+    }
+
+    .reveal-progress-pill {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      border: 1px solid var(--solar-border);
+      color: var(--solar-strong);
+    }
+
+    .reveal-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .reveal-stat {
+      background: var(--bg-panel);
+      border: 1px solid var(--solar-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .reveal-stat-kicker {
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--solar-strong);
+    }
+
+    .reveal-stat-num {
+      font-family: var(--font-eq);
+      font-size: 1.14rem;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .reveal-stat-desc {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .reveal-bar-wrap {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .reveal-bar-track {
+      height: 12px;
+      border-radius: 999px;
+      background: var(--bg-card-soft);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .reveal-bar-used {
+      height: 100%;
+      width: 4.5%;
+      background: var(--solar);
+    }
+
+    .reveal-bar-caption {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-body);
+    }
+
+    .reveal-footer-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* =========================================================================
+       MODE 2: INTERACTIVE RED GIANT & SUPERNOVA FORGE
+       ========================================================================= */
+    .stellar-forge-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .forge-stage-btn {
+      position: relative;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-card);
+      padding: 7px 10px;
+      min-height: 44px;
+      text-align: left;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .forge-stage-btn:hover, .forge-stage-btn:focus-visible { border-color: var(--accent); }
+    .forge-stage-btn.active { border-color: var(--accent); background: var(--accent-soft); }
+    .forge-stage-btn.supernova.active { border-color: var(--warn); background: var(--warn-bg); }
+
+    .forge-stage-name {
+      font-family: var(--font-eq);
+      font-size: 0.86rem;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .forge-stage-sub {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    #miniCurveCanvas {
+      display: block;
+      width: 100%;
+      height: 225px;
+      border-radius: 8px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+    }
+
+    /* =========================================================================
+       POP-OUT INSPECTOR MODAL FOR "WHAT IS AN MeV?"
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(3px);
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-card {
+      max-width: 520px;
+      width: 100%;
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-title {
+      font-family: var(--font-eq);
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--text-main);
+      margin: 0;
+    }
+
+    .scale-ladder {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .scale-step {
+      border-radius: 10px;
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .scale-step-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-eq);
+      font-size: 0.86rem;
+      font-weight: 900;
+    }
+
+    .scale-step-desc {
+      font-size: 0.77rem;
+      color: var(--text-body);
+      line-height: 1.35;
+    }
+
+    /* Semantic Tone Utilities */
+    .tone-solar { background: var(--solar-bg); border-color: var(--solar-border); color: var(--solar-strong); }
+    .tone-safe { background: var(--safe-bg); border-color: var(--safe-border); color: var(--safe-strong); }
+    .tone-info { background: var(--info-bg); border-color: var(--info-border); color: var(--info-strong); }
+    .tone-warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-strong); }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(6px) scale(0.985); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-pop { animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* =========================================================================
+       RESPONSIVE BREAKPOINTS: CANVAS LMS PANE (<=860px) & MOBILE (<=480px)
+       ========================================================================= */
+    @media (max-width: 860px) {
+      .lab-grid { grid-template-columns: 1fr; }
+      .step-tracker, .reveal-stats, .stellar-forge-tabs { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 480px) {
+      .top-bar-inner { padding: 6px 10px; }
+      .brand-title { font-size: 1.14rem; }
+      .main-stage { padding: 6px 8px 14px; gap: 8px; }
+      .collider-panel, .telemetry-panel { padding: 8px 10px; }
+      .btn-subtle, .btn-primary, .mode-tab { min-height: 38px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .canvas-shell.first-move-invite, .animate-pop { animation: none !important; }
+    }
+  </style>
+</head>
+<body data-mode="solar">
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <!-- TOP BAR -->
+  <header class="surface-panel top-bar">
+    <div class="top-bar-inner">
+      <div class="brand">
+        <span class="status-dot" aria-hidden="true"></span>
+        <h1 class="brand-title">Solar Core Fusion Collider</h1>
+      </div>
+
+      <nav class="mode-tabs" aria-label="Activity Mode">
+        <button type="button" class="mode-tab active" data-mode-btn="solar" aria-pressed="true">☀️ Solar Proton-Proton Chain</button>
+        <button type="button" class="mode-tab" data-mode-btn="stellar" aria-pressed="false">⭐ Enrichment: Star Core Forge</button>
+      </nav>
+
+      <div class="top-actions">
+        <button id="btnHint" type="button" class="btn-subtle">
+          <span aria-hidden="true">💡</span>
+          <span id="btnHintText">Hint (0/3)</span>
+        </button>
+        <button id="btnReset" type="button" class="btn-subtle muted" title="Reset collider">↻ Reset</button>
+        <button id="btnTheme" type="button" class="btn-subtle">🌙 Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-stage">
+    <!-- =====================================================================
+         VIEW 1: SOLAR PROTON-PROTON FUSION COLLIDER
+         ===================================================================== -->
+    <div id="solarView">
+      <!-- TIER 1: GOAL + 3-STEP PROTON-PROTON CHAIN TRACKER -->
+      <section class="surface-panel mission-strip" aria-label="Mission Goal and Reaction Steps">
+        <div class="mission-goal">
+          <div class="goal-left">
+            <span class="pill-badge tone-solar">Goal</span>
+            <span class="mission-prompt">Sling 4 Hydrogen protons together in the Sun’s 15 million °C core to forge 1 Helium-4 nucleus!</span>
+          </div>
+          <span class="pill-badge tone-info" id="heCountBadge">Helium-4 Forged: 0</span>
+        </div>
+
+        <div class="step-tracker">
+          <div class="step-chip active-step" id="step1Chip">
+            <span class="step-num" id="step1Num">1</span>
+            <span><strong>Step 1 (×2):</strong> Fuse 2 Protons (¹H + ¹H) → Deuterium (²H) + e⁺ + ν</span>
+          </div>
+          <div class="step-chip" id="step2Chip">
+            <span class="step-num" id="step2Num">2</span>
+            <span><strong>Step 2 (×2):</strong> Fuse Deuterium (²H) + Proton (¹H) → Helium-3 (³He) + γ</span>
+          </div>
+          <div class="step-chip" id="step3Chip">
+            <span class="step-num" id="step3Num">3</span>
+            <span><strong>Step 3:</strong> Fuse two Helium-3 (³He + ³He) → Helium-4 (⁴He) + 2 ¹H</span>
+          </div>
+        </div>
+
+        <div id="hintDrawer" class="hint-drawer hidden"></div>
+      </section>
+
+      <!-- TIER 2: HERO COLLIDER + CLEAN MASS-TO-ENERGY LEDGER -->
+      <div class="lab-grid" style="margin-top: 10px;">
+        <!-- LEFT: INTERACTIVE SLINGSHOT COLLIDER -->
+        <section class="surface-panel collider-panel" aria-label="Interactive Proton Slingshot Arena">
+          <div class="canvas-shell first-move-invite" id="colliderShell">
+            <canvas id="colliderCanvas" aria-label="Interactive solar core particle arena. Pull back on any nucleus like a slingshot and follow the launch arrow to collide particles."></canvas>
+
+            <!-- FLOATING CIRCULAR ACTION CLUSTER IN BOTTOM-RIGHT OF SIMULATION WINDOW -->
+            <div class="canvas-fab-stack">
+              <button type="button" id="btnSpawnH" class="canvas-add-btn" title="Add ¹H Proton" aria-label="Add ¹H Proton">
+                <span class="canvas-add-plus" aria-hidden="true">+</span>
+                <span class="canvas-add-label">Add<br>¹H</span>
+              </button>
+              <button type="button" id="btnAutoCollide" class="canvas-auto-btn" title="Auto-Sling Existing Nuclei" aria-label="Auto-Sling Existing Nuclei">
+                <span class="canvas-auto-bolt" aria-hidden="true">⚡</span>
+                <span class="canvas-auto-label">Auto<br>Sling</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="surface-card controls-strip">
+            <div class="temp-control">
+              <label for="tempSlider" class="temp-label">Sun Core Temp:</label>
+              <input type="range" id="tempSlider" class="core-slider" min="2" max="15" step="1" value="15" />
+              <span class="temp-val" id="tempReadout">15 Million °C</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT: FOCUSED ON MASS GOING DOWN → ENERGY RELEASED -->
+        <section class="surface-panel telemetry-panel" aria-label="Mass Defect and Energy Released">
+          <div class="surface-card mass-energy-card">
+            <div class="panel-heading">
+              <span>Mass Defect → Energy Released</span>
+              <button type="button" id="btnMevExplain" class="mev-trigger" title="Click to learn what MeV means">
+                <span id="energyYieldBadge">0.0 MeV</span>
+                <span class="mev-info-dot" aria-hidden="true">?</span>
+              </button>
+            </div>
+
+            <div class="eq-line" id="activeReactionEq">4 ¹H → ⁴He + 2 e⁺ + 2 ν + 26.7 MeV</div>
+
+            <!-- Visual Mass Balance Bars (Accurate 99.3% vs 0.7% Mass Defect Scale) -->
+            <div class="mass-bars">
+              <div class="mass-meter-row">
+                <div class="mass-meter-head">
+                  <span style="color: var(--text-muted);">Reactants In (4 Protons)</span>
+                  <span>4.0291 u</span>
+                </div>
+                <div class="mass-meter-track">
+                  <div class="bar-mass-in"></div>
+                </div>
+              </div>
+
+              <div class="mass-meter-row">
+                <div class="mass-meter-head">
+                  <span style="color: var(--info-strong);">Nucleus Out (⁴He) + <span style="color: var(--solar-strong);">Lost Mass → Energy</span></span>
+                  <span>4.0015 u + <strong style="color: var(--solar-strong);">0.0276 u</strong></span>
+                </div>
+                <div class="mass-meter-track" title="Blue = Helium-4 mass remaining (99.3%); Gold = 0.7% missing mass converted to pure energy">
+                  <div class="bar-mass-out" style="width: 97.5%;"></div>
+                  <div class="bar-mass-lost" style="width: 2.5%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mass-compare-grid">
+              <div class="metric-box">
+                <div class="metric-label">Mass In</div>
+                <div class="metric-val">4.0291 u</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Mass Out</div>
+                <div class="metric-val" style="color: var(--info-strong);">4.0015 u</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Converted (E=mc²)</div>
+                <div class="metric-val" style="color: var(--solar-strong);">−0.7% Mass</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="colliderBanner" class="status-banner tone-info" role="status">
+            <span class="status-banner-icon" id="colliderBannerIcon">🎯</span>
+            <div class="banner-body" id="colliderBannerText">
+              <div><strong>Sling a Proton!</strong> Pull back on any orange <strong>¹H proton</strong>—aim the glowing arrow at another proton and release!</div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ===================================================================
+           THE BIG REVEAL — REVEALS CARDS ONE AT A TIME UPON SUCCESS!
+           =================================================================== -->
+      <section id="mindBlownCard" class="reveal-card hidden animate-pop" style="margin-top: 10px;" aria-live="polite">
+        <div class="reveal-header">
+          <div class="reveal-title">🤯 The Real Sun Scale: What You Just Did × 10³⁸ Every Second</div>
+          <span class="reveal-progress-pill" id="revealProgressPill">Fact 1 of 3</span>
+        </div>
+
+        <div class="reveal-stats">
+          <div class="reveal-stat animate-pop" id="revealCard1">
+            <div class="reveal-stat-kicker">1 • Hydrogen Fused Per Second</div>
+            <div class="reveal-stat-num">600 Million Tons / sec</div>
+            <div class="reveal-stat-desc">Hydrogen fused into 595.8 million tons of Helium every single second inside the Sun’s core</div>
+          </div>
+
+          <div class="reveal-stat hidden animate-pop" id="revealCard2">
+            <div class="reveal-stat-kicker">2 • Pure Energy Converted (E = mc²)</div>
+            <div class="reveal-stat-num" style="color: var(--solar-strong);">4.2 Million Tons / sec</div>
+            <div class="reveal-stat-desc">Missing mass converted straight into pure sunlight &amp; heat every second</div>
+          </div>
+
+          <div class="reveal-stat hidden animate-pop" id="revealCard3">
+            <div class="reveal-stat-kicker">3 • Remaining Solar Lifespan</div>
+            <div class="reveal-stat-num" style="color: var(--safe-strong);">&lt; 5% Used in 4.6B Yrs</div>
+            <div class="reveal-stat-desc">Only 0.03% of the Sun’s total mass has vanished—enough fuel for ~5 billion more years!</div>
+          </div>
+        </div>
+
+        <div class="reveal-bar-wrap hidden animate-pop" id="revealFuelBar">
+          <div class="reveal-bar-track">
+            <div class="reveal-bar-used"></div>
+          </div>
+          <div class="reveal-bar-caption">
+            <span>☀️ Burned over 4.6 billion years (~4.5% of total solar Hydrogen)</span>
+            <span>~5 billion years of main-sequence fuel remaining</span>
+          </div>
+        </div>
+
+        <div class="reveal-footer-actions">
+          <button type="button" id="btnNextRevealCard" class="btn-primary">Reveal Next Sun Fact (2 of 3) →</button>
+          <button type="button" id="btnJumpStellar" class="btn-primary hidden">⭐ Next: Forge Heavy Elements in Aging &amp; Massive Stars →</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- =====================================================================
+         VIEW 2: ENRICHMENT — INTERACTIVE STAR CORE FORGE (AGING STARS)
+         ===================================================================== -->
+    <div id="stellarView" class="hidden">
+      <section class="surface-panel mission-strip">
+        <div class="mission-goal">
+          <div class="goal-left">
+            <span class="pill-badge tone-info">Enrichment</span>
+            <span class="mission-prompt">Age the Star &amp; Crank Up Core Heat: Heavy Elements Only Fuse in Late-Life Stars!</span>
+          </div>
+          <button type="button" id="btnBackSolar" class="btn-subtle">← Back to Solar Collider</button>
+        </div>
+
+        <div class="stellar-forge-tabs" role="radiogroup" aria-label="Star Aging & Fusion Stage">
+          <button type="button" class="forge-stage-btn active" data-stellar-stage="redgiant" role="radio" aria-checked="true">
+            <span class="forge-stage-name">1. Aging Sun → Red Giant (100 Million °C)</span>
+            <span class="forge-stage-sub">After ~10B yrs, Hydrogen runs out → Core contracts &amp; fuses ⁴He → ¹²C &amp; ¹⁶O!</span>
+          </button>
+          <button type="button" class="forge-stage-btn" data-stellar-stage="supergiant" role="radio" aria-checked="false">
+            <span class="forge-stage-name">2. Aging Massive Star (1.5+ Billion °C)</span>
+            <span class="forge-stage-sub">Only stars &gt;8× Sun’s mass get hot enough in old age to fuse ¹²C &amp; ¹⁶O → ⁵⁶Fe!</span>
+          </button>
+          <button type="button" class="forge-stage-btn supernova" data-stellar-stage="ironwall" role="radio" aria-checked="false">
+            <span class="forge-stage-name">3. End of Life: Iron-56 Wall → Supernova!</span>
+            <span class="forge-stage-sub">Final milliseconds: ⁵⁶Fe steals energy → Core collapses &amp; explodes!</span>
+          </button>
+        </div>
+      </section>
+
+      <div class="lab-grid" style="margin-top: 10px;">
+        <!-- LEFT: INTERACTIVE HEAVY-ELEMENT SLINGSHOT CHAMBER -->
+        <section class="surface-panel collider-panel">
+          <div class="canvas-shell" id="stellarShell">
+            <canvas id="stellarForgeCanvas" aria-label="Interactive heavy-element star core collider. Pull back and sling nuclei together to forge Carbon, Oxygen, Silicon, and Iron-56."></canvas>
+
+            <!-- FLOATING CIRCULAR ACTION CLUSTER IN BOTTOM-RIGHT OF SIMULATION WINDOW -->
+            <div class="canvas-fab-stack" id="stellarFabStack">
+              <button type="button" id="btnStellarAddNucleus" class="canvas-add-btn" title="Add Fuel Nucleus" aria-label="Add Fuel Nucleus">
+                <span class="canvas-add-plus" aria-hidden="true">+</span>
+                <span class="canvas-add-label" id="stellarAddFabLabel">Add<br>⁴He</span>
+              </button>
+              <button type="button" id="btnStellarAuto" class="canvas-auto-btn" title="Auto-Sling Existing Nuclei" aria-label="Auto-Sling Existing Nuclei">
+                <span class="canvas-auto-bolt" aria-hidden="true">⚡</span>
+                <span class="canvas-auto-label">Auto<br>Sling</span>
+              </button>
+            </div>
+
+            <!-- PAUSED SUPERNOVA REMNANT OVERLAY SO STUDENTS NEVER MISS WHAT HAPPENED -->
+            <div id="supernovaPauseCard" class="supernova-pause-card hidden animate-pop" role="region" aria-label="Supernova Remnant Paused Summary">
+              <div class="sn-pause-head">
+                <span class="sn-pause-title">⏸️ SUPERNOVA PAUSED — Look at What Remained!</span>
+                <span class="pill-badge tone-solar">100 Billion °C</span>
+              </div>
+              <div class="sn-pause-body">
+                <strong>1. The Star Is Gone:</strong> Its outer layers blasted outward into a glowing nebula.<br>
+                <strong>2. Spinning Neutron Star:</strong> The crushed core collapsed into a city-sized neutron star.<br>
+                <strong>3. Heavy Elements Seeded:</strong> Rapid neutron capture forged <strong>Gold (⁷⁹Au)</strong> &amp; <strong>Uranium (⁹²U)</strong> past Iron-56!
+              </div>
+              <div class="sn-pause-actions">
+                <button type="button" id="btnResumeSupernova" class="btn-subtle">▶ Resume Motion</button>
+                <button type="button" id="btnRebuildIronStar" class="btn-primary">↻ Rebuild Star Core</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="surface-card controls-strip">
+            <div class="star-age-strip">
+              <div class="star-age-info">
+                <span class="temp-label">Star Age &amp; Life Stage:</span>
+                <span class="age-pill" id="starAgeReadout">10.0 Billion Yrs • Early Red Giant</span>
+              </div>
+              <div class="age-track-wrap" title="Star aging progress as heavier elements fuse in its late life">
+                <div class="age-track">
+                  <div class="age-fill" id="starAgeFill"></div>
+                </div>
+                <span class="temp-val" id="stellarTempBadge" style="min-width: auto; font-size: 0.82rem;">100 Million °C</span>
+              </div>
+              <button type="button" id="btnStellarReset" class="btn-subtle muted">↻ Refill</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT: SPACIOUS ELEMENT STABILITY CURVE + SIMPLE STORY FEEDBACK -->
+        <section class="surface-panel telemetry-panel">
+          <div class="surface-card mass-energy-card">
+            <div class="panel-heading">
+              <span>Element Stability Curve (Binding Energy)</span>
+              <span id="stellarWhereBadge" style="color: var(--accent); font-weight: 900;">At: ⁴He (A=4)</span>
+            </div>
+
+            <canvas id="miniCurveCanvas" aria-label="Nuclear stability curve showing our current element position ascending toward the Iron-56 peak"></canvas>
+
+            <div class="eq-line" id="stellarEqDisplay">⁴He + ⁴He → ⁸Be   |   ⁸Be + ⁴He → ¹²C + γ   |   ¹²C + ⁴He → ¹⁶O + γ</div>
+          </div>
+
+          <div id="stellarBanner" class="status-banner tone-info" role="status">
+            <span class="status-banner-icon" id="stellarBannerIcon">🔥</span>
+            <div class="banner-body" id="stellarBannerText">
+              <div><strong>Yes—heavier elements only fuse in older stars!</strong> After ~10 billion years, a Sun-like star runs out of core Hydrogen, contracts, heats to <strong>100 Million °C</strong>, and swells into a <strong>Red Giant</strong>. Watch the <strong>Star Age</strong> meter advance as you sling <strong>⁴He</strong> into Carbon &amp; Oxygen!</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- =========================================================================
+       POP-OUT INSPECTOR MODAL: WHAT IS AN MeV?
+       ========================================================================= -->
+  <div id="mevModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="mevModalTitle">
+    <div class="surface-panel modal-card animate-pop">
+      <div class="modal-header">
+        <h2 class="modal-title" id="mevModalTitle">⚡ What Is an MeV (Megaelectronvolt)?</h2>
+        <button type="button" id="btnCloseMev" class="btn-subtle">✕ Close</button>
+      </div>
+
+      <p style="margin: 0; font-size: 0.84rem; color: var(--text-body); line-height: 1.42;">
+        Atoms are way too tiny to measure in calories or kilowatt-hours, so nuclear scientists measure single-atom energy in <strong>MeV</strong> (<strong>Mega-electron-volts</strong> = 1 million electron-volts). Here is how huge nuclear fusion is compared to everyday chemistry:
+      </p>
+
+      <div class="scale-ladder">
+        <div class="scale-step">
+          <div class="scale-step-top">
+            <span>1. Chemical Reaction (Burning Coal or Gas)</span>
+            <span style="color: var(--text-muted);">~0.000004 MeV</span>
+          </div>
+          <div class="scale-step-desc">
+            Burning 1 atom of carbon in a campfire or car engine only rearranges outer electrons—releasing just <strong>4 eV</strong> (4 millionths of an MeV).
+          </div>
+        </div>
+
+        <div class="scale-step" style="border-color: var(--solar-border); background: var(--solar-bg);">
+          <div class="scale-step-top">
+            <span style="color: var(--solar-strong);">2. One Solar Fusion Chain (4 ¹H → ⁴He)</span>
+            <span style="color: var(--solar-strong);">26.7 MeV (~6,000,000× more!)</span>
+          </div>
+          <div class="scale-step-desc">
+            Fusing just <strong>4 protons</strong> releases <strong>26.7 MeV</strong>—over <strong>6 million times more energy per atom</strong> than burning fossil fuels!
+          </div>
+        </div>
+
+        <div class="scale-step" style="border-color: var(--safe-border); background: var(--safe-bg);">
+          <div class="scale-step-top">
+            <span style="color: var(--safe-strong);">3. Real-World Scale: Just 1 Gram of Hydrogen</span>
+            <span style="color: var(--safe-strong);">≈ 20 Tons of Burning Coal</span>
+          </div>
+          <div class="scale-step-desc">
+            Because every single fusion event releases 26.7 MeV, fusing a paperclip’s mass (1 gram) of Hydrogen releases as much energy as burning an entire train car of coal!
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =======================================================================
+      // 1. STATE & CONSTANTS (100% IN-MEMORY, IFRAME SAFE)
+      // =======================================================================
+      const HINTS = [
+        'Pull backward on any orange ¹H proton—watch the blue launch arrow point forward—and release to smash it into another ¹H proton!',
+        'Once you have forged two Deuterium (²H) nuclei, sling an orange ¹H proton into each ²H to create two Helium-3 (³He) nuclei.',
+        'Finally, sling one blue Helium-3 (³He) directly into the other Helium-3 (³He) to fuse 1 Helium-4 (⁴He) nucleus and unlock the Real Sun Scale!'
+      ];
+
+      const STELLAR_CONFIG = {
+        redgiant: {
+          tempText: '100 Million °C',
+          baseAgeLabel: '10.0 Billion Yrs • Red Giant (1 M☉ Star)',
+          baseAgePct: 68,
+          eq: '⁴He + ⁴He → ⁸Be   |   ⁸Be + ⁴He → ¹²C + γ   |   ¹²C + ⁴He → ¹⁶O + γ',
+          initialMass: 4,
+          initialLabel: '⁴He (Mass 4)',
+          addFabHtml: 'Add<br>⁴He',
+          addTitle: 'Add ⁴He Nucleus',
+          addTypes: ['He4'],
+          bannerTone: 'tone-info',
+          bannerIcon: '🔥',
+          bannerHtml: '<div><strong>Aging Sun → Red Giant (10.0 Billion Yrs Old):</strong> Young stars like our 4.6B-year-old Sun only fuse Hydrogen. After ~10 billion years, core Hydrogen runs out, the core contracts to <strong>100 Million °C</strong>, and Helium fuses into <strong>Carbon-12</strong> and <strong>Oxygen-16</strong>! (Our 1 M☉ Sun stops at Carbon/Oxygen and becomes a White Dwarf.)</div>'
+        },
+        supergiant: {
+          tempText: '1.5 Billion °C',
+          baseAgeLabel: '12.5 Million Yrs • Aging Supergiant (15 M☉)',
+          baseAgePct: 86,
+          eq: '¹²C + ¹²C → ²⁰Ne + ⁴He   |   ¹⁶O + ¹⁶O → ²⁸Si + ⁴He   |   ²⁸Si + ⁴He → ³²S … → ⁵⁶Fe',
+          initialMass: 12,
+          initialLabel: '¹²C & ¹⁶O',
+          addFabHtml: 'Add<br>Fuel',
+          addTitle: 'Add ¹²C, ¹⁶O, or ⁴He Nucleus',
+          addTypes: ['C12', 'O16', 'He4'],
+          bannerTone: 'tone-solar',
+          bannerIcon: '⚡',
+          bannerHtml: '<div><strong>Aging Massive Star (&gt;8× Sun’s Mass):</strong> Massive stars burn fast and grow old in just ~12 million years! In their final ~1,000 years, their aging cores crush past <strong>1 Billion °C</strong>—fusing Carbon and Oxygen up through <strong>Neon</strong>, <strong>Silicon</strong>, <strong>Sulfur</strong>, <strong>Calcium</strong>, and <strong>Iron-56 (⁵⁶Fe)</strong>!</div>'
+        },
+        ironwall: {
+          tempText: '3 Billion °C → COLLAPSE!',
+          baseAgeLabel: 'Final Milliseconds • Core Collapse',
+          baseAgePct: 98,
+          eq: '⁵⁶Fe + ⁴He + Energy → Absorbs Energy! (Core Collapses → Supernova!)',
+          initialMass: 56,
+          initialLabel: '⁵⁶Fe Peak (Mass 56)',
+          addFabHtml: 'Add<br>Fuel',
+          addTitle: 'Add ⁴He or ²⁸Si Nucleus',
+          addTypes: ['He4', 'Si28'],
+          bannerTone: 'tone-warn',
+          bannerIcon: '🧱',
+          bannerHtml: '<div><strong>The End of an Aging Massive Star (Iron-56 Wall):</strong> Iron-56 sits at the peak of nuclear stability—fusing it <strong>absorbs energy instead of releasing it</strong>. Sling a nucleus into <strong>⁵⁶Fe</strong> to see why fusion stalls, then click <strong>Go Supernova!</strong> when you are ready!</div>'
+        }
+      };
+
+      const state = {
+        theme: 'light',
+        mode: 'solar',
+        coreTemp: 15,
+        hintsUsed: 0,
+        firstMoveDone: false,
+        deuteriumForged: 0,
+        he3Forged: 0,
+        he4Forged: 0,
+        totalMeV: 0,
+        revealCardsShown: 1,
+
+        // Solar arena particles & background plasma wisps
+        particles: [],
+        effects: [],
+        plasmaWisps: [],
+        drag: { active: false, particleId: null, curX: 0, curY: 0 },
+
+        // Enrichment interactive forge state
+        stellarStage: 'redgiant',
+        stellarParticles: [],
+        stellarEffects: [],
+        stellarForgedCount: 0,
+        stellarCurrentMass: 4,
+        stellarCurrentLabel: '⁴He',
+        stellarVisited: [],
+        stellarAddCycle: 0,
+        ironHitCount: 0,
+        supernovaExploded: false,
+        supernovaPaused: false,
+        supernovaPauseTimer: 0,
+        supernovaFlash: 0,
+        supernovaShockRadius: 0,
+        stellarDrag: { active: false, particleId: null, curX: 0, curY: 0 }
+      };
+
+      let nextParticleId = 1;
+
+      // =======================================================================
+      // 2. DOM ELEMENTS
+      // =======================================================================
+      const el = {
+        html: document.documentElement,
+        body: document.body,
+        btnTheme: document.getElementById('btnTheme'),
+        btnHint: document.getElementById('btnHint'),
+        btnHintText: document.getElementById('btnHintText'),
+        btnReset: document.getElementById('btnReset'),
+        hintDrawer: document.getElementById('hintDrawer'),
+        modeTabs: document.querySelectorAll('.mode-tab'),
+
+        solarView: document.getElementById('solarView'),
+        stellarView: document.getElementById('stellarView'),
+
+        heCountBadge: document.getElementById('heCountBadge'),
+        step1Chip: document.getElementById('step1Chip'),
+        step2Chip: document.getElementById('step2Chip'),
+        step3Chip: document.getElementById('step3Chip'),
+        step1Num: document.getElementById('step1Num'),
+        step2Num: document.getElementById('step2Num'),
+        step3Num: document.getElementById('step3Num'),
+
+        colliderShell: document.getElementById('colliderShell'),
+        colliderCanvas: document.getElementById('colliderCanvas'),
+        tempSlider: document.getElementById('tempSlider'),
+        tempReadout: document.getElementById('tempReadout'),
+        btnAutoCollide: document.getElementById('btnAutoCollide'),
+        btnSpawnH: document.getElementById('btnSpawnH'),
+
+        btnMevExplain: document.getElementById('btnMevExplain'),
+        mevModal: document.getElementById('mevModal'),
+        btnCloseMev: document.getElementById('btnCloseMev'),
+
+        energyYieldBadge: document.getElementById('energyYieldBadge'),
+        activeReactionEq: document.getElementById('activeReactionEq'),
+        colliderBanner: document.getElementById('colliderBanner'),
+        colliderBannerIcon: document.getElementById('colliderBannerIcon'),
+        colliderBannerText: document.getElementById('colliderBannerText'),
+
+        mindBlownCard: document.getElementById('mindBlownCard'),
+        revealProgressPill: document.getElementById('revealProgressPill'),
+        revealCard1: document.getElementById('revealCard1'),
+        revealCard2: document.getElementById('revealCard2'),
+        revealCard3: document.getElementById('revealCard3'),
+        revealFuelBar: document.getElementById('revealFuelBar'),
+        btnNextRevealCard: document.getElementById('btnNextRevealCard'),
+        btnJumpStellar: document.getElementById('btnJumpStellar'),
+        btnBackSolar: document.getElementById('btnBackSolar'),
+
+        // Enrichment view
+        stellarStageBtns: document.querySelectorAll('.forge-stage-btn'),
+        stellarForgeCanvas: document.getElementById('stellarForgeCanvas'),
+        stellarFabStack: document.getElementById('stellarFabStack'),
+        supernovaPauseCard: document.getElementById('supernovaPauseCard'),
+        btnResumeSupernova: document.getElementById('btnResumeSupernova'),
+        btnRebuildIronStar: document.getElementById('btnRebuildIronStar'),
+        starAgeReadout: document.getElementById('starAgeReadout'),
+        starAgeFill: document.getElementById('starAgeFill'),
+        stellarTempBadge: document.getElementById('stellarTempBadge'),
+        btnStellarAuto: document.getElementById('btnStellarAuto'),
+        btnStellarAddNucleus: document.getElementById('btnStellarAddNucleus'),
+        stellarAddFabLabel: document.getElementById('stellarAddFabLabel'),
+        btnStellarReset: document.getElementById('btnStellarReset'),
+        miniCurveCanvas: document.getElementById('miniCurveCanvas'),
+        stellarWhereBadge: document.getElementById('stellarWhereBadge'),
+        stellarEqDisplay: document.getElementById('stellarEqDisplay'),
+        stellarBanner: document.getElementById('stellarBanner'),
+        stellarBannerIcon: document.getElementById('stellarBannerIcon'),
+        stellarBannerText: document.getElementById('stellarBannerText'),
+
+        confettiCanvas: document.getElementById('confettiCanvas')
+      };
+
+      // =======================================================================
+      // 3. PARTICLE SPECS & HELPERS
+      // =======================================================================
+      const PARTICLE_SPECS = {
+        H1:   { label: '¹H',   mass: 1,   radius: 17, color: '#f97316', rim: '#fed7aa' },
+        H2:   { label: '²H',   mass: 2,   radius: 21, color: '#eab308', rim: '#fef08a' },
+        He3:  { label: '³He',  mass: 3,   radius: 25, color: '#0ea5e9', rim: '#bae6fd' },
+        He4:  { label: '⁴He',  mass: 4,   radius: 21, color: '#10b981', rim: '#a7f3d0' },
+        Be8:  { label: '⁸Be',  mass: 8,   radius: 24, color: '#14b8a6', rim: '#99f6e4' },
+        C12:  { label: '¹²C',  mass: 12,  radius: 26, color: '#8b5cf6', rim: '#ddd6fe' },
+        O16:  { label: '¹⁶O',  mass: 16,  radius: 28, color: '#3b82f6', rim: '#bfdbfe' },
+        Ne20: { label: '²⁰Ne', mass: 20,  radius: 29, color: '#ec4899', rim: '#fbcfe8' },
+        Mg24: { label: '²⁴Mg', mass: 24,  radius: 30, color: '#06b6d4', rim: '#cffafe' },
+        Si28: { label: '²⁸Si', mass: 28,  radius: 31, color: '#f59e0b', rim: '#fde68a' },
+        S32:  { label: '³²S',  mass: 32,  radius: 32, color: '#84cc16', rim: '#ecfccb' },
+        Ca40: { label: '⁴⁰Ca', mass: 40,  radius: 34, color: '#6366f1', rim: '#e0e7ff' },
+        Fe56: { label: '⁵⁶Fe', mass: 56,  radius: 37, color: '#dc2626', rim: '#fecaca' },
+        Au:   { label: '⁷⁹Au', mass: 197, radius: 26, color: '#eab308', rim: '#fef9c3' },
+        U:    { label: '⁹²U',  mass: 238, radius: 28, color: '#22c55e', rim: '#bbf7d0' },
+        NS:   { label: 'Neutron Star', mass: 1.4, radius: 22, color: '#38bdf8', rim: '#ffffff' }
+      };
+
+      function createParticle(type, x, y, vx, vy) {
+        const spec = PARTICLE_SPECS[type];
+        return {
+          id: nextParticleId++,
+          type,
+          x,
+          y,
+          vx: vx !== undefined ? vx : (Math.random() - 0.5) * 42,
+          vy: vy !== undefined ? vy : (Math.random() - 0.5) * 42,
+          radius: spec.radius,
+          flash: 1.0
+        };
+      }
+
+      function initPlasmaWisps(w, h) {
+        state.plasmaWisps = Array.from({ length: 34 }, () => ({
+          x: Math.random() * (w || 560),
+          y: Math.random() * (h || 300),
+          vx: (Math.random() - 0.5) * 70,
+          vy: (Math.random() - 0.5) * 70,
+          size: 1.5 + Math.random() * 2.5,
+          phase: Math.random() * Math.PI * 2
+        }));
+      }
+
+      function initArenaParticles() {
+        const rect = el.colliderCanvas.getBoundingClientRect();
+        const w = rect.width || 560;
+        const h = rect.height || 300;
+        state.particles = [];
+        state.effects = [];
+        initPlasmaWisps(w, h);
+
+        const positions = [
+          [0.24, 0.30], [0.46, 0.25], [0.74, 0.32],
+          [0.28, 0.72], [0.54, 0.74], [0.76, 0.68]
+        ];
+        positions.forEach(([fx, fy]) => {
+          state.particles.push(createParticle('H1', w * fx, h * fy));
+        });
+      }
+
+      function spawnEffect(targetList, x, y, text, color, isGhostNeutrino = false) {
+        targetList.push({
+          x,
+          y,
+          text,
+          color,
+          life: 1.0,
+          isGhostNeutrino,
+          vx: isGhostNeutrino ? (Math.random() > 0.5 ? 190 : -190) : (Math.random() - 0.5) * 60,
+          vy: isGhostNeutrino ? -85 - Math.random() * 60 : -36 - Math.random() * 28
+        });
+      }
+
+      function setBanner(bannerEl, iconEl, textEl, tone, icon, htmlText) {
+        bannerEl.className = `status-banner ${tone}`;
+        iconEl.textContent = icon;
+        textEl.innerHTML = htmlText;
+      }
+
+      // =======================================================================
+      // 4. PROGRESSIVE ONE-CARD-AT-A-TIME REVEAL LOGIC
+      // =======================================================================
+      function updateRevealCardsUI() {
+        const step = state.revealCardsShown;
+        el.revealProgressPill.textContent = `Fact ${step} of 3`;
+
+        el.revealCard1.classList.toggle('hidden', step < 1);
+        el.revealCard2.classList.toggle('hidden', step < 2);
+        el.revealCard3.classList.toggle('hidden', step < 3);
+        el.revealFuelBar.classList.toggle('hidden', step < 3);
+
+        if (step < 3) {
+          el.btnNextRevealCard.classList.remove('hidden');
+          el.btnNextRevealCard.textContent = `Reveal Next Sun Fact (${step + 1} of 3) →`;
+          el.btnJumpStellar.classList.add('hidden');
+        } else {
+          el.btnNextRevealCard.classList.add('hidden');
+          el.btnJumpStellar.classList.remove('hidden');
+        }
+      }
+
+      function updateStepTracker() {
+        const s1Done = state.deuteriumForged >= 2 || state.he3Forged >= 1 || state.he4Forged >= 1;
+        const s2Done = state.he3Forged >= 2 || state.he4Forged >= 1;
+        const s3Done = state.he4Forged >= 1;
+
+        el.step1Chip.className = `step-chip ${s1Done ? 'done-step' : 'active-step'}`;
+        el.step1Num.textContent = s1Done ? '✓' : '1';
+
+        el.step2Chip.className = `step-chip ${s2Done ? 'done-step' : s1Done ? 'active-step' : ''}`;
+        el.step2Num.textContent = s2Done ? '✓' : '2';
+
+        el.step3Chip.className = `step-chip ${s3Done ? 'done-step' : s2Done ? 'active-step' : ''}`;
+        el.step3Num.textContent = s3Done ? '✓' : '3';
+
+        el.heCountBadge.textContent = `Helium-4 Forged: ${state.he4Forged}`;
+        el.energyYieldBadge.textContent = `${state.totalMeV.toFixed(1)} MeV`;
+
+        if (s3Done) {
+          el.mindBlownCard.classList.remove('hidden');
+          updateRevealCardsUI();
+        } else {
+          el.mindBlownCard.classList.add('hidden');
+        }
+      }
+
+      // =======================================================================
+      // 5. SOLAR FUSION REACTIONS + NEUTRINO EASTER EGGS
+      // =======================================================================
+      function tryFuseParticles(a, b, w, h) {
+        const pair = [a.type, b.type].sort().join('+');
+        const midX = (a.x + b.x) / 2;
+        const midY = (a.y + b.y) / 2;
+        const relSpeed = Math.hypot(a.vx - b.vx, a.vy - b.vy);
+        const minSpeed = state.coreTemp >= 12 ? 95 : 9999;
+
+        if (relSpeed < minSpeed) {
+          if (state.coreTemp < 12 && relSpeed > 80) {
+            setBanner(
+              el.colliderBanner, el.colliderBannerIcon, el.colliderBannerText,
+              'tone-warn',
+              '🧲',
+              `<div><strong>Too Cool (${state.coreTemp} Million °C)!</strong> Positive protons repel and bounce apart. Raise Core Temp to at least <strong>12 Million °C</strong> (the Sun’s real core is 15M °C)!</div>`
+            );
+            spawnEffect(state.effects, midX, midY, 'Repelled! (+ ↔ +)', '#fca5a5');
+          }
+          return false;
+        }
+
+        if (pair === 'H1+H1') {
+          state.deuteriumForged += 1;
+          state.totalMeV += 1.44;
+          const d2 = createParticle('H2', midX, midY, (a.vx + b.vx) * 0.25, (a.vy + b.vy) * 0.25);
+          state.particles = state.particles.filter((p) => p.id !== a.id && p.id !== b.id);
+          state.particles.push(d2);
+
+          spawnEffect(state.effects, midX, midY, '²H + e⁺ (+1.4 MeV)', '#fde047');
+          spawnEffect(state.effects, midX, midY, '👻 ν (Neutrino escaping at ~c!)', '#c4b5fd', true);
+
+          el.activeReactionEq.textContent = '¹H + ¹H → ²H + e⁺ + ν   (+1.44 MeV)';
+          setBanner(
+            el.colliderBanner, el.colliderBannerIcon, el.colliderBannerText,
+            'tone-solar',
+            '⚡',
+            `<div><strong>Step 1 Complete!</strong> Two protons fused into <strong>Deuterium (²H)</strong>—and notice the ghost-like <strong>neutrino (ν)</strong> zipping straight out of the Sun untouched!</div>`
+          );
+          updateStepTracker();
+          return true;
+        }
+
+        if (pair === 'H1+H2') {
+          state.he3Forged += 1;
+          state.totalMeV += 5.49;
+          const he3 = createParticle('He3', midX, midY, (a.vx + b.vx) * 0.25, (a.vy + b.vy) * 0.25);
+          state.particles = state.particles.filter((p) => p.id !== a.id && p.id !== b.id);
+          state.particles.push(he3);
+
+          spawnEffect(state.effects, midX, midY, '³He + γ gamma photon (+5.5 MeV)', '#7dd3fc');
+          el.activeReactionEq.textContent = '²H + ¹H → ³He + γ   (+5.49 MeV)';
+          setBanner(
+            el.colliderBanner, el.colliderBannerIcon, el.colliderBannerText,
+            'tone-info',
+            '☀️',
+            `<div><strong>Step 2 Complete!</strong> Deuterium captured a proton to forge <strong>Helium-3 (³He)</strong> and emit a high-energy gamma photon (γ)!</div>`
+          );
+          updateStepTracker();
+          return true;
+        }
+
+        if (pair === 'He3+He3') {
+          state.he4Forged += 1;
+          state.totalMeV += 12.86;
+          const he4 = createParticle('He4', midX, midY, 0, 0);
+          const p1 = createParticle('H1', Math.max(30, midX - 38), Math.max(30, midY - 24), -130, -90);
+          const p2 = createParticle('H1', Math.min(w - 30, midX + 38), Math.min(h - 30, midY + 24), 130, 90);
+
+          state.particles = state.particles.filter((p) => p.id !== a.id && p.id !== b.id);
+          state.particles.push(he4, p1, p2);
+
+          spawnEffect(state.effects, midX, midY, '⁴He + 2 ¹H (+26.7 MeV Net!)', '#6ee7b7');
+          el.activeReactionEq.textContent = '³He + ³He → ⁴He + 2 ¹H   (+26.7 MeV net)';
+          setBanner(
+            el.colliderBanner, el.colliderBannerIcon, el.colliderBannerText,
+            'tone-safe',
+            '🎉',
+            `<div><strong>Helium-4 Forged!</strong> 4 protons became 1 <strong>⁴He</strong> nucleus (+ 2 returned protons), converting <strong>0.7% of their mass into 26.7 MeV</strong> of energy!</div>`
+          );
+          if (state.he4Forged === 1) {
+            state.revealCardsShown = 1;
+            updateStepTracker();
+            launchConfetti();
+            setTimeout(() => {
+              el.mindBlownCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 120);
+          } else {
+            updateStepTracker();
+          }
+          return true;
+        }
+
+        if (relSpeed > 110) {
+          if (a.type === 'He4' || b.type === 'He4') {
+            setBanner(
+              el.colliderBanner, el.colliderBannerIcon, el.colliderBannerText,
+              'tone-info', '🛡️',
+              '<div><strong>⁴He cannot fuse in our 4.6-billion-year-old Sun!</strong> Our Sun won’t get hot enough to fuse Helium until it ages into a 100M °C Red Giant in ~5 billion years—explore that in the <strong>Enrichment: Star Core Forge</strong> tab!</div>'
+            );
+          } else if (pair === 'H2+H2') {
+            setBanner(el.colliderBanner, el.colliderBannerIcon, el.colliderBannerText, 'tone-info', '💡', '<div><strong>Step 2:</strong> Sling an orange <strong>¹H proton</strong> into each <strong>²H</strong> to make <strong>³He</strong>!</div>');
+          } else if (pair === 'H1+He3') {
+            setBanner(el.colliderBanner, el.colliderBannerIcon, el.colliderBannerText, 'tone-info', '💡', '<div><strong>Almost there!</strong> Make a second <strong>³He</strong> nucleus first, then collide <strong>³He + ³He</strong> together!</div>');
+          }
+        }
+        return false;
+      }
+
+      function autoSlingNextStep() {
+        markFirstMove();
+        if (state.coreTemp < 12) {
+          state.coreTemp = 15;
+          el.tempSlider.value = 15;
+          el.tempReadout.textContent = '15 Million °C';
+        }
+
+        const byType = (t) => state.particles.filter((p) => p.type === t);
+        const h1 = byType('H1');
+        const h2 = byType('H2');
+        const he3 = byType('He3');
+
+        let pair = null;
+        if (he3.length >= 2) pair = [he3[0], he3[1]];
+        else if (h2.length >= 1 && h1.length >= 1) pair = [h1[0], h2[0]];
+        else if (h1.length >= 2) pair = [h1[0], h1[1]];
+        else {
+          setBanner(
+            el.colliderBanner, el.colliderBannerIcon, el.colliderBannerText,
+            'tone-info',
+            '➕',
+            '<div><strong>No matching pair left in the chamber!</strong> Tap the blue <strong>+ Add ¹H</strong> button in the bottom-right corner to add more protons first.</div>'
+          );
+          return;
+        }
+
+        const [src, dst] = pair;
+        const dx = dst.x - src.x;
+        const dy = dst.y - src.y;
+        const dist = Math.max(1, Math.hypot(dx, dy));
+        const speed = 340;
+        src.vx = (dx / dist) * speed;
+        src.vy = (dy / dist) * speed;
+        dst.vx = -(dx / dist) * (speed * 0.35);
+        dst.vy = -(dy / dist) * (speed * 0.35);
+      }
+
+      function markFirstMove() {
+        if (!state.firstMoveDone) {
+          state.firstMoveDone = true;
+          el.colliderShell.classList.remove('first-move-invite');
+        }
+      }
+
+      // =======================================================================
+      // 6. SLINGSHOT POINTER HANDLERS — CLAMPED INSIDE WINDOW EDGE SO IT NEVER BREAKS
+      // =======================================================================
+      function getClampedCanvasCoords(canvas, clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const pad = 10;
+        const rawX = clientX - rect.left;
+        const rawY = clientY - rect.top;
+        return {
+          x: Math.max(pad, Math.min(rect.width - pad, rawX)),
+          y: Math.max(pad, Math.min(rect.height - pad, rawY)),
+          clamped: rawX < pad || rawX > rect.width - pad || rawY < pad || rawY > rect.height - pad
+        };
+      }
+
+      function attachSlingshot(canvas, getParticles, dragObj, onStart) {
+        canvas.addEventListener('pointerdown', (e) => {
+          const pt = getClampedCanvasCoords(canvas, e.clientX, e.clientY);
+          const list = getParticles();
+          let hit = null;
+          for (let i = list.length - 1; i >= 0; i--) {
+            const p = list[i];
+            if (p.pinned) continue;
+            if (Math.hypot(pt.x - p.x, pt.y - p.y) <= p.radius + 14) {
+              hit = p;
+              break;
+            }
+          }
+          if (!hit) return;
+
+          if (onStart) onStart();
+          canvas.setPointerCapture(e.pointerId);
+          dragObj.active = true;
+          dragObj.particleId = hit.id;
+          dragObj.curX = pt.x;
+          dragObj.curY = pt.y;
+          dragObj.atEdge = pt.clamped;
+          hit.vx = 0;
+          hit.vy = 0;
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+          if (!dragObj.active) return;
+          const pt = getClampedCanvasCoords(canvas, e.clientX, e.clientY);
+          dragObj.curX = pt.x;
+          dragObj.curY = pt.y;
+          dragObj.atEdge = pt.clamped;
+        });
+
+        const releaseSlingshot = (e) => {
+          if (!dragObj.active) return;
+          const p = getParticles().find((item) => item.id === dragObj.particleId);
+          if (p) {
+            const pullX = dragObj.curX - p.x;
+            const pullY = dragObj.curY - p.y;
+            const pullDist = Math.hypot(pullX, pullY);
+            if (pullDist > 8) {
+              const capped = Math.min(140, pullDist);
+              const launchSpeed = (capped / 140) * 460;
+              p.vx = -(pullX / pullDist) * launchSpeed;
+              p.vy = -(pullY / pullDist) * launchSpeed;
+            }
+          }
+          dragObj.active = false;
+          dragObj.particleId = null;
+          dragObj.atEdge = false;
+          if (e && e.pointerId !== undefined && canvas.hasPointerCapture(e.pointerId)) {
+            canvas.releasePointerCapture(e.pointerId);
+          }
+        };
+
+        canvas.addEventListener('pointerup', releaseSlingshot);
+        canvas.addEventListener('pointercancel', releaseSlingshot);
+      }
+
+      attachSlingshot(el.colliderCanvas, () => state.particles, state.drag, markFirstMove);
+      attachSlingshot(el.stellarForgeCanvas, () => state.stellarParticles, state.stellarDrag, null);
+
+      function drawSlingshotAim(ctx, p, curX, curY, atEdge) {
+        const pullX = curX - p.x;
+        const pullY = curY - p.y;
+        const pullDist = Math.hypot(pullX, pullY);
+        if (pullDist < 6) return;
+
+        const capped = Math.min(140, pullDist);
+        const ux = -pullX / pullDist;
+        const uy = -pullY / pullDist;
+        const arrowLen = 36 + (capped / 140) * 115;
+        const tipX = p.x + ux * arrowLen;
+        const tipY = p.y + uy * arrowLen;
+
+        ctx.save();
+        ctx.strokeStyle = atEdge ? 'rgba(248, 113, 113, 0.9)' : 'rgba(251, 191, 36, 0.78)';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(curX, curY);
+        ctx.stroke();
+
+        // Clamped edge handle ring so user clearly sees the wall stop
+        ctx.fillStyle = atEdge ? '#ef4444' : '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(curX, curY, atEdge ? 6 : 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        if (atEdge) {
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+
+        ctx.setLineDash([7, 5]);
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(p.x + ux * (p.radius + 3), p.y + uy * (p.radius + 3));
+        ctx.lineTo(tipX, tipY);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        const angle = Math.atan2(uy, ux);
+        const headLen = 14;
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.moveTo(tipX, tipY);
+        ctx.lineTo(tipX - headLen * Math.cos(angle - Math.PI / 6), tipY - headLen * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(tipX - headLen * Math.cos(angle + Math.PI / 6), tipY - headLen * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.font = '900 9.5px system-ui, sans-serif';
+        ctx.fillStyle = '#bae6fd';
+        ctx.textAlign = 'center';
+        ctx.fillText('LAUNCH', tipX, tipY - 12);
+        ctx.restore();
+      }
+
+      // =======================================================================
+      // 7. ALIVE, HOT PLASMA BACKGROUND & PARTICLE RENDERING
+      // =======================================================================
+      let lastTs = 0;
+      let plasmaPhase = 0;
+
+      function renderAliveCoreBackground(ctx, w, h, heatRatio, isSupergiant = false) {
+        ctx.fillStyle = '#070913';
+        ctx.fillRect(0, 0, w, h);
+
+        const pulse = Math.sin(plasmaPhase * (2.5 + heatRatio * 5)) * 0.06;
+        const intensity = Math.max(0.08, Math.min(1, heatRatio + pulse));
+        const maxR = Math.max(w, h) * (0.45 + intensity * 0.35);
+
+        const bgGrad = ctx.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, maxR);
+        if (isSupergiant) {
+          bgGrad.addColorStop(0, `rgba(255, 255, 255, ${0.22 + intensity * 0.25})`);
+          bgGrad.addColorStop(0.32, `rgba(56, 189, 248, ${0.24 + intensity * 0.25})`);
+          bgGrad.addColorStop(0.68, `rgba(124, 58, 237, ${0.18 + intensity * 0.16})`);
+          bgGrad.addColorStop(1, '#070913');
+        } else {
+          bgGrad.addColorStop(0, `rgba(254, 240, 138, ${0.08 + intensity * 0.36})`);
+          bgGrad.addColorStop(0.35, `rgba(249, 115, 22, ${0.10 + intensity * 0.34})`);
+          bgGrad.addColorStop(0.72, `rgba(185, 28, 28, ${0.06 + intensity * 0.22})`);
+          bgGrad.addColorStop(1, '#070913');
+        }
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.lineWidth = 1.4;
+        for (let i = 0; i < 5; i++) {
+          const baseR = 48 + i * 52;
+          const waveR = baseR + Math.sin(plasmaPhase * (1.8 + heatRatio * 3.5) + i * 1.1) * (3 + heatRatio * 7);
+          ctx.strokeStyle = isSupergiant
+            ? `rgba(125, 211, 252, ${0.05 + intensity * 0.11})`
+            : `rgba(251, 191, 36, ${0.04 + intensity * 0.13})`;
+          ctx.beginPath();
+          ctx.arc(w / 2, h / 2, waveR, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        const activeCount = Math.floor(8 + intensity * (state.plasmaWisps.length - 8));
+        for (let i = 0; i < activeCount; i++) {
+          const sp = state.plasmaWisps[i];
+          if (!sp) continue;
+          const alpha = (0.2 + 0.55 * Math.sin(plasmaPhase * 6 + sp.phase)) * (0.25 + intensity * 0.75);
+          if (alpha <= 0.02) continue;
+          ctx.fillStyle = isSupergiant
+            ? `rgba(186, 230, 253, ${alpha})`
+            : `rgba(253, 224, 71, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, sp.size * (0.7 + intensity * 0.5), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function stepParticleList(list, effectsList, dt, w, h, tempRatio, onPairCollide) {
+        const thermalJitter = Math.max(4, tempRatio * 30);
+
+        list.forEach((p) => {
+          if (p.pinned) {
+            if (p.flash > 0) p.flash = Math.max(0, p.flash - dt * 1.8);
+            return;
+          }
+          p.vx += (Math.random() - 0.5) * thermalJitter * dt * 15;
+          p.vy += (Math.random() - 0.5) * thermalJitter * dt * 15;
+          p.vx *= Math.pow(0.86, dt);
+          p.vy *= Math.pow(0.86, dt);
+
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          if (p.flash > 0) p.flash = Math.max(0, p.flash - dt * 1.8);
+
+          const pad = p.radius + 10;
+          if (p.x < pad) { p.x = pad; p.vx = Math.abs(p.vx) * 0.85; }
+          if (p.x > w - pad) { p.x = w - pad; p.vx = -Math.abs(p.vx) * 0.85; }
+          if (p.y < pad + 18) { p.y = pad + 18; p.vy = Math.abs(p.vy) * 0.85; }
+          if (p.y > h - pad) { p.y = h - pad; p.vy = -Math.abs(p.vy) * 0.85; }
+        });
+
+        for (let i = 0; i < list.length; i++) {
+          for (let j = i + 1; j < list.length; j++) {
+            const a = list[i];
+            const b = list[j];
+            if (!a || !b) continue;
+
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const dist = Math.hypot(dx, dy);
+            const minDist = a.radius + b.radius;
+
+            if (dist < minDist && dist > 0.001) {
+              if (onPairCollide(a, b, w, h)) return;
+
+              const nx = dx / dist;
+              const ny = dy / dist;
+              const overlap = minDist - dist;
+              if (!a.pinned) { a.x -= nx * overlap * 0.5; a.y -= ny * overlap * 0.5; }
+              if (!b.pinned) { b.x += nx * overlap * 0.5; b.y += ny * overlap * 0.5; }
+
+              const dvx = b.vx - a.vx;
+              const dvy = b.vy - a.vy;
+              const dot = dvx * nx + dvy * ny;
+              if (dot < 0) {
+                const impulse = dot * 0.92;
+                if (!a.pinned) { a.vx += impulse * nx; a.vy += impulse * ny; }
+                if (!b.pinned) { b.vx -= impulse * nx; b.vy -= impulse * ny; }
+              }
+            }
+          }
+        }
+
+        effectsList.forEach((ef) => {
+          ef.x += ef.vx * dt;
+          ef.y += ef.vy * dt;
+          ef.life -= dt * (ef.isGhostNeutrino ? 0.45 : 0.72);
+        });
+      }
+
+      function drawParticlesAndEffects(ctx, list, effectsList, dragObj) {
+        if (dragObj.active) {
+          const p = list.find((item) => item.id === dragObj.particleId);
+          if (p) drawSlingshotAim(ctx, p, dragObj.curX, dragObj.curY, dragObj.atEdge);
+        }
+
+        list.forEach((p) => {
+          const spec = PARTICLE_SPECS[p.type];
+
+          if (p.flash > 0) {
+            ctx.save();
+            ctx.globalAlpha = p.flash * 0.7;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.radius + (1 - p.flash) * 24, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Special Neutron Star pulsar beam rendering after supernova!
+          if (p.type === 'NS') {
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(plasmaPhase * 3.2);
+            const beamGrad = ctx.createLinearGradient(-110, 0, 110, 0);
+            beamGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+            beamGrad.addColorStop(0.5, 'rgba(186, 230, 253, 0.55)');
+            beamGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+            ctx.fillStyle = beamGrad;
+            ctx.beginPath();
+            ctx.moveTo(-110, -8);
+            ctx.lineTo(110, -2);
+            ctx.lineTo(110, 2);
+            ctx.lineTo(-110, 8);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+
+          const glow = ctx.createRadialGradient(p.x, p.y, p.radius * 0.3, p.x, p.y, p.radius * 1.7);
+          glow.addColorStop(0, spec.color);
+          glow.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.save();
+          ctx.globalAlpha = p.type === 'NS' ? 0.75 : 0.48;
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius * 1.7, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          ctx.fillStyle = spec.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.lineWidth = p.type === 'NS' ? 2.8 : 2.2;
+          ctx.strokeStyle = spec.rim;
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = p.type === 'NS' ? '900 9.5px system-ui, sans-serif' : '900 12px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          if (p.type === 'NS') {
+            ctx.fillText('NEUTRON', p.x, p.y - 4.5);
+            ctx.fillText('STAR', p.x, p.y + 5.5);
+          } else {
+            ctx.fillText(spec.label, p.x, p.y + 0.5);
+          }
+        });
+
+        effectsList.forEach((ef) => {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, ef.life);
+          ctx.font = '900 11px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = ef.color;
+          ctx.fillText(ef.text, ef.x, ef.y);
+          ctx.restore();
+        });
+      }
+
+      function renderColliderCanvas() {
+        const canvas = el.colliderCanvas;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (canvas.width !== Math.floor(rect.width * dpr) || canvas.height !== Math.floor(rect.height * dpr)) {
+          canvas.width = Math.floor(rect.width * dpr);
+          canvas.height = Math.floor(rect.height * dpr);
+        }
+
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const w = rect.width;
+        const h = rect.height;
+
+        const heatRatio = (state.coreTemp - 2) / 13;
+        renderAliveCoreBackground(ctx, w, h, heatRatio, false);
+
+        ctx.font = '800 10.5px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(254, 243, 199, 0.88)';
+        ctx.fillText(`SUN CORE (${state.coreTemp} MILLION °C) • PULL BACK & AIM LAUNCH ARROW TO SLING`, w / 2, 17);
+
+        drawParticlesAndEffects(ctx, state.particles, state.effects, state.drag);
+      }
+
+      // =======================================================================
+      // 8. ENRICHMENT VIEW: INTERACTIVE STAR CORE FORGE + AGING + PAUSED SUPERNOVA
+      // =======================================================================
+      function updateStarAgeUI(ageLabel, agePct) {
+        el.starAgeReadout.textContent = ageLabel;
+        el.starAgeFill.style.width = `${Math.max(8, Math.min(100, agePct))}%`;
+      }
+
+      function initStellarStageParticles() {
+        const rect = el.stellarForgeCanvas.getBoundingClientRect();
+        const w = rect.width || 560;
+        const h = rect.height || 300;
+        state.stellarParticles = [];
+        state.stellarEffects = [];
+        state.supernovaFlash = 0;
+        state.supernovaShockRadius = 0;
+        state.stellarAddCycle = 0;
+        state.ironHitCount = 0;
+        state.supernovaExploded = false;
+        state.supernovaPaused = false;
+        state.supernovaPauseTimer = 0;
+
+        el.supernovaPauseCard.classList.add('hidden');
+        el.stellarFabStack.classList.remove('hidden');
+        el.btnStellarAddNucleus.disabled = false;
+        el.btnStellarAuto.disabled = false;
+
+        if (state.stellarStage === 'redgiant') {
+          const pts = [[0.22, 0.28], [0.46, 0.24], [0.72, 0.30], [0.25, 0.70], [0.50, 0.72], [0.74, 0.66]];
+          pts.forEach(([fx, fy]) => state.stellarParticles.push(createParticle('He4', w * fx, h * fy)));
+        } else if (state.stellarStage === 'supergiant') {
+          state.stellarParticles.push(
+            createParticle('C12', w * 0.22, h * 0.28),
+            createParticle('C12', w * 0.45, h * 0.24),
+            createParticle('O16', w * 0.72, h * 0.30),
+            createParticle('O16', w * 0.25, h * 0.70),
+            createParticle('He4', w * 0.50, h * 0.72),
+            createParticle('He4', w * 0.72, h * 0.66)
+          );
+        } else {
+          const iron = createParticle('Fe56', w * 0.50, h * 0.44, 0, 0);
+          iron.pinned = true;
+          state.stellarParticles.push(
+            iron,
+            createParticle('He4', w * 0.20, h * 0.28),
+            createParticle('He4', w * 0.22, h * 0.66),
+            createParticle('Si28', w * 0.80, h * 0.32),
+            createParticle('He4', w * 0.78, h * 0.66)
+          );
+        }
+      }
+
+      function addStellarFuelParticle() {
+        if (state.supernovaExploded) return;
+        const rect = el.stellarForgeCanvas.getBoundingClientRect();
+        const w = rect.width || 560;
+        const h = rect.height || 300;
+
+        if (state.stellarParticles.length >= 14) {
+          setBanner(
+            el.stellarBanner, el.stellarBannerIcon, el.stellarBannerText,
+            'tone-info',
+            '⚡',
+            '<div><strong>Core chamber is full!</strong> Sling some of the existing nuclei together (or tap <strong>Auto Sling</strong>) before adding more.</div>'
+          );
+          return;
+        }
+
+        const cfg = STELLAR_CONFIG[state.stellarStage];
+        const spawnType = cfg.addTypes[state.stellarAddCycle % cfg.addTypes.length];
+        state.stellarAddCycle += 1;
+
+        const x = w * (0.20 + Math.random() * 0.56);
+        const y = h * (0.26 + Math.random() * 0.46);
+        state.stellarParticles.push(createParticle(spawnType, x, y));
+        spawnEffect(state.stellarEffects, x, y - 16, `+ ${PARTICLE_SPECS[spawnType].label}`, '#bae6fd');
+      }
+
+      function updateStellarCurvePosition(massA, label) {
+        state.stellarCurrentMass = massA;
+        state.stellarCurrentLabel = label;
+        if (!state.stellarVisited.some((v) => v.a === massA)) {
+          state.stellarVisited.push({ a: massA, label });
+        }
+        el.stellarWhereBadge.textContent = `At: ${label} (A=${massA})`;
+        drawMiniStabilityCurve(massA, label);
+      }
+
+      // Dedicated Supernova detonation function — ONLY runs when user explicitly approves!
+      function triggerSupernova() {
+        if (state.supernovaExploded) return;
+        const rect = el.stellarForgeCanvas.getBoundingClientRect();
+        const w = rect.width || 560;
+        const h = rect.height || 300;
+
+        const iron = state.stellarParticles.find((p) => p.type === 'Fe56');
+        const cx = iron ? iron.x : w * 0.50;
+        const cy = iron ? iron.y : h * 0.38;
+
+        state.supernovaExploded = true;
+        state.supernovaPaused = false;
+        state.supernovaPauseTimer = 0.55; // Brief 0.55s blast expansion so Gold & Uranium spread out clearly before freezing!
+        state.supernovaFlash = 1.0;
+        state.supernovaShockRadius = 24;
+        state.stellarForgedCount += 1;
+
+        updateStarAgeUI('End of Life • Supernova Remnant', 100);
+        el.stellarTempBadge.textContent = '100 Billion °C';
+        el.stellarEqDisplay.textContent = '⁵⁶Fe + Rapid Neutrons (r-process) → ⁷⁹Au (Gold) + ⁹²U (Uranium) + Neutron Star';
+
+        // Hide floating action buttons so the paused explanation card is completely unobstructed
+        el.stellarFabStack.classList.add('hidden');
+        el.btnStellarAddNucleus.disabled = true;
+        el.btnStellarAuto.disabled = true;
+
+        // Replace Iron-56 & fuel with dense Neutron Star core + outward-flying Gold & Uranium!
+        const neutronStar = createParticle('NS', cx, cy * 0.85, 0, 0);
+        neutronStar.pinned = true;
+
+        state.stellarParticles = [
+          neutronStar,
+          createParticle('Au', Math.max(40, cx - 36), Math.max(38, cy * 0.85 - 18), -175, -80),
+          createParticle('U', Math.min(w - 40, cx + 36), Math.max(38, cy * 0.85 - 15), 175, -75),
+          createParticle('Au', Math.max(40, cx - 34), Math.min(h * 0.58, cy * 0.85 + 22), -150, 65)
+        ];
+
+        spawnEffect(state.stellarEffects, cx, Math.max(32, cy * 0.85 - 32), '💥 SUPERNOVA! Star Blasted Into Space!', '#fde047');
+
+        setBanner(
+          el.stellarBanner, el.stellarBannerIcon, el.stellarBannerText,
+          'tone-safe',
+          '🌟',
+          `<div>
+            <strong>Simulation Paused at Supernova!</strong> Without outward fusion pressure, gravity crushed the aging star’s core in milliseconds and rebounded in a massive explosion—leaving behind a spinning <strong>Neutron Star</strong> and forging <strong>Gold (⁷⁹Au)</strong> &amp; <strong>Uranium (⁹²U)</strong> via rapid neutron capture (r-process)!
+          </div>`
+        );
+
+        updateStellarCurvePosition(238, '⁹²U / ⁷⁹Au');
+        launchConfetti();
+      }
+
+      function tryStellarFuse(a, b, w, h) {
+        const pair = [a.type, b.type].sort().join('+');
+        const midX = (a.x + b.x) / 2;
+        const midY = (a.y + b.y) / 2;
+        const relSpeed = Math.hypot(a.vx - b.vx, a.vy - b.vy);
+        if (relSpeed < 95) return false;
+
+        if (state.supernovaExploded) return false;
+
+        // Iron-56 NEVER auto-triggers Supernova — user must explicitly click "Go Supernova!"
+        if (a.type === 'Fe56' || b.type === 'Fe56') {
+          const iron = a.type === 'Fe56' ? a : b;
+          const projectile = a.type === 'Fe56' ? b : a;
+          state.ironHitCount += 1;
+
+          const dx = projectile.x - iron.x;
+          const dy = projectile.y - iron.y;
+          const dist = Math.max(1, Math.hypot(dx, dy));
+          projectile.vx = (dx / dist) * 240;
+          projectile.vy = (dy / dist) * 240;
+          iron.flash = 1.0;
+
+          el.stellarEqDisplay.textContent = '⁵⁶Fe + ⁴He + Energy → ❌ ENDOTHERMIC (Steals Core Heat!)';
+          spawnEffect(state.stellarEffects, iron.x, iron.y - 24, '🧱 FUSION HALTED! Click "Go Supernova!" to Approve Collapse', '#fca5a5');
+          setBanner(
+            el.stellarBanner, el.stellarBannerIcon, el.stellarBannerText,
+            'tone-warn',
+            '⚠️',
+            `<div>
+              <strong>Iron-56 Wall Reached!</strong> Every element lighter than Iron releases energy when fused, pushing outward against gravity. <strong>Iron-56 is so tightly bound that fusing it absorbs energy</strong>—robbing the star of heat! Approve the core collapse below when you’re ready:
+            </div>
+            <div class="banner-actions">
+              <button type="button" class="btn-supernova" data-action="go-supernova">💥 Go Supernova! (Approve Core Collapse)</button>
+            </div>`
+          );
+          updateStellarCurvePosition(56, '⁵⁶Fe Wall');
+          return true;
+        }
+
+        // Factually accurate alpha-capture & heavy-ion fusion steps with realistic star aging progression!
+        const reactions = {
+          'He4+He4':   { out: 'Be8',  age: '10.1 Billion Yrs • Red Giant Core', pct: 70, eq: '⁴He + ⁴He ⇌ ⁸Be (Unstable Beryllium-8)', msg: '<div><strong>Triple-Alpha Step 1!</strong> Two Helium-4 nuclei briefly formed unstable <strong>⁸Be</strong>—sling a third <strong>⁴He</strong> into it right away to lock in Carbon-12!</div>' },
+          'Be8+He4':   { out: 'C12',  age: '10.5 Billion Yrs • Late Red Giant', pct: 74, eq: '⁸Be + ⁴He → ¹²C + γ   (+7.3 MeV)', msg: '<div><strong>Carbon-12 Forged!</strong> Every carbon atom in your DNA was forged inside an aging Red Giant!</div>' },
+          'C12+He4':   { out: 'O16',  age: '11.0 Billion Yrs • Asymptotic Giant', pct: 78, eq: '¹²C + ⁴He → ¹⁶O + γ   (+7.2 MeV)', msg: '<div><strong>Oxygen-16 Forged!</strong> For a 1 M☉ star like our Sun, fusion stops here at Carbon &amp; Oxygen—only heavier (&gt;8 M☉) stars get hot enough in old age to fuse heavier elements!</div>' },
+          'He4+O16':   { out: 'Ne20', age: '12.6 Million Yrs • Carbon Burning', pct: 87, eq: '¹⁶O + ⁴He → ²⁰Ne + γ   (+4.7 MeV)', msg: '<div><strong>Neon-20 Forged!</strong> As this massive star ages past Helium burning, its core heats to ~600M+ °C!</div>' },
+          'C12+C12':   { out: 'Ne20', age: '12.6 Million Yrs • Carbon Burning (~1,000 yrs left)', pct: 87, eq: '¹²C + ¹²C → ²⁰Ne + ⁴He   (+4.6 MeV)', msg: '<div><strong>Neon-20 Forged!</strong> Massive supergiants smash Carbon nuclei together at ~600M+ °C in their final ~1,000 years!</div>' },
+          'He4+Ne20':  { out: 'Mg24', age: '12.6 Million Yrs • Neon Burning (~1 yr left)', pct: 90, eq: '²⁰Ne + ⁴He → ²⁴Mg + γ   (+9.3 MeV)', msg: '<div><strong>Magnesium-24 Forged!</strong> With less than a year of life left, the star’s aging core reaches ~1.2 Billion °C!</div>' },
+          'C12+O16':   { out: 'Mg24', age: '12.6 Million Yrs • Neon/Oxygen Stage', pct: 90, eq: '¹²C + ¹⁶O → ²⁴Mg + ⁴He   (+6.8 MeV)', msg: '<div><strong>Magnesium-24 Forged!</strong> Carbon + Oxygen fusion builds rocky-planet elements in the star’s late life!</div>' },
+          'He4+Mg24':  { out: 'Si28', age: '12.6 Million Yrs • Oxygen Burning (~6 mos left)', pct: 92, eq: '²⁴Mg + ⁴He → ²⁸Si + γ   (+10.0 MeV)', msg: '<div><strong>Silicon-28 Forged!</strong> Silicon—the element in sand and computer chips—is forged in an aging supergiant’s final months!</div>' },
+          'O16+O16':   { out: 'Si28', age: '12.6 Million Yrs • Oxygen Burning (~6 mos left)', pct: 92, eq: '¹⁶O + ¹⁶O → ²⁸Si + ⁴He   (+9.6 MeV)', msg: '<div><strong>Silicon-28 Forged!</strong> Oxygen-burning at ~1.5–2 Billion °C produces Silicon-28!</div>' },
+          'He4+Si28':  { out: 'S32',  age: '12.6 Million Yrs • Silicon Burning (~1 day left)', pct: 94, eq: '²⁸Si + ⁴He → ³²S + γ   (+6.9 MeV)', msg: '<div><strong>Sulfur-32 Forged!</strong> Silicon burning lasts only about <strong>1 day</strong> at ~3 Billion °C!</div>' },
+          'He4+S32':   { out: 'Ca40', age: '12.6 Million Yrs • Final Hours of Star', pct: 96, eq: '³²S + 2 ⁴He → ⁴⁰Ca + γ', msg: '<div><strong>Calcium-40 Forged!</strong> The calcium in your bones was forged inside massive stars in their final hours before supernova!</div>' },
+          'Si28+Si28': { out: 'Fe56', age: 'Final Seconds • Iron Core Formed!', pct: 98, eq: '²⁸Si + ²⁸Si → ⁵⁶Ni → ⁵⁶Fe (Iron-56 Peak!)', msg: '<div><strong>Iron-56 (⁵⁶Fe) Forged!</strong> The aging star has reached the top of the stability curve—try Stage 3 (or hit ⁵⁶Fe) to see the Iron Wall!</div>' },
+          'Ca40+O16':  { out: 'Fe56', age: 'Final Seconds • Iron Core Formed!', pct: 98, eq: '⁴⁰Ca + ¹⁶O → ⁵⁶Ni → ⁵⁶Fe (Iron-56 Peak!)', msg: '<div><strong>Iron-56 (⁵⁶Fe) Forged!</strong> You’ve climbed all the way to the top of the element stability curve!</div>' },
+          'Ca40+He4':  { out: 'Fe56', age: 'Final Seconds • Iron Core Formed!', pct: 98, eq: '⁴⁰Ca + 4 ⁴He → ⁵⁶Fe (Iron-56 Peak!)', msg: '<div><strong>Iron-56 (⁵⁶Fe) Forged!</strong> You reached the peak of the stability curve! Switch to Stage 3 to test the Iron Wall!</div>' }
+        };
+
+        const rx = reactions[pair];
+        if (!rx) return false;
+
+        state.stellarForgedCount += 1;
+        el.stellarEqDisplay.textContent = rx.eq;
+        updateStarAgeUI(rx.age, rx.pct);
+
+        const outP = createParticle(rx.out, midX, midY, (a.vx + b.vx) * 0.2, (a.vy + b.vy) * 0.2);
+        state.stellarParticles = state.stellarParticles.filter((p) => p.id !== a.id && p.id !== b.id);
+        state.stellarParticles.push(outP);
+
+        const outSpec = PARTICLE_SPECS[rx.out];
+        spawnEffect(state.stellarEffects, midX, midY, `${outSpec.label} Forged! + γ`, '#fde047');
+        setBanner(el.stellarBanner, el.stellarBannerIcon, el.stellarBannerText, 'tone-safe', '✨', rx.msg);
+
+        updateStellarCurvePosition(outSpec.mass, outSpec.label);
+        return true;
+      }
+
+      function autoSlingStellar() {
+        if (state.supernovaExploded) return;
+        const list = state.stellarParticles;
+        let src = null;
+        let dst = null;
+
+        const fe56 = list.find((p) => p.type === 'Fe56');
+        if (state.stellarStage === 'ironwall' || fe56) {
+          dst = fe56;
+          src = dst ? list.find((p) => p.id !== dst.id && p.type !== 'Au' && p.type !== 'U' && p.type !== 'NS') : null;
+        } else {
+          const findT = (t) => list.filter((p) => p.type === t);
+          const be8 = findT('Be8');
+          const he4 = findT('He4');
+          const c12 = findT('C12');
+          const o16 = findT('O16');
+          const ne20 = findT('Ne20');
+          const mg24 = findT('Mg24');
+          const si28 = findT('Si28');
+          const s32 = findT('S32');
+          const ca40 = findT('Ca40');
+
+          if (be8.length >= 1 && he4.length >= 1) [src, dst] = [he4[0], be8[0]];
+          else if (ca40.length >= 1 && o16.length >= 1) [src, dst] = [o16[0], ca40[0]];
+          else if (ca40.length >= 1 && he4.length >= 1) [src, dst] = [he4[0], ca40[0]];
+          else if (s32.length >= 1 && he4.length >= 1) [src, dst] = [he4[0], s32[0]];
+          else if (si28.length >= 2) [src, dst] = [si28[0], si28[1]];
+          else if (si28.length >= 1 && he4.length >= 1) [src, dst] = [he4[0], si28[0]];
+          else if (mg24.length >= 1 && he4.length >= 1) [src, dst] = [he4[0], mg24[0]];
+          else if (ne20.length >= 1 && he4.length >= 1) [src, dst] = [he4[0], ne20[0]];
+          else if (o16.length >= 2) [src, dst] = [o16[0], o16[1]];
+          else if (c12.length >= 1 && he4.length >= 1) [src, dst] = [he4[0], c12[0]];
+          else if (c12.length >= 2) [src, dst] = [c12[0], c12[1]];
+          else if (he4.length >= 2) [src, dst] = [he4[0], he4[1]];
+        }
+
+        if (!src || !dst) {
+          setBanner(
+            el.stellarBanner, el.stellarBannerIcon, el.stellarBannerText,
+            'tone-info',
+            '➕',
+            '<div><strong>No reacting pair left in the core!</strong> Tap the blue <strong>+ Add</strong> button in the bottom-right corner to add more fuel nuclei (or click <strong>↻ Refill</strong>).</div>'
+          );
+          return;
+        }
+
+        const dx = dst.x - src.x;
+        const dy = dst.y - src.y;
+        const dist = Math.max(1, Math.hypot(dx, dy));
+        src.vx = (dx / dist) * 350;
+        src.vy = (dy / dist) * 350;
+      }
+
+      function renderStellarForgeCanvas() {
+        const canvas = el.stellarForgeCanvas;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (canvas.width !== Math.floor(rect.width * dpr) || canvas.height !== Math.floor(rect.height * dpr)) {
+          canvas.width = Math.floor(rect.width * dpr);
+          canvas.height = Math.floor(rect.height * dpr);
+        }
+
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const w = rect.width;
+        const h = rect.height;
+
+        if (state.supernovaExploded) {
+          ctx.fillStyle = '#04060d';
+          ctx.fillRect(0, 0, w, h);
+
+          const shellR = Math.min(Math.max(w, h) * 0.65, state.supernovaShockRadius);
+          const nebGrad = ctx.createRadialGradient(w / 2, h * 0.38, shellR * 0.2, w / 2, h * 0.38, shellR);
+          nebGrad.addColorStop(0, 'rgba(56, 189, 248, 0.08)');
+          nebGrad.addColorStop(0.65, 'rgba(244, 63, 94, 0.24)');
+          nebGrad.addColorStop(0.85, 'rgba(251, 191, 36, 0.32)');
+          nebGrad.addColorStop(1, 'rgba(4, 6, 13, 0)');
+          ctx.fillStyle = nebGrad;
+          ctx.fillRect(0, 0, w, h);
+
+          ctx.save();
+          ctx.strokeStyle = 'rgba(125, 211, 252, 0.42)';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(w / 2, h * 0.38, shellR * 0.82, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+
+          for (let i = 0; i < state.plasmaWisps.length; i++) {
+            const sp = state.plasmaWisps[i];
+            const alpha = 0.25 + 0.5 * Math.sin(plasmaPhase * 3 + sp.phase);
+            ctx.fillStyle = `rgba(248, 250, 252, ${alpha})`;
+            ctx.beginPath();
+            ctx.arc(sp.x, sp.y, 1.3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else {
+          const isSuper = state.stellarStage !== 'redgiant';
+          renderAliveCoreBackground(ctx, w, h, 0.95, isSuper);
+        }
+
+        if (state.supernovaFlash > 0) {
+          ctx.fillStyle = `rgba(255, 255, 255, ${state.supernovaFlash * 0.85})`;
+          ctx.fillRect(0, 0, w, h);
+        }
+
+        ctx.font = '800 10.5px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(224, 242, 254, 0.9)';
+        ctx.fillText(
+          state.supernovaExploded
+            ? (state.supernovaPaused ? '⏸️ SUPERNOVA PAUSED • NEUTRON STAR + GOLD & URANIUM REMNANTS' : 'SUPERNOVA REMNANT • STAR GONE — HEAVY ELEMENTS SEEDED INTO SPACE')
+            : 'STELLAR CORE FORGE • PULL BACK & AIM LAUNCH ARROW TO SMASH NUCLEI',
+          w / 2,
+          17
+        );
+
+        drawParticlesAndEffects(ctx, state.stellarParticles, state.stellarEffects, state.stellarDrag);
+      }
+
+      // =======================================================================
+      // 9. SPACIOUS ELEMENT STABILITY CURVE WITH AXES, BREADCRUMBS & CALLOUT
+      // =======================================================================
+      function drawMiniStabilityCurve(activeMass = state.stellarCurrentMass, activeLabel = state.stellarCurrentLabel) {
+        const canvas = el.miniCurveCanvas;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(rect.width * dpr);
+        canvas.height = Math.floor(rect.height * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const w = rect.width;
+        const h = rect.height;
+        const isDark = state.theme === 'dark';
+        const pad = { top: 28, right: 18, bottom: 28, left: 30 };
+        const plotW = w - pad.left - pad.right;
+        const plotH = h - pad.top - pad.bottom;
+
+        ctx.clearRect(0, 0, w, h);
+
+        const ironX = pad.left + plotW * 0.56;
+
+        // Zone shading: Left = Exothermic Fusion Climb, Right = Endothermic Past Iron
+        ctx.fillStyle = isDark ? 'rgba(16, 185, 129, 0.11)' : 'rgba(5, 150, 105, 0.08)';
+        ctx.fillRect(pad.left, pad.top, ironX - pad.left, plotH);
+        ctx.fillStyle = isDark ? 'rgba(239, 68, 68, 0.10)' : 'rgba(220, 38, 38, 0.06)';
+        ctx.fillRect(ironX, pad.top, pad.left + plotW - ironX, plotH);
+
+        // Subtle horizontal reference gridlines
+        ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(100, 116, 139, 0.14)';
+        ctx.lineWidth = 1;
+        [0.25, 0.5, 0.75].forEach((frac) => {
+          const gy = pad.top + plotH * frac;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, gy);
+          ctx.lineTo(pad.left + plotW, gy);
+          ctx.stroke();
+        });
+
+        // Vertical Iron-56 Peak Divider
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = isDark ? 'rgba(248, 113, 113, 0.55)' : 'rgba(220, 38, 38, 0.45)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(ironX, pad.top);
+        ctx.lineTo(ironX, pad.top + plotH);
+        ctx.stroke();
+        ctx.restore();
+
+        // Top Zone Header Badges
+        ctx.font = '800 9.5px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = isDark ? '#34d399' : '#047857';
+        ctx.fillText('✅ RELEASES ENERGY (FUSION CLIMB)', pad.left + (ironX - pad.left) * 0.5, 15);
+        ctx.fillStyle = isDark ? '#fca5a5' : '#b91c1c';
+        ctx.fillText('❌ ABSORBS ENERGY (SUPERNOVA)', ironX + (pad.left + plotW - ironX) * 0.5, 15);
+
+        // Axes lines & plain-English labels
+        ctx.strokeStyle = isDark ? '#475569' : '#94a3b8';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, pad.top);
+        ctx.lineTo(pad.left, pad.top + plotH);
+        ctx.lineTo(pad.left + plotW, pad.top + plotH);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(12, pad.top + plotH * 0.5);
+        ctx.rotate(-Math.PI / 2);
+        ctx.font = '800 9px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
+        ctx.fillText('NUCLEAR STABILITY ↑', 0, 0);
+        ctx.restore();
+
+        ctx.font = '800 9px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
+        ctx.fillText('Light Elements (⁴He)   →   Iron-56 Peak   →   Heavy Elements (⁹²U)', pad.left + plotW * 0.5, h - 8);
+
+        const curveSamples = [
+          { a: 1,   mev: 1.10 },
+          { a: 4,   mev: 7.07 },
+          { a: 8,   mev: 7.06 },
+          { a: 12,  mev: 7.68 },
+          { a: 16,  mev: 7.98 },
+          { a: 20,  mev: 8.03 },
+          { a: 24,  mev: 8.26 },
+          { a: 28,  mev: 8.45 },
+          { a: 32,  mev: 8.49 },
+          { a: 40,  mev: 8.55 },
+          { a: 56,  mev: 8.79 },
+          { a: 100, mev: 8.60 },
+          { a: 150, mev: 8.25 },
+          { a: 197, mev: 7.91 },
+          { a: 238, mev: 7.57 }
+        ];
+
+        const interpolateMev = (a) => {
+          if (a <= 1) return 1.10;
+          for (let i = 0; i < curveSamples.length - 1; i++) {
+            const p0 = curveSamples[i];
+            const p1 = curveSamples[i + 1];
+            if (a >= p0.a && a <= p1.a) {
+              const frac = (a - p0.a) / Math.max(1, p1.a - p0.a);
+              return p0.mev + frac * (p1.mev - p0.mev);
+            }
+          }
+          return 7.57;
+        };
+
+        const mapCoord = (a, mev) => {
+          const t = a <= 56
+            ? 0.56 * Math.pow(a / 56, 0.58)
+            : 0.56 + 0.44 * ((a - 56) / 182);
+          const normY = mev < 6.5
+            ? 0.05 + 0.17 * ((mev - 1.0) / 5.5)
+            : 0.22 + 0.72 * ((mev - 6.5) / 2.5);
+          return {
+            x: pad.left + t * plotW,
+            y: pad.top + plotH * (1 - Math.max(0.04, Math.min(0.95, normY)))
+          };
+        };
+
+        // Gradient fill under the curve
+        ctx.beginPath();
+        curveSamples.forEach((pt, i) => {
+          const { x, y } = mapCoord(pt.a, pt.mev);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        const lastPt = mapCoord(238, 7.57);
+        const firstPt = mapCoord(1, 1.10);
+        ctx.lineTo(lastPt.x, pad.top + plotH);
+        ctx.lineTo(firstPt.x, pad.top + plotH);
+        ctx.closePath();
+        const areaGrad = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
+        areaGrad.addColorStop(0, isDark ? 'rgba(167, 139, 250, 0.26)' : 'rgba(124, 58, 237, 0.15)');
+        areaGrad.addColorStop(1, 'rgba(124, 58, 237, 0.0)');
+        ctx.fillStyle = areaGrad;
+        ctx.fill();
+
+        // Main curve line
+        ctx.beginPath();
+        curveSamples.forEach((pt, i) => {
+          const { x, y } = mapCoord(pt.a, pt.mev);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = isDark ? '#a78bfa' : '#7c3aed';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Visited breadcrumb trail dots
+        state.stellarVisited.forEach((v) => {
+          if (v.a === activeMass) return;
+          const pt = mapCoord(v.a, interpolateMev(v.a));
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+          ctx.fillStyle = '#fbbf24';
+          ctx.fill();
+          ctx.strokeStyle = isDark ? '#0f172a' : '#ffffff';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        });
+
+        // Clean spaced landmarks above the curve
+        const landmarks = [
+          { a: 4,   mev: 7.07, label: '⁴He', dy: -11 },
+          { a: 12,  mev: 7.68, label: '¹²C', dy: -11 },
+          { a: 28,  mev: 8.45, label: '²⁸Si', dy: -11 },
+          { a: 56,  mev: 8.79, label: '⁵⁶Fe PEAK', dy: -11 },
+          { a: 238, mev: 7.57, label: '⁹²U', dy: -11 }
+        ];
+
+        landmarks.forEach((pt) => {
+          const { x, y } = mapCoord(pt.a, pt.mev);
+          const isIron = pt.a === 56;
+          ctx.beginPath();
+          ctx.arc(x, y, isIron ? 5.5 : 3.8, 0, Math.PI * 2);
+          ctx.fillStyle = isIron ? '#ef4444' : (isDark ? '#cbd5e1' : '#475569');
+          ctx.fill();
+
+          ctx.font = '800 9px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = isIron ? (isDark ? '#fca5a5' : '#b91c1c') : (isDark ? '#cbd5e1' : '#334155');
+          ctx.fillText(pt.label, x, y + pt.dy);
+        });
+
+        // Active "WE ARE HERE" marker + leader line to open space below the curve
+        const activeMev = interpolateMev(activeMass);
+        const here = mapCoord(activeMass, activeMev);
+
+        const badgeText = `WE ARE HERE: ${activeLabel}`;
+        ctx.font = '900 9.5px system-ui, sans-serif';
+        const textW = ctx.measureText(badgeText).width + 14;
+        const bx = Math.min(w - textW - 8, Math.max(pad.left + 4, here.x - textW / 2));
+        const by = pad.top + plotH - 26;
+
+        ctx.save();
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(here.x, here.y + 6);
+        ctx.lineTo(here.x, by);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.32)';
+        ctx.beginPath();
+        ctx.arc(here.x, here.y, 12, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#f59e0b';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(here.x, here.y, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#d97706';
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(bx, by, textW, 19, 9.5);
+        else ctx.rect(bx, by, textW, 19);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(badgeText, bx + textW / 2, by + 10);
+        ctx.restore();
+      }
+
+      function selectStellarStage(stageKey) {
+        state.stellarStage = stageKey;
+        const cfg = STELLAR_CONFIG[stageKey];
+
+        el.stellarStageBtns.forEach((btn) => {
+          const active = btn.dataset.stellarStage === stageKey;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-checked', String(active));
+        });
+
+        updateStarAgeUI(cfg.baseAgeLabel, cfg.baseAgePct);
+        el.stellarTempBadge.textContent = cfg.tempText;
+        el.stellarEqDisplay.textContent = cfg.eq;
+        el.stellarAddFabLabel.innerHTML = cfg.addFabHtml;
+        el.btnStellarAddNucleus.title = cfg.addTitle;
+        el.btnStellarAddNucleus.setAttribute('aria-label', cfg.addTitle);
+        setBanner(el.stellarBanner, el.stellarBannerIcon, el.stellarBannerText, cfg.bannerTone, cfg.bannerIcon, cfg.bannerHtml);
+
+        state.stellarVisited = [];
+        initStellarStageParticles();
+        updateStellarCurvePosition(cfg.initialMass, cfg.initialLabel);
+      }
+
+      // =======================================================================
+      // 10. MAIN ANIMATION LOOP (WITH SUPERNOVA PAUSE-TO-INSPECT)
+      // =======================================================================
+      function animationLoop(ts) {
+        const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+        lastTs = ts;
+
+        const isStellarPaused = state.mode === 'stellar' && state.supernovaExploded && state.supernovaPaused;
+        if (!isStellarPaused) {
+          plasmaPhase += dt;
+        }
+
+        const w = 600;
+        const h = 340;
+        const speedScale = state.mode === 'solar' ? 0.35 + ((state.coreTemp - 2) / 13) * 1.4 : (state.supernovaExploded ? 0.15 : 1.7);
+        if (!isStellarPaused) {
+          state.plasmaWisps.forEach((sp) => {
+            sp.x += sp.vx * dt * speedScale;
+            sp.y += sp.vy * dt * speedScale;
+            if (sp.x < 0) sp.x += w;
+            if (sp.x > w) sp.x -= w;
+            if (sp.y < 0) sp.y += h;
+            if (sp.y > h) sp.y -= h;
+          });
+        }
+
+        if (state.mode === 'solar') {
+          const rect = el.colliderCanvas.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            const tempRatio = (state.coreTemp - 2) / 13;
+            stepParticleList(state.particles, state.effects, dt, rect.width, rect.height, tempRatio, tryFuseParticles);
+            state.effects = state.effects.filter((ef) => ef.life > 0);
+            renderColliderCanvas();
+          }
+        } else {
+          const rect = el.stellarForgeCanvas.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            if (!isStellarPaused) {
+              if (state.supernovaFlash > 0) state.supernovaFlash = Math.max(0, state.supernovaFlash - dt * 1.6);
+              if (state.supernovaExploded) {
+                state.supernovaShockRadius = Math.min(Math.max(rect.width, rect.height) * 0.65, state.supernovaShockRadius + dt * 210);
+                if (state.supernovaPauseTimer > 0) {
+                  state.supernovaPauseTimer -= dt;
+                  if (state.supernovaPauseTimer <= 0) {
+                    state.supernovaPaused = true;
+                    state.supernovaFlash = 0;
+                    el.supernovaPauseCard.classList.remove('hidden');
+                  }
+                }
+              }
+              stepParticleList(state.stellarParticles, state.stellarEffects, dt, rect.width, rect.height, state.supernovaExploded ? 0.08 : 1.0, tryStellarFuse);
+              state.stellarEffects = state.stellarEffects.filter((ef) => ef.life > 0);
+            }
+            renderStellarForgeCanvas();
+          }
+        }
+        requestAnimationFrame(animationLoop);
+      }
+
+      // =======================================================================
+      // 11. MODE SWITCHING, MeV MODAL, HINTS, CONFETTI & RESET
+      // =======================================================================
+      function setMode(newMode) {
+        state.mode = newMode;
+        el.body.setAttribute('data-mode', newMode);
+
+        el.modeTabs.forEach((tab) => {
+          const active = tab.dataset.modeBtn === newMode;
+          tab.classList.toggle('active', active);
+          tab.setAttribute('aria-pressed', String(active));
+        });
+
+        if (newMode === 'solar') {
+          el.solarView.classList.remove('hidden');
+          el.stellarView.classList.add('hidden');
+          renderColliderCanvas();
+        } else {
+          el.solarView.classList.add('hidden');
+          el.stellarView.classList.remove('hidden');
+          selectStellarStage(state.stellarStage);
+        }
+      }
+
+      function renderHints() {
+        const used = state.hintsUsed;
+        el.btnHintText.textContent = used >= HINTS.length ? `Hints (${HINTS.length}/${HINTS.length})` : `Hint (${used}/${HINTS.length})`;
+        el.btnHint.disabled = used >= HINTS.length;
+
+        if (used === 0) {
+          el.hintDrawer.classList.add('hidden');
+          el.hintDrawer.innerHTML = '';
+        } else {
+          el.hintDrawer.classList.remove('hidden');
+          el.hintDrawer.innerHTML = HINTS.slice(0, used).map((txt, idx) => `
+            <div class="surface-card hint-item animate-pop">
+              <span class="hint-label">Hint ${idx + 1}:</span>
+              <span>${txt}</span>
+            </div>
+          `).join('');
+        }
+      }
+
+      function launchConfetti() {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const canvas = el.confettiCanvas;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(window.innerWidth * dpr);
+        canvas.height = Math.floor(window.innerHeight * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const colors = ['#f59e0b', '#10b981', '#0ea5e9', '#f97316'];
+        const pieces = Array.from({ length: 65 }, (_, i) => {
+          const ang = -Math.PI / 2 + (Math.random() - 0.5) * 1.4;
+          const spd = 6 + Math.random() * 7;
+          return {
+            x: window.innerWidth * (0.35 + Math.random() * 0.3),
+            y: window.innerHeight * 0.45,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 2,
+            size: 6 + Math.random() * 4,
+            color: colors[i % colors.length],
+            rot: Math.random() * 6,
+            vrot: (Math.random() - 0.5) * 0.2,
+            life: 1
+          };
+        });
+
+        function step() {
+          ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+          let alive = 0;
+          pieces.forEach((p) => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.26;
+            p.rot += p.vrot;
+            p.life -= 0.016;
+            if (p.life > 0) {
+              alive++;
+              ctx.save();
+              ctx.globalAlpha = p.life;
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.rot);
+              ctx.fillStyle = p.color;
+              ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+              ctx.restore();
+            }
+          });
+          if (alive > 0) requestAnimationFrame(step);
+          else ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        }
+        requestAnimationFrame(step);
+      }
+
+      // =======================================================================
+      // 12. EVENT LISTENERS
+      // =======================================================================
+      el.modeTabs.forEach((tab) => {
+        tab.addEventListener('click', () => setMode(tab.dataset.modeBtn));
+      });
+
+      el.btnNextRevealCard.addEventListener('click', () => {
+        if (state.revealCardsShown < 3) {
+          state.revealCardsShown += 1;
+          updateRevealCardsUI();
+        }
+      });
+
+      el.btnJumpStellar.addEventListener('click', () => setMode('stellar'));
+      el.btnBackSolar.addEventListener('click', () => setMode('solar'));
+
+      el.tempSlider.addEventListener('input', (e) => {
+        markFirstMove();
+        state.coreTemp = Math.min(15, Number(e.target.value));
+        el.tempReadout.textContent = `${state.coreTemp} Million °C`;
+      });
+
+      el.btnAutoCollide.addEventListener('click', autoSlingNextStep);
+
+      el.btnSpawnH.addEventListener('click', () => {
+        markFirstMove();
+        if (state.particles.length >= 14) {
+          setBanner(
+            el.colliderBanner, el.colliderBannerIcon, el.colliderBannerText,
+            'tone-info',
+            '⚡',
+            '<div><strong>Chamber is full!</strong> Sling existing protons together (or tap <strong>Auto Sling</strong>) before adding more.</div>'
+          );
+          return;
+        }
+        const rect = el.colliderCanvas.getBoundingClientRect();
+        state.particles.push(
+          createParticle('H1', rect.width * (0.22 + Math.random() * 0.52), rect.height * (0.28 + Math.random() * 0.44))
+        );
+      });
+
+      el.btnMevExplain.addEventListener('click', () => {
+        el.mevModal.classList.remove('hidden');
+        el.btnCloseMev.focus();
+      });
+      el.btnCloseMev.addEventListener('click', () => {
+        el.mevModal.classList.add('hidden');
+      });
+      el.mevModal.addEventListener('click', (e) => {
+        if (e.target === el.mevModal) el.mevModal.classList.add('hidden');
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !el.mevModal.classList.contains('hidden')) {
+          el.mevModal.classList.add('hidden');
+        }
+      });
+
+      el.stellarStageBtns.forEach((btn) => {
+        btn.addEventListener('click', () => selectStellarStage(btn.dataset.stellarStage));
+      });
+      el.btnStellarAuto.addEventListener('click', autoSlingStellar);
+      el.btnStellarAddNucleus.addEventListener('click', addStellarFuelParticle);
+      el.btnStellarReset.addEventListener('click', () => selectStellarStage(state.stellarStage));
+
+      // Supernova Pause Overlay Controls
+      el.btnResumeSupernova.addEventListener('click', () => {
+        state.supernovaPaused = false;
+        el.supernovaPauseCard.classList.add('hidden');
+      });
+      el.btnRebuildIronStar.addEventListener('click', () => {
+        selectStellarStage('ironwall');
+      });
+
+      // Delegated actions inside the Stellar Banner ("Go Supernova!")
+      el.stellarBanner.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const act = btn.dataset.action;
+        if (act === 'go-supernova') triggerSupernova();
+        else if (act === 'reset-iron') selectStellarStage('ironwall');
+      });
+
+      el.btnHint.addEventListener('click', () => {
+        if (state.hintsUsed < HINTS.length) {
+          state.hintsUsed += 1;
+          renderHints();
+        }
+      });
+
+      el.btnReset.addEventListener('click', () => {
+        state.coreTemp = 15;
+        el.tempSlider.value = 15;
+        el.tempReadout.textContent = '15 Million °C';
+        state.deuteriumForged = 0;
+        state.he3Forged = 0;
+        state.he4Forged = 0;
+        state.totalMeV = 0;
+        state.hintsUsed = 0;
+        state.revealCardsShown = 1;
+        el.activeReactionEq.textContent = '4 ¹H → ⁴He + 2 e⁺ + 2 ν + 26.7 MeV';
+        setBanner(
+          el.colliderBanner, el.colliderBannerIcon, el.colliderBannerText,
+          'tone-info',
+          '🎯',
+          '<div><strong>Sling a Proton!</strong> Pull back on any orange <strong>¹H proton</strong>—aim the glowing arrow at another proton and release!</div>'
+        );
+        renderHints();
+        updateStepTracker();
+        initArenaParticles();
+        setMode('solar');
+      });
+
+      el.btnTheme.addEventListener('click', () => {
+        state.theme = state.theme === 'light' ? 'dark' : 'light';
+        el.html.setAttribute('data-theme', state.theme);
+        el.btnTheme.textContent = state.theme === 'light' ? '🌙 Dark' : '☀️ Light';
+        if (state.mode === 'stellar') drawMiniStabilityCurve();
+      });
+
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => {
+          if (state.mode === 'solar') renderColliderCanvas();
+          else {
+            renderStellarForgeCanvas();
+            drawMiniStabilityCurve();
+          }
+        });
+        ro.observe(el.colliderCanvas);
+        ro.observe(el.stellarForgeCanvas);
+        ro.observe(el.miniCurveCanvas);
+      }
+
+      // Boot
+      renderHints();
+      updateStepTracker();
+      initArenaParticles();
+      requestAnimationFrame(animationLoop);
+    })();
+  </script>
+</body>
+</html>
