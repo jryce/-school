@@ -1,0 +1,2610 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nuclear Waste &amp; Half-Life Storage Lab</title>
+  <style>
+    /* =========================================================================
+       THEME TOKENS — ZERO EXTERNAL DEPENDENCIES (LIGHT DEFAULT / DARK TOGGLE)
+       ========================================================================= */
+    :root {
+      --bg-app: #f4f6fb;
+      --bg-panel: #ffffff;
+      --bg-card: #f8fafc;
+      --bg-card-soft: #eef2f7;
+      --border: #d8e0ec;
+      --border-bright: #b8c4d9;
+      --text-main: #0f172a;
+      --text-body: #1e293b;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 24px rgba(15, 23, 42, 0.09);
+
+      --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-eq: "Outfit", ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+      --font-ancient: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+
+      /* Semantic State Tuples */
+      --safe: #059669;
+      --safe-strong: #047857;
+      --safe-bg: #ecfdf5;
+      --safe-border: #6ee7b7;
+
+      --short: #0284c7;
+      --short-strong: #0369a1;
+      --short-bg: #f0f9ff;
+      --short-border: #7dd3fc;
+
+      --long: #d97706;
+      --long-strong: #b45309;
+      --long-bg: #fffbeb;
+      --long-border: #fcd34d;
+
+      --bottleneck: #dc2626;
+      --bottleneck-strong: #b91c1c;
+      --bottleneck-bg: #fef2f2;
+      --bottleneck-border: #fca5a5;
+
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #090e1a;
+      --bg-panel: #111827;
+      --bg-card: #172033;
+      --bg-card-soft: #1e2942;
+      --border: #28354f;
+      --border-bright: #3b4d70;
+      --text-main: #f8fafc;
+      --text-body: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 14px 32px rgba(0, 0, 0, 0.45);
+
+      --safe: #10b981;
+      --safe-strong: #34d399;
+      --safe-bg: rgba(16, 185, 129, 0.16);
+      --safe-border: rgba(52, 211, 153, 0.5);
+
+      --short: #0ea5e9;
+      --short-strong: #38bdf8;
+      --short-bg: rgba(14, 165, 233, 0.16);
+      --short-border: rgba(56, 189, 248, 0.55);
+
+      --long: #f59e0b;
+      --long-strong: #fbbf24;
+      --long-bg: rgba(245, 158, 11, 0.16);
+      --long-border: rgba(251, 191, 36, 0.55);
+
+      --bottleneck: #ef4444;
+      --bottleneck-strong: #fca5a5;
+      --bottleneck-bg: rgba(239, 68, 68, 0.18);
+      --bottleneck-border: rgba(248, 113, 113, 0.55);
+
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-ui);
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.4s ease, color 0.4s ease;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* =========================================================================
+       PROGRESSIVE ENTROPY: THE UI ITSELF WEATHERS, CRACKS, FLICKERS & OVERGROWS
+       ========================================================================= */
+    html[data-theme="light"] body.era-weathered {
+      background-color: #ebe3d3;
+      background-image:
+        radial-gradient(circle at 18% 24%, rgba(120, 88, 52, 0.1) 0%, transparent 45%),
+        radial-gradient(circle at 82% 76%, rgba(82, 110, 62, 0.1) 0%, transparent 42%);
+    }
+
+    html[data-theme="light"] body.era-ancient {
+      background-color: #d8c5a8;
+      background-image:
+        radial-gradient(rgba(105, 78, 45, 0.16) 1px, transparent 0),
+        radial-gradient(circle at 12% 85%, rgba(74, 108, 56, 0.18) 0%, transparent 40%),
+        radial-gradient(circle at 88% 18%, rgba(154, 72, 30, 0.16) 0%, transparent 46%);
+      background-size: 14px 14px, 100% 100%, 100% 100%;
+    }
+
+    html[data-theme="dark"] body.era-weathered {
+      background-color: #11100e;
+    }
+
+    html[data-theme="dark"] body.era-ancient {
+      background-color: #140f0a;
+      background-image:
+        radial-gradient(rgba(214, 174, 118, 0.1) 1px, transparent 0),
+        radial-gradient(circle at 85% 20%, rgba(194, 65, 12, 0.16) 0%, transparent 50%);
+      background-size: 14px 14px, 100% 100%;
+    }
+
+    button { font-family: inherit; }
+    input { font-family: inherit; font-size: 16px; }
+    .hidden { display: none !important; }
+
+    .surface-panel {
+      position: relative;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .surface-card {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      transition: background-color 0.35s ease, border-color 0.35s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Weathered & Ancient Panel Decay */
+    html[data-theme="light"] body.era-weathered .surface-panel {
+      background: #fcfaf5;
+      border-color: #c8b99e;
+    }
+    html[data-theme="dark"] body.era-weathered .surface-panel {
+      background: #151412;
+      border-color: #3a342c;
+    }
+
+    html[data-theme="light"] body.era-ancient .surface-panel {
+      background: #f4ead6;
+      border-color: #9c7e54;
+      box-shadow: 0 7px 20px rgba(68, 48, 26, 0.18), inset 0 0 32px rgba(138, 108, 68, 0.16);
+    }
+
+    html[data-theme="dark"] body.era-ancient .surface-panel {
+      background: #19140f;
+      border-color: #5c4631;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65), inset 0 0 32px rgba(194, 65, 12, 0.11);
+    }
+
+    html[data-theme="light"] body.era-ancient .surface-card {
+      background: #ecdec4;
+      border-color: #a88d67;
+      box-shadow: inset 0 0 14px rgba(120, 92, 56, 0.14);
+    }
+
+    html[data-theme="dark"] body.era-ancient .surface-card {
+      background: #211912;
+      border-color: #5e4833;
+    }
+
+    /* Smooth structural settling & sagging in Deep Time (zero layout jitter!) */
+    body.era-ancient .mission-strip {
+      transform: rotate(-0.55deg);
+    }
+    body.era-ancient .lab-panel {
+      transform: rotate(0.35deg);
+    }
+    body.era-ancient .waste-card:nth-child(1) { transform: rotate(-0.9deg) translateY(1px); }
+    body.era-ancient .waste-card:nth-child(2) { transform: rotate(0.7deg) translateY(-1px); }
+    body.era-ancient .waste-card:nth-child(3) { transform: rotate(-0.6deg) translateY(2px); }
+
+    body.era-ancient .stage-card:nth-child(1) { transform: rotate(-0.8deg); }
+    body.era-ancient .stage-card:nth-child(3) { transform: rotate(0.75deg) translateY(1px); }
+    body.era-ancient .stage-card:nth-child(5) { transform: rotate(-0.65deg); }
+
+    /* Pure Opacity Flicker & Fade for Failing Electronics (zero text shaking or blur!) */
+    @keyframes terminalFlicker {
+      0%, 100% { opacity: 0.92; }
+      22% { opacity: 0.88; }
+      24% { opacity: 0.34; }
+      26% { opacity: 0.92; }
+      58% { opacity: 0.85; }
+      60% { opacity: 0.25; }
+      63% { opacity: 0.88; }
+      84% { opacity: 0.42; }
+      86% { opacity: 0.90; }
+    }
+
+    @keyframes dyingLed {
+      0%, 100% { opacity: 0.95; }
+      35% { opacity: 0.15; }
+      42% { opacity: 0.95; }
+      72% { opacity: 0.10; }
+      78% { opacity: 0.82; }
+    }
+
+    @keyframes failingReadout {
+      0%, 100% { opacity: 0.92; }
+      46% { opacity: 0.92; }
+      49% { opacity: 0.30; }
+      53% { opacity: 0.88; }
+      86% { opacity: 0.38; }
+      90% { opacity: 0.90; }
+    }
+
+    body.era-ancient .top-bar {
+      border-bottom-style: dashed;
+      border-bottom-color: #9a3412;
+    }
+
+    body.era-ancient .status-dot {
+      background: var(--bottleneck);
+      box-shadow: 0 0 10px rgba(220, 38, 38, 0.85);
+      animation: dyingLed 2.2s ease-in-out infinite;
+    }
+
+    body.era-ancient .brand-title {
+      font-family: var(--font-ancient);
+      letter-spacing: 0.015em;
+      animation: terminalFlicker 5.6s ease-in-out infinite;
+    }
+
+    body.era-ancient .readout-chip {
+      border-style: dashed;
+      animation: failingReadout 4.4s ease-in-out infinite;
+    }
+    body.era-ancient .readout-chip:nth-child(2) {
+      animation-delay: 1.5s;
+    }
+    body.era-ancient .readout-chip:nth-child(3) {
+      animation-delay: 2.9s;
+    }
+
+    body.era-ancient .mission-progress-pill {
+      opacity: 0.72;
+      border-style: dashed;
+    }
+
+    body.era-ancient .btn-subtle.muted {
+      opacity: 0.62;
+    }
+
+    /* Decorative SVG Crack, Scorch & Vine Overlays attached to UI panels */
+    .ui-entropy-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+
+    body.era-weathered .ui-entropy-overlay {
+      opacity: 0.55;
+    }
+
+    body.era-ancient .ui-entropy-overlay {
+      opacity: 1;
+    }
+
+    /* =========================================================================
+       TOP HEADER — COMMANDING TITLE SCALE
+       ========================================================================= */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      border-top: 0;
+      border-left: 0;
+      border-right: 0;
+    }
+
+    .top-bar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .status-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--long);
+      box-shadow: 0 0 10px rgba(217, 119, 6, 0.6);
+      flex-shrink: 0;
+      transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-eq);
+      font-size: 1.52rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: var(--text-main);
+      line-height: 1.15;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .mission-progress-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--text-body);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-subtle {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 0.74rem;
+      font-weight: 700;
+      min-height: 34px;
+      padding: 4px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-subtle::after {
+      content: "";
+      position: absolute;
+      inset: -5px 0;
+    }
+
+    .btn-subtle:hover:not(:disabled) { border-color: var(--accent); }
+    .btn-subtle:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-subtle.muted { color: var(--text-muted); }
+    .btn-subtle.muted:hover { color: var(--text-main); }
+
+    /* =========================================================================
+       TIGHTENED MAIN WORKSPACE — BIG IDEAS DOMINATE VISUAL SPACE
+       ========================================================================= */
+    .main-stage {
+      flex: 1;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 8px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* TIER 1: BIG IDEA THESIS + COMPACT 3-STEP CHECKLIST */
+    .mission-strip {
+      border-radius: 13px;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      overflow: hidden;
+    }
+
+    .mission-goal {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 2;
+    }
+
+    .pill-badge {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .mission-prompt {
+      font-family: var(--font-eq);
+      font-size: 1.04rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+
+    .mission-steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .step-chip {
+      border-radius: 9px;
+      padding: 5px 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      line-height: 1.2;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .step-chip.active-step {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--text-main);
+    }
+
+    .step-chip.done-step {
+      border-color: var(--safe-border);
+      background: var(--safe-bg);
+      color: var(--safe-strong);
+    }
+
+    .step-num {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-bright);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .step-chip.done-step .step-num {
+      background: var(--safe);
+      border-color: var(--safe);
+      color: #ffffff;
+    }
+
+    .hint-drawer {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      position: relative;
+      z-index: 2;
+    }
+
+    .hint-item {
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      color: var(--text-body);
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .hint-label {
+      font-weight: 800;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       TIER 2: HERO VISUAL STAGE
+       ========================================================================= */
+    .lab-panel {
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    /* Compact 3 Waste Stream Selector */
+    .waste-selector-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .waste-card {
+      font-family: var(--font-eq);
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: 11px;
+      padding: 7px 10px;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-align: left;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .waste-card:hover, .waste-card:focus-visible {
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    .waste-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .waste-icon-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid transparent;
+    }
+
+    .waste-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .waste-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.15;
+    }
+
+    .waste-sub {
+      margin-top: 1px;
+      font-family: var(--font-ui);
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Expanded Dual Visual Stage — Hero Focus */
+    .visual-stage-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr;
+      gap: 10px;
+      align-items: stretch;
+      position: relative;
+      z-index: 2;
+    }
+
+    .canvas-shell {
+      position: relative;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    body.era-ancient .canvas-shell {
+      border-style: dashed;
+      border-color: #9c8260;
+    }
+
+    #facilityCanvas {
+      display: block;
+      width: 100%;
+      height: 276px;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    #decayCanvas {
+      display: block;
+      width: 100%;
+      height: 276px;
+      touch-action: none;
+      cursor: ew-resize;
+    }
+
+    /* Compact Timeline Scrubber, Civilizational Era Strip & Hero Readouts */
+    .scrubber-box {
+      border-radius: 11px;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .scrubber-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .time-and-era {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .time-hero-readout {
+      font-family: var(--font-eq);
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      font-variant-numeric: tabular-nums;
+      min-width: 242px;
+      flex-shrink: 0;
+    }
+
+    .time-hero-val {
+      font-size: 2.15rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: var(--text-main);
+      line-height: 1;
+      display: inline-block;
+      min-width: 7.4rem;
+      text-align: right;
+    }
+
+    /* Chiseled Monolithic Typography in Deep Time */
+    body.era-ancient .time-hero-val {
+      font-family: var(--font-ancient);
+      letter-spacing: 0.03em;
+      text-shadow: 1px 1px 0 rgba(120, 90, 50, 0.32);
+    }
+
+    .time-hero-unit {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    /* Civilizational Era Badge */
+    .era-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-bright);
+      background: var(--bg-panel);
+      font-size: 0.75rem;
+      line-height: 1.25;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .era-icon {
+      font-size: 1.05rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .era-title {
+      font-weight: 800;
+      color: var(--text-main);
+      display: block;
+    }
+
+    .era-sub {
+      font-size: 0.69rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    body.era-weathered .era-pill {
+      border-color: var(--long-border);
+      background: var(--long-bg);
+    }
+
+    body.era-ancient .era-pill {
+      border-color: var(--bottleneck-border);
+      background: var(--bottleneck-bg);
+    }
+
+    .live-readouts {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .readout-chip {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .readout-chip strong {
+      color: var(--text-main);
+      font-family: var(--font-eq);
+      font-size: 0.96rem;
+    }
+
+    .slider-controls-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-play {
+      font-family: var(--font-eq);
+      background: var(--accent);
+      color: #ffffff;
+      border: 0;
+      border-radius: 9px;
+      min-height: 36px;
+      padding: 5px 13px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      flex-shrink: 0;
+      transition: background 0.15s ease;
+    }
+
+    .btn-play:hover { background: var(--accent-hover); }
+
+    body.era-ancient .btn-play {
+      background: #9a3412;
+      border: 1px dashed #fed7aa;
+    }
+
+    .slider-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    input[type="range"].time-slider {
+      width: 100%;
+      height: 28px;
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    body.era-ancient input[type="range"].time-slider {
+      accent-color: #b45309;
+    }
+
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tick-btn {
+      background: none;
+      border: 0;
+      padding: 1px 2px;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      min-height: 24px;
+    }
+
+    .tick-btn:hover { color: var(--accent); text-decoration: underline; }
+
+    /* =========================================================================
+       TIER 3: STORAGE STAGE PIPELINE (HIGHLIGHTS APPROPRIATE BOX, GREYS OUT REST)
+       ========================================================================= */
+    .pipeline-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      align-items: stretch;
+      gap: 6px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .pipe-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--text-muted);
+      user-select: none;
+      transition: opacity 0.2s ease, color 0.2s ease;
+    }
+
+    .pipe-arrow.dim-arrow {
+      opacity: 0.3;
+    }
+
+    .stage-card {
+      font-family: var(--font-eq);
+      background: var(--bg-panel);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+      text-align: left;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: opacity 0.22s ease, filter 0.22s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    /* Highlighted Appropriate Stage for Current Scrubbed Time */
+    .stage-card.stage-appropriate {
+      opacity: 1;
+      filter: none;
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.16);
+      transform: translateY(-1px);
+    }
+
+    .stage-card.stage-appropriate.stage-bottleneck-active {
+      border-color: var(--bottleneck);
+      background: var(--bottleneck-bg);
+      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.18);
+    }
+
+    /* Greyed-out Inactive Stages */
+    .stage-card.stage-dimmed {
+      opacity: 0.42;
+      filter: grayscale(0.85);
+      background: var(--bg-card-soft);
+      border-color: var(--border);
+      box-shadow: none;
+    }
+
+    .stage-card.stage-dimmed:hover,
+    .stage-card.stage-dimmed:focus-visible {
+      opacity: 0.85;
+      filter: grayscale(0.2);
+      border-color: var(--border-bright);
+      outline: none;
+    }
+
+    .stage-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .stage-term {
+      font-size: 0.64rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .stage-status {
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .stage-name {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .stage-desc {
+      font-family: var(--font-ui);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    /* Live Diagnostic Banner — Prominent Big Idea Callout */
+    .status-banner {
+      border-radius: 11px;
+      border: 1.5px solid transparent;
+      padding: 9px 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 0.88rem;
+      line-height: 1.4;
+      position: relative;
+      z-index: 2;
+    }
+
+    .status-banner-icon {
+      font-size: 1.15rem;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+
+    /* Big Idea Synthesis Card (Unlocks once all 3 discoveries) */
+    .big-idea-card {
+      border-radius: 13px;
+      border: 2px solid var(--long-border);
+      background: var(--long-bg);
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .big-idea-title {
+      font-family: var(--font-eq);
+      font-size: 1.06rem;
+      font-weight: 900;
+      color: var(--long-strong);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .big-idea-body {
+      font-size: 0.88rem;
+      color: var(--text-main);
+      line-height: 1.42;
+    }
+
+    /* Semantic Tone Utilities */
+    .tone-safe { background: var(--safe-bg); border-color: var(--safe-border); color: var(--safe-strong); }
+    .tone-short { background: var(--short-bg); border-color: var(--short-border); color: var(--short-strong); }
+    .tone-long { background: var(--long-bg); border-color: var(--long-border); color: var(--long-strong); }
+    .tone-bottleneck { background: var(--bottleneck-bg); border-color: var(--bottleneck-border); color: var(--bottleneck-strong); }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.98); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .animate-pop { animation: popIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 860px) {
+      .visual-stage-grid {
+        grid-template-columns: 1fr;
+      }
+      .pipeline-grid {
+        grid-template-columns: 1fr;
+      }
+      .pipe-arrow {
+        transform: rotate(90deg);
+        padding: 0;
+      }
+      .mission-steps {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .waste-selector-row {
+        grid-template-columns: 1fr;
+      }
+      .brand-title {
+        font-size: 1.24rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .top-bar-inner { padding: 6px 10px; }
+      .brand-title { font-size: 1.12rem; }
+      .main-stage { padding: 6px 8px 14px; gap: 6px; }
+      .lab-panel { padding: 8px 10px; gap: 6px; }
+      .time-hero-readout { min-width: 196px; }
+      .time-hero-val { font-size: 1.7rem; min-width: 5.9rem; }
+      #facilityCanvas, #decayCanvas { height: 225px; }
+      .btn-subtle, .btn-play { min-height: 38px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <!-- TOP BAR WITH COMMANDING TITLE -->
+  <header class="surface-panel top-bar">
+    <div class="top-bar-inner">
+      <div class="brand">
+        <span class="status-dot" aria-hidden="true"></span>
+        <h1 class="brand-title">Nuclear Waste &amp; Half-Life Storage Lab</h1>
+      </div>
+
+      <div class="top-actions">
+        <div class="surface-card mission-progress-pill" title="Complete all 3 storage discoveries to unlock the Big Idea takeaway">
+          <span>Discoveries:</span>
+          <strong id="discoveryCount">0 / 3</strong>
+        </div>
+        <button id="btnHint" type="button" class="btn-subtle">
+          <span aria-hidden="true">💡</span>
+          <span id="btnHintText">Hint (0/3)</span>
+        </button>
+        <button id="btnReset" type="button" class="btn-subtle muted" title="Reset simulation">↻ Reset</button>
+        <button id="btnTheme" type="button" class="btn-subtle">🌙 Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-stage">
+    <!-- TIER 1: BIG IDEA THESIS + COMPACT 3-STEP CHECKLIST -->
+    <section class="surface-panel mission-strip" aria-label="What to Do and What This Shows">
+      <!-- Progressive Cracks, Scorch Marks & Creeping Vines on the UI Panel itself -->
+      <svg class="ui-entropy-overlay" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M 42 0 L 58 34 L 46 68 L 62 105 L 54 120" fill="none" stroke="rgba(92, 68, 42, 0.45)" stroke-width="2.4" />
+        <path d="M 920 120 L 902 82 L 916 44 L 896 12" fill="none" stroke="rgba(92, 68, 42, 0.45)" stroke-width="2.4" />
+        <path d="M 520 0 L 535 28 L 524 58" fill="none" stroke="rgba(92, 68, 42, 0.36)" stroke-width="1.8" />
+        <path d="M 0 92 Q 28 84 44 102 Q 66 116 95 108" fill="none" stroke="rgba(68, 108, 52, 0.55)" stroke-width="4" />
+        <ellipse cx="32" cy="88" rx="8" ry="4" transform="rotate(-25 32 88)" fill="rgba(68, 108, 52, 0.58)" />
+        <ellipse cx="64" cy="109" rx="9" ry="4" transform="rotate(18 64 109)" fill="rgba(68, 108, 52, 0.58)" />
+      </svg>
+
+      <div class="mission-goal">
+        <span class="pill-badge tone-long">Big Idea</span>
+        <span class="mission-prompt">Half-life determines how long waste stays hazardous—outlasting human institutions and creating a storage bottleneck.</span>
+      </div>
+
+      <div class="mission-steps">
+        <div class="step-chip" id="step1Chip">
+          <span class="step-num" id="step1Num">1</span>
+          <span>Scrub <strong>Short-Half-Life Isotopes</strong> past 5 yrs (&lt;1%)</span>
+        </div>
+        <div class="step-chip" id="step2Chip">
+          <span class="step-num" id="step2Num">2</span>
+          <span>Scrub <strong>Spent Fuel Rods</strong> to 5–99 yrs (Dry Casks)</span>
+        </div>
+        <div class="step-chip" id="step3Chip">
+          <span class="step-num" id="step3Num">3</span>
+          <span>Scrub <strong>Spent Fuel Rods</strong> into Deep Time (100–10,000+ yrs)</span>
+        </div>
+      </div>
+
+      <div id="hintDrawer" class="hint-drawer hidden"></div>
+    </section>
+
+    <!-- TIER 2: FOCAL VISUAL WORKSPACE -->
+    <section class="surface-panel lab-panel" aria-label="Nuclear Waste Storage Simulator">
+      <!-- Progressive Cracks & Overgrown Vines encroaching on the main workspace -->
+      <svg class="ui-entropy-overlay" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M 0 18 L 36 42 L 24 85 L 52 135 L 38 175" fill="none" stroke="rgba(92, 68, 42, 0.42)" stroke-width="2.5" />
+        <path d="M 1000 490 L 955 462 L 972 410 L 938 355 L 954 310" fill="none" stroke="rgba(92, 68, 42, 0.42)" stroke-width="2.5" />
+        <path d="M 485 600 L 496 556 L 478 522 L 492 486" fill="none" stroke="rgba(92, 68, 42, 0.36)" stroke-width="2" />
+        <!-- Corner creeping vines -->
+        <path d="M 1000 0 Q 960 35 975 78 Q 988 118 952 155 Q 930 182 945 215" fill="none" stroke="rgba(68, 108, 52, 0.5)" stroke-width="4" />
+        <ellipse cx="972" cy="34" rx="9" ry="4.5" transform="rotate(35 972 34)" fill="rgba(68, 108, 52, 0.55)" />
+        <ellipse cx="978" cy="86" rx="10" ry="4.5" transform="rotate(-30 978 86)" fill="rgba(68, 108, 52, 0.55)" />
+        <ellipse cx="962" cy="134" rx="8" ry="4" transform="rotate(25 962 134)" fill="rgba(68, 108, 52, 0.55)" />
+        <ellipse cx="944" cy="184" rx="8" ry="4" transform="rotate(-20 944 184)" fill="rgba(68, 108, 52, 0.55)" />
+        <path d="M 0 600 Q 42 565 78 585 Q 112 598 148 576 Q 182 560 212 582" fill="none" stroke="rgba(68, 108, 52, 0.5)" stroke-width="4" />
+        <ellipse cx="38" cy="575" rx="9" ry="4.5" transform="rotate(-22 38 575)" fill="rgba(68, 108, 52, 0.55)" />
+        <ellipse cx="96" cy="588" rx="10" ry="4.5" transform="rotate(15 96 588)" fill="rgba(68, 108, 52, 0.55)" />
+        <ellipse cx="164" cy="572" rx="8" ry="4" transform="rotate(-18 164 572)" fill="rgba(68, 108, 52, 0.55)" />
+      </svg>
+
+      <!-- 3 Waste Types -->
+      <div class="waste-selector-row" role="radiogroup" aria-label="Nuclear Waste Types">
+        <button type="button" class="waste-card active" data-waste="fuel" role="radio" aria-checked="true">
+          <div class="waste-icon-box tone-long">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+              <rect x="6" y="3" width="4" height="18" rx="1.5"/>
+              <rect x="14" y="3" width="4" height="18" rx="1.5"/>
+              <path d="M4 8h16M4 16h16"/>
+            </svg>
+          </div>
+          <div class="waste-meta">
+            <div class="waste-title">Spent Fuel Rods</div>
+            <div class="waste-sub">Long half-lives • Millennia hazard</div>
+          </div>
+        </button>
+
+        <button type="button" class="waste-card" data-waste="isotopes" role="radio" aria-checked="false">
+          <div class="waste-icon-box tone-short">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>
+            </svg>
+          </div>
+          <div class="waste-meta">
+            <div class="waste-title">Short-Half-Life Isotopes</div>
+            <div class="waste-sub">Intense at first • Decays rapidly</div>
+          </div>
+        </button>
+
+        <button type="button" class="waste-card" data-waste="tools" role="radio" aria-checked="false">
+          <div class="waste-icon-box tone-safe">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+            </svg>
+          </div>
+          <div class="waste-meta">
+            <div class="waste-title">Tools &amp; Clothing</div>
+            <div class="waste-sub">Low-level waste • Sealed casks</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Dual Visual Stage: Animated Containment Cutaway + Decay Graph -->
+      <div class="visual-stage-grid">
+        <div class="canvas-shell">
+          <canvas id="facilityCanvas" aria-label="Animated containment facility showing aging infrastructure, wasteland car chase horizon, and deep geological layers."></canvas>
+        </div>
+        <div class="canvas-shell">
+          <canvas id="decayCanvas" aria-label="Half-life decay curve with civilizational era markers. Drag horizontally to scrub elapsed time."></canvas>
+        </div>
+      </div>
+
+      <!-- Compact Timeline Scrubber, Civilizational Era Strip & Hero Readouts -->
+      <div class="surface-card scrubber-box">
+        <div class="scrubber-header">
+          <div class="time-and-era">
+            <div class="time-hero-readout">
+              <span class="time-hero-val" id="timeVal">0</span>
+              <span class="time-hero-unit" id="timeUnit">years elapsed</span>
+            </div>
+
+            <div class="era-pill" id="eraPill" role="status" aria-live="polite">
+              <span class="era-icon" id="eraIcon">🏭</span>
+              <div>
+                <span class="era-title" id="eraTitle">Era I: Active Plant Operations</span>
+                <span class="era-sub" id="eraSub">Original engineers &amp; power grid intact</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="live-readouts">
+            <div class="readout-chip">Radioactivity: <strong id="activityReadout">88%</strong></div>
+            <div class="readout-chip">Hazard: <strong id="hazardReadout">Extreme</strong></div>
+            <div class="readout-chip">Active Stage: <strong id="requiredStageReadout">Cooling Pool</strong></div>
+          </div>
+        </div>
+
+        <div class="slider-controls-row">
+          <button type="button" id="btnPlay" class="btn-play" aria-pressed="false">▶ Fast-Forward</button>
+          <div class="slider-wrap">
+            <input
+              type="range"
+              id="timeSlider"
+              class="time-slider"
+              min="0"
+              max="100"
+              step="1"
+              value="0"
+              aria-label="Elapsed storage time slider from 0 years to 10,000 years"
+            />
+            <div class="slider-ticks">
+              <button type="button" class="tick-btn" data-slider="0">0 yr (Modern)</button>
+              <button type="button" class="tick-btn" data-slider="25">5 yrs</button>
+              <button type="button" class="tick-btn" data-slider="50">100 yrs (Decommissioned)</button>
+              <button type="button" class="tick-btn" data-slider="75">1,000 yrs (Wasteland Era)</button>
+              <button type="button" class="tick-btn" data-slider="100">10,000+ yrs (Deep Time)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Storage Pipeline — Dynamically Highlights Appropriate Box & Greys Out Others -->
+      <div class="pipeline-grid" aria-label="Storage Stages">
+        <button type="button" class="stage-card stage-appropriate" data-stage="pool">
+          <div class="stage-top">
+            <span class="stage-term">Short-Term (0–5 Yrs)</span>
+            <span class="stage-status tone-safe">● Operating</span>
+          </div>
+          <div class="stage-name">Cooling Pools at Reactor</div>
+          <div class="stage-desc">Water shields radiation and cools hot fresh fuel for 5+ years.</div>
+        </button>
+
+        <div class="pipe-arrow" id="arrow1" aria-hidden="true">→</div>
+
+        <button type="button" class="stage-card stage-dimmed" data-stage="cask">
+          <div class="stage-top">
+            <span class="stage-term">Intermediate (5–100 Yrs)</span>
+            <span class="stage-status tone-safe">● On-Site</span>
+          </div>
+          <div class="stage-name">Dry Steel &amp; Concrete Casks</div>
+          <div class="stage-desc">Engineered for ~100 yrs on-site after fuel cools in reactor pools.</div>
+        </button>
+
+        <div class="pipe-arrow" id="arrow2" aria-hidden="true">→</div>
+
+        <button type="button" class="stage-card stage-dimmed" data-stage="repo">
+          <div class="stage-top">
+            <span class="stage-term">Long-Term (100–10,000+ Yrs)</span>
+            <span class="stage-status tone-bottleneck">⚠ Bottleneck</span>
+          </div>
+          <div class="stage-name">Deep Geological Repository</div>
+          <div class="stage-desc">Underground rock isolation. No U.S. site open (Yucca stalled).</div>
+        </button>
+      </div>
+
+      <!-- Live Diagnostic Big-Idea Callout Banner -->
+      <div id="wasteBanner" class="status-banner tone-short" role="status">
+        <span class="status-banner-icon" id="wasteBannerIcon">💧</span>
+        <div id="wasteBannerText"></div>
+      </div>
+
+      <!-- Big Idea Synthesis Card (Unlocks once all 3 discoveries) -->
+      <div id="bigIdeaCard" class="big-idea-card hidden animate-pop">
+        <div class="big-idea-title">🔑 Big Idea Unlocked: Nuclear Half-Lives Outlast Human Civilizations</div>
+        <div class="big-idea-body">
+          Short-half-life waste decays within a single human lifetime. <strong>Spent fuel rods</strong> remain hazardous across millennia—long after concrete casks erode, power plants crumble, and modern languages evolve. Because <strong>no permanent deep geological repository is operating in the U.S. (Yucca Mountain was proposed but never opened)</strong>, long-lived waste remains stranded in temporary on-site casks.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =======================================================================
+      // 1. NON-LINEAR TIME MAPPING, CIVILIZATIONAL ERAS & WASTE MODELS
+      // =======================================================================
+      const TIME_ANCHORS = [
+        { s: 0, yr: 0 },
+        { s: 25, yr: 5 },
+        { s: 50, yr: 100 },
+        { s: 75, yr: 1000 },
+        { s: 100, yr: 10000 }
+      ];
+
+      function sliderToYears(s) {
+        for (let i = 0; i < TIME_ANCHORS.length - 1; i++) {
+          const a = TIME_ANCHORS[i];
+          const b = TIME_ANCHORS[i + 1];
+          if (s >= a.s && s <= b.s) {
+            const t = (s - a.s) / (b.s - a.s);
+            return a.yr + t * (b.yr - a.yr);
+          }
+        }
+        return 10000;
+      }
+
+      function formatYears(yr) {
+        if (yr === 0) return '0';
+        if (yr < 10) return yr.toFixed(1).replace(/\.0$/, '');
+        return Math.round(yr).toLocaleString('en-US');
+      }
+
+      function getCivilizationalEra(yr) {
+        if (yr < 5) {
+          return {
+            id: 'active',
+            ageLevel: 0,
+            bodyClass: '',
+            icon: '🏭',
+            title: 'Era I: Active Plant Operations (0–5 yrs)',
+            sub: 'Original reactor engineers, cooling pumps & power grid active',
+            skyNote: 'MODERN REACTOR SITE • ACTIVE MONITORING'
+          };
+        }
+        if (yr < 100) {
+          return {
+            id: 'decom',
+            ageLevel: 0.25,
+            bodyClass: '',
+            icon: '🛡️',
+            title: 'Era II: Decommissioned Plant (5–100 yrs)',
+            sub: 'Reactor dismantled; concrete casks sit guarded on-site',
+            skyNote: 'DECOMMISSIONED SITE • CASK DESIGN LIFESPAN: ~100 YRS'
+          };
+        }
+        if (yr < 500) {
+          return {
+            id: 'weathered',
+            ageLevel: 0.58,
+            bodyClass: 'era-weathered',
+            icon: '🌿',
+            title: 'Era III: Overgrown Ruins (100–500 yrs)',
+            sub: 'Surface buildings collapse; vines & cracks breach concrete casks',
+            skyNote: 'OVERGROWN RUINS • CONCRETE CRACKING • INSTITUTIONS GONE'
+          };
+        }
+        if (yr < 3000) {
+          return {
+            id: 'medieval',
+            ageLevel: 0.85,
+            bodyClass: 'era-ancient',
+            icon: '🏜️',
+            title: 'Era IV: Wasteland Horizon (500–3,000 yrs)',
+            sub: 'Languages forgotten; desert raiders race across ruins above buried fuel',
+            skyNote: 'WASTELAND HORIZON • TELEMETRY FAILING • SIGNS UNREADABLE'
+          };
+        }
+        return {
+          id: 'deeptime',
+          ageLevel: 1.0,
+          bodyClass: 'era-ancient',
+          icon: '🗿',
+          title: 'Era V: Geological Deep Time (3,000–10,000+ yrs)',
+          sub: 'Older than the Pyramids & last Ice Age; only deep bedrock endures',
+          skyNote: 'DEEP TIME • SURFACE CIVILIZATIONS VANISHED • BEDROCK ONLY'
+        };
+      }
+
+      const WASTE_TYPES = {
+        fuel: {
+          id: 'fuel',
+          name: 'Spent Fuel Rods',
+          strokeLight: '#d97706',
+          strokeDark: '#fbbf24',
+          activityAt: (yr) => {
+            if (yr <= 5) return 88 - (yr / 5) * 36;
+            if (yr <= 100) return 52 - ((yr - 5) / 95) * 24;
+            if (yr <= 1000) return 28 - ((yr - 100) / 900) * 11;
+            return Math.max(9, 17 - ((yr - 1000) / 9000) * 8);
+          },
+          appropriateStage: (yr) => {
+            if (yr < 5) return 'pool';
+            if (yr < 100) return 'cask';
+            return 'repo';
+          },
+          stageLabel: (yr) => {
+            if (yr < 5) return 'Cooling Pool';
+            if (yr < 100) return 'Dry Casks (On-Site)';
+            return 'Geological Repository';
+          }
+        },
+        isotopes: {
+          id: 'isotopes',
+          name: 'Short-Half-Life Isotopes',
+          strokeLight: '#0284c7',
+          strokeDark: '#38bdf8',
+          activityAt: (yr) => {
+            if (yr === 0) return 100;
+            const val = 100 * Math.pow(0.5, yr / 0.8);
+            return val < 0.2 ? 0.2 : val;
+          },
+          appropriateStage: (yr) => (yr < 5 ? 'pool' : 'cask'),
+          stageLabel: (yr) => (yr < 5 ? 'Shielded Decay Storage' : 'Decayed / Safe Cask')
+        },
+        tools: {
+          id: 'tools',
+          name: 'Contaminated Tools & Clothing',
+          strokeLight: '#059669',
+          strokeDark: '#34d399',
+          activityAt: (yr) => {
+            if (yr === 0) return 26;
+            const val = 26 * Math.pow(0.5, yr / 2.2);
+            return val < 0.1 ? 0.1 : val;
+          },
+          appropriateStage: () => 'cask',
+          stageLabel: (yr) => (yr < 20 ? 'Sealed Drums / Casks' : 'Background Safe')
+        }
+      };
+
+      const HINTS = [
+        'Click "Short-Half-Life Isotopes" and press ▶ Fast-Forward (or drag the slider past 5 years) to see its radioactivity plunge below 1%.',
+        'Switch to "Spent Fuel Rods" and scrub between 5 and 99 years—notice "Dry Steel & Concrete Casks" lights up during the Decommissioned Plant era.',
+        'Scrub "Spent Fuel Rods" past 100 years toward 10,000+ yrs—watch the UI crack, flicker, and erode into wasteland ruins while the fuel inside stays hazardous.'
+      ];
+
+      // =======================================================================
+      // 2. APPLICATION STATE (IN-MEMORY ONLY — IFRAME & OFFLINE SAFE)
+      // =======================================================================
+      const state = {
+        theme: 'light',
+        wasteType: 'fuel',
+        sliderVal: 0,
+        activeStage: 'pool',
+        playing: false,
+        hintsUsed: 0,
+        discoveries: {
+          step1: false,
+          step2: false,
+          step3: false
+        },
+        celebrated: false
+      };
+
+      // =======================================================================
+      // 3. DOM REFERENCES
+      // =======================================================================
+      const el = {
+        html: document.documentElement,
+        body: document.body,
+        btnTheme: document.getElementById('btnTheme'),
+        btnHint: document.getElementById('btnHint'),
+        btnHintText: document.getElementById('btnHintText'),
+        btnReset: document.getElementById('btnReset'),
+        hintDrawer: document.getElementById('hintDrawer'),
+        discoveryCount: document.getElementById('discoveryCount'),
+
+        step1Chip: document.getElementById('step1Chip'),
+        step2Chip: document.getElementById('step2Chip'),
+        step3Chip: document.getElementById('step3Chip'),
+        step1Num: document.getElementById('step1Num'),
+        step2Num: document.getElementById('step2Num'),
+        step3Num: document.getElementById('step3Num'),
+
+        wasteCards: document.querySelectorAll('.waste-card'),
+        facilityCanvas: document.getElementById('facilityCanvas'),
+        decayCanvas: document.getElementById('decayCanvas'),
+
+        timeVal: document.getElementById('timeVal'),
+        timeUnit: document.getElementById('timeUnit'),
+        eraPill: document.getElementById('eraPill'),
+        eraIcon: document.getElementById('eraIcon'),
+        eraTitle: document.getElementById('eraTitle'),
+        eraSub: document.getElementById('eraSub'),
+
+        activityReadout: document.getElementById('activityReadout'),
+        hazardReadout: document.getElementById('hazardReadout'),
+        requiredStageReadout: document.getElementById('requiredStageReadout'),
+        btnPlay: document.getElementById('btnPlay'),
+        timeSlider: document.getElementById('timeSlider'),
+        tickBtns: document.querySelectorAll('.tick-btn'),
+        stageCards: document.querySelectorAll('.stage-card'),
+        arrow1: document.getElementById('arrow1'),
+        arrow2: document.getElementById('arrow2'),
+
+        wasteBanner: document.getElementById('wasteBanner'),
+        wasteBannerIcon: document.getElementById('wasteBannerIcon'),
+        wasteBannerText: document.getElementById('wasteBannerText'),
+        bigIdeaCard: document.getElementById('bigIdeaCard'),
+        confettiCanvas: document.getElementById('confettiCanvas')
+      };
+
+      // =======================================================================
+      // 4. DISCOVERY PROGRESS & GUIDED CHECKLIST
+      // =======================================================================
+      function updateDiscoveries() {
+        const yr = sliderToYears(state.sliderVal);
+        if (state.wasteType === 'isotopes' && yr >= 5) {
+          state.discoveries.step1 = true;
+        }
+        if (state.wasteType === 'fuel' && yr >= 5 && yr < 100) {
+          state.discoveries.step2 = true;
+        }
+        if (state.wasteType === 'fuel' && yr >= 100) {
+          state.discoveries.step3 = true;
+        }
+
+        const d = state.discoveries;
+        const doneCount = [d.step1, d.step2, d.step3].filter(Boolean).length;
+        el.discoveryCount.textContent = `${doneCount} / 3`;
+
+        el.step1Chip.className = `step-chip ${d.step1 ? 'done-step' : state.wasteType === 'isotopes' ? 'active-step' : ''}`;
+        el.step1Num.textContent = d.step1 ? '✓' : '1';
+
+        el.step2Chip.className = `step-chip ${d.step2 ? 'done-step' : (state.wasteType === 'fuel' && yr < 100) ? 'active-step' : ''}`;
+        el.step2Num.textContent = d.step2 ? '✓' : '2';
+
+        el.step3Chip.className = `step-chip ${d.step3 ? 'done-step' : (state.wasteType === 'fuel' && yr >= 100) ? 'active-step' : ''}`;
+        el.step3Num.textContent = d.step3 ? '✓' : '3';
+
+        if (doneCount === 3) {
+          el.bigIdeaCard.classList.remove('hidden');
+          if (!state.celebrated) {
+            state.celebrated = true;
+            launchConfetti();
+          }
+        } else {
+          el.bigIdeaCard.classList.add('hidden');
+        }
+      }
+
+      // =======================================================================
+      // 5. TIMELINE-DRIVEN STAGE HIGHLIGHTING, ERA SHIFT & DIAGNOSTIC STATUS
+      // =======================================================================
+      function evaluateWasteStatus() {
+        const w = WASTE_TYPES[state.wasteType];
+        const yr = sliderToYears(state.sliderVal);
+        const era = getCivilizationalEra(yr);
+        const act = w.activityAt(yr);
+        const appropriate = w.appropriateStage(yr);
+        state.activeStage = appropriate;
+
+        // Apply progressive Deep Time body weathering class
+        el.body.classList.remove('era-weathered', 'era-ancient');
+        if (era.bodyClass) {
+          el.body.classList.add(era.bodyClass);
+        }
+
+        el.timeVal.textContent = formatYears(yr);
+        el.timeUnit.textContent = yr === 1 ? 'year elapsed' : 'years elapsed';
+
+        el.eraIcon.textContent = era.icon;
+        el.eraTitle.textContent = era.title;
+        el.eraSub.textContent = era.sub;
+
+        el.activityReadout.textContent = act < 1 ? '< 1%' : `${Math.round(act)}%`;
+
+        let hazardText = 'Safe / Background';
+        if (act > 50) hazardText = 'Extreme (High Heat)';
+        else if (act > 15) hazardText = 'High (Shielding Req.)';
+        else if (act > 2) hazardText = 'Moderate / Lingering';
+        el.hazardReadout.textContent = hazardText;
+        el.requiredStageReadout.textContent = w.stageLabel(yr);
+
+        // Highlight ONLY the appropriate box for the scrubbed timeline & grey out the rest
+        el.stageCards.forEach((card) => {
+          const st = card.dataset.stage;
+          const isMatch = st === appropriate;
+          card.classList.toggle('stage-appropriate', isMatch);
+          card.classList.toggle('stage-dimmed', !isMatch);
+          card.classList.toggle('stage-bottleneck-active', isMatch && st === 'repo');
+          card.setAttribute('aria-current', isMatch ? 'step' : 'false');
+        });
+
+        el.arrow1.classList.toggle('dim-arrow', appropriate === 'repo');
+        el.arrow2.classList.toggle('dim-arrow', appropriate === 'pool');
+
+        let tone = 'tone-safe';
+        let icon = '✓';
+        let msg = '';
+
+        if (w.id === 'fuel') {
+          if (yr < 5) {
+            tone = 'tone-short';
+            icon = '💧';
+            msg = `<strong>0–5 Years (Era I — Active Plant):</strong> Fresh spent fuel rods emit extreme heat and radiation; deep reactor cooling pools absorb heat and shield workers for the first 5+ years.`;
+          } else if (yr < 100) {
+            tone = 'tone-safe';
+            icon = '🛡️';
+            msg = `<strong>5–100 Years (Era II — Decommissioned Plant):</strong> Cooled fuel moves into dry steel &amp; concrete casks on-site. These casks are only engineered for ~100 years—not millennia.`;
+          } else if (yr < 1000) {
+            tone = 'tone-bottleneck';
+            icon = '🚧';
+            msg = `<strong>100–1,000 Years (Era III/IV — Overgrown Ruins &amp; Wasteland):</strong> Dry casks crack and exceed their ~100-year design life while surface buildings collapse. Without an open U.S. geological repository (Yucca Mountain stalled), waste stays stranded on-site.`;
+          } else {
+            tone = 'tone-bottleneck';
+            icon = '🗿';
+            msg = `<strong>1,000–10,000+ Years (Era V — Deep Time):</strong> Across a span older than the Pyramids, wasteland raiders and dunes reclaim the surface and monitoring telemetry flickers out—yet spent fuel rods remain hazardous, requiring deep bedrock isolation.`;
+          }
+        } else if (w.id === 'isotopes') {
+          if (yr < 5) {
+            tone = 'tone-short';
+            icon = '⚡';
+            msg = `<strong>0–5 Years (Era I — Active Plant):</strong> Short-half-life waste is intensely radioactive at first and needs shielded storage—watch how rapidly it decays within a few years.`;
+          } else {
+            tone = 'tone-safe';
+            icon = '✓';
+            msg = `<strong>5+ Years — Resolved Within One Generation (&lt; 1%):</strong> Short-half-life isotopes decay into stable nuclides long before concrete casks or human institutions age.`;
+          }
+        } else {
+          if (yr < 15) {
+            tone = 'tone-safe';
+            icon = '📦';
+            msg = `<strong>Low-Level Waste — Sealed Casks / Drums:</strong> Contaminated clothing and tools have low radioactivity and no extreme heat—sealed drums safely contain them.`;
+          } else {
+            tone = 'tone-safe';
+            icon = '✓';
+            msg = `<strong>Decayed to Background:</strong> Low-level contaminated tools and clothing decay to safe background levels within a single human lifetime.`;
+          }
+        }
+
+        el.wasteBanner.className = `status-banner ${tone}`;
+        el.wasteBannerIcon.textContent = icon;
+        el.wasteBannerText.innerHTML = msg;
+      }
+
+      // =======================================================================
+      // 6. VISUAL ANIMATED FACILITY CANVAS WITH DECAY, VINES & MAD MAX CHASE
+      // =======================================================================
+      let animPhase = 0;
+
+      function drawCracksAndWeathering(ctx, x, y, w, h, ageLevel, isDark) {
+        if (ageLevel <= 0.1) return;
+        ctx.save();
+        ctx.strokeStyle = isDark ? `rgba(12, 9, 7, ${0.48 + ageLevel * 0.45})` : `rgba(74, 58, 40, ${0.36 + ageLevel * 0.48})`;
+        ctx.lineWidth = 1.4 + ageLevel * 1.3;
+
+        // Jagged structural cracks & spalling concrete chunks
+        const crackPaths = [
+          [[x + w * 0.16, y + 4], [x + w * 0.25, y + h * 0.28], [x + w * 0.18, y + h * 0.48], [x + w * 0.23, y + h * 0.62]],
+          [[x + w * 0.84, y + h * 0.18], [x + w * 0.72, y + h * 0.46], [x + w * 0.80, y + h * 0.74]],
+          [[x + w * 0.30, y + h - 2], [x + w * 0.39, y + h * 0.74], [x + w * 0.33, y + h * 0.56]]
+        ];
+
+        const visibleCracks = ageLevel > 0.65 ? 3 : ageLevel > 0.35 ? 2 : 1;
+        for (let i = 0; i < visibleCracks; i++) {
+          const pts = crackPaths[i];
+          ctx.beginPath();
+          ctx.moveTo(pts[0][0], pts[0][1]);
+          for (let j = 1; j < pts.length; j++) {
+            ctx.lineTo(pts[j][0], pts[j][1]);
+          }
+          ctx.stroke();
+        }
+
+        // Rust stains dripping from seams
+        if (ageLevel >= 0.4) {
+          ctx.fillStyle = isDark ? 'rgba(154, 52, 18, 0.38)' : 'rgba(180, 83, 9, 0.26)';
+          ctx.fillRect(x + w * 0.14, y + h * 0.35, 5, h * 0.38 * ageLevel);
+          ctx.fillRect(x + w * 0.80, y + h * 0.25, 4, h * 0.44 * ageLevel);
+        }
+
+        // Overgrown vines & moss creeping up in Era III+
+        if (ageLevel >= 0.45) {
+          ctx.fillStyle = isDark ? 'rgba(54, 92, 58, 0.85)' : 'rgba(68, 118, 56, 0.68)';
+          const vineCount = Math.round(ageLevel * 13);
+          for (let v = 0; v < vineCount; v++) {
+            const vx = x + 8 + ((v * 23) % Math.max(20, w - 16));
+            const vh = 12 + ((v * 19) % Math.round(38 * ageLevel));
+            ctx.beginPath();
+            ctx.ellipse(vx, y + h - vh / 2, 5.5, vh / 2, (v % 2 === 0 ? 0.24 : -0.24), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+
+      // Post-Apocalyptic Pop-Culture Horizon Vignettes across all 3 long-term scenarios:
+      // 1) 'fuel' (Spent Fuel Rods): Mad Max V8 Interceptor & War-Boy buggy chase ("WITNESS ME!")
+      // 2) 'isotopes' (Short-Half-Life Isotopes): Planet of the Apes half-buried Lady Liberty torch & crown + Fallout Lone Wanderer & dog ("SAFE NOW!")
+      // 3) 'tools' (Tools & Clothing): Vault-Tec bunker wheel + WALL-E compactor bot rolling past with a green sprout ("ALL CLEAR!")
+      function drawFloatingShout(ctx, text, x, y, alpha, isDark) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.font = '900 8px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = isDark ? 'rgba(20, 15, 10, 0.85)' : 'rgba(255, 251, 235, 0.92)';
+        ctx.strokeText(text, x, y);
+        ctx.fillStyle = isDark ? '#fde68a' : '#9a3412';
+        ctx.fillText(text, x, y);
+        ctx.restore();
+      }
+
+      function drawWastelandHorizon(ctx, w, groundY, ageLevel, isDark, wasteType) {
+        if (ageLevel < 0.5) return;
+        const alpha = Math.min(1, (ageLevel - 0.5) * 2);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        // Warm ochre desert haze band just above the ground line
+        const hazeGrad = ctx.createLinearGradient(0, groundY - 40, 0, groundY);
+        hazeGrad.addColorStop(0, 'rgba(217, 119, 6, 0)');
+        hazeGrad.addColorStop(1, isDark ? 'rgba(194, 65, 12, 0.28)' : 'rgba(217, 119, 6, 0.22)');
+        ctx.fillStyle = hazeGrad;
+        ctx.fillRect(24, groundY - 40, w - 48, 40);
+
+        // Distant wind-sculpted desert dunes
+        ctx.fillStyle = isDark ? 'rgba(120, 75, 42, 0.36)' : 'rgba(194, 154, 102, 0.42)';
+        ctx.beginPath();
+        ctx.moveTo(24, groundY);
+        ctx.quadraticCurveTo(w * 0.28, groundY - 18, w * 0.52, groundY - 3);
+        ctx.quadraticCurveTo(w * 0.78, groundY - 20, w - 24, groundY);
+        ctx.closePath();
+        ctx.fill();
+
+        const cycleDuration = 12.0;
+        const cycleProgress = (animPhase % cycleDuration) / cycleDuration;
+
+        if (wasteType === 'fuel') {
+          // --- SCENARIO 1 (SPENT FUEL RODS): MAD MAX FURY ROAD CAR CHASE ---
+          const signX = w - 44;
+          ctx.save();
+          ctx.translate(signX, groundY);
+          ctx.rotate(0.32);
+          ctx.strokeStyle = isDark ? '#78716c' : '#57534e';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(0, -17);
+          ctx.stroke();
+          ctx.fillStyle = isDark ? '#9a3412' : '#d97706';
+          ctx.beginPath();
+          ctx.moveTo(0, -24);
+          ctx.lineTo(5.5, -18);
+          ctx.lineTo(0, -12);
+          ctx.lineTo(-5.5, -18);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+
+          const trackStart = 168;
+          const trackEnd = Math.max(trackStart + 70, w - 58);
+          const trackSpan = trackEnd - trackStart;
+          const leadX = trackStart + cycleProgress * trackSpan;
+          const bounce = Math.sin(animPhase * 28) * 0.65;
+
+          function drawDust(vx, count, spread) {
+            ctx.fillStyle = isDark ? 'rgba(214, 174, 118, 0.28)' : 'rgba(168, 128, 78, 0.36)';
+            for (let d = 1; d <= count; d++) {
+              const dx = vx - d * spread;
+              if (dx < trackStart - 12) continue;
+              ctx.beginPath();
+              ctx.arc(dx, groundY - 1.5 - (d % 2) * 1.4, 1.4 + d * 0.55, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          if (leadX >= trackStart && leadX <= trackEnd) {
+            const y0 = groundY + bounce;
+            drawDust(leadX - 6, 4, 5.2);
+            ctx.fillStyle = isDark ? '#e7e5e4' : '#1c1917';
+            ctx.fillRect(leadX - 8, y0 - 4, 16, 2.6);
+            ctx.fillRect(leadX - 4, y0 - 6.2, 8, 2.3);
+            ctx.fillStyle = isDark ? '#fbbf24' : '#78716c';
+            ctx.fillRect(leadX + 2.5, y0 - 5.4, 2.6, 1.6);
+            ctx.fillStyle = isDark ? '#a8a29e' : '#0c0a09';
+            ctx.beginPath();
+            ctx.arc(leadX - 4.8, y0 - 1.2, 1.6, 0, Math.PI * 2);
+            ctx.arc(leadX + 4.8, y0 - 1.2, 1.6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          const chaser1X = leadX - 28 + Math.sin(animPhase * 4.5) * 2.5;
+          if (chaser1X >= trackStart && chaser1X <= trackEnd) {
+            const y1 = groundY - bounce;
+            drawDust(chaser1X - 6, 5, 5.5);
+            ctx.fillStyle = isDark ? '#f87171' : '#991b1b';
+            ctx.fillRect(chaser1X - 7, y1 - 4.2, 14, 2.8);
+            ctx.fillRect(chaser1X - 3, y1 - 6.6, 6.5, 2.4);
+            ctx.strokeStyle = isDark ? '#fca5a5' : '#450a0a';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(chaser1X - 5, y1 - 4.2); ctx.lineTo(chaser1X - 7, y1 - 7.5);
+            ctx.moveTo(chaser1X + 1, y1 - 6.6); ctx.lineTo(chaser1X + 2.5, y1 - 9.2);
+            ctx.stroke();
+            if (Math.sin(animPhase * 18) > 0.2) {
+              ctx.fillStyle = '#f97316';
+              ctx.beginPath();
+              ctx.arc(chaser1X - 8.5, y1 - 3.5, 1.8, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.fillStyle = isDark ? '#d6d3d1' : '#292524';
+            ctx.beginPath();
+            ctx.arc(chaser1X - 4.5, y1 - 1.3, 1.9, 0, Math.PI * 2);
+            ctx.arc(chaser1X + 4.5, y1 - 1.3, 1.7, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (cycleProgress > 0.34 && cycleProgress < 0.66) {
+              const popAlpha = Math.sin(((cycleProgress - 0.34) / 0.32) * Math.PI);
+              drawFloatingShout(ctx, 'WITNESS ME!', chaser1X, y1 - 12, alpha * popAlpha, isDark);
+            }
+          }
+
+          const chaser2X = leadX - 54 + Math.cos(animPhase * 3.8) * 3;
+          if (chaser2X >= trackStart && chaser2X <= trackEnd) {
+            const y2 = groundY + bounce * 0.8;
+            drawDust(chaser2X - 5, 4, 5);
+            ctx.fillStyle = isDark ? '#fb923c' : '#7c2d12';
+            ctx.fillRect(chaser2X - 6.5, y2 - 3.6, 13, 2.4);
+            ctx.fillRect(chaser2X - 2.5, y2 - 5.6, 5.5, 2);
+            ctx.fillStyle = isDark ? '#d6d3d1' : '#292524';
+            ctx.beginPath();
+            ctx.arc(chaser2X - 4, y2 - 1.1, 1.5, 0, Math.PI * 2);
+            ctx.arc(chaser2X + 4, y2 - 1.1, 1.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (wasteType === 'isotopes') {
+          // --- SCENARIO 2 (SHORT-HALF-LIFE ISOTOPES): PLANET OF THE APES + FALLOUT LONE WANDERER ---
+          const libX = w - 64;
+          ctx.save();
+          ctx.translate(libX, groundY + 1);
+          ctx.rotate(-0.34);
+          ctx.fillStyle = isDark ? '#2dd4bf' : '#0f766e';
+          ctx.beginPath();
+          ctx.arc(0, -6, 7.5, Math.PI, 0);
+          ctx.fill();
+          ctx.strokeStyle = isDark ? '#5eead4' : '#0d9488';
+          ctx.lineWidth = 1.2;
+          for (let sp = -2; sp <= 2; sp++) {
+            const ang = -Math.PI / 2 + sp * 0.34;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(ang) * 7, -6 + Math.sin(ang) * 7);
+            ctx.lineTo(Math.cos(ang) * 12, -6 + Math.sin(ang) * 12);
+            ctx.stroke();
+          }
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(6, -5);
+          ctx.lineTo(13, -19);
+          ctx.stroke();
+          ctx.fillStyle = isDark ? '#fbbf24' : '#d97706';
+          ctx.beginPath();
+          ctx.arc(13.5, -21, 2.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          const walkStart = 54;
+          const walkEnd = Math.max(walkStart + 80, w - 92);
+          const walkerX = walkStart + cycleProgress * (walkEnd - walkStart);
+          const stride = Math.sin(animPhase * 8) * 1.4;
+
+          ctx.fillStyle = isDark ? '#38bdf8' : '#1d4ed8';
+          ctx.fillRect(walkerX - 2, groundY - 10 + Math.abs(stride) * 0.3, 4, 6);
+          ctx.fillStyle = isDark ? '#fde047' : '#eab308';
+          ctx.fillRect(walkerX - 3.5, groundY - 9, 1.8, 4);
+          ctx.fillStyle = isDark ? '#e7e5e4' : '#292524';
+          ctx.beginPath();
+          ctx.arc(walkerX, groundY - 12, 2.1, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = isDark ? '#38bdf8' : '#1e3a8a';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(walkerX, groundY - 4); ctx.lineTo(walkerX - stride, groundY);
+          ctx.moveTo(walkerX, groundY - 4); ctx.lineTo(walkerX + stride, groundY);
+          ctx.stroke();
+
+          const dogX = walkerX + 11;
+          ctx.fillStyle = isDark ? '#d97706' : '#78350f';
+          ctx.fillRect(dogX - 3, groundY - 5, 6, 2.6);
+          ctx.fillRect(dogX + 2, groundY - 7, 2.6, 2.4);
+          ctx.beginPath();
+          ctx.moveTo(dogX - 2.5, groundY - 2.5); ctx.lineTo(dogX - 2.5 + stride * 0.7, groundY);
+          ctx.moveTo(dogX + 2.5, groundY - 2.5); ctx.lineTo(dogX + 2.5 - stride * 0.7, groundY);
+          ctx.stroke();
+
+          if (cycleProgress > 0.36 && cycleProgress < 0.68) {
+            const popAlpha = Math.sin(((cycleProgress - 0.36) / 0.32) * Math.PI);
+            drawFloatingShout(ctx, 'SAFE NOW!', walkerX + 4, groundY - 17, alpha * popAlpha, isDark);
+          }
+        } else {
+          // --- SCENARIO 3 (TOOLS & CLOTHING): VAULT-TEC DOOR + WALL-E COMPACTOR BOT ---
+          const vaultX = 48;
+          ctx.fillStyle = isDark ? '#57534e' : '#78716c';
+          ctx.beginPath();
+          ctx.arc(vaultX, groundY - 9, 10, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = isDark ? '#fbbf24' : '#d97706';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(vaultX, groundY - 9, 5.5, 0, Math.PI * 2);
+          ctx.stroke();
+
+          const botStart = 76;
+          const botEnd = Math.max(botStart + 80, w - 54);
+          const botX = botStart + cycleProgress * (botEnd - botStart);
+          const trackBob = Math.sin(animPhase * 14) * 0.4;
+
+          ctx.fillStyle = isDark ? '#44403c' : '#292524';
+          ctx.beginPath();
+          ctx.moveTo(botX - 6, groundY);
+          ctx.lineTo(botX + 6, groundY);
+          ctx.lineTo(botX, groundY - 4.5);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = isDark ? '#f59e0b' : '#d97706';
+          ctx.fillRect(botX - 4.5, groundY - 10 + trackBob, 9, 6);
+
+          ctx.strokeStyle = isDark ? '#d6d3d1' : '#57534e';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(botX, groundY - 10 + trackBob);
+          ctx.lineTo(botX + 1, groundY - 13.5 + trackBob);
+          ctx.stroke();
+          ctx.fillStyle = isDark ? '#e7e5e4' : '#44403c';
+          ctx.beginPath();
+          ctx.arc(botX - 0.5, groundY - 14 + trackBob, 1.8, 0, Math.PI * 2);
+          ctx.arc(botX + 2.6, groundY - 14 + trackBob, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = isDark ? '#4ade80' : '#15803d';
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.moveTo(botX + 5, groundY - 7 + trackBob);
+          ctx.lineTo(botX + 8, groundY - 10 + trackBob);
+          ctx.stroke();
+          ctx.fillStyle = isDark ? '#4ade80' : '#16a34a';
+          ctx.beginPath();
+          ctx.ellipse(botX + 9.2, groundY - 10.6 + trackBob, 2.2, 1.1, -0.4, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (cycleProgress > 0.34 && cycleProgress < 0.66) {
+            const popAlpha = Math.sin(((cycleProgress - 0.34) / 0.32) * Math.PI);
+            drawFloatingShout(ctx, 'ALL CLEAR!', botX + 2, groundY - 19, alpha * popAlpha, isDark);
+          }
+        }
+
+        ctx.restore();
+      }
+
+      function drawFacilityCanvas() {
+        const canvas = el.facilityCanvas;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(rect.width * dpr);
+        canvas.height = Math.floor(rect.height * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const w = rect.width;
+        const h = rect.height;
+        const isDark = state.theme === 'dark';
+        const yr = sliderToYears(state.sliderVal);
+        const era = getCivilizationalEra(yr);
+        const wt = WASTE_TYPES[state.wasteType];
+        const act = wt.activityAt(yr);
+        const stage = state.activeStage;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Sepia / Wasteland Atmosphere Wash as time advances
+        if (era.ageLevel > 0) {
+          ctx.fillStyle = isDark
+            ? `rgba(78, 52, 28, ${era.ageLevel * 0.30})`
+            : `rgba(186, 146, 92, ${era.ageLevel * 0.20})`;
+          ctx.fillRect(0, 0, w, h);
+        }
+
+        const cx = w / 2;
+        const cy = h / 2 + 8;
+
+        // Top Stage Header + Civilizational Horizon Stamp
+        ctx.font = '800 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+        const stageTitles = {
+          pool: 'CONTAINMENT VIEW: REACTOR COOLING POOL',
+          cask: 'CONTAINMENT VIEW: ON-SITE DRY CASK',
+          repo: 'CONTAINMENT VIEW: DEEP GEOLOGICAL REPOSITORY'
+        };
+        ctx.fillText(stageTitles[stage], cx, 18);
+
+        ctx.font = '700 9.5px system-ui, sans-serif';
+        ctx.fillStyle = era.ageLevel >= 0.5
+          ? (isDark ? '#fbbf24' : '#92400e')
+          : (isDark ? '#94a3b8' : '#64748b');
+        ctx.fillText(era.skyNote, cx, 32);
+
+        if (stage === 'pool') {
+          const tankW = 200;
+          const tankH = 152;
+          const tx = cx - tankW / 2;
+          const ty = cy - tankH / 2 + 6;
+
+          ctx.fillStyle = isDark ? 'rgba(14, 165, 233, 0.22)' : 'rgba(2, 132, 199, 0.14)';
+          ctx.beginPath();
+          ctx.roundRect(tx, ty, tankW, tankH, 12);
+          ctx.fill();
+
+          ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+
+          const bubbleCount = Math.max(2, Math.round((act / 100) * 15));
+          ctx.fillStyle = isDark ? 'rgba(186, 230, 253, 0.55)' : 'rgba(2, 132, 199, 0.35)';
+          for (let i = 0; i < bubbleCount; i++) {
+            const bx = tx + 24 + ((i * 37) % (tankW - 48));
+            const by = ty + tankH - 16 - (((animPhase * 32 + i * 23) % (tankH - 28)));
+            ctx.beginPath();
+            ctx.arc(bx, by, 2.5 + (i % 2), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (stage === 'cask') {
+          const caskW = 148;
+          const caskH = 154;
+          const kx = cx - caskW / 2;
+          const ky = cy - caskH / 2 + 6;
+          const groundY = ky + caskH;
+
+          // Wasteland horizon behind on-site dry casks in Era III/IV/V (Planet of the Apes / WALL-E vignettes)
+          drawWastelandHorizon(ctx, w, groundY, era.ageLevel, isDark, state.wasteType);
+
+          // Ground line under cask
+          ctx.fillStyle = isDark ? '#44403c' : '#a8a29e';
+          ctx.fillRect(24, groundY, w - 48, 4);
+
+          ctx.fillStyle = isDark ? '#334155' : '#cbd5e1';
+          ctx.beginPath();
+          ctx.roundRect(kx, ky, caskW, caskH, 16);
+          ctx.fill();
+          ctx.strokeStyle = isDark ? '#94a3b8' : '#64748b';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+
+          ctx.fillStyle = isDark ? '#1e293b' : '#f1f5f9';
+          ctx.beginPath();
+          ctx.roundRect(kx + 22, ky + 18, caskW - 44, caskH - 36, 8);
+          ctx.fill();
+
+          drawCracksAndWeathering(ctx, kx, ky, caskW, caskH, era.ageLevel, isDark);
+        } else {
+          // Deep Geological Strata + Mad Max Wasteland Car Chase Horizon + Surface Ruin Contrast
+          const rockTop = cy - 62;
+          const rockH = 142;
+
+          // Wasteland Horizon (dunes, tilted sign, Mad Max car chase + floating "WITNESS ME!" easter egg)
+          drawWastelandHorizon(ctx, w, rockTop - 6, era.ageLevel, isDark, state.wasteType);
+
+          // Surface crust line with ruined silhouette on top
+          ctx.fillStyle = isDark ? '#44403c' : '#a8a29e';
+          ctx.fillRect(24, rockTop - 6, w - 48, 6);
+
+          // Crumbling, overgrown concrete cask ruins on left edge of surface
+          ctx.fillStyle = isDark ? '#57534e' : '#78716c';
+          ctx.beginPath();
+          ctx.moveTo(42, rockTop - 6);
+          ctx.lineTo(42, rockTop - 22);
+          ctx.lineTo(50, rockTop - 17);
+          ctx.lineTo(58, rockTop - 25);
+          ctx.lineTo(64, rockTop - 15);
+          ctx.lineTo(68, rockTop - 6);
+          ctx.closePath();
+          ctx.fill();
+
+          // Vines clinging to surface ruins
+          ctx.fillStyle = isDark ? 'rgba(54, 92, 58, 0.85)' : 'rgba(68, 118, 56, 0.72)';
+          ctx.beginPath();
+          ctx.arc(46, rockTop - 9, 4, 0, Math.PI * 2);
+          ctx.arc(62, rockTop - 8, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.font = '700 8.5px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillStyle = isDark ? '#d6d3d1' : '#57534e';
+          ctx.fillText('Surface ruins (eroded)', 72, rockTop - 10);
+
+          // Ancient sedimentary rock layers
+          const layerColors = isDark
+            ? ['#292524', '#1f1c1a', '#26211d']
+            : ['#e7e5e4', '#ded7ce', '#d6ccc0'];
+          for (let l = 0; l < 3; l++) {
+            ctx.fillStyle = layerColors[l];
+            ctx.fillRect(24, rockTop + l * (rockH / 3), w - 48, rockH / 3);
+          }
+
+          ctx.strokeStyle = isDark ? '#57534e' : '#a8a29e';
+          ctx.lineWidth = 1.2;
+          for (let y = rockTop + 24; y < rockTop + rockH; y += 24) {
+            ctx.beginPath();
+            ctx.moveTo(24, y);
+            ctx.lineTo(w - 24, y);
+            ctx.stroke();
+          }
+
+          // Deep Chamber
+          ctx.textAlign = 'center';
+          ctx.fillStyle = isDark ? '#1c1917' : '#fafaf9';
+          ctx.beginPath();
+          ctx.roundRect(cx - 64, cy - 34, 128, 94, 12);
+          ctx.fill();
+          ctx.strokeStyle = '#ef4444';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+
+          drawCracksAndWeathering(ctx, cx - 64, cy - 34, 128, 94, era.ageLevel * 0.65, isDark);
+
+          // Bottleneck Status Pill
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath();
+          ctx.roundRect(cx - 94, cy - 54, 188, 21, 999);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 9.5px system-ui, sans-serif';
+          ctx.fillText('NO U.S. SITE OPEN (YUCCA STALLED)', cx, cy - 40);
+        }
+
+        // Waste Payload & Radioactive Glow (Persists even as concrete decays!)
+        const payloadY = stage === 'repo' ? cy + 14 : cy + 8;
+        const glowRadius = 18 + (act / 100) * 36;
+        const wasteColor = isDark ? wt.strokeDark : wt.strokeLight;
+
+        if (act > 1.5) {
+          const grad = ctx.createRadialGradient(cx, payloadY, 4, cx, payloadY, glowRadius);
+          grad.addColorStop(0, wasteColor);
+          grad.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.save();
+          ctx.globalAlpha = 0.28 + (act / 100) * 0.45;
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(cx, payloadY, glowRadius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        if (state.wasteType === 'fuel') {
+          [-18, 0, 18].forEach((dx) => {
+            ctx.fillStyle = wasteColor;
+            ctx.beginPath();
+            ctx.roundRect(cx + dx - 5, payloadY - 28, 10, 56, 3);
+            ctx.fill();
+          });
+        } else if (state.wasteType === 'isotopes') {
+          ctx.fillStyle = wasteColor;
+          ctx.beginPath();
+          ctx.arc(cx, payloadY, 18, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = isDark ? '#0f172a' : '#ffffff';
+          ctx.font = '900 12px system-ui, sans-serif';
+          ctx.fillText('☢', cx, payloadY + 4);
+        } else {
+          ctx.fillStyle = wasteColor;
+          ctx.beginPath();
+          ctx.roundRect(cx - 22, payloadY - 20, 44, 40, 6);
+          ctx.fill();
+        }
+
+        // Emitted Radiation Sparks
+        const sparkCount = Math.round((act / 100) * 16);
+        ctx.fillStyle = wasteColor;
+        for (let i = 0; i < sparkCount; i++) {
+          const ang = animPhase * 2.1 + (i * Math.PI * 2) / Math.max(1, sparkCount);
+          const dist = 24 + ((animPhase * 28 + i * 11) % 36);
+          const sx = cx + Math.cos(ang) * dist;
+          const sy = payloadY + Math.sin(ang) * dist;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Drifting Dust Motes & Blowing Sand in Deep Time (Era III+)
+        if (era.ageLevel >= 0.45) {
+          const moteCount = Math.round(era.ageLevel * 28);
+          ctx.fillStyle = isDark ? 'rgba(251, 191, 36, 0.30)' : 'rgba(130, 92, 46, 0.30)';
+          for (let m = 0; m < moteCount; m++) {
+            const mx = ((m * 53 + animPhase * 16) % (w - 20)) + 10;
+            const my = ((m * 37 + Math.sin(animPhase + m) * 14 + h) % (h - 24)) + 12;
+            ctx.beginPath();
+            ctx.arc(mx, my, 1.6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Bottom caption
+        ctx.textAlign = 'center';
+        ctx.font = '700 10.5px system-ui, sans-serif';
+        ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
+        const bottomLabels = {
+          pool: 'Water absorbs heat & radiation (First 5+ years)',
+          cask: 'Steel & concrete shield waste on-site at plant',
+          repo: 'Concrete & institutions decay; deep bedrock lasts millennia'
+        };
+        ctx.fillText(bottomLabels[stage], cx, h - 9);
+      }
+
+      // =======================================================================
+      // 7. HALF-LIFE DECAY CURVE CANVAS WITH ERA MARKERS (RIGHT STAGE)
+      // =======================================================================
+      function drawDecayCanvas() {
+        const canvas = el.decayCanvas;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(rect.width * dpr);
+        canvas.height = Math.floor(rect.height * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const w = rect.width;
+        const h = rect.height;
+        const isDark = state.theme === 'dark';
+        const curYr = sliderToYears(state.sliderVal);
+        const era = getCivilizationalEra(curYr);
+
+        const pad = { top: 34, right: 20, bottom: 30, left: 44 };
+        const plotW = w - pad.left - pad.right;
+        const plotH = h - pad.top - pad.bottom;
+
+        ctx.clearRect(0, 0, w, h);
+
+        if (era.ageLevel > 0) {
+          ctx.fillStyle = isDark
+            ? `rgba(78, 52, 28, ${era.ageLevel * 0.24})`
+            : `rgba(186, 146, 92, ${era.ageLevel * 0.16})`;
+          ctx.fillRect(0, 0, w, h);
+        }
+
+        ctx.font = '800 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+        ctx.fillText('RADIOACTIVITY ACROSS CIVILIZATIONAL ERAS (DRAG TO SCRUB)', pad.left + plotW / 2, 16);
+
+        // Stage zones along x-axis
+        const xPoolEnd = pad.left + plotW * 0.25;
+        const xCaskEnd = pad.left + plotW * 0.50;
+
+        ctx.fillStyle = isDark ? 'rgba(14, 165, 233, 0.08)' : 'rgba(2, 132, 199, 0.06)';
+        ctx.fillRect(pad.left, pad.top, xPoolEnd - pad.left, plotH);
+
+        ctx.fillStyle = isDark ? 'rgba(16, 185, 129, 0.07)' : 'rgba(5, 150, 105, 0.05)';
+        ctx.fillRect(xPoolEnd, pad.top, xCaskEnd - xPoolEnd, plotH);
+
+        ctx.fillStyle = isDark ? 'rgba(239, 68, 68, 0.08)' : 'rgba(220, 38, 38, 0.05)';
+        ctx.fillRect(xCaskEnd, pad.top, pad.left + plotW - xCaskEnd, plotH);
+
+        // Top Era Zone Callouts inside Plot Header
+        ctx.font = '700 9px system-ui, sans-serif';
+        ctx.fillStyle = isDark ? '#38bdf8' : '#0369a1';
+        ctx.fillText('Active Plant', pad.left + plotW * 0.125, pad.top - 5);
+        ctx.fillStyle = isDark ? '#34d399' : '#047857';
+        ctx.fillText('Cask Lifespan', pad.left + plotW * 0.375, pad.top - 5);
+        ctx.fillStyle = isDark ? '#fca5a5' : '#b91c1c';
+        ctx.fillText('Casks Erode → Wasteland & Deep Time', pad.left + plotW * 0.75, pad.top - 5);
+
+        // Gridlines
+        ctx.strokeStyle = isDark ? '#28354f' : '#e2e8f0';
+        ctx.lineWidth = 1;
+        [0, 50, 100].forEach((pct) => {
+          const y = pad.top + plotH * (1 - pct / 100);
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(pad.left + plotW, y);
+          ctx.stroke();
+
+          ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+          ctx.textAlign = 'right';
+          ctx.font = '700 10px system-ui, sans-serif';
+          ctx.fillText(`${pct}%`, pad.left - 6, y + 3);
+        });
+
+        // Safe threshold dashed line at 5%
+        const ySafe = pad.top + plotH * 0.95;
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = isDark ? '#34d399' : '#059669';
+        ctx.beginPath();
+        ctx.moveTo(pad.left, ySafe);
+        ctx.lineTo(pad.left + plotW, ySafe);
+        ctx.stroke();
+        ctx.restore();
+
+        // Draw comparison curves
+        Object.values(WASTE_TYPES).forEach((wt) => {
+          const isSelected = wt.id === state.wasteType;
+          ctx.save();
+          ctx.beginPath();
+          for (let s = 0; s <= 100; s += 1) {
+            const yr = sliderToYears(s);
+            const act = wt.activityAt(yr);
+            const x = pad.left + (s / 100) * plotW;
+            const y = pad.top + plotH * (1 - act / 100);
+            if (s === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = isDark ? wt.strokeDark : wt.strokeLight;
+          ctx.lineWidth = isSelected ? 3.5 : 1.5;
+          ctx.globalAlpha = isSelected ? 1 : 0.25;
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // Current scrubber vertical cursor & marker
+        const curS = state.sliderVal;
+        const activeWaste = WASTE_TYPES[state.wasteType];
+        const curAct = activeWaste.activityAt(curYr);
+        const cx = pad.left + (curS / 100) * plotW;
+        const cy = pad.top + plotH * (1 - curAct / 100);
+
+        ctx.save();
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = isDark ? '#f8fafc' : '#0f172a';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(cx, pad.top);
+        ctx.lineTo(cx, pad.top + plotH);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, 7.5, 0, Math.PI * 2);
+        ctx.fillStyle = isDark ? activeWaste.strokeDark : activeWaste.strokeLight;
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = isDark ? '#111827' : '#ffffff';
+        ctx.stroke();
+
+        // Bottom axis labels
+        const xTicks = [
+          { s: 0, label: '0 yr' },
+          { s: 25, label: '5 yrs' },
+          { s: 50, label: '100 yrs' },
+          { s: 75, label: '1,000 yrs' },
+          { s: 100, label: '10,000+ yrs' }
+        ];
+        ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
+        ctx.font = '700 10px system-ui, sans-serif';
+        xTicks.forEach((tk, idx) => {
+          const x = pad.left + (tk.s / 100) * plotW;
+          ctx.textAlign = idx === 0 ? 'left' : idx === xTicks.length - 1 ? 'right' : 'center';
+          ctx.fillText(tk.label, x, h - 10);
+        });
+      }
+
+      // Direct pointer scrubbing on Decay Canvas
+      let scrubbingCanvas = false;
+      function updateSliderFromCanvasPointer(clientX) {
+        const rect = el.decayCanvas.getBoundingClientRect();
+        const padLeft = 44;
+        const padRight = 20;
+        const plotW = Math.max(1, rect.width - padLeft - padRight);
+        const rel = (clientX - rect.left - padLeft) / plotW;
+        const clamped = Math.max(0, Math.min(100, Math.round(rel * 100)));
+        state.sliderVal = clamped;
+        el.timeSlider.value = clamped;
+        renderAll();
+      }
+
+      el.decayCanvas.addEventListener('pointerdown', (e) => {
+        stopAutoPlay();
+        scrubbingCanvas = true;
+        el.decayCanvas.setPointerCapture(e.pointerId);
+        updateSliderFromCanvasPointer(e.clientX);
+      });
+      el.decayCanvas.addEventListener('pointermove', (e) => {
+        if (scrubbingCanvas) updateSliderFromCanvasPointer(e.clientX);
+      });
+      el.decayCanvas.addEventListener('pointerup', (e) => {
+        scrubbingCanvas = false;
+        if (el.decayCanvas.hasPointerCapture(e.pointerId)) {
+          el.decayCanvas.releasePointerCapture(e.pointerId);
+        }
+      });
+
+      // =======================================================================
+      // 8. AUTO-PLAY FAST-FORWARD & RENDER LOOP
+      // =======================================================================
+      let lastFrameTime = 0;
+      function toggleAutoPlay() {
+        state.playing = !state.playing;
+        if (state.playing && state.sliderVal >= 100) {
+          state.sliderVal = 0;
+          el.timeSlider.value = 0;
+        }
+        el.btnPlay.textContent = state.playing ? '⏸ Pause' : '▶ Fast-Forward';
+        el.btnPlay.setAttribute('aria-pressed', String(state.playing));
+      }
+
+      function stopAutoPlay() {
+        if (!state.playing) return;
+        state.playing = false;
+        el.btnPlay.textContent = '▶ Fast-Forward';
+        el.btnPlay.setAttribute('aria-pressed', 'false');
+      }
+
+      function animationLoop(ts) {
+        const dt = lastFrameTime ? Math.min(0.05, (ts - lastFrameTime) / 1000) : 0.016;
+        lastFrameTime = ts;
+        animPhase += dt;
+
+        if (state.playing) {
+          state.sliderVal = Math.min(100, state.sliderVal + dt * 15);
+          el.timeSlider.value = Math.round(state.sliderVal);
+          evaluateWasteStatus();
+          drawDecayCanvas();
+          updateDiscoveries();
+          if (state.sliderVal >= 100) {
+            stopAutoPlay();
+          }
+        }
+
+        drawFacilityCanvas();
+        requestAnimationFrame(animationLoop);
+      }
+
+      function renderHints() {
+        const used = state.hintsUsed;
+        el.btnHintText.textContent = used >= HINTS.length ? `Hints (${HINTS.length}/${HINTS.length})` : `Hint (${used}/${HINTS.length})`;
+        el.btnHint.disabled = used >= HINTS.length;
+
+        if (used === 0) {
+          el.hintDrawer.classList.add('hidden');
+          el.hintDrawer.innerHTML = '';
+        } else {
+          el.hintDrawer.classList.remove('hidden');
+          el.hintDrawer.innerHTML = HINTS.slice(0, used).map((txt, idx) => `
+            <div class="surface-card hint-item animate-pop">
+              <span class="hint-label">Hint ${idx + 1}:</span>
+              <span>${txt}</span>
+            </div>
+          `).join('');
+        }
+      }
+
+      function renderAll() {
+        el.wasteCards.forEach((card) => {
+          const active = card.dataset.waste === state.wasteType;
+          card.classList.toggle('active', active);
+          card.setAttribute('aria-checked', String(active));
+        });
+
+        evaluateWasteStatus();
+        drawFacilityCanvas();
+        drawDecayCanvas();
+        updateDiscoveries();
+      }
+
+      // DPR-Scaled Confetti
+      let confettiPieces = [];
+      let confettiRaf = null;
+      function launchConfetti() {
+        const canvas = el.confettiCanvas;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(window.innerWidth * dpr);
+        canvas.height = Math.floor(window.innerHeight * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const colors = ['#10b981', '#2563eb', '#f59e0b', '#0284c7'];
+        confettiPieces = Array.from({ length: 65 }, (_, i) => {
+          const ang = -Math.PI / 2 + (Math.random() - 0.5) * 1.4;
+          const spd = 6 + Math.random() * 7;
+          return {
+            x: window.innerWidth * (0.35 + Math.random() * 0.3),
+            y: window.innerHeight * 0.45,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 2,
+            size: 6 + Math.random() * 4,
+            color: colors[i % colors.length],
+            rot: Math.random() * 6,
+            vrot: (Math.random() - 0.5) * 0.2,
+            life: 1
+          };
+        });
+
+        if (confettiRaf) cancelAnimationFrame(confettiRaf);
+        function step() {
+          ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+          let alive = 0;
+          confettiPieces.forEach((p) => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.26;
+            p.rot += p.vrot;
+            p.life -= 0.016;
+            if (p.life > 0) {
+              alive++;
+              ctx.save();
+              ctx.globalAlpha = p.life;
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.rot);
+              ctx.fillStyle = p.color;
+              ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+              ctx.restore();
+            }
+          });
+          if (alive > 0) confettiRaf = requestAnimationFrame(step);
+          else ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        }
+        confettiRaf = requestAnimationFrame(step);
+      }
+
+      // =======================================================================
+      // 9. EVENT BINDINGS & INIT
+      // =======================================================================
+      el.wasteCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          stopAutoPlay();
+          state.wasteType = card.dataset.waste;
+          renderAll();
+        });
+      });
+
+      el.btnPlay.addEventListener('click', toggleAutoPlay);
+
+      el.timeSlider.addEventListener('input', (e) => {
+        stopAutoPlay();
+        state.sliderVal = Number(e.target.value);
+        renderAll();
+      });
+
+      el.tickBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          stopAutoPlay();
+          state.sliderVal = Number(btn.dataset.slider);
+          el.timeSlider.value = state.sliderVal;
+          renderAll();
+        });
+      });
+
+      // Clicking a stage card jumps the timeline straight to that storage era
+      el.stageCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          stopAutoPlay();
+          const st = card.dataset.stage;
+          if (st === 'pool') state.sliderVal = 0;
+          else if (st === 'cask') state.sliderVal = 30;
+          else if (st === 'repo') state.sliderVal = 65;
+          el.timeSlider.value = state.sliderVal;
+          renderAll();
+        });
+      });
+
+      el.btnHint.addEventListener('click', () => {
+        if (state.hintsUsed < HINTS.length) {
+          state.hintsUsed += 1;
+          renderHints();
+        }
+      });
+
+      el.btnReset.addEventListener('click', () => {
+        stopAutoPlay();
+        state.wasteType = 'fuel';
+        state.sliderVal = 0;
+        el.timeSlider.value = 0;
+        state.hintsUsed = 0;
+        state.discoveries = { step1: false, step2: false, step3: false };
+        state.celebrated = false;
+        renderHints();
+        renderAll();
+      });
+
+      el.btnTheme.addEventListener('click', () => {
+        state.theme = state.theme === 'light' ? 'dark' : 'light';
+        el.html.setAttribute('data-theme', state.theme);
+        el.btnTheme.textContent = state.theme === 'light' ? '🌙 Dark' : '☀️ Light';
+        drawFacilityCanvas();
+        drawDecayCanvas();
+      });
+
+      window.addEventListener('resize', () => {
+        drawFacilityCanvas();
+        drawDecayCanvas();
+      });
+
+      renderHints();
+      renderAll();
+      requestAnimationFrame(animationLoop);
+    })();
+  </script>
+</body>
+</html>
