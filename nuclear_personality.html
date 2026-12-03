@@ -1,0 +1,2900 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Citizen Vote: The Nuclear Trade-Off Game</title>
+  <style>
+    /* =========================================================================
+       1. THEME TOKENS & ZERO-DEPENDENCY SYSTEM (LIGHT DEFAULT / DARK TOGGLE)
+       ========================================================================= */
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-panel: #ffffff;
+      --bg-card: #f8fafc;
+      --bg-card-soft: #e2e8f0;
+      --border: #cbd5e1;
+      --border-bright: #94a3b8;
+      --text-main: #0f172a;
+      --text-body: #1e293b;
+      --text-muted: #475569;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 12px 28px rgba(15, 23, 42, 0.12);
+      --shadow-card: 0 18px 36px rgba(15, 23, 42, 0.14);
+
+      --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-eq: "Outfit", ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+
+      /* Pillar Semantic Colors */
+      --air: #059669;
+      --air-bg: #ecfdf5;
+      --air-border: #6ee7b7;
+
+      --power: #d97706;
+      --power-bg: #fffbeb;
+      --power-border: #fcd34d;
+
+      --bills: #0284c7;
+      --bills-bg: #f0f9ff;
+      --bills-border: #7dd3fc;
+
+      --trust: #7c3aed;
+      --trust-bg: #f5f3ff;
+      --trust-border: #c4b5fd;
+
+      --warn: #dc2626;
+      --warn-bg: #fef2f2;
+      --warn-border: #fca5a5;
+
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --accent-soft: #e0f2fe;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #090d16;
+      --bg-panel: #111827;
+      --bg-card: #182235;
+      --bg-card-soft: #23304a;
+      --border: #2c3b57;
+      --border-bright: #43577d;
+      --text-main: #f8fafc;
+      --text-body: #e2e8f0;
+      --text-muted: #94a3b8;
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.4);
+      --shadow-md: 0 14px 32px rgba(0, 0, 0, 0.5);
+      --shadow-card: 0 20px 44px rgba(0, 0, 0, 0.6);
+
+      --air: #10b981;
+      --air-bg: rgba(16, 185, 129, 0.16);
+      --air-border: rgba(52, 211, 153, 0.5);
+
+      --power: #f59e0b;
+      --power-bg: rgba(245, 158, 11, 0.16);
+      --power-border: rgba(251, 191, 36, 0.5);
+
+      --bills: #38bdf8;
+      --bills-bg: rgba(14, 165, 233, 0.16);
+      --bills-border: rgba(56, 189, 248, 0.5);
+
+      --trust: #a78bfa;
+      --trust-bg: rgba(139, 92, 246, 0.16);
+      --trust-border: rgba(167, 139, 250, 0.5);
+
+      --warn: #f87171;
+      --warn-bg: rgba(239, 68, 68, 0.18);
+      --warn-border: rgba(248, 113, 113, 0.55);
+
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: var(--font-ui);
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    button { font-family: inherit; }
+    .hidden { display: none !important; }
+
+    :focus-visible {
+      outline: 2.5px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* =========================================================================
+       2. TOP BAR
+       ========================================================================= */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .top-bar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #0284c7, #10b981);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-eq);
+      font-size: 1.2rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .top-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .round-pill {
+      font-family: var(--font-eq);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-subtle {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 0.76rem;
+      font-weight: 700;
+      min-height: 36px;
+      padding: 5px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-subtle::after { content: ""; position: absolute; inset: -4px 0; }
+    .btn-subtle:hover { border-color: var(--accent); }
+    .btn-subtle:active { transform: scale(0.97); }
+
+    /* =========================================================================
+       3. MAIN STAGE & 4-PILLAR METER HUD
+       ========================================================================= */
+    .main-stage {
+      flex: 1;
+      max-width: 1080px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 10px 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pillars-bar {
+      position: relative;
+      z-index: 20;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 9px 12px;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .pillars-bar.hidden-in-play {
+      display: none !important;
+    }
+
+    .pillar-box {
+      position: relative;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .pillar-box:hover, .pillar-box:focus-visible {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+      z-index: 25;
+    }
+
+    .pillar-box.inspected-meter {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      z-index: 25;
+    }
+
+    .pillar-box.low-alert {
+      border-color: var(--warn);
+      background: var(--warn-bg);
+    }
+
+    /* Simple On-Gradient 0% and 100% Extreme Labels */
+    .track-extremes-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 0.63rem;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .track-extremes-row span {
+      white-space: nowrap;
+    }
+
+    /* Pop-Out Tooltip Card on Meter Hover / Focus / Tap */
+    .meter-popout {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: 268px;
+      background: var(--bg-panel);
+      border: 2px solid var(--accent);
+      border-radius: 13px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow-card);
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+      cursor: default;
+      animation: popIn 0.16s ease-out;
+    }
+
+    .pillar-box:first-child .meter-popout {
+      left: 0;
+      transform: none;
+    }
+
+    .pillar-box:last-child .meter-popout {
+      left: auto;
+      right: 0;
+      transform: none;
+    }
+
+    .meter-popout.danger-state {
+      border-color: var(--warn);
+    }
+
+    .popout-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 5px;
+    }
+
+    .popout-title {
+      font-family: var(--font-eq);
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .popout-badge {
+      font-family: var(--font-eq);
+      font-size: 0.66rem;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--air-bg);
+      color: var(--air);
+      border: 1px solid var(--air-border);
+    }
+
+    .popout-badge.caution {
+      background: var(--power-bg);
+      color: var(--power);
+      border-color: var(--power-border);
+    }
+
+    .popout-badge.danger {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border-color: var(--warn-border);
+    }
+
+    .popout-line {
+      font-size: 0.74rem;
+      line-height: 1.32;
+      color: var(--text-body);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 8px;
+    }
+
+    .popout-line strong {
+      color: var(--warn);
+      font-weight: 900;
+    }
+
+    .pillar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .pillar-name {
+      font-size: 0.74rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-main);
+    }
+
+    .preview-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--border-bright);
+      opacity: 0;
+      transform: scale(0.5);
+      transition: opacity 0.15s ease, transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .preview-dot.active-big {
+      opacity: 1;
+      transform: scale(1.25);
+      background: var(--accent);
+    }
+
+    .preview-dot.active-small {
+      opacity: 0.85;
+      transform: scale(0.95);
+      background: var(--text-muted);
+    }
+
+    .pillar-val {
+      font-family: var(--font-eq);
+      font-size: 0.82rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      min-width: 2.6rem;
+      text-align: right;
+    }
+
+    /* Symmetrical Dual-Danger Gradient Track (Red at 0-20% AND 80-100%, Green Sweet Spot in Middle) */
+    .pillar-track {
+      height: 11px;
+      border-radius: 999px;
+      background: linear-gradient(
+        90deg,
+        #dc2626 0%,
+        #ef4444 17%,
+        #f59e0b 25%,
+        #10b981 36%,
+        #059669 50%,
+        #10b981 64%,
+        #f59e0b 75%,
+        #ef4444 83%,
+        #dc2626 100%
+      );
+      position: relative;
+      border: 1px solid rgba(15, 23, 42, 0.18);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.22);
+    }
+
+    /* 20% and 80% Danger Boundary Tick Marks */
+    .pillar-track::before,
+    .pillar-track::after {
+      content: "";
+      position: absolute;
+      top: -1px;
+      bottom: -1px;
+      width: 2px;
+      background: rgba(255, 255, 255, 0.92);
+      z-index: 2;
+      pointer-events: none;
+    }
+    .pillar-track::before { left: 20%; }
+    .pillar-track::after { left: 80%; }
+
+    /* Crisp Position Needle / Marker along the Dual-Danger Gradient */
+    .pillar-needle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 11px;
+      height: 17px;
+      border-radius: 4px;
+      background: #ffffff;
+      border: 2.5px solid #0f172a;
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
+      transform: translate(-50%, -50%);
+      z-index: 3;
+      transition: left 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    [data-theme="dark"] .pillar-needle {
+      background: #f8fafc;
+      border-color: #020617;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.55);
+    }
+
+    .pillar-box.low-alert .pillar-needle {
+      border-color: #dc2626;
+      transform: translate(-50%, -50%) scale(1.12);
+    }
+
+    .delta-toast {
+      font-family: var(--font-eq);
+      font-size: 0.68rem;
+      font-weight: 900;
+      height: 13px;
+      line-height: 13px;
+      text-align: right;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .delta-toast.show { opacity: 1; }
+    .delta-pos { color: var(--air); }
+    .delta-neg { color: var(--warn); }
+
+    /* =========================================================================
+       4. INTERACTIVE SKYLINE + SWIPEABLE REIGNS CARD ARENA
+       ========================================================================= */
+    .arena-wrap {
+      position: relative;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 455px;
+      overflow: hidden;
+    }
+
+    /* Animated Live Grid Horizon Behind the Card */
+    .skyline-backdrop {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .skyline-svg {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 155px;
+      opacity: 0.26;
+      transition: opacity 0.3s ease;
+    }
+
+    [data-theme="dark"] .skyline-svg { opacity: 0.34; }
+
+    @keyframes spinBlades {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes riseSteam {
+      0% { transform: translateY(0) scale(0.85); opacity: 0.65; }
+      100% { transform: translateY(-28px) scale(1.35); opacity: 0; }
+    }
+
+    @keyframes pulseBeacon {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 1; }
+    }
+
+    @keyframes floatAtom {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .anim-spin {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: spinBlades 7s linear infinite;
+    }
+
+    .anim-steam-1 { animation: riseSteam 3.2s ease-out infinite; }
+    .anim-steam-2 { animation: riseSteam 3.2s ease-out 1.6s infinite; }
+    .anim-beacon { animation: pulseBeacon 1.6s ease-in-out infinite; }
+    .anim-float { animation: floatAtom 3s ease-in-out infinite; }
+
+    /* Intro Speech Bubble Overlay (Cleared by Student to Start) */
+    .intro-bubble-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .intro-bubble {
+      position: relative;
+      max-width: 470px;
+      width: 100%;
+      background: var(--bg-panel);
+      border: 2.5px solid var(--accent);
+      border-radius: 20px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      animation: popIn 0.25s ease-out;
+    }
+
+    .intro-badge {
+      align-self: flex-start;
+      font-size: 0.72rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .intro-title {
+      margin: 0;
+      font-family: var(--font-eq);
+      font-size: 1.32rem;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .intro-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.88rem;
+      line-height: 1.38;
+      color: var(--text-body);
+    }
+
+    .btn-primary {
+      position: relative;
+      font-family: var(--font-eq);
+      background: var(--accent);
+      color: #ffffff;
+      border: 0;
+      border-radius: 11px;
+      min-height: 44px;
+      padding: 10px 18px;
+      font-size: 0.94rem;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.3);
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:active { transform: scale(0.98); }
+
+    /* Live Household Bill + 3-Act Era Status Bar */
+    .hud-status-strip {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .act-badge {
+      color: var(--accent);
+      font-family: var(--font-eq);
+    }
+
+    .bill-counter {
+      font-family: var(--font-eq);
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+    }
+
+    .bill-counter strong {
+      color: var(--bills);
+    }
+
+    .bill-counter.bill-spike strong {
+      color: var(--warn);
+    }
+
+    /* Consequence Banner (when a previous choice shifted meters) */
+    .outcome-ribbon {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 540px;
+      min-height: 32px;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-align: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-body);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .outcome-ribbon.friction-alert {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn);
+    }
+
+    /* Swipeable Dilemma Card */
+    .card-stage {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 480px;
+      margin: 4px auto 0;
+      perspective: 1000px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dilemma-card {
+      position: relative;
+      background: var(--bg-panel);
+      border: 2px solid var(--border-bright);
+      border-radius: 18px;
+      box-shadow: var(--shadow-card);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      transform-origin: 50% 85%;
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .dilemma-card:active { cursor: grabbing; }
+
+    .dilemma-card.friction-card {
+      border-color: var(--warn);
+      box-shadow: 0 16px 36px rgba(220, 38, 38, 0.22);
+    }
+
+    /* Reigns-style Left / Right Choice Stamps */
+    .swipe-stamp {
+      position: absolute;
+      top: 14px;
+      z-index: 12;
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-family: var(--font-eq);
+      font-size: 0.82rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      opacity: 0;
+      pointer-events: none;
+      max-width: 72%;
+      line-height: 1.2;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stamp-left {
+      right: 14px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 2px solid #f59e0b;
+      transform: rotate(6deg);
+    }
+
+    .stamp-right {
+      left: 14px;
+      background: #dcfce7;
+      color: #166534;
+      border: 2px solid #10b981;
+      transform: rotate(-6deg);
+    }
+
+    .card-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-tag {
+      font-size: 0.7rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .card-tag.warn-tag {
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+
+    .card-speaker {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    /* Custom Animated SVG Illustration Box */
+    .card-art-frame {
+      width: 100%;
+      height: 126px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-art-frame svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .card-prompt {
+      margin: 0;
+      font-family: var(--font-eq);
+      font-size: 1.04rem;
+      font-weight: 800;
+      line-height: 1.32;
+      color: var(--text-main);
+    }
+
+    .quick-fact-chip {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 0.78rem;
+      line-height: 1.34;
+      color: var(--text-body);
+    }
+
+    /* Dual-Input Fallback Choice Buttons Directly Integrated With Card */
+    .choice-buttons-row {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border-bright);
+      border-radius: 14px;
+      padding: 8px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-choice {
+      position: relative;
+      min-height: 50px;
+      padding: 10px 13px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border-bright);
+      background: linear-gradient(180deg, var(--bg-panel) 0%, var(--bg-card) 100%);
+      color: var(--text-main);
+      font-family: var(--font-eq);
+      font-size: 0.85rem;
+      font-weight: 800;
+      line-height: 1.25;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.06);
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-choice:hover, .btn-choice:focus-visible {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.16);
+      transform: translateY(-1px);
+    }
+
+    .btn-choice:active { transform: scale(0.98); }
+
+    .choice-arrow {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.9rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       5. END-OF-RUN X/Y AXIS MAP & BLIND-SPOT ACTION PLAN
+       ========================================================================= */
+    .results-view {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      animation: popIn 0.28s ease-out;
+    }
+
+    .results-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .results-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-explore-others {
+      position: relative;
+      font-family: var(--font-eq);
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1.5px solid var(--accent);
+      border-radius: 11px;
+      min-height: 44px;
+      padding: 9px 14px;
+      font-size: 0.86rem;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-explore-others:hover, .btn-explore-others:focus-visible {
+      background: var(--accent-soft);
+    }
+
+    .btn-explore-others.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .archetype-kicker {
+      font-size: 0.72rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+    }
+
+    .archetype-title {
+      margin: 2px 0 0;
+      font-family: var(--font-eq);
+      font-size: 1.42rem;
+      font-weight: 900;
+    }
+
+    .collapse-banner {
+      background: var(--warn-bg);
+      border: 2px solid var(--warn-border);
+      color: var(--warn);
+      border-radius: 12px;
+      padding: 10px 13px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      line-height: 1.38;
+    }
+
+    /* Clickable Personality Explorer Strip (Clean Compact Pills) */
+    .personality-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 0;
+    }
+
+    .personality-btn {
+      position: relative;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+    }
+
+    .personality-btn:hover, .personality-btn:focus-visible {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+
+    .personality-btn.selected {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.25);
+    }
+
+    .personality-icon {
+      font-size: 0.95rem;
+      line-height: 1;
+    }
+
+    .earned-tag {
+      font-size: 0.62rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--power);
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .personality-btn.selected .earned-tag {
+      background: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+    }
+
+    .personality-name {
+      font-family: var(--font-eq);
+      font-size: 0.82rem;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .personality-btn.selected .personality-name {
+      color: #ffffff;
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: minmax(250px, 295px) 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .xy-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .xy-card-title {
+      width: 100%;
+      font-family: var(--font-eq);
+      font-size: 0.85rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    #xyAxisSvg {
+      display: block;
+      width: 100%;
+      max-width: 265px;
+      aspect-ratio: 1 / 1;
+      height: auto;
+      border-radius: 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+    }
+
+    .insights-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      justify-content: space-between;
+    }
+
+    .insight-box {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .insight-box.blindspot {
+      border-color: var(--power-border);
+      background: var(--power-bg);
+    }
+
+    .insight-box.next-step {
+      border-color: var(--air-border);
+      background: var(--air-bg);
+    }
+
+    .insight-label {
+      font-size: 0.72rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .insight-text {
+      margin: 0;
+      font-size: 0.86rem;
+      line-height: 1.4;
+      color: var(--text-body);
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(8px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @media (max-width: 860px) {
+      .pillars-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .results-grid { grid-template-columns: 1fr; }
+      .pillar-box:nth-child(odd) .meter-popout {
+        left: 0;
+        right: auto;
+        transform: none;
+      }
+      .pillar-box:nth-child(even) .meter-popout {
+        left: auto;
+        right: 0;
+        transform: none;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .brand-title { font-size: 1.04rem; }
+      .personality-strip { grid-template-columns: 1fr; }
+      .choice-buttons-row { grid-template-columns: 1fr; }
+      .card-art-frame { height: 110px; }
+      .meter-popout { width: 225px; }
+    }
+
+    @media (max-width: 600px) {
+      .coach-extremes-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 480px) {
+      .brand-title { font-size: 1.04rem; }
+      .choice-buttons-row { grid-template-columns: 1fr; }
+      .card-art-frame { height: 110px; }
+      .meter-popout { width: 225px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .anim-spin, .anim-steam-1, .anim-steam-2, .anim-beacon, .anim-float {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP UTILITY BAR -->
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">⚛</span>
+        <h1 class="brand-title">Citizen Vote: Nuclear Trade-Offs</h1>
+      </div>
+
+      <div class="top-meta">
+        <span class="round-pill" id="roundPill">Question 1 of 10</span>
+        <button type="button" id="btnReset" class="btn-subtle" title="Start a fresh 10-question ballot">↻ New Ballot</button>
+        <button type="button" id="btnTheme" class="btn-subtle">🌙 Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-stage">
+    <!-- 4-PILLAR METERS (HIDDEN DURING VOTE SO PLAYERS DISCOVER THEIR GENUINE PRIORITIES) -->
+    <section class="pillars-bar hidden-in-play" id="pillarsBar" aria-label="Four Community Priorities">
+      <div class="pillar-box" id="box-air" data-meter="air" role="button" tabindex="0" aria-label="Clean Air meter — hover or tap for more info">
+        <div class="pillar-top">
+          <span class="pillar-name">🌿 Clean Air <span class="preview-dot" id="dot-air"></span></span>
+          <span class="pillar-val" id="val-air" style="color: var(--air);">50%</span>
+        </div>
+        <div class="pillar-track" aria-hidden="true">
+          <div class="pillar-needle" id="needle-air" style="left: 50%;"></div>
+        </div>
+        <div class="track-extremes-row" aria-hidden="true">
+          <span>0% Smog</span>
+          <span>100% Shock</span>
+        </div>
+        <div class="delta-toast" id="toast-air"></div>
+        <div class="meter-popout hidden" id="popout-air" role="tooltip"></div>
+      </div>
+
+      <div class="pillar-box" id="box-power" data-meter="power" role="button" tabindex="0" aria-label="Reliable Power meter — hover or tap for more info">
+        <div class="pillar-top">
+          <span class="pillar-name">💡 Reliable Power <span class="preview-dot" id="dot-power"></span></span>
+          <span class="pillar-val" id="val-power" style="color: var(--power);">50%</span>
+        </div>
+        <div class="pillar-track" aria-hidden="true">
+          <div class="pillar-needle" id="needle-power" style="left: 50%;"></div>
+        </div>
+        <div class="track-extremes-row" aria-hidden="true">
+          <span>0% Blackouts</span>
+          <span>100% Overbuilt</span>
+        </div>
+        <div class="delta-toast" id="toast-power"></div>
+        <div class="meter-popout hidden" id="popout-power" role="tooltip"></div>
+      </div>
+
+      <div class="pillar-box" id="box-bills" data-meter="bills" role="button" tabindex="0" aria-label="Affordable Bills meter — hover or tap for more info">
+        <div class="pillar-top">
+          <span class="pillar-name">💵 Affordable Bills <span class="preview-dot" id="dot-bills"></span></span>
+          <span class="pillar-val" id="val-bills" style="color: var(--bills);">50%</span>
+        </div>
+        <div class="pillar-track" aria-hidden="true">
+          <div class="pillar-needle" id="needle-bills" style="left: 50%;"></div>
+        </div>
+        <div class="track-extremes-row" aria-hidden="true">
+          <span>0% Price Spike</span>
+          <span>100% Bankrupt</span>
+        </div>
+        <div class="delta-toast" id="toast-bills"></div>
+        <div class="meter-popout hidden" id="popout-bills" role="tooltip"></div>
+      </div>
+
+      <div class="pillar-box" id="box-trust" data-meter="safety" role="button" tabindex="0" aria-label="Public Safety meter — hover or tap for more info">
+        <div class="pillar-top">
+          <span class="pillar-name">🛡️ Public Safety <span class="preview-dot" id="dot-trust"></span></span>
+          <span class="pillar-val" id="val-trust" style="color: var(--trust);">50%</span>
+        </div>
+        <div class="pillar-track" aria-hidden="true">
+          <div class="pillar-needle" id="needle-trust" style="left: 50%;"></div>
+        </div>
+        <div class="track-extremes-row" aria-hidden="true">
+          <span>0% Unsafe</span>
+          <span>100% Gridlock</span>
+        </div>
+        <div class="delta-toast" id="toast-trust"></div>
+        <div class="meter-popout hidden" id="popout-safety" role="tooltip"></div>
+      </div>
+    </section>
+
+    <!-- GAMEPLAY ARENA -->
+    <section class="arena-wrap" id="gameArena" aria-label="Decision Card Stage">
+      <!-- INTRO SPEECH BUBBLE OVERLAY (CLEARED TO START) -->
+      <div class="intro-bubble-overlay" id="introOverlay" role="dialog" aria-modal="true" aria-labelledby="introHeading">
+        <div class="intro-bubble">
+          <span class="intro-badge">Your Role: Local Resident &amp; Voter</span>
+          <h2 class="intro-title" id="introHeading">How Do You Really Think About Nuclear Power?</h2>
+          <ul class="intro-list">
+            <li><strong>No meters or crises to manage—just your honest vote:</strong> Drag each card left or right (or tap a choice below) to decide how your town powers its future.</li>
+            <li>Every question weighs <strong>real pros and cons</strong>—cheaper electric bills, cleaner air, 24/7 reliability, or stricter safety rules.</li>
+            <li>Answer <strong>10 questions</strong> drawn from a 40-scenario pool—there are no "wrong" answers or game-overs.</li>
+            <li>At the end, see where your choices land you on an <strong>X/Y Priority Map</strong>—along with the advantages, trade-offs, and other voter personalities!</li>
+          </ul>
+          <button type="button" id="btnStartGame" class="btn-primary">Got It — Start 10-Question Ballot →</button>
+        </div>
+      </div>
+
+      <!-- SUBTLE ANIMATED HORIZON SILHOUETTE -->
+      <div class="skyline-backdrop" aria-hidden="true">
+        <svg class="skyline-svg" viewBox="0 0 1000 160" preserveAspectRatio="none">
+          <!-- Cooling Towers -->
+          <path d="M90 160 Q110 105 104 65 L146 65 Q140 105 160 160 Z" fill="#64748b" />
+          <path d="M175 160 Q192 115 187 82 L223 82 Q218 115 235 160 Z" fill="#475569" />
+          <circle cx="125" cy="52" r="14" fill="#94a3b8" class="anim-steam-1" />
+          <circle cx="205" cy="68" r="12" fill="#94a3b8" class="anim-steam-2" />
+          <!-- Wind Turbines -->
+          <rect x="348" y="65" width="4" height="95" fill="#64748b" />
+          <g transform="translate(350, 65)">
+            <g class="anim-spin">
+              <path d="M0 0 L-3 -34 L3 -34 Z" fill="#475569" />
+              <path d="M0 0 L30 17 L27 22 Z" fill="#475569" />
+              <path d="M0 0 L-30 17 L-27 22 Z" fill="#475569" />
+            </g>
+          </g>
+          <rect x="448" y="80" width="4" height="80" fill="#64748b" />
+          <g transform="translate(450, 80)">
+            <g class="anim-spin">
+              <path d="M0 0 L-3 -28 L3 -28 Z" fill="#475569" />
+              <path d="M0 0 L24 14 L21 19 Z" fill="#475569" />
+              <path d="M0 0 L-24 14 L-21 19 Z" fill="#475569" />
+            </g>
+          </g>
+          <!-- City Skyline -->
+          <rect x="590" y="75" width="42" height="85" fill="#475569" />
+          <rect x="642" y="50" width="54" height="110" fill="#334155" />
+          <rect x="706" y="88" width="48" height="72" fill="#475569" />
+          <rect x="764" y="62" width="58" height="98" fill="#334155" />
+          <rect x="832" y="95" width="66" height="65" fill="#475569" />
+          <!-- Solar Array -->
+          <polygon points="915,160 932,125 985,125 972,160" fill="#0284c7" />
+        </svg>
+      </div>
+
+      <!-- LIVE 3-ACT & HOUSEHOLD BILL STRIP -->
+      <div class="hud-status-strip">
+        <span class="act-badge" id="actLabel">Part 1: Local Ballot (Questions 1–4)</span>
+        <span class="bill-counter" id="billCounter">🗳️ Answer honestly—no crises or scores to game</span>
+      </div>
+
+      <!-- LIVE CONSEQUENCE RIBBON -->
+      <div class="outcome-ribbon" id="outcomeRibbon" role="status">
+        <span>Drag the card left or right—or tap a choice button below.</span>
+      </div>
+
+      <!-- SWIPEABLE CARD STAGE + INTEGRATED CHOICE BAR -->
+      <div class="card-stage">
+        <article class="dilemma-card" id="dilemmaCard" aria-live="polite">
+          <div class="swipe-stamp stamp-left" id="stampLeft">Left Choice</div>
+          <div class="swipe-stamp stamp-right" id="stampRight">Right Choice</div>
+
+          <div class="card-header-row">
+            <span class="card-tag" id="cardCategory">Grid Planning</span>
+            <span class="card-speaker" id="cardSpeaker">Grid Engineer</span>
+          </div>
+
+          <div class="card-art-frame" id="cardArtFrame" aria-hidden="true"></div>
+
+          <h2 class="card-prompt" id="cardPrompt">Loading dilemma...</h2>
+
+          <div class="quick-fact-chip" id="cardFact">
+            <strong>Quick Fact:</strong> Nuclear plants run at full power over 92% of the year.
+          </div>
+        </article>
+
+        <!-- FALLBACK CHOICE BUTTONS (COUPLED DIRECTLY BENEATH CARD) -->
+        <div class="choice-buttons-row">
+          <button type="button" class="btn-choice" id="btnChooseLeft">
+            <span class="choice-arrow" aria-hidden="true">←</span>
+            <span id="leftBtnLabel">Reject Proposal</span>
+          </button>
+          <button type="button" class="btn-choice" id="btnChooseRight">
+            <span id="rightBtnLabel">Approve Proposal</span>
+            <span class="choice-arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- END-OF-RUN X/Y AXIS & BLIND-SPOT SUMMARY -->
+    <section class="results-view hidden" id="resultsView" aria-live="polite">
+      <div class="results-header">
+        <div>
+          <div class="archetype-kicker" id="archetypeKicker">Your Earned Citizen Voter Profile</div>
+          <h2 class="archetype-title" id="archetypeTitle">The Balanced Civic Voter</h2>
+        </div>
+        <div class="results-actions">
+          <button type="button" id="btnToggleExplore" class="btn-explore-others" aria-expanded="false">🔍 Explore Other Personalities</button>
+          <button type="button" id="btnReplayEnd" class="btn-primary">↻ Play Again</button>
+        </div>
+      </div>
+
+      <div class="collapse-banner hidden" id="collapseBanner"></div>
+
+      <!-- CLICKABLE PERSONALITY EXPLORER (REVEALED WHEN BUTTON IS CLICKED) -->
+      <div class="personality-strip hidden" id="personalityStrip" role="tablist" aria-label="Compare Citizen Voter Personalities"></div>
+
+      <div class="results-grid">
+        <div class="xy-card">
+          <div class="xy-card-title">
+            <span>Priority Quadrant Map</span>
+            <span style="font-size: 0.72rem; color: var(--text-muted);" id="xyCoordsLabel">X: +0 | Y: +0</span>
+          </div>
+          <svg id="xyAxisSvg" viewBox="0 0 320 320" role="img" aria-label="X and Y coordinate map plotting your citizen priorities across Clean Air vs Affordable Bills and Reliable Power vs Public Safety"></svg>
+        </div>
+
+        <div class="insights-col">
+          <div class="insight-box">
+            <span class="insight-label" style="color: var(--accent);">✅ Potential Advantages of Your Approach</span>
+            <p class="insight-text" id="strengthText"></p>
+          </div>
+
+          <div class="insight-box blindspot">
+            <span class="insight-label" style="color: var(--power);">⚠️ Potential Costs &amp; Trade-Offs</span>
+            <p class="insight-text" id="blindspotText"></p>
+          </div>
+
+          <div class="insight-box next-step">
+            <span class="insight-label" style="color: var(--air);">🔎 Next Learning Step</span>
+            <p class="insight-text" id="nextStepText"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =======================================================================
+      // 1. CUSTOM ANIMATED SVG ARTWORKS (9TH-GRADE FRIENDLY VISUAL SCENES)
+      // =======================================================================
+      const ART_TEMPLATES = {
+        reactor: `
+          <svg viewBox="0 0 360 126">
+            <defs>
+              <radialGradient id="coreGlow" cx="50%" cy="55%" r="45%">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.65"/>
+                <stop offset="100%" stop-color="#0f172a" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="360" height="126" fill="url(#coreGlow)"/>
+            <path d="M125 118 L125 56 A55 46 0 0 1 235 56 L235 118 Z" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+            <rect x="155" y="64" width="50" height="54" rx="6" fill="#0ea5e9" opacity="0.28" class="anim-float"/>
+            <line x1="168" y1="68" x2="168" y2="112" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round"/>
+            <line x1="180" y1="68" x2="180" y2="112" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+            <line x1="192" y1="68" x2="192" y2="112" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="180" cy="22" r="5" fill="#38bdf8" class="anim-beacon"/>
+          </svg>`,
+        smr: `
+          <svg viewBox="0 0 360 126">
+            <rect x="65" y="46" width="64" height="68" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+            <rect x="148" y="46" width="64" height="68" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+            <rect x="231" y="46" width="64" height="68" rx="10" fill="#1e293b" stroke="#64748b" stroke-width="2" stroke-dasharray="5 4"/>
+            <circle cx="97" cy="80" r="14" fill="#0284c7" opacity="0.5" class="anim-float"/>
+            <circle cx="180" cy="80" r="14" fill="#0284c7" opacity="0.5" class="anim-float"/>
+            <text x="263" y="84" fill="#94a3b8" font-size="11" font-weight="800" text-anchor="middle">+ MODULE</text>
+          </svg>`,
+        waste: `
+          <svg viewBox="0 0 360 126">
+            <rect x="40" y="96" width="280" height="30" fill="#334155"/>
+            <rect x="145" y="34" width="70" height="82" rx="10" fill="#475569" stroke="#fbbf24" stroke-width="2.5"/>
+            <rect x="157" y="48" width="46" height="54" rx="5" fill="#1e293b"/>
+            <circle cx="180" cy="75" r="12" fill="none" stroke="#facc15" stroke-width="3" class="anim-beacon"/>
+            <circle cx="180" cy="75" r="4" fill="#facc15"/>
+          </svg>`,
+        renewables: `
+          <svg viewBox="0 0 360 126">
+            <circle cx="290" cy="30" r="16" fill="#fbbf24" opacity="0.85" class="anim-float"/>
+            <rect x="98" y="44" width="4" height="76" fill="#94a3b8"/>
+            <g transform="translate(100, 44)">
+              <g class="anim-spin">
+                <path d="M0 0 L-3 -30 L3 -30 Z" fill="#e2e8f0"/>
+                <path d="M0 0 L26 15 L23 20 Z" fill="#e2e8f0"/>
+                <path d="M0 0 L-26 15 L-23 20 Z" fill="#e2e8f0"/>
+              </g>
+            </g>
+            <rect x="175" y="70" width="95" height="44" rx="7" fill="#0f172a" stroke="#10b981" stroke-width="2.5"/>
+            <rect x="183" y="78" width="22" height="28" rx="3" fill="#10b981"/>
+            <rect x="211" y="78" width="22" height="28" rx="3" fill="#10b981"/>
+            <rect x="239" y="78" width="22" height="28" rx="3" fill="#34d399" class="anim-beacon"/>
+          </svg>`,
+        coal: `
+          <svg viewBox="0 0 360 126">
+            <rect x="85" y="64" width="110" height="56" fill="#334155"/>
+            <rect x="105" y="34" width="18" height="30" fill="#475569"/>
+            <rect x="155" y="34" width="18" height="30" fill="#475569"/>
+            <circle cx="114" cy="24" r="11" fill="#64748b" class="anim-steam-1"/>
+            <circle cx="164" cy="24" r="12" fill="#64748b" class="anim-steam-2"/>
+            <path d="M235 88 L255 60 L250 84 L272 84 L248 114 L254 90 Z" fill="#f59e0b" class="anim-float"/>
+          </svg>`,
+        datacenter: `
+          <svg viewBox="0 0 360 126">
+            <rect x="75" y="28" width="60" height="88" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+            <rect x="150" y="28" width="60" height="88" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+            <rect x="225" y="28" width="60" height="88" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+            <circle cx="92" cy="46" r="3.5" fill="#22c55e" class="anim-beacon"/>
+            <circle cx="167" cy="64" r="3.5" fill="#38bdf8" class="anim-beacon"/>
+            <circle cx="242" cy="82" r="3.5" fill="#f59e0b" class="anim-beacon"/>
+          </svg>`,
+        heatwave: `
+          <svg viewBox="0 0 360 126">
+            <circle cx="180" cy="42" r="24" fill="#ef4444" opacity="0.85" class="anim-beacon"/>
+            <path d="M40 96 Q90 84 140 96 T240 96 T320 96 L320 126 L40 126 Z" fill="#0284c7" opacity="0.7"/>
+            <path d="M70 76 Q110 66 150 76 T230 76 T290 76" fill="none" stroke="#fca5a5" stroke-width="2.5" class="anim-float"/>
+          </svg>`,
+        ship: `
+          <svg viewBox="0 0 360 126">
+            <path d="M30 96 Q90 88 150 96 T270 96 T330 96 L330 126 L30 126 Z" fill="#0369a1" opacity="0.75"/>
+            <polygon points="85,94 105,64 255,64 275,94" fill="#475569" stroke="#cbd5e1" stroke-width="2"/>
+            <rect x="130" y="38" width="44" height="26" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+            <circle cx="215" cy="50" r="10" fill="#0ea5e9" opacity="0.75" class="anim-float"/>
+          </svg>`,
+        medical: `
+          <svg viewBox="0 0 360 126">
+            <rect x="145" y="24" width="70" height="78" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+            <rect x="174" y="42" width="12" height="42" rx="3" fill="#10b981"/>
+            <rect x="159" y="57" width="42" height="12" rx="3" fill="#10b981"/>
+            <circle cx="180" cy="63" r="26" fill="none" stroke="#34d399" stroke-width="2" stroke-dasharray="6 4" class="anim-beacon"/>
+          </svg>`,
+        fusion: `
+          <svg viewBox="0 0 360 126">
+            <ellipse cx="180" cy="63" rx="76" ry="34" fill="none" stroke="#a78bfa" stroke-width="4" class="anim-beacon"/>
+            <ellipse cx="180" cy="63" rx="48" ry="20" fill="none" stroke="#38bdf8" stroke-width="3"/>
+            <circle cx="180" cy="63" r="14" fill="#fbbf24" class="anim-float"/>
+          </svg>`,
+        cyber: `
+          <svg viewBox="0 0 360 126">
+            <rect x="135" y="30" width="90" height="66" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+            <path d="M164 56 L164 46 A16 16 0 0 1 196 46 L196 56" fill="none" stroke="#34d399" stroke-width="3.5"/>
+            <rect x="158" y="56" width="44" height="28" rx="5" fill="#10b981"/>
+            <circle cx="180" cy="70" r="4" fill="#0f172a"/>
+          </svg>`,
+        space: `
+          <svg viewBox="0 0 360 126">
+            <circle cx="65" cy="30" r="2" fill="#f8fafc"/>
+            <circle cx="290" cy="24" r="2.5" fill="#fde047" class="anim-beacon"/>
+            <circle cx="315" cy="52" r="2" fill="#f8fafc"/>
+            <path d="M40 126 Q180 74 320 126 Z" fill="#475569"/>
+            <rect x="160" y="52" width="40" height="36" rx="8" fill="#1e293b" stroke="#fbbf24" stroke-width="2.5" class="anim-float"/>
+            <circle cx="180" cy="70" r="8" fill="#38bdf8" class="anim-beacon"/>
+          </svg>`,
+        alert: `
+          <svg viewBox="0 0 360 126">
+            <polygon points="180,20 242,110 118,110" fill="none" stroke="#ef4444" stroke-width="4" class="anim-beacon"/>
+            <rect x="176" y="48" width="8" height="32" rx="4" fill="#fca5a5"/>
+            <circle cx="180" cy="94" r="5" fill="#fca5a5"/>
+          </svg>`
+      };
+
+      // =======================================================================
+      // 2. 49-CARD CITIZEN QUESTION BANK (40 CORE + 5 RIPPLE + 4 CRISIS CARDS)
+      //    Written at <= 9th-grade reading level with two-sided trade-offs!
+      // =======================================================================
+      const CORE_CARDS = [
+        {
+          id: 'coal_site_ballot',
+          category: 'Town Ballot',
+          speaker: 'Neighborhood Association',
+          art: 'coal',
+          prompt: 'Our smoky coal plant is closing. Switch quickly to cheaper natural gas, or vote YES to build a clean nuclear reactor on the site?',
+          fact: 'Reusing a retired coal plant’s power lines and water pipes saves up to 25% on building a nuclear plant.',
+          leftLabel: 'Switch fast to natural gas',
+          rightLabel: 'Vote YES for nuclear reactor',
+          leftDelta:  { air: -16, power: +12, bills: +14, safety: +6 },
+          rightDelta: { air: +16, power: +14, bills: -14, safety: -10 }
+        },
+        {
+          id: 'lake_reactor_vs_school_solar',
+          category: 'Ballot Trade-Off',
+          speaker: 'School & Solar Coalition',
+          art: 'renewables',
+          prompt: 'A solar firm will put FREE solar panels on every school roof—if voters close our 45-year-old lake reactor instead of renewing it.',
+          fact: 'A single nuclear plant produces as much electricity all year as roughly 3 million solar panels.',
+          leftLabel: 'Free school solar + close reactor',
+          rightLabel: 'Keep lake reactor running 20 yrs',
+          leftDelta:  { air: -8, power: -16, bills: +12, safety: +14 },
+          rightDelta: { air: +14, power: +16, bills: +8, safety: -14 }
+        },
+        {
+          id: 'waste_vault_payday',
+          category: 'Backyard Deal',
+          speaker: 'Federal Waste Siting Board',
+          art: 'waste',
+          prompt: 'The government will pay every household in your county $1,800/year to host a deep underground nuclear waste vault. Take the deal?',
+          fact: 'Deep granite vaults bury sealed waste casks 1,500+ feet underground in solid rock untouched for millions of years.',
+          leftLabel: 'Block vault & refuse $1,800/yr',
+          rightLabel: 'Take $1,800/yr & host vault',
+          leftDelta:  { air: -6, power: -6, bills: -12, safety: +16 },
+          rightDelta: { air: +8, power: +8, bills: +18, safety: -18 }
+        },
+        {
+          id: 'polar_vortex_check',
+          category: 'Winter Freeze',
+          speaker: 'Grid Emergency Chief',
+          art: 'heatwave',
+          prompt: 'A 5-day polar vortex freezes wind turbines and triples gas prices—just as our reactor is due for a 3-day safety check.',
+          fact: 'Nuclear plants store 18–24 months of fuel inside the reactor, making them immune to frozen fuel pipelines.',
+          leftLabel: 'Delay safety check until spring',
+          rightLabel: 'Shut down on schedule for check',
+          leftDelta:  { air: +6, power: +16, bills: +12, safety: -16 },
+          rightDelta: { air: -10, power: -18, bills: -12, safety: +16 },
+          leftRipple: { delay: 2, cardId: 'ripple_delayed_audit' }
+        },
+        {
+          id: 'smr_10_miles',
+          category: 'Local Ballot',
+          speaker: 'County Commissioner',
+          art: 'smr',
+          prompt: 'A company wants to build a Small Modular Reactor 10 miles outside town—bringing 500 union jobs, but storing fuel on-site.',
+          fact: 'Small Modular Reactors (SMRs) are built in factories and make about one-third the power of older giant plants.',
+          leftLabel: 'Vote NO—keep fuel out of county',
+          rightLabel: 'Vote YES—welcome 500 jobs',
+          leftDelta:  { air: -10, power: -10, bills: -6, safety: +14 },
+          rightDelta: { air: +14, power: +14, bills: +8, safety: -14 }
+        },
+        {
+          id: 'bill_hike_35',
+          category: 'Monthly Bill',
+          speaker: 'Consumer Watchdog',
+          art: 'reactor',
+          prompt: 'Your electric bill just jumped $35/month to pay for construction delays on a new reactor. Demand a rate freeze (halting work)?',
+          fact: 'Construction delays and high interest rates added billions onto local electric bills on recent U.S. nuclear builds.',
+          leftLabel: 'Demand rate freeze & halt work',
+          rightLabel: 'Pay $35/mo surcharge to finish',
+          leftDelta:  { air: -14, power: -14, bills: +18, safety: +6 },
+          rightDelta: { air: +14, power: +16, bills: -20, safety: -4 }
+        },
+        {
+          id: 'train_casks_school',
+          category: 'Local Transit',
+          speaker: 'PTA President',
+          art: 'waste',
+          prompt: 'Sealed steel casks of used nuclear fuel will pass by train 2 miles from your high school toward a desert vault. Block the trains?',
+          fact: 'Transport casks are crash-tested against locomotives and jet-fuel fires—zero radiation has ever leaked in transit.',
+          leftLabel: 'Sign petition to block trains',
+          rightLabel: 'Allow inspected rail shipments',
+          leftDelta:  { air: -4, power: -4, bills: -10, safety: +14 },
+          rightDelta: { air: +6, power: +6, bills: +10, safety: -14 }
+        },
+        {
+          id: 'school_tax_windfall',
+          category: 'Town Budget',
+          speaker: 'High School Principal',
+          art: 'reactor',
+          prompt: 'Property taxes from our local reactor pay for our brand-new high school and keep homeowner taxes low. Back the plant?',
+          fact: 'Operating nuclear plants often contribute tens of millions of dollars each year to local schools and fire departments.',
+          leftLabel: 'Push to phase out the plant',
+          rightLabel: 'Back plant & keep low taxes',
+          leftDelta:  { air: -14, power: -12, bills: -16, safety: +14 },
+          rightDelta: { air: +14, power: +12, bills: +18, safety: -12 }
+        },
+        {
+          id: 'floating_offshore_ship',
+          category: 'Future Tech',
+          speaker: 'Coastal Mayor',
+          art: 'ship',
+          prompt: 'A startup wants to anchor a storm-proof floating nuclear power barge 5 miles off our coast so no town land is used. Approve it?',
+          fact: 'Floating nuclear plants already power Arctic ports, and storm-proof offshore units are being tested for coastal cities.',
+          leftLabel: 'Ban floating reactors off coast',
+          rightLabel: 'Approve offshore power barge',
+          leftDelta:  { air: -10, power: -10, bills: -4, safety: +16 },
+          rightDelta: { air: +16, power: +16, bills: +6, safety: -16 }
+        },
+        {
+          id: 'underground_microreactor',
+          category: 'Hospital Power',
+          speaker: 'Hospital Director',
+          art: 'smr',
+          prompt: 'Bury a truck-sized microreactor 100 feet underground beside our hospital so surgeries never lose power—or keep diesel generators?',
+          fact: 'Microreactors run up to 10 years without refueling and cool themselves naturally using physics if power fails.',
+          leftLabel: 'Keep diesel backup generators',
+          rightLabel: 'Install underground microreactor',
+          leftDelta:  { air: -10, power: -12, bills: +10, safety: +12 },
+          rightDelta: { air: +14, power: +18, bills: -12, safety: -14 }
+        },
+        {
+          id: 'ai_campus_reopen',
+          category: 'Tech & Power',
+          speaker: 'Tech Campus Lead',
+          art: 'datacenter',
+          prompt: 'A tech giant will pay to restart our closed reactor to power its huge AI center 24/7—bringing jobs, but straining river cooling.',
+          fact: 'One massive AI data center can consume as much electricity as a city of 750,000 homes.',
+          leftLabel: 'Block private AI reactor restart',
+          rightLabel: 'Approve AI reactor restart',
+          leftDelta:  { air: -8, power: +6, bills: +8, safety: +12 },
+          rightDelta: { air: +14, power: +14, bills: -10, safety: -12 },
+          rightRipple: { delay: 3, cardId: 'ripple_ai_heatwave' }
+        },
+        {
+          id: 'solar_sprawl_vs_nuclear',
+          category: 'Land & Farms',
+          speaker: 'Local Family Farmer',
+          art: 'renewables',
+          prompt: 'To match one compact reactor’s electricity, solar panels would cover 45,000 acres of local farms and woods. Which gets your vote?',
+          fact: 'Nuclear power needs ~1 square mile per plant—about 70 times less land than solar farms making the same yearly power.',
+          leftLabel: 'Cover 45,000 acres in solar',
+          rightLabel: 'Save farms—build compact nuclear',
+          leftDelta:  { air: +12, power: -16, bills: +12, safety: +12 },
+          rightDelta: { air: +14, power: +16, bills: -12, safety: -12 }
+        },
+        {
+          id: 'desert_desalination',
+          category: 'Drought & Water',
+          speaker: 'Water Board Chief',
+          art: 'heatwave',
+          prompt: 'A severe drought is drying up reservoirs! Spend $1.5B on a nuclear plant that turns ocean water into fresh tap water?',
+          fact: 'Nuclear desalination plants already supply clean drinking water in dry coastal regions without burning fossil fuels.',
+          leftLabel: 'Ration water & save $1.5B',
+          rightLabel: 'Build nuclear desalination plant',
+          leftDelta:  { air: -4, power: +8, bills: +14, safety: +8 },
+          rightDelta: { air: +12, power: -6, bills: -16, safety: -10 }
+        },
+        {
+          id: 'cargo_ship_harbor',
+          category: 'Port Vote',
+          speaker: 'Harbor Master',
+          art: 'ship',
+          prompt: 'Huge cargo ships burn dirty bunker fuel in our harbor. Allow zero-emission nuclear-powered cargo ships to dock downtown?',
+          fact: 'Over 160 naval ships safely operate nuclear reactors today—commercial cargo ships are being designed to cut shipping smog.',
+          leftLabel: 'Ban nuclear ships from harbor',
+          rightLabel: 'Welcome clean nuclear cargo ships',
+          leftDelta:  { air: -16, power: 0, bills: -6, safety: +16 },
+          rightDelta: { air: +18, power: +4, bills: +10, safety: -16 }
+        },
+        {
+          id: 'dry_casks_by_river',
+          category: 'Nuclear Waste',
+          speaker: 'Riverkeeper Advocate',
+          art: 'waste',
+          prompt: 'Used fuel rods sit in concrete casks beside our river while Congress debates a national vault. Keep running or shut the plant?',
+          fact: 'All U.S. used nuclear fuel from the past 70 years would fit on one football field stacked 10 yards deep.',
+          leftLabel: 'Close plant until national vault opens',
+          rightLabel: 'Keep dry casks guarded & running',
+          leftDelta:  { air: -16, power: -16, bills: -12, safety: +14 },
+          rightDelta: { air: +14, power: +14, bills: +12, safety: -16 }
+        },
+        {
+          id: 'uranium_mine_park',
+          category: 'Fuel & Nature',
+          speaker: 'Park Ranger',
+          art: 'smr',
+          prompt: 'Opening a U.S. uranium mine near a canyon ends reliance on foreign fuel, but hikers worry about dust and groundwater.',
+          fact: 'One tiny uranium fuel pellet—the size of a gummy bear—holds as much energy as 1 ton of coal.',
+          leftLabel: 'Ban mine & import foreign fuel',
+          rightLabel: 'Approve monitored domestic mine',
+          leftDelta:  { air: 0, power: -14, bills: +10, safety: +14 },
+          rightDelta: { air: +4, power: +16, bills: -8, safety: -16 }
+        },
+        {
+          id: 'cancer_isotopes_hospital',
+          category: 'Medical Scans',
+          speaker: 'Cancer Doctor',
+          art: 'medical',
+          prompt: 'Our local research reactor makes life-saving isotopes for 40,000 cancer scans a week, but needs $400M in local taxes to upgrade.',
+          fact: 'Nuclear reactors produce Molybdenum-99, used in tens of thousands of heart and cancer diagnoses every single day.',
+          leftLabel: 'Save $400M & import isotopes',
+          rightLabel: 'Fund reactor for cancer scans',
+          leftDelta:  { air: 0, power: -4, bills: +14, safety: -12 },
+          rightDelta: { air: 0, power: +4, bills: -14, safety: +16 }
+        },
+        {
+          id: 'aging_plant_80yrs',
+          category: 'Aging Reactors',
+          speaker: 'Senior Inspector',
+          art: 'reactor',
+          prompt: 'The 50-year-old reactor across the county wants to run until age 80 after replacing valves and cables. Trust the inspection?',
+          fact: 'Regulators have approved several reactors for 80-year lifespans after rigorous steel, concrete, and cable inspections.',
+          leftLabel: 'Retire plant on schedule at 60',
+          rightLabel: 'Extend license to 80 years',
+          leftDelta:  { air: -16, power: -16, bills: -12, safety: +16 },
+          rightDelta: { air: +16, power: +16, bills: +14, safety: -16 }
+        },
+        {
+          id: 'fusion_wait_vs_fission',
+          category: 'Future Bets',
+          speaker: 'Science Reporter',
+          art: 'fusion',
+          prompt: 'Cancel new fission reactors and wait 15 years for clean nuclear fusion plants that create zero long-lived radioactive waste?',
+          fact: 'Fusion powers the Sun without meltdown risk, but scientists still have not built a commercial fusion power plant.',
+          leftLabel: 'Build proven fission reactors now',
+          rightLabel: 'Wait & bet everything on fusion',
+          leftDelta:  { air: +16, power: +16, bills: -12, safety: -10 },
+          rightDelta: { air: -16, power: -16, bills: -6, safety: +16 }
+        },
+        {
+          id: 'wind_solar_batteries',
+          category: 'Clean Mix',
+          speaker: 'Solar Co-op Leader',
+          art: 'renewables',
+          prompt: 'Wind and solar are faster and cheaper to build! Go 100% wind, solar, and 4-hour batteries instead of keeping nuclear backup?',
+          fact: 'Wind and solar shine in good weather, but 4-hour batteries run empty during week-long winter storms without baseload power.',
+          leftLabel: 'Keep nuclear for winter backup',
+          rightLabel: 'Go 100% wind, solar & batteries',
+          leftDelta:  { air: +12, power: +18, bills: -12, safety: -6 },
+          rightDelta: { air: +12, power: -18, bills: +14, safety: +12 },
+          rightRipple: { delay: 2, cardId: 'ripple_cloudy_week' }
+        },
+        {
+          id: 'cyber_smart_grid',
+          category: 'Cyber Security',
+          speaker: 'Cybersecurity Analyst',
+          art: 'cyber',
+          prompt: 'Link our local reactor to an AI smart-grid network to cut electric bills, or keep old-school unplugged analog controls?',
+          fact: 'Nuclear safety controls are physically unplugged ("air-gapped") from the internet so remote hackers cannot reach them.',
+          leftLabel: 'Connect to AI smart-grid',
+          rightLabel: 'Keep unplugged analog controls',
+          leftDelta:  { air: +4, power: +10, bills: +14, safety: -18 },
+          rightDelta: { air: 0, power: -4, bills: -10, safety: +18 },
+          leftRipple: { delay: 2, cardId: 'ripple_cyber_probe' }
+        },
+        {
+          id: 'waste_recycling_plutonium',
+          category: 'Waste vs. Security',
+          speaker: 'Arms Control Expert',
+          art: 'waste',
+          prompt: 'Recycle used nuclear fuel to reuse 90% of its energy—shrinking waste, but separating plutonium that requires armed guards.',
+          fact: 'France recycles spent nuclear fuel to power ~10% of its grid, while the U.S. stores fuel once-through for security.',
+          leftLabel: 'Bury fuel once-through',
+          rightLabel: 'Recycle fuel & guard plutonium',
+          leftDelta:  { air: -4, power: -4, bills: +12, safety: +14 },
+          rightDelta: { air: +12, power: +12, bills: -14, safety: -16 }
+        },
+        {
+          id: 'moon_base_spinoff',
+          category: 'Space Lab',
+          speaker: 'Aerospace Engineer',
+          art: 'space',
+          prompt: 'NASA wants to test a backpack-sized space reactor at our local lab for Moon bases—bringing federal grant money to town.',
+          fact: 'NASA’s Fission Surface Power project designs tiny 40-kilowatt reactors to survive 14-day freezing lunar nights.',
+          leftLabel: 'Keep space nuclear testing out',
+          rightLabel: 'Host Moon-reactor lab & grants',
+          leftDelta:  { air: 0, power: 0, bills: -6, safety: +12 },
+          rightDelta: { air: +6, power: +8, bills: +12, safety: -12 }
+        },
+        {
+          id: 'insurance_liability_cap',
+          category: 'Who Pays Risk?',
+          speaker: 'Legal Watchdog',
+          art: 'alert',
+          prompt: 'Federal law caps how much a power company pays after a major nuclear accident, leaving taxpayers to cover extreme costs. End the cap?',
+          fact: 'Under the Price-Anderson Act, U.S. utilities pool ~$16 billion in private accident insurance before federal coverage kicks in.',
+          leftLabel: 'Keep current insurance pool law',
+          rightLabel: 'End cap (stalls new reactors)',
+          leftDelta:  { air: +8, power: +10, bills: +8, safety: -14 },
+          rightDelta: { air: -12, power: -12, bills: -10, safety: +18 }
+        },
+        {
+          id: 'coastal_tsunami_wall',
+          category: 'Storm Protection',
+          speaker: 'Marine Geologist',
+          art: 'heatwave',
+          prompt: 'A once-in-500-year hurricane surge could flood our coastal reactor’s generators. Pay $2.5B for a giant seawall or close the plant?',
+          fact: 'After the 2011 Fukushima disaster, coastal reactors added waterproof flood doors and hilltop backup generators.',
+          leftLabel: 'Close coastal plant & save $2.5B',
+          rightLabel: 'Build $2.5B hurricane seawall',
+          leftDelta:  { air: -16, power: -16, bills: +8, safety: +14 },
+          rightDelta: { air: +12, power: +14, bills: -18, safety: +12 }
+        },
+        {
+          id: 'neighborhood_radiation_app',
+          category: 'Transparency',
+          speaker: 'High School Science Club',
+          art: 'reactor',
+          prompt: 'Students ask the power company to put live radiation sensors on school roofs with a public phone app. Make it mandatory?',
+          fact: 'Living next to a nuclear plant gives less yearly radiation than eating one banana or flying from New York to L.A.',
+          leftLabel: 'Let plant keep data private',
+          rightLabel: 'Install live school sensors',
+          leftDelta:  { air: 0, power: +2, bills: +6, safety: -14 },
+          rightDelta: { air: 0, power: -2, bills: -6, safety: +16 }
+        },
+        {
+          id: 'iodide_pills_mail',
+          category: 'Emergency Prep',
+          speaker: 'County Nurse',
+          art: 'medical',
+          prompt: 'Mail free potassium iodide pills and evacuation maps to every home within 10 miles—even if neighbors say it causes panic?',
+          fact: 'Potassium iodide protects the thyroid gland during rare radiation emergencies and is kept ready in schools near reactors.',
+          leftLabel: 'Keep pills at hospitals only',
+          rightLabel: 'Mail pills & maps to every home',
+          leftDelta:  { air: 0, power: 0, bills: +4, safety: -10 },
+          rightDelta: { air: 0, power: 0, bills: -6, safety: +16 }
+        },
+        {
+          id: 'shrink_evacuation_zone',
+          category: 'Safety Rules',
+          speaker: 'SMR Developer',
+          art: 'smr',
+          prompt: 'Modern small reactors hold far less fuel and cool themselves automatically. Shrink the 10-mile evacuation zone to the plant fence?',
+          fact: 'Regulators approved smaller emergency zones for passive SMRs that cannot physically melt down like 1970s designs.',
+          leftLabel: 'Keep full 10-mile evacuation zone',
+          rightLabel: 'Shrink zone to plant fence line',
+          leftDelta:  { air: -6, power: -6, bills: -8, safety: +16 },
+          rightDelta: { air: +10, power: +10, bills: +12, safety: -16 }
+        },
+        {
+          id: 'steel_mill_steam',
+          category: 'Clean Factories',
+          speaker: 'Steelworker Union',
+          art: 'coal',
+          prompt: 'Our local steel mill burns coal for extreme furnace heat. Pipe clean steam from a nearby reactor to save 1,200 mill jobs?',
+          fact: 'Making steel, cement, and chemicals causes nearly 25% of global emissions and requires steady high-temperature heat.',
+          leftLabel: 'Keep mill burning coal/gas',
+          rightLabel: 'Pipe clean nuclear steam to mill',
+          leftDelta:  { air: -16, power: +4, bills: +8, safety: +6 },
+          rightDelta: { air: +18, power: +8, bills: -8, safety: -12 }
+        },
+        {
+          id: 'hydrogen_truck_fuel',
+          category: 'Clean Transit',
+          speaker: 'Transit Planner',
+          art: 'reactor',
+          prompt: 'Use cheap midnight nuclear electricity to split water into clean hydrogen fuel for city buses and semi-trucks?',
+          fact: 'Because nuclear plants run 24/7, they can make zero-carbon "pink hydrogen" at night when home electricity demand is low.',
+          leftLabel: 'Keep diesel buses & trucks',
+          rightLabel: 'Make clean nuclear hydrogen fuel',
+          leftDelta:  { air: -14, power: +6, bills: +8, safety: +4 },
+          rightDelta: { air: +16, power: -6, bills: -10, safety: -6 }
+        },
+        {
+          id: 'coal_worker_retraining',
+          category: 'Local Jobs',
+          speaker: 'Laid-Off Miner',
+          art: 'coal',
+          prompt: 'Use state tax money to retrain laid-off coal workers into licensed nuclear operators instead of hiring out-of-state?',
+          fact: 'Over 75% of jobs at a coal plant—like pipefitters, electricians, and turbine mechanics—transfer directly to nuclear plants.',
+          leftLabel: 'Let company hire out-of-state',
+          rightLabel: 'Fund local worker retraining',
+          leftDelta:  { air: 0, power: -4, bills: +8, safety: -10 },
+          rightDelta: { air: +4, power: +10, bills: -8, safety: +14 }
+        },
+        {
+          id: 'fast_18mo_license',
+          category: 'Speed vs. Caution',
+          speaker: 'Climate Youth Leader',
+          art: 'reactor',
+          prompt: 'Cut safety licensing reviews from 5 years to 18 months for reactor designs already approved in Canada and Europe?',
+          fact: 'Faster approvals fight climate change sooner, while critics argue every local site needs full independent review.',
+          leftLabel: 'Keep full 5-year safety review',
+          rightLabel: 'Fast-track proven designs in 18 mos',
+          leftDelta:  { air: -12, power: -10, bills: -8, safety: +16 },
+          rightDelta: { air: +14, power: +14, bills: +12, safety: -16 },
+          rightRipple: { delay: 2, cardId: 'ripple_rushed_blueprint' }
+        },
+        {
+          id: 'arctic_icebreaker_fleet',
+          category: 'Ocean Fleet',
+          speaker: 'Coast Guard Captain',
+          art: 'ship',
+          prompt: 'Melting Arctic ice is opening new shipping lanes. Build nuclear-powered icebreakers that run 10 years without refueling?',
+          fact: 'Nuclear icebreakers crush through 9-foot-thick sea ice without needing diesel fuel tankers in extreme polar weather.',
+          leftLabel: 'Use cheaper diesel icebreakers',
+          rightLabel: 'Build nuclear icebreaker fleet',
+          leftDelta:  { air: -12, power: -8, bills: +12, safety: +8 },
+          rightDelta: { air: +14, power: +14, bills: -14, safety: -10 }
+        },
+        {
+          id: 'private_billionaire_smr',
+          category: 'Who Controls Power?',
+          speaker: 'City Council Member',
+          art: 'datacenter',
+          prompt: 'A tech billionaire offers to pay 100% of a new reactor’s cost—if their private company gets first dibs on power during blackouts.',
+          fact: 'Private power contracts can get reactors built without taxpayer money, but raise fairness questions during grid emergencies.',
+          leftLabel: 'Reject billionaire priority deal',
+          rightLabel: 'Let private money build reactor',
+          leftDelta:  { air: -10, power: -10, bills: -8, safety: +10 },
+          rightDelta: { air: +14, power: +8, bills: +14, safety: -12 }
+        },
+        {
+          id: 'salt_cooled_molten',
+          category: 'New Reactor Designs',
+          speaker: 'Nuclear Professor',
+          art: 'fusion',
+          prompt: 'Fund a next-gen Molten Salt Reactor that operates at low pressure (so it can’t explode from steam) but uses corrosive liquid salt?',
+          fact: 'Molten salt reactors run at atmospheric pressure and drain fuel into a safe freeze-plug tank if they ever overheat.',
+          leftLabel: 'Stick to standard water reactors',
+          rightLabel: 'Back molten-salt pilot plant',
+          leftDelta:  { air: -4, power: +6, bills: +8, safety: -4 },
+          rightDelta: { air: +12, power: +8, bills: -14, safety: +12 }
+        },
+        {
+          id: 'home_value_guarantee',
+          category: 'Neighborhood Fears',
+          speaker: 'Local Realtor',
+          art: 'reactor',
+          prompt: 'Homeowners within 3 miles of a proposed reactor fear their house values will drop. Create a town fund to guarantee home prices?',
+          fact: 'Studies show home values near operating nuclear plants usually stay strong thanks to high-paying jobs and lower local taxes.',
+          leftLabel: 'No home-price guarantees',
+          rightLabel: 'Guarantee nearby home values',
+          leftDelta:  { air: +4, power: +4, bills: +8, safety: -14 },
+          rightDelta: { air: 0, power: 0, bills: -12, safety: +16 }
+        },
+        {
+          id: 'natural_gas_peakers',
+          category: 'Backup Power',
+          speaker: 'Utility Economist',
+          art: 'coal',
+          prompt: 'Keep natural gas "peaker" plants running on cloudy, windless evenings instead of paying for a new nuclear reactor?',
+          fact: 'Natural gas plants are cheap to build quickly, but emit carbon dioxide and spike electric bills when gas prices jump.',
+          leftLabel: 'Build clean nuclear baseload',
+          rightLabel: 'Rely on natural gas backup',
+          leftDelta:  { air: +16, power: +14, bills: -14, safety: -6 },
+          rightDelta: { air: -16, power: +10, bills: +12, safety: +6 }
+        },
+        {
+          id: 'whistleblower_hotline',
+          category: 'Safety Culture',
+          speaker: 'Plant Machinist',
+          art: 'alert',
+          prompt: 'Give any nuclear plant worker legal power to hit a "Stop Work" button—halting electricity generation—if they spot a minor weld flaw?',
+          fact: 'Strong nuclear safety culture rewards workers for reporting small mistakes early before they ever become big problems.',
+          leftLabel: 'Managers only decide shutdowns',
+          rightLabel: 'Give workers Stop-Work power',
+          leftDelta:  { air: +2, power: +8, bills: +8, safety: -18 },
+          rightDelta: { air: -2, power: -8, bills: -8, safety: +20 }
+        },
+        {
+          id: 'green_bond_label',
+          category: 'Climate Finance',
+          speaker: 'State Treasurer',
+          art: 'renewables',
+          prompt: 'Classify nuclear power as "100% Green Energy" alongside wind and solar so it gets low-interest climate loans?',
+          fact: 'Both the European Union and U.S. clean-energy tax credits now include nuclear power alongside wind and solar.',
+          leftLabel: 'Save green loans for wind & solar',
+          rightLabel: 'Include nuclear as green energy',
+          leftDelta:  { air: -8, power: -10, bills: -6, safety: +8 },
+          rightDelta: { air: +14, power: +14, bills: +12, safety: -8 }
+        },
+        {
+          id: 'wildlife_cooling_lake',
+          category: 'Local Nature',
+          speaker: 'Wildlife Biologist',
+          art: 'heatwave',
+          prompt: 'Warm water from our reactor’s cooling lake created a winter sanctuary for endangered manatees and bald eagles. Keep it open?',
+          fact: 'Because nuclear plants need large buffer zones, their surrounding forests and cooling lakes often become protected wildlife refuges.',
+          leftLabel: 'Close plant & cool the lake',
+          rightLabel: 'Keep reactor & wildlife refuge',
+          leftDelta:  { air: -14, power: -14, bills: -8, safety: +10 },
+          rightDelta: { air: +14, power: +14, bills: +10, safety: -10 }
+        }
+      ];
+
+      // Multi-Card Ripple Consequence Cards (Triggered 2-3 turns after risky votes!)
+      const RIPPLE_CARDS = {
+        ripple_delayed_audit: {
+          id: 'ripple_delayed_audit',
+          isFriction: true,
+          category: '⏳ Earlier Vote Fallout',
+          speaker: 'Federal Safety Inspector',
+          art: 'alert',
+          prompt: 'RIPPLE EFFECT: Because you delayed the winter reactor check, inspectors found a worn valve and ordered an unscheduled shutdown!',
+          fact: 'Routine preventive maintenance prevents unexpected forced outages during peak summer and winter demand.',
+          leftLabel: 'Pay emergency repair crews overtime',
+          rightLabel: 'Burn coal backup during outage',
+          leftDelta:  { air: 0, power: -12, bills: -16, safety: +12 },
+          rightDelta: { air: -16, power: +8, bills: -8, safety: -10 }
+        },
+        ripple_ai_heatwave: {
+          id: 'ripple_ai_heatwave',
+          isFriction: true,
+          category: '⏳ Earlier Vote Fallout',
+          speaker: 'River Biologist',
+          art: 'heatwave',
+          prompt: 'RIPPLE EFFECT: The AI data center reactor you approved is heating up the river during a 102°F drought! How do you respond?',
+          fact: 'Closed-loop cooling towers recycle water so reactors don’t warm nearby rivers during summer droughts.',
+          leftLabel: 'Throttle AI power & save river fish',
+          rightLabel: 'Build $400M cooling towers fast',
+          leftDelta:  { air: +4, power: -14, bills: +8, safety: +12 },
+          rightDelta: { air: +6, power: +12, bills: -16, safety: +6 }
+        },
+        ripple_cloudy_week: {
+          id: 'ripple_cloudy_week',
+          isFriction: true,
+          category: '⏳ Earlier Vote Fallout',
+          speaker: 'Grid Control Room',
+          art: 'renewables',
+          prompt: 'RIPPLE EFFECT: Without nuclear backup, a 6-day winter storm drained your 4-hour batteries! How do you keep homes warm?',
+          fact: 'Long-duration multi-day energy storage is still the toughest hurdle for 100% weather-dependent grids.',
+          leftLabel: 'Fire up emergency gas turbines',
+          rightLabel: 'Ask residents to cut heat & power',
+          leftDelta:  { air: -18, power: +14, bills: -10, safety: -4 },
+          rightDelta: { air: +4, power: -16, bills: +4, safety: -14 }
+        },
+        ripple_cyber_probe: {
+          id: 'ripple_cyber_probe',
+          isFriction: true,
+          category: '⏳ Earlier Vote Fallout',
+          speaker: 'Cyber Defense Team',
+          art: 'cyber',
+          prompt: 'RIPPLE EFFECT: Foreign hackers probed the AI smart-grid link you approved! No core was breached, but residents want action.',
+          fact: 'Physical air-gaps ensure digital network traffic can never send commands into reactor safety rods.',
+          leftLabel: 'Unplug smart-grid link immediately',
+          rightLabel: 'Pay $250M for military-grade firewall',
+          leftDelta:  { air: 0, power: -10, bills: -10, safety: +16 },
+          rightDelta: { air: 0, power: +6, bills: -16, safety: +8 }
+        },
+        ripple_rushed_blueprint: {
+          id: 'ripple_rushed_blueprint',
+          isFriction: true,
+          category: '⏳ Earlier Vote Fallout',
+          speaker: 'Construction Engineer',
+          art: 'smr',
+          prompt: 'RIPPLE EFFECT: Fast-tracking the reactor blueprint missed local soil tests—requiring deeper concrete foundations mid-build!',
+          fact: 'Completing 100% of site engineering before pouring concrete is the #1 lesson from recent nuclear projects.',
+          leftLabel: 'Pause build to redo soil engineering',
+          rightLabel: 'Approve $600M concrete redesign',
+          leftDelta:  { air: -10, power: -10, bills: +4, safety: +14 },
+          rightDelta: { air: +8, power: +8, bills: -18, safety: -6 }
+        }
+      };
+
+      // Dynamic Low-Meter Crisis Cards injected when any meter drops below 25%!
+      const FRICTION_CARDS = {
+        air: {
+          id: 'friction_air',
+          isFriction: true,
+          category: '⚠️ Smog & Air Alert',
+          speaker: 'County Health Doctor',
+          art: 'coal',
+          prompt: 'CRISIS: Clean Air fell dangerously low! Heavy coal and gas backup just triggered a Code-Red asthma warning across town.',
+          fact: 'Replacing fossil fuel power plants with zero-carbon energy prevents thousands of air-pollution illnesses each year.',
+          leftLabel: 'Keep burning cheap fossil backup',
+          rightLabel: 'Emergency clean-power switch',
+          leftDelta:  { air: -18, power: +6, bills: +4, safety: -8 },
+          rightDelta: { air: +24, power: -8, bills: -16, safety: +6 }
+        },
+        power: {
+          id: 'friction_power',
+          isFriction: true,
+          category: '⚠️ Rolling Blackout Crisis',
+          speaker: 'Emergency Grid Center',
+          art: 'alert',
+          prompt: 'CRISIS: Reliable Power fell dangerously low! Evening demand outpaced supply—neighborhoods are losing AC and heat.',
+          fact: 'Electricity supply and demand must balance every single second to prevent grid-wide blackouts.',
+          leftLabel: 'Ration power across neighborhoods',
+          rightLabel: 'Buy expensive emergency power',
+          leftDelta:  { air: +2, power: -18, bills: +4, safety: -12 },
+          rightDelta: { air: -10, power: +24, bills: -18, safety: +6 }
+        },
+        bills: {
+          id: 'friction_bills',
+          isFriction: true,
+          category: '⚠️ Household Bill Revolt',
+          speaker: 'Town Hall Protest',
+          art: 'alert',
+          prompt: 'CRISIS: Affordable Bills tanked! Families can’t pay spiking monthly electric bills and demand immediate relief.',
+          fact: 'High upfront borrowing costs are the biggest reason new nuclear projects drive up monthly electric rates.',
+          leftLabel: 'Keep rates high to pay project debt',
+          rightLabel: 'Pass emergency ratepayer relief',
+          leftDelta:  { air: +4, power: +4, bills: -18, safety: -10 },
+          rightDelta: { air: -6, power: -6, bills: +24, safety: +4 }
+        },
+        safety: {
+          id: 'friction_safety',
+          isFriction: true,
+          category: '⚠️ Public Safety Backlash',
+          speaker: 'Citizens Safety Coalition',
+          art: 'alert',
+          prompt: 'CRISIS: Public Safety confidence collapsed! Residents are marching at City Hall demanding an immediate reactor halt.',
+          fact: 'Independent nuclear regulators have legal authority to shut down any plant immediately if safety rules are broken.',
+          leftLabel: 'Ignore protesters & push ahead',
+          rightLabel: 'Pause for independent safety audit',
+          leftDelta:  { air: +4, power: +4, bills: +4, safety: -18 },
+          rightDelta: { air: -8, power: -10, bills: -12, safety: +24 }
+        }
+      };
+
+      // 5 Clickable End-of-Run Citizen Voter Personalities
+      const PERSONALITIES = {
+        balanced: {
+          id: 'balanced',
+          icon: '⚖️',
+          name: 'Balanced Civic Voter',
+          quadLabel: 'Center • Kept All 4 Safe',
+          targetX: 0,
+          targetY: 0,
+          strength: 'You kept Clean Air, Reliable Power, Affordable Bills, and Public Safety out of both the 0% and 100% danger zones—showing that nuclear choices work best when climate, reliability, bills, and safety are balanced.',
+          blindspot: 'Even balanced voters face tough tie-breakers when sudden shocks hit—like a multi-billion-dollar construction delay colliding with an urgent climate deadline.',
+          nextStep: 'Next Step: Replay the deck and push one priority toward 0% or 100% to see how fast an extreme imbalance breaks the grid!'
+        },
+        sprinter: {
+          id: 'sprinter',
+          icon: '🚀',
+          name: 'Climate-First Pragmatist',
+          quadLabel: 'Top-Left • Air + Power',
+          targetX: -52,
+          targetY: 52,
+          strength: 'You prioritized slashing carbon emissions (Clean Air) and keeping steady 24/7 electricity running (Reliable Power) to replace fossil fuels fast.',
+          blindspot: 'Building big reactors quickly can drive up monthly electric bills or spark pushback if safety reviews and waste plans feel rushed.',
+          nextStep: 'Next Step: Research how factory-built Small Modular Reactors (SMRs) try to lower nuclear construction costs without cutting safety oversight.'
+        },
+        bottomline: {
+          id: 'bottomline',
+          icon: '💵',
+          name: 'Kitchen-Table Realist',
+          quadLabel: 'Top-Right • Bills + Power',
+          targetX: 52,
+          targetY: 52,
+          strength: 'You protected family budgets (Affordable Bills) while insisting on steady, dependable electricity (Reliable Power) during heatwaves and winter storms.',
+          blindspot: 'Favoring cheap fossil backup or skipping expensive safety upgrades and waste vaults saves money today, but increases pollution or shutdown risks later.',
+          nextStep: 'Next Step: Compare "Levelized Cost of Energy (LCOE)" across wind, solar, natural gas, and nuclear—including the health costs of air pollution.'
+        },
+        guardian: {
+          id: 'guardian',
+          icon: '🛡️',
+          name: 'Safety-First Watchdog',
+          quadLabel: 'Bottom-Left • Air + Safety',
+          targetX: -52,
+          targetY: -52,
+          strength: 'You demanded strict Public Safety oversight alongside Clean Air—backing passive cooling, deep underground vaults, air-gapped controls, and clean alternatives.',
+          blindspot: 'Shutting down older reactors or rejecting new sites without enough backup power can lead to higher electric bills or power shortages on peak days.',
+          nextStep: 'Next Step: Look up "Deaths per Terawatt-Hour by Energy Source" and how passive gravity-fed safety systems protect modern reactors.'
+        },
+        watchdog: {
+          id: 'watchdog',
+          icon: '🔍',
+          name: 'Cautious Skeptic',
+          quadLabel: 'Bottom-Right • Bills + Safety',
+          targetX: 52,
+          targetY: -52,
+          strength: 'You guarded families against expensive cost overruns (Affordable Bills) while insisting on strict Public Safety rules before approving risky projects.',
+          blindspot: 'Saying no to new clean baseload plants makes it much harder to retire smoky coal and gas plants quickly or handle rising electricity demand.',
+          nextStep: 'Next Step: Explore how dry-cask storage, deep granite repositories, and fuel recycling manage used nuclear fuel safely.'
+        }
+      };
+
+      // Both 0% AND 100% Civic Fallout Endings (True Reigns Dual-Extreme Stakes!)
+      const FALLOUT_MESSAGES = {
+        air_low: '💨 0% CLEAN AIR COLLAPSE: Heavy fossil-fuel backup choked the valley in hazardous smog, forcing schools to close and ending your run early!',
+        air_high: '🌿 100% CLEAN AIR EXTREME: Banning every transitional backup plant overnight left the state with zero margin when clouds rolled in—causing an immediate grid emergency!',
+        power_low: '🔦 0% RELIABLE POWER COLLAPSE: Rolling blackouts cascaded across the state during extreme weather, shutting down hospitals and businesses!',
+        power_high: '⚡ 100% RELIABLE POWER EXTREME: Overbuilding massive plants at any cost buried the state in unsustainable utility debt and triggered an immediate bond default!',
+        bills_low: '💸 0% AFFORDABLE BILLS COLLAPSE: Skyrocketing monthly electric bills triggered a statewide ratepayer revolt and emergency voter recall!',
+        bills_high: '🏦 100% AFFORDABLE BILLS EXTREME: Refusing every rate increase starved power plants of maintenance funds, forcing the local utility into bankruptcy!',
+        safety_low: '🪧 0% PUBLIC SAFETY COLLAPSE: Deferred safety rules and unresolved waste storage sparked massive protests and a federal shutdown order!',
+        safety_high: '🛑 100% PUBLIC SAFETY GRIDLOCK: Layering endless moratoriums and vetoes froze every energy upgrade in the state until aging power lines failed!'
+      };
+
+      // Interactive Hover/Tap Coaching Data for Each Gradient Meter
+      const METER_COACHING = {
+        air: {
+          title: '🌿 Clean Air',
+          lowRisk: 'Toxic smog and rising carbon emissions trigger asthma warnings and missed climate goals.',
+          highRisk: 'Shutting down every fossil backup plant overnight before replacements are ready triggers blackouts and economic shock.'
+        },
+        power: {
+          title: '💡 Reliable Power',
+          lowRisk: 'Rolling blackouts leave homes without heat or AC and force hospitals onto emergency generators.',
+          highRisk: 'Overbuilding massive idle power plants locks families into paying billions for electricity they don’t even use.'
+        },
+        bills: {
+          title: '💵 Affordable Bills',
+          lowRisk: 'Skyrocketing monthly electric bills strain family budgets and spark a ratepayer revolt.',
+          highRisk: 'Blocking every rate upgrade leaves the utility bankrupt with zero money to maintain power lines or reactors.'
+        },
+        safety: {
+          title: '🛡️ Public Safety',
+          lowRisk: 'Cutting safety corners and ignoring nuclear waste storage increases accident risks and public outrage.',
+          highRisk: 'Extreme red-tape paralysis freezes routine clean-energy repairs and blocks lifesaving medical isotopes.'
+        }
+      };
+
+      // =======================================================================
+      // 3. STATE & DOM REFERENCES (100% IN-MEMORY)
+      // =======================================================================
+      const TOTAL_ROUNDS = 10;
+
+      const state = {
+        theme: 'light',
+        started: false,
+        round: 0,
+        meters: { air: 50, power: 50, bills: 50, safety: 50 },
+        openPopoutMeter: null,
+        deck: [],
+        seenCardIds: new Set(),
+        currentCard: null,
+        collapseReasonKey: null,
+        // X-axis: Clean Air (-100) <---> Affordable Bills (+100)
+        // Y-axis: Public Safety (-100) <---> Reliable Power (+100)
+        axisX: 0,
+        axisY: 0,
+        earnedPersonalityId: 'balanced',
+        inspectedPersonalityId: 'balanced',
+        exploreOthersOpen: false,
+        drag: { active: false, startX: 0, curX: 0 }
+      };
+
+      const el = {
+        html: document.documentElement,
+        roundPill: document.getElementById('roundPill'),
+        btnReset: document.getElementById('btnReset'),
+        btnTheme: document.getElementById('btnTheme'),
+        pillarsBar: document.getElementById('pillarsBar'),
+        introOverlay: document.getElementById('introOverlay'),
+        btnStartGame: document.getElementById('btnStartGame'),
+        gameArena: document.getElementById('gameArena'),
+        actLabel: document.getElementById('actLabel'),
+        billCounter: document.getElementById('billCounter'),
+        outcomeRibbon: document.getElementById('outcomeRibbon'),
+        dilemmaCard: document.getElementById('dilemmaCard'),
+        stampLeft: document.getElementById('stampLeft'),
+        stampRight: document.getElementById('stampRight'),
+        cardCategory: document.getElementById('cardCategory'),
+        cardSpeaker: document.getElementById('cardSpeaker'),
+        cardArtFrame: document.getElementById('cardArtFrame'),
+        cardPrompt: document.getElementById('cardPrompt'),
+        cardFact: document.getElementById('cardFact'),
+        btnChooseLeft: document.getElementById('btnChooseLeft'),
+        btnChooseRight: document.getElementById('btnChooseRight'),
+        leftBtnLabel: document.getElementById('leftBtnLabel'),
+        rightBtnLabel: document.getElementById('rightBtnLabel'),
+        resultsView: document.getElementById('resultsView'),
+        archetypeKicker: document.getElementById('archetypeKicker'),
+        archetypeTitle: document.getElementById('archetypeTitle'),
+        btnToggleExplore: document.getElementById('btnToggleExplore'),
+        collapseBanner: document.getElementById('collapseBanner'),
+        personalityStrip: document.getElementById('personalityStrip'),
+        xyCoordsLabel: document.getElementById('xyCoordsLabel'),
+        xyAxisSvg: document.getElementById('xyAxisSvg'),
+        strengthText: document.getElementById('strengthText'),
+        blindspotText: document.getElementById('blindspotText'),
+        nextStepText: document.getElementById('nextStepText'),
+        btnReplayEnd: document.getElementById('btnReplayEnd')
+      };
+
+      const METER_DOM_MAP = {
+        air: 'air',
+        power: 'power',
+        bills: 'bills',
+        safety: 'trust'
+      };
+
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function buildFreshDeck(count) {
+        let unseen = CORE_CARDS.filter((c) => !state.seenCardIds.has(c.id));
+        if (unseen.length < count) {
+          state.seenCardIds.clear();
+          unseen = CORE_CARDS.slice();
+        }
+        return shuffle(unseen).slice(0, count);
+      }
+
+      function updateHudStatus() {
+        const q = state.round + 1;
+        if (q <= 4) {
+          el.actLabel.textContent = 'Part 1: Everyday Ballot (Questions 1–4)';
+        } else if (q <= 7) {
+          el.actLabel.textContent = 'Part 2: Community Trade-Offs (Questions 5–7)';
+        } else {
+          el.actLabel.textContent = 'Part 3: Big Energy Bets (Questions 8–10)';
+        }
+
+        el.billCounter.textContent = '🗳️ Vote your honest priorities—no crises to avoid';
+      }
+
+      function populatePopoutContent(meterKey) {
+        const val = state.meters[meterKey];
+        const info = METER_COACHING[meterKey];
+        const popout = document.getElementById(`popout-${meterKey}`);
+        if (!info || !popout) return;
+
+        let statusText = `Sweet Spot (${val}%)`;
+        let badgeClass = '';
+        let isDanger = false;
+
+        if (val <= 20) {
+          statusText = `Danger: Too Low (${val}%)`;
+          badgeClass = 'danger';
+          isDanger = true;
+        } else if (val >= 80) {
+          statusText = `Danger: Overload (${val}%)`;
+          badgeClass = 'danger';
+          isDanger = true;
+        } else if (val < 30) {
+          statusText = `Drifting Low (${val}%)`;
+          badgeClass = 'caution';
+        } else if (val > 70) {
+          statusText = `Drifting High (${val}%)`;
+          badgeClass = 'caution';
+        }
+
+        popout.classList.toggle('danger-state', isDanger);
+        popout.innerHTML = `
+          <div class="popout-header">
+            <span class="popout-title">${info.title}</span>
+            <span class="popout-badge ${badgeClass}">${statusText}</span>
+          </div>
+          <div class="popout-line"><strong>0% Risk:</strong> ${info.lowRisk}</div>
+          <div class="popout-line"><strong>100% Risk:</strong> ${info.highRisk}</div>
+        `;
+      }
+
+      function setOpenPopout(meterKey) {
+        state.openPopoutMeter = meterKey;
+        ['air', 'power', 'bills', 'safety'].forEach((k) => {
+          const box = document.getElementById(`box-${METER_DOM_MAP[k]}`);
+          const popout = document.getElementById(`popout-${k}`);
+          const isOpen = k === meterKey;
+          if (box) box.classList.toggle('inspected-meter', isOpen);
+          if (popout) {
+            if (isOpen) {
+              populatePopoutContent(k);
+              popout.classList.remove('hidden');
+            } else {
+              popout.classList.add('hidden');
+            }
+          }
+        });
+      }
+
+      function renderMeters(deltas = null) {
+        ['air', 'power', 'bills', 'safety'].forEach((key) => {
+          const domId = METER_DOM_MAP[key];
+          const val = state.meters[key];
+          const needle = document.getElementById(`needle-${domId}`);
+          const label = document.getElementById(`val-${domId}`);
+          const box = document.getElementById(`box-${domId}`);
+          const toast = document.getElementById(`toast-${domId}`);
+
+          if (needle) needle.style.left = `${val}%`;
+          if (label) label.textContent = `${val}%`;
+          // Warn at BOTH extremes (<= 22% OR >= 78%)!
+          if (box) box.classList.toggle('low-alert', val <= 22 || val >= 78);
+
+          if (toast) {
+            if (deltas && deltas[key]) {
+              const d = deltas[key];
+              toast.textContent = d > 0 ? `+${d}%` : `${d}%`;
+              toast.className = `delta-toast show ${d > 0 ? 'delta-pos' : 'delta-neg'}`;
+            } else {
+              toast.className = 'delta-toast';
+            }
+          }
+        });
+
+        if (state.openPopoutMeter) {
+          populatePopoutContent(state.openPopoutMeter);
+        }
+        updateHudStatus();
+      }
+
+      function showPreviewDots(deltas) {
+        ['air', 'power', 'bills', 'safety'].forEach((key) => {
+          const domId = METER_DOM_MAP[key];
+          const dot = document.getElementById(`dot-${domId}`);
+          if (!dot) return;
+          const shift = deltas ? (deltas[key] || 0) : 0;
+          if (!deltas || shift === 0) {
+            dot.className = 'preview-dot';
+          } else if (Math.abs(shift) >= 12) {
+            dot.className = 'preview-dot active-big';
+          } else {
+            dot.className = 'preview-dot active-small';
+          }
+        });
+      }
+
+      function renderCurrentCard() {
+        const card = state.currentCard;
+        if (!card) return;
+
+        try {
+          if (!card.isFriction && card.id) {
+            state.seenCardIds.add(card.id);
+          }
+
+          const leftText = card.leftLabel || card.left || 'Vote Left';
+          const rightText = card.rightLabel || card.right || 'Vote Right';
+          const promptText = card.prompt || card.text || 'How will you vote on this energy choice?';
+          const factText = card.fact || 'Every energy choice involves balancing cost, reliability, clean air, and safety.';
+          const artKey = card.art || card.scene || 'reactor';
+
+          el.roundPill.textContent = `Question ${state.round + 1} of ${TOTAL_ROUNDS}`;
+          el.dilemmaCard.style.transform = 'translateX(0px) rotate(0deg)';
+          el.dilemmaCard.style.transition = 'transform 0.22s ease';
+          el.dilemmaCard.classList.remove('friction-card');
+
+          el.stampLeft.style.opacity = '0';
+          el.stampRight.style.opacity = '0';
+          el.stampLeft.textContent = leftText;
+          el.stampRight.textContent = rightText;
+
+          el.cardCategory.textContent = card.category || 'Town Ballot';
+          el.cardCategory.className = 'card-tag';
+          el.cardSpeaker.textContent = card.speaker || 'Local Resident';
+          el.cardArtFrame.innerHTML = ART_TEMPLATES[artKey] || ART_TEMPLATES.reactor;
+          el.cardPrompt.textContent = promptText;
+          el.cardFact.innerHTML = `<strong>Quick Fact:</strong> ${factText}`;
+
+          el.leftBtnLabel.textContent = leftText;
+          el.rightBtnLabel.textContent = rightText;
+          showPreviewDots(null);
+        } catch (err) {
+          console.error('Card render fallback triggered:', err);
+        }
+      }
+
+      function commitChoice(side) {
+        if (!state.started || !state.currentCard) return;
+        const card = state.currentCard;
+        const rawDeltas = side === 'left' ? card.leftDelta : card.rightDelta;
+        const deltas = {
+          air: rawDeltas.air || 0,
+          power: rawDeltas.power || 0,
+          bills: rawDeltas.bills || 0,
+          safety: rawDeltas.safety !== undefined ? rawDeltas.safety : (rawDeltas.trust || 0)
+        };
+        const chosenText = side === 'left'
+          ? (card.leftLabel || card.left || 'Left Choice')
+          : (card.rightLabel || card.right || 'Right Choice');
+
+        // Apply meter changes silently in the background to track authentic citizen priorities
+        ['air', 'power', 'bills', 'safety'].forEach((k) => {
+          state.meters[k] = clamp(state.meters[k] + deltas[k], 0, 100);
+        });
+
+        // Update X/Y priority coordinates:
+        // X: Clean Air (-air) vs Affordable Bills (+bills)
+        // Y: Public Safety (-safety) vs Reliable Power (+power)
+        state.axisX = clamp(state.axisX + (deltas.bills - deltas.air), -100, 100);
+        state.axisY = clamp(state.axisY + (deltas.power - deltas.safety), -100, 100);
+
+        renderMeters(deltas);
+        showPreviewDots(null);
+
+        state.round += 1;
+
+        if (state.round >= TOTAL_ROUNDS) {
+          finishGame();
+          return;
+        }
+
+        if (state.deck.length === 0) {
+          state.deck = buildFreshDeck(TOTAL_ROUNDS);
+        }
+        state.currentCard = state.deck.pop();
+        el.outcomeRibbon.className = 'outcome-ribbon';
+        el.outcomeRibbon.textContent = `You voted: “${chosenText}” — here is your next question.`;
+
+        renderCurrentCard();
+      }
+
+      // =======================================================================
+      // 5. END-OF-GAME CLICKABLE PERSONALITIES & SINGLE X/Y AXIS PLOT
+      // =======================================================================
+      function drawXYAxisMap() {
+        const svg = el.xyAxisSvg;
+        if (!svg) return;
+
+        const size = 320;
+        const isDark = state.theme === 'dark';
+        const pad = 28;
+        const plotSize = size - pad * 2;
+        const half = plotSize / 2;
+        const cx = size / 2;
+        const cy = size / 2;
+
+        const q1Fill = isDark ? 'rgba(16, 185, 129, 0.10)' : 'rgba(5, 150, 105, 0.06)';
+        const q2Fill = isDark ? 'rgba(245, 158, 11, 0.10)' : 'rgba(217, 119, 6, 0.06)';
+        const q3Fill = isDark ? 'rgba(139, 92, 246, 0.10)' : 'rgba(124, 58, 237, 0.06)';
+        const q4Fill = isDark ? 'rgba(14, 165, 233, 0.10)' : 'rgba(2, 132, 199, 0.06)';
+        const axisColor = isDark ? '#475569' : '#94a3b8';
+        const ringColor = isDark ? 'rgba(148, 163, 184, 0.22)' : 'rgba(100, 116, 139, 0.20)';
+        const topBottomText = isDark ? '#cbd5e1' : '#334155';
+        const airText = isDark ? '#34d399' : '#047857';
+        const billsText = isDark ? '#38bdf8' : '#0369a1';
+
+        let zoneMarkup = '';
+        const inspected = PERSONALITIES[state.inspectedPersonalityId];
+        if (inspected) {
+          const tx = cx + (inspected.targetX / 110) * half;
+          const ty = cy - (inspected.targetY / 110) * half;
+          const radius = inspected.id === 'balanced' ? 34 : 28;
+          const zoneStroke = isDark ? '#38bdf8' : '#0284c7';
+          const zoneFill = isDark ? 'rgba(56, 189, 248, 0.16)' : 'rgba(2, 132, 199, 0.10)';
+          const zoneLabelColor = isDark ? '#7dd3fc' : '#0369a1';
+
+          zoneMarkup = `
+            <circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="${radius}" fill="${zoneFill}" stroke="${zoneStroke}" stroke-width="1.8" stroke-dasharray="4 3" />
+          `;
+          if (inspected.id !== state.earnedPersonalityId) {
+            const zLabelY = ty + (inspected.targetY < 0 ? -33 : 39);
+            zoneMarkup += `
+              <text x="${tx.toFixed(1)}" y="${zLabelY.toFixed(1)}" fill="${zoneLabelColor}" font-size="8.5" font-weight="800" text-anchor="middle">
+                ${inspected.icon} ${inspected.name.toUpperCase()}
+              </text>
+            `;
+          }
+        }
+
+        // Scale smoothly so extreme runs still sit comfortably inside the square plot
+        const normX = clamp(state.axisX / 115, -0.82, 0.82);
+        const normY = clamp(state.axisY / 115, -0.82, 0.82);
+        const px = cx + normX * half;
+        const py = cy - normY * half;
+        const labelY = py < pad + 26 ? py + 20 : py - 14;
+        const badgeColor = isDark ? '#fde047' : '#b45309';
+
+        svg.innerHTML = `
+          <rect x="${pad}" y="${pad}" width="${half}" height="${half}" rx="4" fill="${q1Fill}" />
+          <rect x="${cx}" y="${pad}" width="${half}" height="${half}" rx="4" fill="${q2Fill}" />
+          <rect x="${pad}" y="${cy}" width="${half}" height="${half}" rx="4" fill="${q3Fill}" />
+          <rect x="${cx}" y="${cy}" width="${half}" height="${half}" rx="4" fill="${q4Fill}" />
+
+          <circle cx="${cx}" cy="${cy}" r="${(half * 0.45).toFixed(1)}" fill="none" stroke="${ringColor}" stroke-width="1.2" stroke-dasharray="3 3" />
+          <circle cx="${cx}" cy="${cy}" r="${(half * 0.85).toFixed(1)}" fill="none" stroke="${ringColor}" stroke-width="1.2" stroke-dasharray="3 3" />
+
+          ${zoneMarkup}
+
+          <line x1="${pad}" y1="${cy}" x2="${pad + plotSize}" y2="${cy}" stroke="${axisColor}" stroke-width="1.5" />
+          <line x1="${cx}" y1="${pad}" x2="${cx}" y2="${pad + plotSize}" stroke="${axisColor}" stroke-width="1.5" />
+
+          <text x="${cx}" y="17" fill="${topBottomText}" font-size="9.5" font-weight="800" text-anchor="middle">💡 RELIABLE POWER ↑</text>
+          <text x="${cx}" y="${size - 10}" fill="${topBottomText}" font-size="9.5" font-weight="800" text-anchor="middle">↓ 🛡️ PUBLIC SAFETY</text>
+          <text x="${pad + 4}" y="${cy - 6}" fill="${airText}" font-size="9.5" font-weight="800" text-anchor="start">← 🌿 CLEAN AIR</text>
+          <text x="${pad + plotSize - 4}" y="${cy - 6}" fill="${billsText}" font-size="9.5" font-weight="800" text-anchor="end">LOW BILLS 💵 →</text>
+
+          <line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${px.toFixed(1)}" y2="${cy}" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="3 3" />
+          <line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${cx}" y2="${py.toFixed(1)}" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="3 3" />
+
+          <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="12" fill="rgba(245, 158, 11, 0.28)" />
+          <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="6.5" fill="#f59e0b" stroke="#ffffff" stroke-width="2" />
+          <text x="${px.toFixed(1)}" y="${labelY.toFixed(1)}" fill="${badgeColor}" font-size="9.5" font-weight="900" text-anchor="middle">YOU</text>
+        `;
+      }
+
+      function renderPersonalityInspector(personalityId) {
+        state.inspectedPersonalityId = personalityId;
+        const p = PERSONALITIES[personalityId];
+        const isEarned = personalityId === state.earnedPersonalityId;
+
+        el.archetypeKicker.textContent = isEarned
+          ? '10-Question Ballot Complete • Your Nuclear Voter Profile'
+          : 'Exploring Another Voter Philosophy (Click Any Card to Compare)';
+        el.archetypeTitle.textContent = `${p.icon} The ${p.name}`;
+
+        el.strengthText.textContent = p.strength;
+        el.blindspotText.textContent = p.blindspot;
+        el.nextStepText.textContent = p.nextStep;
+
+        el.personalityStrip.querySelectorAll('.personality-btn').forEach((btn) => {
+          const active = btn.dataset.pid === personalityId;
+          btn.classList.toggle('selected', active);
+          btn.setAttribute('aria-selected', String(active));
+        });
+
+        drawXYAxisMap();
+      }
+
+      function buildPersonalityButtons() {
+        const order = ['balanced', 'sprinter', 'bottomline', 'guardian', 'watchdog'];
+        el.personalityStrip.innerHTML = order.map((pid) => {
+          const p = PERSONALITIES[pid];
+          const isEarned = pid === state.earnedPersonalityId;
+          return `
+            <button type="button" class="personality-btn ${isEarned ? 'selected' : ''}" data-pid="${pid}" role="tab" aria-selected="${isEarned}">
+              <span class="personality-icon" aria-hidden="true">${p.icon}</span>
+              <span class="personality-name">${p.name}</span>
+              ${isEarned ? '<span class="earned-tag">You</span>' : ''}
+            </button>
+          `;
+        }).join('');
+
+        el.personalityStrip.querySelectorAll('.personality-btn').forEach((btn) => {
+          btn.addEventListener('click', () => renderPersonalityInspector(btn.dataset.pid));
+        });
+      }
+
+      function finishGame() {
+        el.roundPill.textContent = '10 Questions Complete!';
+        el.gameArena.classList.add('hidden');
+        el.resultsView.classList.remove('hidden');
+        el.collapseBanner.classList.add('hidden');
+
+        const m = state.meters;
+        const minVal = Math.min(m.air, m.power, m.bills, m.safety);
+        const maxVal = Math.max(m.air, m.power, m.bills, m.safety);
+
+        el.xyCoordsLabel.textContent = `X: ${state.axisX >= 0 ? '+' : ''}${state.axisX} | Y: ${state.axisY >= 0 ? '+' : ''}${state.axisY}`;
+
+        // Determine earned archetype purely from where their choices landed on the grid
+        if (Math.abs(state.axisX) <= 18 && Math.abs(state.axisY) <= 18 && minVal >= 30 && maxVal <= 75) {
+          state.earnedPersonalityId = 'balanced';
+        } else if (state.axisX < 0 && state.axisY >= 0) {
+          state.earnedPersonalityId = 'sprinter';
+        } else if (state.axisX >= 0 && state.axisY >= 0) {
+          state.earnedPersonalityId = 'bottomline';
+        } else if (state.axisX < 0 && state.axisY < 0) {
+          state.earnedPersonalityId = 'guardian';
+        } else {
+          state.earnedPersonalityId = 'watchdog';
+        }
+
+        // Start with only the student's earned personality shown until they click "Explore Other Personalities"
+        state.exploreOthersOpen = false;
+        el.personalityStrip.classList.add('hidden');
+        el.btnToggleExplore.classList.remove('active');
+        el.btnToggleExplore.setAttribute('aria-expanded', 'false');
+        el.btnToggleExplore.textContent = '🔍 Explore Other Personalities';
+
+        buildPersonalityButtons();
+        renderPersonalityInspector(state.earnedPersonalityId);
+      }
+
+      function startNewRun() {
+        state.round = 0;
+        state.meters = { air: 50, power: 50, bills: 50, safety: 50 };
+        state.collapseReasonKey = null;
+        state.axisX = 0;
+        state.axisY = 0;
+        state.deck = buildFreshDeck(TOTAL_ROUNDS);
+        state.currentCard = state.deck.pop();
+
+        setOpenPopout(null);
+        el.pillarsBar.classList.add('hidden-in-play');
+        el.resultsView.classList.add('hidden');
+        el.gameArena.classList.remove('hidden');
+        el.outcomeRibbon.className = 'outcome-ribbon';
+        el.outcomeRibbon.textContent = 'Drag the card left or right—or tap a ballot option right below!';
+
+        renderMeters();
+        renderCurrentCard();
+      }
+
+      // =======================================================================
+      // 6. TACTILE REIGNS CARD DRAG + HOVER PREVIEW + KEYBOARD SUPPORT
+      // =======================================================================
+      el.dilemmaCard.addEventListener('pointerdown', (e) => {
+        if (!state.started) return;
+        el.dilemmaCard.setPointerCapture(e.pointerId);
+        state.drag.active = true;
+        state.drag.startX = e.clientX;
+        state.drag.curX = e.clientX;
+        el.dilemmaCard.style.transition = 'none';
+      });
+
+      el.dilemmaCard.addEventListener('pointermove', (e) => {
+        if (!state.drag.active) return;
+        state.drag.curX = e.clientX;
+        const dx = clamp(state.drag.curX - state.drag.startX, -150, 150);
+        const rot = dx * 0.08;
+        el.dilemmaCard.style.transform = `translateX(${dx}px) rotate(${rot}deg)`;
+
+        const strength = Math.min(1, Math.abs(dx) / 70);
+        if (dx < -14) {
+          el.stampLeft.style.opacity = String(strength);
+          el.stampRight.style.opacity = '0';
+          showPreviewDots(state.currentCard.leftDelta);
+        } else if (dx > 14) {
+          el.stampRight.style.opacity = String(strength);
+          el.stampLeft.style.opacity = '0';
+          showPreviewDots(state.currentCard.rightDelta);
+        } else {
+          el.stampLeft.style.opacity = '0';
+          el.stampRight.style.opacity = '0';
+          showPreviewDots(null);
+        }
+      });
+
+      const endCardDrag = (e) => {
+        if (!state.drag.active) return;
+        const dx = state.drag.curX - state.drag.startX;
+        state.drag.active = false;
+        if (e && e.pointerId !== undefined && el.dilemmaCard.hasPointerCapture(e.pointerId)) {
+          el.dilemmaCard.releasePointerCapture(e.pointerId);
+        }
+
+        if (dx <= -75) {
+          commitChoice('left');
+        } else if (dx >= 75) {
+          commitChoice('right');
+        } else {
+          el.dilemmaCard.style.transition = 'transform 0.2s ease';
+          el.dilemmaCard.style.transform = 'translateX(0px) rotate(0deg)';
+          el.stampLeft.style.opacity = '0';
+          el.stampRight.style.opacity = '0';
+          showPreviewDots(null);
+        }
+      };
+
+      el.dilemmaCard.addEventListener('pointerup', endCardDrag);
+      el.dilemmaCard.addEventListener('pointercancel', endCardDrag);
+
+      // Hover, focus, and tap pop-out listeners on the 4 gradient meter cards
+      ['air', 'power', 'bills', 'safety'].forEach((meterKey) => {
+        const box = document.getElementById(`box-${METER_DOM_MAP[meterKey]}`);
+        if (!box) return;
+        box.addEventListener('pointerenter', (e) => {
+          if (e.pointerType === 'mouse') setOpenPopout(meterKey);
+        });
+        box.addEventListener('pointerleave', (e) => {
+          if (e.pointerType === 'mouse' && state.openPopoutMeter === meterKey) {
+            setOpenPopout(null);
+          }
+        });
+        box.addEventListener('focus', () => setOpenPopout(meterKey));
+        box.addEventListener('blur', () => {
+          if (state.openPopoutMeter === meterKey) setOpenPopout(null);
+        });
+        box.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setOpenPopout(state.openPopoutMeter === meterKey ? null : meterKey);
+        });
+        box.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setOpenPopout(state.openPopoutMeter === meterKey ? null : meterKey);
+          } else if (e.key === 'Escape') {
+            setOpenPopout(null);
+          }
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        if (state.openPopoutMeter && !el.pillarsBar.contains(e.target)) {
+          setOpenPopout(null);
+        }
+      });
+
+      // Toggle button at end of run to reveal & compare the other 4 voter personalities
+      el.btnToggleExplore.addEventListener('click', () => {
+        state.exploreOthersOpen = !state.exploreOthersOpen;
+        el.personalityStrip.classList.toggle('hidden', !state.exploreOthersOpen);
+        el.btnToggleExplore.classList.toggle('active', state.exploreOthersOpen);
+        el.btnToggleExplore.setAttribute('aria-expanded', String(state.exploreOthersOpen));
+        if (state.exploreOthersOpen) {
+          el.btnToggleExplore.textContent = '✕ Hide Other Personalities';
+        } else {
+          el.btnToggleExplore.textContent = '🔍 Explore Other Personalities';
+          renderPersonalityInspector(state.earnedPersonalityId);
+        }
+      });
+
+      // Button Hover/Focus Preview Dots
+      el.btnChooseLeft.addEventListener('pointerenter', () => {
+        if (state.currentCard) showPreviewDots(state.currentCard.leftDelta);
+      });
+      el.btnChooseLeft.addEventListener('pointerleave', () => showPreviewDots(null));
+      el.btnChooseLeft.addEventListener('click', () => commitChoice('left'));
+
+      el.btnChooseRight.addEventListener('pointerenter', () => {
+        if (state.currentCard) showPreviewDots(state.currentCard.rightDelta);
+      });
+      el.btnChooseRight.addEventListener('pointerleave', () => showPreviewDots(null));
+      el.btnChooseRight.addEventListener('click', () => commitChoice('right'));
+
+      // Keyboard Left/Right Arrow Support
+      document.addEventListener('keydown', (e) => {
+        if (!state.started || el.resultsView.classList.contains('hidden') === false) return;
+        if (e.key === 'ArrowLeft') commitChoice('left');
+        else if (e.key === 'ArrowRight') commitChoice('right');
+      });
+
+      // Intro Bubble Clear Button
+      el.btnStartGame.addEventListener('click', () => {
+        state.started = true;
+        el.introOverlay.classList.add('hidden');
+      });
+
+      el.btnReset.addEventListener('click', startNewRun);
+      el.btnReplayEnd.addEventListener('click', startNewRun);
+
+      el.btnTheme.addEventListener('click', () => {
+        state.theme = state.theme === 'light' ? 'dark' : 'light';
+        el.html.setAttribute('data-theme', state.theme);
+        el.btnTheme.textContent = state.theme === 'light' ? '🌙 Dark' : '☀️ Light';
+        if (!el.resultsView.classList.contains('hidden')) drawXYAxisMap();
+      });
+
+      // Initialize first run safely on DOM readiness
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', startNewRun);
+      } else {
+        startNewRun();
+      }
+    })();
+  </script>
+</body>
+</html>
