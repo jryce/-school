@@ -1,0 +1,2060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Nuclear Archive | Big Three Accidents Investigator</title>
+<style>
+  :root {
+    --bg-app: #f4f1ea;
+    --bg-panel: #ffffff;
+    --bg-paper: #fcfaf5;
+    --bg-card: #f8fafc;
+    --bg-card-hover: #eef2ff;
+    --text-main: #111827;
+    --text-muted: #4b5563;
+    --text-subtle: #6b7280;
+    --border: #e2dfd7;
+    --border-strong: #c8c3b8;
+    --ink: #1c1917;
+    --ink-line: #292524;
+
+    /* Accident Semantic Tokens */
+    --tmi: #0284c7;
+    --tmi-strong: #0369a1;
+    --tmi-bg: #e0f2fe;
+    --tmi-border: #bae6fd;
+
+    --chernobyl: #dc2626;
+    --chernobyl-strong: #b91c1c;
+    --chernobyl-bg: #fee2e2;
+    --chernobyl-border: #fecaca;
+
+    --fukushima: #d97706;
+    --fukushima-strong: #b45309;
+    --fukushima-bg: #fef3c7;
+    --fukushima-border: #fde68a;
+
+    --ok: #059669;
+    --ok-bg: #d1fae5;
+    --ok-border: #a7f3d0;
+
+    --accent: #1d4ed8;
+    --accent-bg: #eff6ff;
+    --accent-border: #bfdbfe;
+
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 14px 32px -6px rgba(15, 23, 42, 0.12), 0 4px 12px -6px rgba(15, 23, 42, 0.06);
+    --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-eq: "Outfit", ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+    --font-news: Georgia, "Times New Roman", Times, serif;
+  }
+
+  [data-theme="dark"] {
+    --bg-app: #0b1120;
+    --bg-panel: #131c31;
+    --bg-paper: #162038;
+    --bg-card: #1b2742;
+    --bg-card-hover: #243456;
+    --text-main: #f1f5f9;
+    --text-muted: #cbd5e1;
+    --text-subtle: #94a3b8;
+    --border: #27344f;
+    --border-strong: #3a4c70;
+    --ink: #f8fafc;
+    --ink-line: #475569;
+
+    --tmi: #38bdf8;
+    --tmi-strong: #0ea5e9;
+    --tmi-bg: rgba(56, 189, 248, 0.16);
+    --tmi-border: rgba(56, 189, 248, 0.35);
+
+    --chernobyl: #f87171;
+    --chernobyl-strong: #ef4444;
+    --chernobyl-bg: rgba(248, 113, 113, 0.16);
+    --chernobyl-border: rgba(248, 113, 113, 0.35);
+
+    --fukushima: #fbbf24;
+    --fukushima-strong: #f59e0b;
+    --fukushima-bg: rgba(251, 191, 36, 0.16);
+    --fukushima-border: rgba(251, 191, 36, 0.35);
+
+    --ok: #34d399;
+    --ok-bg: rgba(52, 211, 153, 0.16);
+    --ok-border: rgba(52, 211, 153, 0.35);
+
+    --accent: #60a5fa;
+    --accent-bg: rgba(96, 165, 250, 0.16);
+    --accent-border: rgba(96, 165, 250, 0.35);
+
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 16px 36px -6px rgba(0, 0, 0, 0.55);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: var(--font-ui);
+    background: var(--bg-app);
+    color: var(--text-main);
+    min-height: 100dvh;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  /* Top Navigation Bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+  }
+
+  .status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--chernobyl);
+    box-shadow: 0 0 0 3px var(--chernobyl-bg);
+    flex-shrink: 0;
+  }
+
+  .nav-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .pill-btn {
+    font-family: var(--font-ui);
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--text-main);
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 7px 14px;
+    min-height: 40px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+
+  .pill-btn:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--border-strong);
+  }
+
+  .pill-btn.active {
+    background: var(--ink);
+    color: var(--bg-panel);
+    border-color: var(--ink);
+  }
+
+  .pill-btn.pill-challenge.active {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+
+  .check-pip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    font-size: 0.68rem;
+    font-weight: 900;
+    background: var(--ok);
+    color: #ffffff;
+  }
+
+  /* Main Container */
+  .container {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 18px 16px 48px;
+  }
+
+  /* Keyframe Animations */
+  @keyframes animPulse {
+    0%, 100% { transform: scale(1); opacity: 0.85; }
+    50% { transform: scale(1.09); opacity: 1; }
+  }
+  @keyframes animWave {
+    0%, 100% { transform: translateX(0px); }
+    50% { transform: translateX(8px); }
+  }
+  @keyframes animRise {
+    0%, 100% { transform: translateY(0px) scale(1); opacity: 0.88; }
+    50% { transform: translateY(-7px) scale(1.07); opacity: 1; }
+  }
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes shakeCard {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+  @keyframes popReward {
+    0% { transform: scale(0.94); }
+    60% { transform: scale(1.03); }
+    100% { transform: scale(1); }
+  }
+
+  /* Page-Flip & Progressive Reveal Keyframes */
+  @keyframes pageTurnNext {
+    0% {
+      opacity: 0;
+      transform: perspective(1400px) rotateY(-14deg) translateX(26px) scale(0.985);
+    }
+    100% {
+      opacity: 1;
+      transform: perspective(1400px) rotateY(0deg) translateX(0) scale(1);
+    }
+  }
+  @keyframes pageTurnPrev {
+    0% {
+      opacity: 0;
+      transform: perspective(1400px) rotateY(14deg) translateX(-26px) scale(0.985);
+    }
+    100% {
+      opacity: 1;
+      transform: perspective(1400px) rotateY(0deg) translateX(0) scale(1);
+    }
+  }
+  @keyframes stepFlipForward {
+    0% {
+      opacity: 0;
+      transform: perspective(1000px) rotateY(-18deg) translateX(18px);
+    }
+    100% {
+      opacity: 1;
+      transform: perspective(1000px) rotateY(0deg) translateX(0);
+    }
+  }
+  @keyframes stepFlipBack {
+    0% {
+      opacity: 0;
+      transform: perspective(1000px) rotateY(18deg) translateX(-18px);
+    }
+    100% {
+      opacity: 1;
+      transform: perspective(1000px) rotateY(0deg) translateX(0);
+    }
+  }
+  @keyframes cardReveal {
+    0% {
+      opacity: 0;
+      transform: translateY(10px) scale(0.98);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .anim-pulse { transform-box: fill-box; transform-origin: center; animation: animPulse 2.4s ease-in-out infinite; }
+  .anim-wave { animation: animWave 3s ease-in-out infinite; }
+  .anim-rise { animation: animRise 2.6s ease-in-out infinite; }
+
+  .page-flip-next {
+    transform-origin: left center;
+    animation: pageTurnNext 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .page-flip-prev {
+    transform-origin: right center;
+    animation: pageTurnPrev 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .step-flip-next {
+    transform-origin: left center;
+    animation: stepFlipForward 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .step-flip-prev {
+    transform-origin: right center;
+    animation: stepFlipBack 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .card-reveal {
+    animation: cardReveal 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Broadsheet Newspaper Wrapper */
+  .broadsheet {
+    background: var(--bg-paper);
+    border: 1px solid var(--border-strong);
+    border-radius: 18px;
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Subtle Newspaper Page-Corner Curl Hint */
+  .broadsheet::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 24px;
+    height: 24px;
+    background: linear-gradient(135deg, transparent 50%, rgba(120, 113, 108, 0.16) 52%, rgba(255, 255, 255, 0.55) 100%);
+    pointer-events: none;
+  }
+
+  /* Newspaper Masthead */
+  .masthead {
+    padding: 14px 22px 12px;
+    border-bottom: 3px double var(--ink-line);
+    background: var(--bg-panel);
+  }
+
+  .masthead-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-subtle);
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+
+  .paper-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .paper-name {
+    font-family: var(--font-news);
+    font-size: 1.9rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    color: var(--ink);
+  }
+
+  .edition-switcher {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .ed-tab {
+    font-family: var(--font-eq);
+    font-size: 0.85rem;
+    font-weight: 800;
+    padding: 8px 14px;
+    min-height: 44px;
+    border-radius: 12px;
+    border: 2px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-main);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.15s ease;
+  }
+
+  .ed-tab:hover {
+    transform: translateY(-1px);
+    border-color: var(--border-strong);
+  }
+
+  .ed-tab[data-case="tmi"].active {
+    background: var(--tmi-bg);
+    border-color: var(--tmi);
+    color: var(--tmi-strong);
+  }
+
+  .ed-tab[data-case="chernobyl"].active {
+    background: var(--chernobyl-bg);
+    border-color: var(--chernobyl);
+    color: var(--chernobyl-strong);
+  }
+
+  .ed-tab[data-case="fukushima"].active {
+    background: var(--fukushima-bg);
+    border-color: var(--fukushima);
+    color: var(--fukushima-strong);
+  }
+
+  /* Breaking Newspaper Banner Headline */
+  .headline-block {
+    padding: 16px 22px 15px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .kicker-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .breaking-stamp {
+    font-size: 0.72rem;
+    font-weight: 900;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 6px;
+  }
+
+  .stamp-tmi { background: var(--tmi-bg); color: var(--tmi-strong); border: 1px solid var(--tmi-border); }
+  .stamp-chernobyl { background: var(--chernobyl-bg); color: var(--chernobyl-strong); border: 1px solid var(--chernobyl-border); }
+  .stamp-fukushima { background: var(--fukushima-bg); color: var(--fukushima-strong); border: 1px solid var(--fukushima-border); }
+
+  .dateline {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-subtle);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .main-headline {
+    font-family: var(--font-news);
+    font-size: 2.15rem;
+    font-weight: 900;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: var(--text-main);
+    margin-bottom: 5px;
+  }
+
+  .sub-headline {
+    font-family: var(--font-news);
+    font-style: italic;
+    font-size: 1.02rem;
+    color: var(--text-muted);
+    line-height: 1.38;
+  }
+
+  /* Main Stage Grid */
+  .frontpage-grid {
+    display: grid;
+    grid-template-columns: 1.38fr 1fr;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .diagram-col {
+    padding: 16px 20px;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .diagram-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .section-eyebrow {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-subtle);
+  }
+
+  .hotspot-counter {
+    font-family: var(--font-eq);
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    font-variant-numeric: tabular-nums;
+    transition: all 0.2s ease;
+  }
+
+  .hotspot-counter.complete {
+    background: var(--ok-bg);
+    border-color: var(--ok-border);
+    color: var(--ok);
+    animation: popReward 0.3s ease;
+  }
+
+  .diagram-frame {
+    width: 100%;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 2px solid var(--border-strong);
+    box-shadow: var(--shadow-sm);
+    background: #0f172a;
+  }
+
+  .diagram-frame svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  /* Interactive Step Selector (1, 2, 3) */
+  .hotspot-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .spot-btn {
+    font-family: var(--font-ui);
+    font-size: 0.82rem;
+    font-weight: 800;
+    padding: 8px 10px;
+    min-height: 44px;
+    border-radius: 11px;
+    border: 2px solid var(--border);
+    background: var(--bg-panel);
+    color: var(--text-main);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-align: center;
+    transition: all 0.14s ease;
+    position: relative;
+  }
+
+  .spot-btn:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--accent-border);
+    transform: translateY(-1px);
+  }
+
+  .spot-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(29, 78, 216, 0.28);
+  }
+
+  .spot-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--bg-panel);
+    font-family: var(--font-eq);
+    font-size: 0.78rem;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .spot-btn.active .spot-num {
+    background: #ffffff;
+    color: var(--accent);
+  }
+
+  .spot-btn.visited:not(.active)::after {
+    content: "✓";
+    font-size: 0.72rem;
+    font-weight: 900;
+    color: var(--ok);
+  }
+
+  .hotspot-callout {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 11px;
+    padding: 11px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .callout-copy {
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .callout-title {
+    font-family: var(--font-eq);
+    font-size: 0.94rem;
+    font-weight: 800;
+    margin-bottom: 2px;
+    color: var(--text-main);
+  }
+
+  .callout-body {
+    font-size: 0.87rem;
+    color: var(--text-muted);
+  }
+
+  .step-turn-btn {
+    font-family: var(--font-eq);
+    font-size: 0.83rem;
+    font-weight: 800;
+    padding: 8px 13px;
+    min-height: 40px;
+    border-radius: 10px;
+    border: 1px solid var(--accent-border);
+    background: var(--accent-bg);
+    color: var(--accent);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.14s ease;
+  }
+
+  .step-turn-btn:hover {
+    background: var(--accent);
+    color: #ffffff;
+  }
+
+  /* Right Column: Progressive Dispatch + Revealed Case Cards */
+  .dispatch-col {
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .news-blurb-box {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--ink-line);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+
+  .byline-tag {
+    font-size: 0.69rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-subtle);
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .news-blurb-text {
+    font-family: var(--font-news);
+    font-size: 0.92rem;
+    line-height: 1.52;
+    color: var(--text-main);
+  }
+
+  .news-blurb-text strong {
+    font-family: var(--font-ui);
+    font-size: 0.83rem;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  .blurb-segment {
+    display: inline;
+  }
+
+  .anatomy-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .anatomy-card.highlight-step {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-bg);
+  }
+
+  .anatomy-tag {
+    font-size: 0.69rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-subtle);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .anatomy-bullets {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .anatomy-bullets li {
+    font-size: 0.87rem;
+    font-weight: 600;
+    color: var(--text-main);
+    padding-left: 14px;
+    position: relative;
+  }
+
+  .anatomy-bullets li::before {
+    content: "•";
+    position: absolute;
+    left: 2px;
+    color: var(--accent);
+    font-weight: 900;
+  }
+
+  .anatomy-card.lesson-card {
+    background: var(--ok-bg);
+    border-color: var(--ok-border);
+  }
+
+  .anatomy-card.lesson-card .anatomy-tag {
+    color: var(--ok);
+  }
+
+  .anatomy-card.lesson-card .anatomy-bullets li::before {
+    color: var(--ok);
+  }
+
+  /* Locked / Unrevealed Step Placeholder */
+  .sealed-card {
+    background: var(--bg-card);
+    border: 1.5px dashed var(--border-strong);
+    border-radius: 12px;
+    padding: 11px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .sealed-card:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--accent);
+  }
+
+  .sealed-label {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--text-subtle);
+  }
+
+  .sealed-cta {
+    font-family: var(--font-eq);
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--accent);
+    background: var(--accent-bg);
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* Broadsheet Footer */
+  .broadsheet-footer {
+    padding: 12px 22px;
+    background: var(--bg-panel);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .quote-strip {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .btn-primary {
+    font-family: var(--font-eq);
+    font-size: 0.92rem;
+    font-weight: 800;
+    background: var(--accent);
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    padding: 10px 18px;
+    min-height: 44px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.12s ease, opacity 0.15s ease;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    opacity: 0.94;
+  }
+
+  .btn-ghost {
+    font-family: var(--font-ui);
+    font-size: 0.86rem;
+    font-weight: 700;
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 15px;
+    min-height: 44px;
+    cursor: pointer;
+  }
+
+  .btn-ghost:hover {
+    background: var(--bg-card-hover);
+  }
+
+  /* Side-by-Side Comparison Matrix View */
+  .matrix-wrap {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+    animation: fadeSlideIn 0.28s ease-out;
+  }
+
+  .matrix-header {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .matrix-header h1 {
+    font-family: var(--font-eq);
+    font-size: 1.55rem;
+    font-weight: 900;
+    margin-bottom: 2px;
+  }
+
+  .matrix-header p {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+  }
+
+  .filter-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .table-scroll {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .comp-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 680px;
+  }
+
+  .comp-table th,
+  .comp-table td {
+    padding: 13px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  .comp-table th {
+    background: var(--bg-card);
+    font-family: var(--font-eq);
+    font-size: 0.96rem;
+    font-weight: 800;
+  }
+
+  .comp-table td:first-child {
+    width: 155px;
+    font-size: 0.75rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-subtle);
+    background: var(--bg-card);
+  }
+
+  .comp-table td {
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .col-badge {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 4px;
+  }
+
+  /* Engineering Reform Synthesis Challenge */
+  .challenge-wrap {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow-md);
+    padding: 22px;
+    animation: fadeSlideIn 0.28s ease-out;
+  }
+
+  .challenge-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .challenge-top h1 {
+    font-family: var(--font-eq);
+    font-size: 1.55rem;
+    font-weight: 900;
+    margin-bottom: 2px;
+  }
+
+  .challenge-top p {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .score-pill {
+    font-family: var(--font-eq);
+    font-size: 0.92rem;
+    font-weight: 800;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: var(--accent-bg);
+    color: var(--accent);
+    border: 1px solid var(--accent-border);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .reform-tray {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+    padding: 12px;
+    background: var(--bg-card);
+    border: 1px dashed var(--border-strong);
+    border-radius: 16px;
+  }
+
+  .reform-chip {
+    text-align: left;
+    font-family: var(--font-ui);
+    font-size: 0.86rem;
+    font-weight: 700;
+    padding: 11px 13px;
+    min-height: 48px;
+    border-radius: 12px;
+    border: 2px solid var(--border);
+    background: var(--bg-panel);
+    color: var(--text-main);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.14s ease;
+    user-select: none;
+  }
+
+  .reform-chip:hover:not(.placed) {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .reform-chip.selected {
+    background: var(--accent-bg);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-border);
+  }
+
+  .reform-chip.placed {
+    opacity: 0.4;
+    cursor: default;
+    text-decoration: line-through;
+  }
+
+  .chip-icon {
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+
+  .buckets-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .bucket-card {
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .bucket-card:hover {
+    border-color: var(--border-strong);
+  }
+
+  .bucket-card.ready-target {
+    border-style: dashed;
+    border-color: var(--accent);
+    background: var(--accent-bg);
+  }
+
+  .bucket-card.shake {
+    animation: shakeCard 0.3s ease;
+  }
+
+  .bucket-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .bucket-title {
+    font-family: var(--font-eq);
+    font-size: 1.05rem;
+    font-weight: 900;
+  }
+
+  .bucket-year {
+    font-size: 0.74rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .bucket-sub {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .bucket-slots {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 104px;
+  }
+
+  .placed-item {
+    background: var(--ok-bg);
+    border: 1px solid var(--ok-border);
+    color: var(--text-main);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 0.83rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    animation: popReward 0.24s ease-out;
+  }
+
+  .empty-slot-hint {
+    border: 1px dashed var(--border-strong);
+    border-radius: 10px;
+    padding: 12px 10px;
+    text-align: center;
+    font-size: 0.79rem;
+    font-weight: 600;
+    color: var(--text-subtle);
+  }
+
+  .feedback-banner {
+    margin-top: 14px;
+    padding: 12px 15px;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .feedback-banner.info {
+    background: var(--accent-bg);
+    border: 1px solid var(--accent-border);
+    color: var(--text-main);
+  }
+
+  .feedback-banner.warn {
+    background: var(--chernobyl-bg);
+    border: 1px solid var(--chernobyl-border);
+    color: var(--text-main);
+  }
+
+  .feedback-banner.success {
+    background: var(--ok-bg);
+    border: 1px solid var(--ok-border);
+    color: var(--text-main);
+  }
+
+  #confettiCanvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  @media (max-width: 820px) {
+    .frontpage-grid {
+      grid-template-columns: 1fr;
+    }
+    .diagram-col {
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+    }
+    .buckets-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .container {
+      padding: 12px 10px 40px;
+    }
+    .masthead {
+      padding: 12px 14px;
+    }
+    .paper-name {
+      font-size: 1.48rem;
+    }
+    .headline-block {
+      padding: 14px;
+    }
+    .main-headline {
+      font-size: 1.55rem;
+    }
+    .hotspot-bar {
+      grid-template-columns: 1fr;
+    }
+    .dispatch-col {
+      padding: 14px;
+    }
+    .broadsheet-footer {
+      padding: 12px 14px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="confettiCanvas"></canvas>
+
+<header class="topbar">
+  <div class="brand" onclick="setMode('archive')">
+    <span class="status-dot"></span>
+    <span>The Nuclear Archive</span>
+  </div>
+  <div class="nav-pills">
+    <button id="tabArchive" class="pill-btn active" onclick="setMode('archive')">📰 Front-Page Editions</button>
+    <button id="tabMatrix" class="pill-btn" onclick="setMode('matrix')">📊 Side-by-Side Matrix</button>
+    <button id="tabChallenge" class="pill-btn pill-challenge" onclick="setMode('challenge')">🛠️ Lessons Learned Match</button>
+    <button id="btnTheme" class="pill-btn" onclick="toggleTheme()" aria-label="Toggle color theme">🌙 Dark</button>
+  </div>
+</header>
+
+<main class="container" id="appRoot"></main>
+
+<script>
+const ACCIDENTS = {
+  tmi: {
+    id: "tmi",
+    shortName: "Three Mile Island",
+    year: "1979",
+    location: "Pennsylvania, USA",
+    paperName: "THE HARRISBURG PATRIOT-NEWS",
+    editionMeta: "SPECIAL EXTRA • DAUPHIN COUNTY, PA • MARCH 28, 1979",
+    stampClass: "stamp-tmi",
+    kicker: "NUCLEAR EMERGENCY ON THE SUSQUEHANNA",
+    headline: "MELTDOWN SCARE ROCKS THREE MILE ISLAND",
+    subhead: "Stuck Cooling Valve and Faulty Control Lights Overheat Reactor Core — Containment Dome Holds",
+    blurbParts: [
+      `<strong>MIDDLETOWN, PA —</strong> Before dawn on March 28, a <strong>(1) relief valve stuck open</strong> in Unit 2, silently draining reactor coolant.`,
+      `Because <strong>(2) misleading panel lights</strong> hid the leak, operators cut emergency water and partially melted the core.`,
+      `Yet the <strong>(3) concrete containment dome held</strong>, trapping radiation inside and preventing any radiation deaths.`
+    ],
+    causeBullets: [
+      "Relief valve stuck open in cooling loop",
+      "Confusing control-room lights misled operators"
+    ],
+    consequenceBullets: [
+      "Partial core meltdown & radioactive gas release",
+      "0 radiation deaths, but major nuclear PR disaster"
+    ],
+    lessonBullets: [
+      "Clearer control-room displays & gauges",
+      "Better operator training & backup safety systems"
+    ],
+    hotspots: [
+      {
+        num: 1,
+        label: "1. Stuck Valve",
+        title: "Step 1: Stuck Valve Drains Coolant",
+        detail: "A relief valve jammed open, leaking cooling water out of the reactor vessel.",
+        svg: `
+          <svg viewBox="0 0 560 285" xmlns="http://www.w3.org/2000/svg">
+            <rect width="560" height="285" fill="#0c4a6e"/>
+            <rect x="0" y="242" width="560" height="43" fill="#0369a1"/>
+            <path d="M150 242 L150 112 A130 95 0 0 1 410 112 L410 242 Z" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+            <rect x="190" y="122" width="84" height="104" rx="14" fill="#334155" stroke="#94a3b8" stroke-width="2.5"/>
+            <rect x="196" y="168" width="72" height="52" rx="8" fill="#38bdf8" fill-opacity="0.7"/>
+            <rect x="208" y="140" width="10" height="58" rx="3" fill="#fb923c"/>
+            <rect x="227" y="140" width="10" height="58" rx="3" fill="#ef4444"/>
+            <rect x="246" y="140" width="10" height="58" rx="3" fill="#fb923c"/>
+            <polyline points="274,145 345,145 345,195" fill="none" stroke="#ef4444" stroke-width="8" stroke-linecap="round"/>
+            <circle class="anim-pulse" cx="345" cy="145" r="24" fill="#ef4444" fill-opacity="0.3" stroke="#fca5a5" stroke-width="2.5"/>
+            <circle cx="345" cy="145" r="13" fill="#ef4444" stroke="#ffffff" stroke-width="2.5"/>
+            <path class="anim-rise" d="M345 198 L330 226 M345 198 L345 230 M345 198 L360 226" stroke="#7dd3fc" stroke-width="3.5" stroke-linecap="round"/>
+            <rect x="295" y="76" width="185" height="36" rx="10" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>
+            <text x="387" y="99" text-anchor="middle" fill="#ffffff" font-family="system-ui" font-weight="900" font-size="13">VALVE JAMMED OPEN</text>
+          </svg>`
+      },
+      {
+        num: 2,
+        label: "2. Signal Error",
+        title: "Step 2: Misleading Lights & Exposed Core",
+        detail: "Panel lights hid the open valve, tricking staff into cutting water until fuel overheated.",
+        svg: `
+          <svg viewBox="0 0 560 285" xmlns="http://www.w3.org/2000/svg">
+            <rect width="560" height="285" fill="#0f172a"/>
+            <rect x="0" y="242" width="560" height="43" fill="#1e293b"/>
+            <rect x="44" y="54" width="235" height="164" rx="16" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+            <text x="161" y="84" text-anchor="middle" fill="#7dd3fc" font-family="system-ui" font-weight="900" font-size="13" letter-spacing="1">CONTROL ROOM PANEL</text>
+            <rect x="68" y="102" width="84" height="48" rx="8" fill="#064e3b" stroke="#10b981" stroke-width="2"/>
+            <circle cx="110" cy="120" r="8" fill="#22c55e"/>
+            <text x="110" y="141" text-anchor="middle" fill="#a7f3d0" font-family="system-ui" font-weight="800" font-size="10">LIGHT: CLOSED</text>
+
+            <rect class="anim-pulse" x="170" y="102" width="84" height="48" rx="8" fill="#7f1d1d" stroke="#ef4444" stroke-width="2"/>
+            <circle cx="212" cy="120" r="8" fill="#ef4444"/>
+            <text x="212" y="141" text-anchor="middle" fill="#fecaca" font-family="system-ui" font-weight="800" font-size="10">ACTUAL: OPEN!</text>
+
+            <rect x="68" y="164" width="186" height="34" rx="8" fill="#f59e0b"/>
+            <text x="161" y="185" text-anchor="middle" fill="#0f172a" font-family="system-ui" font-weight="900" font-size="12">PUMPS SHUT OFF BY MISTAKE</text>
+
+            <rect x="335" y="64" width="170" height="154" rx="18" fill="#334155" stroke="#f97316" stroke-width="3"/>
+            <rect x="345" y="176" width="150" height="34" rx="6" fill="#38bdf8" fill-opacity="0.45"/>
+            <rect class="anim-pulse" x="366" y="88" width="18" height="96" rx="5" fill="#ef4444"/>
+            <rect class="anim-pulse" x="411" y="88" width="18" height="96" rx="5" fill="#fde047"/>
+            <rect class="anim-pulse" x="456" y="88" width="18" height="96" rx="5" fill="#ef4444"/>
+            <text x="420" y="48" text-anchor="middle" fill="#fdba74" font-family="system-ui" font-weight="900" font-size="13">PARTIAL CORE MELT</text>
+          </svg>`
+      },
+      {
+        num: 3,
+        label: "3. Dome Holds",
+        title: "Step 3: Containment Dome Traps Radiation",
+        detail: "Steel-and-concrete walls contained the meltdown, resulting in zero radiation deaths.",
+        svg: `
+          <svg viewBox="0 0 560 285" xmlns="http://www.w3.org/2000/svg">
+            <rect width="560" height="285" fill="#0c4a6e"/>
+            <rect x="0" y="242" width="560" height="43" fill="#0284c7"/>
+            <path class="anim-pulse" d="M138 242 L138 116 A142 104 0 0 1 422 116 L422 242 Z" fill="none" stroke="#34d399" stroke-width="10" stroke-opacity="0.45"/>
+            <path d="M148 242 L148 118 A132 96 0 0 1 412 118 L412 242 Z" fill="#e2e8f0" stroke="#10b981" stroke-width="4"/>
+            <rect x="242" y="138" width="76" height="90" rx="12" fill="#334155" stroke="#0f172a" stroke-width="2.5"/>
+            <circle cx="280" cy="182" r="20" fill="#f97316"/>
+            <path d="M250 155 L210 125 M210 125 L224 125 M210 125 L213 138" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M310 155 L350 125 M350 125 L336 125 M350 125 L347 138" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round"/>
+            <rect x="155" y="24" width="250" height="38" rx="19" fill="#059669" stroke="#ffffff" stroke-width="2.5"/>
+            <text x="280" y="48" text-anchor="middle" fill="#ffffff" font-family="system-ui" font-weight="900" font-size="14">✓ DOME HELD • 0 RADIATION DEATHS</text>
+          </svg>`
+      }
+    ]
+  },
+  chernobyl: {
+    id: "chernobyl",
+    shortName: "Chernobyl",
+    year: "1986",
+    location: "Ukraine / USSR",
+    paperName: "THE EUROPEAN CHRONICLE",
+    editionMeta: "URGENT WIRE • PRIPYAT, UKRAINE (USSR) • APRIL 26, 1986",
+    stampClass: "stamp-chernobyl",
+    kicker: "CATASTROPHIC BLAST IN SOVIET UKRAINE",
+    headline: "FIRE & BLAST SHATTER CHERNOBYL REACTOR",
+    subhead: "Botched Late-Night Safety Test Triggers Explosion; Radioactive Cloud Drifts Across Europe",
+    blurbParts: [
+      `<strong>PRIPYAT, USSR —</strong> During a <strong>(1) late-night turbine test</strong> on April 26, staff disabled safety trips on a flawed RBMK reactor.`,
+      `A sudden power surge triggered a <strong>(2) massive steam blast</strong> that blew the heavy roof clean off the building.`,
+      `With no containment dome, an <strong>(3) open graphite fire</strong> burned for days, sending radioactive fallout across Europe.`
+    ],
+    causeBullets: [
+      "Flawed RBMK reactor design + human error",
+      "Safety systems disabled during risky turbine test"
+    ],
+    consequenceBullets: [
+      "Huge steam explosion followed by graphite fire",
+      "No containment dome; radiation spread widely"
+    ],
+    lessonBullets: [
+      "Inherently safer reactor designs",
+      "Strict safety culture & full containment domes"
+    ],
+    hotspots: [
+      {
+        num: 1,
+        label: "1. Risky Test",
+        title: "Step 1: Safety Overrides & Power Surge",
+        detail: "Operators disabled safety trips during a test; flawed control rods triggered a runaway reaction.",
+        svg: `
+          <svg viewBox="0 0 560 285" xmlns="http://www.w3.org/2000/svg">
+            <rect width="560" height="285" fill="#1e1b4b"/>
+            <rect x="0" y="242" width="560" height="43" fill="#1f2937"/>
+            <rect x="175" y="54" width="210" height="176" rx="14" fill="#334155" stroke="#f87171" stroke-width="3"/>
+            <text x="280" y="82" text-anchor="middle" fill="#fecaca" font-family="system-ui" font-weight="900" font-size="13">RBMK CORE • SAFETY TRIPS OFF</text>
+            <rect x="215" y="96" width="18" height="75" rx="4" fill="#94a3b8"/>
+            <rect class="anim-pulse" x="215" y="171" width="18" height="24" rx="3" fill="#fde047"/>
+            <rect x="271" y="96" width="18" height="75" rx="4" fill="#94a3b8"/>
+            <rect class="anim-pulse" x="271" y="171" width="18" height="24" rx="3" fill="#fde047"/>
+            <rect x="327" y="96" width="18" height="75" rx="4" fill="#94a3b8"/>
+            <rect class="anim-pulse" x="327" y="171" width="18" height="24" rx="3" fill="#fde047"/>
+            <rect x="195" y="202" width="170" height="22" rx="6" fill="#dc2626"/>
+            <text x="280" y="217" text-anchor="middle" fill="#ffffff" font-family="system-ui" font-weight="900" font-size="11">100× POWER SURGE</text>
+          </svg>`
+      },
+      {
+        num: 2,
+        label: "2. Steam Blast",
+        title: "Step 2: Steam Explosion Blows Roof Off",
+        detail: "Superheated water erupted in a massive steam blast, tearing open the reactor hall.",
+        svg: `
+          <svg viewBox="0 0 560 285" xmlns="http://www.w3.org/2000/svg">
+            <rect width="560" height="285" fill="#450a0a"/>
+            <rect x="0" y="242" width="560" height="43" fill="#1f2937"/>
+            <rect x="145" y="142" width="270" height="100" fill="#475569" stroke="#0f172a" stroke-width="3"/>
+            <polygon class="anim-rise" points="165,126 225,74 242,92 182,142" fill="#cbd5e1" stroke="#0f172a" stroke-width="2.5"/>
+            <polygon class="anim-rise" points="395,126 335,74 318,92 378,142" fill="#cbd5e1" stroke="#0f172a" stroke-width="2.5"/>
+            <polygon class="anim-pulse" points="280,34 304,92 368,78 326,126 376,166 312,162 280,212 248,162 184,166 234,126 192,78 256,92" fill="#f97316" stroke="#fde047" stroke-width="3"/>
+            <text x="280" y="132" text-anchor="middle" fill="#ffffff" font-family="system-ui" font-weight="900" font-size="16">STEAM BLAST</text>
+          </svg>`
+      },
+      {
+        num: 3,
+        label: "3. Graphite Fire",
+        title: "Step 3: Open Fire Spreads Fallout",
+        detail: "With no containment structure, burning graphite carried radioactive smoke across Europe.",
+        svg: `
+          <svg viewBox="0 0 560 285" xmlns="http://www.w3.org/2000/svg">
+            <rect width="560" height="285" fill="#1e1b4b"/>
+            <rect x="0" y="242" width="560" height="43" fill="#1f2937"/>
+            <rect x="165" y="168" width="230" height="74" fill="#334155" stroke="#0f172a" stroke-width="3"/>
+            <rect x="235" y="160" width="90" height="50" fill="#ef4444"/>
+            <g class="anim-rise">
+              <circle cx="280" cy="118" r="38" fill="#ef4444" fill-opacity="0.55"/>
+              <circle cx="235" cy="82" r="34" fill="#f97316" fill-opacity="0.48"/>
+              <circle cx="328" cy="76" r="36" fill="#fca5a5" fill-opacity="0.42"/>
+              <circle cx="280" cy="48" r="32" fill="#fde047" fill-opacity="0.35"/>
+            </g>
+            <rect x="130" y="20" width="300" height="34" rx="17" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>
+            <text x="280" y="42" text-anchor="middle" fill="#ffffff" font-family="system-ui" font-weight="900" font-size="13">NO CONTAINMENT • FALLOUT SPREADS</text>
+          </svg>`
+      }
+    ]
+  },
+  fukushima: {
+    id: "fukushima",
+    shortName: "Fukushima Daiichi",
+    year: "2011",
+    location: "Japan",
+    paperName: "THE TOKYO HERALD",
+    editionMeta: "FINAL DISPATCH • OKUMA, FUKUSHIMA • MARCH 11, 2011",
+    stampClass: "stamp-fukushima",
+    kicker: "QUAKE & TSUNAMI CRIPPLE COASTAL PLANT",
+    headline: "WALL OF WATER DOOMS FUKUSHIMA COOLING",
+    subhead: "14-Meter Tsunami Floods Backup Generators After 9.0 Quake, Sparking Meltdowns and Blasts",
+    blurbParts: [
+      `<strong>FUKUSHIMA, JAPAN —</strong> Reactors shut down safely during the 9.0 quake, until a <strong>(1) 14-meter tsunami</strong> vaulted the coastal seawall.`,
+      `Seawater <strong>(2) drowned basement diesel generators</strong>, cutting all electrical power to the cooling pumps.`,
+      `Without cooling, overheating fuel melted down and sparked <strong>(3) hydrogen gas explosions</strong>, forcing mass evacuations.`
+    ],
+    causeBullets: [
+      "Massive tsunami overtopped coastal seawall",
+      "Flooded underground backup diesel generators"
+    ],
+    consequenceBullets: [
+      "Fuel overheated & melted down without cooling",
+      "Hydrogen gas explosions, evacuations & costly cleanup"
+    ],
+    lessonBullets: [
+      "Plan for extreme natural disasters",
+      "Elevate backup power & improve coastal site design"
+    ],
+    hotspots: [
+      {
+        num: 1,
+        label: "1. Tsunami Wave",
+        title: "Step 1: 14m Tsunami Breaches Seawall",
+        detail: "Reactors survived the 9.0 quake, but a towering tsunami poured over the seawall.",
+        svg: `
+          <svg viewBox="0 0 560 285" xmlns="http://www.w3.org/2000/svg">
+            <rect width="560" height="285" fill="#1e293b"/>
+            <rect x="260" y="218" width="300" height="67" fill="#475569"/>
+            <rect x="246" y="192" width="18" height="93" fill="#94a3b8" stroke="#0f172a" stroke-width="2"/>
+            <g class="anim-wave">
+              <path d="M0 78 Q135 32 225 118 Q262 154 295 218 L0 218 Z" fill="#0284c7" stroke="#7dd3fc" stroke-width="3.5"/>
+              <path d="M145 78 Q195 58 225 104" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+              <text x="115" y="155" text-anchor="middle" fill="#ffffff" font-family="system-ui" font-weight="900" font-size="18">14m TSUNAMI</text>
+            </g>
+            <rect x="345" y="114" width="135" height="104" fill="#cbd5e1" stroke="#0f172a" stroke-width="3"/>
+            <text x="412" y="170" text-anchor="middle" fill="#0f172a" font-family="system-ui" font-weight="900" font-size="12">REACTOR SITE</text>
+          </svg>`
+      },
+      {
+        num: 2,
+        label: "2. Flooded Power",
+        title: "Step 2: Underground Generators Flood",
+        detail: "Seawater drowned basement diesel generators, cutting all power to cooling pumps.",
+        svg: `
+          <svg viewBox="0 0 560 285" xmlns="http://www.w3.org/2000/svg">
+            <rect width="560" height="285" fill="#0f172a"/>
+            <rect x="0" y="105" width="560" height="180" fill="#334155"/>
+            <text x="280" y="84" text-anchor="middle" fill="#94a3b8" font-family="system-ui" font-weight="800" font-size="12" letter-spacing="1.2">GROUND LEVEL — BASEMENT CROSS-SECTION</text>
+            <rect x="110" y="125" width="340" height="130" rx="14" fill="#0369a1" stroke="#38bdf8" stroke-width="3.5"/>
+            <path class="anim-wave" d="M115 148 Q195 138 275 148 T445 148" fill="none" stroke="#bae6fd" stroke-width="3"/>
+            <rect x="145" y="172" width="115" height="60" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2.5"/>
+            <text x="202" y="206" text-anchor="middle" fill="#fde047" font-family="system-ui" font-weight="900" font-size="12">DIESEL GEN #1</text>
+            <rect x="300" y="172" width="115" height="60" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2.5"/>
+            <text x="357" y="206" text-anchor="middle" fill="#fde047" font-family="system-ui" font-weight="900" font-size="12">DIESEL GEN #2</text>
+            <rect x="175" y="24" width="210" height="34" rx="17" fill="#d97706" stroke="#ffffff" stroke-width="2"/>
+            <text x="280" y="46" text-anchor="middle" fill="#ffffff" font-family="system-ui" font-weight="900" font-size="13">⚡ COOLING POWER LOST</text>
+          </svg>`
+      },
+      {
+        num: 3,
+        label: "3. H₂ Explosions",
+        title: "Step 3: Overheating & Hydrogen Blasts",
+        detail: "Un-cooled fuel overheated, building up hydrogen gas that exploded in upper buildings.",
+        svg: `
+          <svg viewBox="0 0 560 285" xmlns="http://www.w3.org/2000/svg">
+            <rect width="560" height="285" fill="#1e293b"/>
+            <rect x="0" y="242" width="560" height="43" fill="#475569"/>
+            <rect x="195" y="132" width="170" height="110" fill="#cbd5e1" stroke="#0f172a" stroke-width="3"/>
+            <rect x="245" y="156" width="70" height="76" rx="10" fill="#334155" stroke="#ef4444" stroke-width="3"/>
+            <circle class="anim-pulse" cx="280" cy="194" r="20" fill="#ef4444"/>
+            <polygon class="anim-pulse" points="280,44 300,88 352,78 320,118 360,150 306,144 280,182 254,144 200,150 240,118 208,78 260,88" fill="#f59e0b" stroke="#fef08a" stroke-width="3"/>
+            <rect x="165" y="16" width="230" height="32" rx="16" fill="#d97706" stroke="#ffffff" stroke-width="2"/>
+            <text x="280" y="37" text-anchor="middle" fill="#ffffff" font-family="system-ui" font-weight="900" font-size="13">H₂ GAS EXPLOSIONS</text>
+          </svg>`
+      }
+    ]
+  }
+};
+
+const REFORM_CARDS = [
+  {
+    id: "r1",
+    icon: "🖥️",
+    text: "Clearer control-room gauges showing true valve status",
+    target: "tmi",
+    why: "Three Mile Island (1979) had misleading panel lights."
+  },
+  {
+    id: "r2",
+    icon: "🎓",
+    text: "Upgraded operator training for multi-failure emergencies",
+    target: "tmi",
+    why: "Three Mile Island operators misread coolant loss signals."
+  },
+  {
+    id: "r3",
+    icon: "🏛️",
+    text: "Mandatory full containment domes over all reactors",
+    target: "chernobyl",
+    why: "Chernobyl (1986) had no containment dome to trap fallout."
+  },
+  {
+    id: "r4",
+    icon: "🛡️",
+    text: "Inherently safer designs & strict safety-culture rules",
+    target: "chernobyl",
+    why: "Chernobyl combined a flawed reactor design with disabled safety trips."
+  },
+  {
+    id: "r5",
+    icon: "🌊",
+    text: "Move backup generators high above flood & tsunami levels",
+    target: "fukushima",
+    why: "Fukushima (2011) lost cooling when basement generators flooded."
+  },
+  {
+    id: "r6",
+    icon: "⚡",
+    text: "Higher seawalls & extreme-event site planning",
+    target: "fukushima",
+    why: "Fukushima's 14m tsunami overtopped its original seawall."
+  }
+];
+
+let state = {
+  mode: "archive",
+  activeAccident: "tmi",
+  activeHotspot: 0,
+  pageDir: "next",
+  stepDir: "next",
+  unlockedStep: {
+    tmi: 0,
+    chernobyl: 0,
+    fukushima: 0
+  },
+  visitedHotspots: {
+    tmi: new Set([0]),
+    chernobyl: new Set([0]),
+    fukushima: new Set([0])
+  },
+  matrixFilter: "all",
+  selectedReformId: null,
+  placedReforms: {},
+  feedback: { type: "info", text: "Tap a reform card above, then tap the accident that prompted it." },
+  shakeBucket: null,
+  dark: false
+};
+
+function toggleTheme() {
+  state.dark = !state.dark;
+  document.documentElement.setAttribute("data-theme", state.dark ? "dark" : "light");
+  document.getElementById("btnTheme").textContent = state.dark ? "☀️ Light" : "🌙 Dark";
+}
+
+function setMode(newMode) {
+  state.mode = newMode;
+  state.pageDir = "none";
+  document.getElementById("tabArchive").classList.toggle("active", newMode === "archive");
+  document.getElementById("tabMatrix").classList.toggle("active", newMode === "matrix");
+  document.getElementById("tabChallenge").classList.toggle("active", newMode === "challenge");
+  render();
+}
+
+function selectEdition(accId, dirHint) {
+  const order = ["tmi", "chernobyl", "fukushima"];
+  const oldIdx = order.indexOf(state.activeAccident);
+  const newIdx = order.indexOf(accId);
+  if (dirHint) {
+    state.pageDir = dirHint;
+  } else if (newIdx !== oldIdx) {
+    state.pageDir = newIdx > oldIdx ? "next" : "prev";
+  } else {
+    state.pageDir = "none";
+  }
+  state.stepDir = "next";
+  state.activeAccident = accId;
+  state.activeHotspot = 0;
+  state.visitedHotspots[accId].add(0);
+  render();
+}
+
+function selectHotspot(idx) {
+  const accId = state.activeAccident;
+  const oldIdx = state.activeHotspot;
+  state.stepDir = idx >= oldIdx ? "next" : "prev";
+  state.pageDir = "none";
+  state.activeHotspot = idx;
+  state.visitedHotspots[accId].add(idx);
+  if (idx > state.unlockedStep[accId]) {
+    state.unlockedStep[accId] = idx;
+  }
+  render();
+}
+
+function setMatrixFilter(filterVal) {
+  state.matrixFilter = filterVal;
+  render();
+}
+
+function selectReformCard(id) {
+  if (state.placedReforms[id]) return;
+  state.selectedReformId = (state.selectedReformId === id) ? null : id;
+  render();
+}
+
+function placeInBucket(bucketId) {
+  if (!state.selectedReformId) {
+    state.feedback = { type: "info", text: "Select a reform card in the top tray first." };
+    render();
+    return;
+  }
+
+  const card = REFORM_CARDS.find(c => c.id === state.selectedReformId);
+  if (!card) return;
+
+  if (card.target === bucketId) {
+    state.placedReforms[card.id] = bucketId;
+    state.selectedReformId = null;
+    const totalPlaced = Object.keys(state.placedReforms).length;
+    if (totalPlaced === REFORM_CARDS.length) {
+      state.feedback = {
+        type: "success",
+        text: "All 6 matched! Every historical accident reshaped modern nuclear safety."
+      };
+      render();
+      launchConfetti();
+    } else {
+      state.feedback = {
+        type: "success",
+        text: `✓ ${card.why}`
+      };
+      render();
+    }
+  } else {
+    const wrongName = ACCIDENTS[bucketId].shortName;
+    state.shakeBucket = bucketId;
+    state.feedback = {
+      type: "warn",
+      text: `Not ${wrongName} — check whether it fixes panel signals (1979), missing containment (1986), or flooded generators (2011).`
+    };
+    render();
+    setTimeout(() => {
+      state.shakeBucket = null;
+    }, 350);
+  }
+}
+
+function resetChallenge() {
+  state.placedReforms = {};
+  state.selectedReformId = null;
+  state.feedback = { type: "info", text: "Tap a reform card above, then tap the accident that prompted it." };
+  render();
+}
+
+function renderArchive() {
+  const acc = ACCIDENTS[state.activeAccident];
+  const stepIdx = state.activeHotspot;
+  const maxStep = state.unlockedStep[acc.id];
+  const spot = acc.hotspots[stepIdx];
+  const visitedCount = state.visitedHotspots[acc.id].size;
+  const isComplete = visitedCount === 3;
+  const order = ["tmi", "chernobyl", "fukushima"];
+  const nextId = order[(order.indexOf(acc.id) + 1) % order.length];
+
+  const pageAnimClass = state.pageDir === "next"
+    ? "page-flip-next"
+    : state.pageDir === "prev"
+    ? "page-flip-prev"
+    : "";
+
+  const stepAnimClass = state.stepDir === "next"
+    ? "step-flip-next"
+    : state.stepDir === "prev"
+    ? "step-flip-prev"
+    : "";
+
+  const revealedBlurbHtml = acc.blurbParts
+    .slice(0, maxStep + 1)
+    .map((part, i) => `<span class="blurb-segment ${i === maxStep && stepIdx === maxStep ? "card-reveal" : ""}">${part}</span>`)
+    .join(" ");
+
+  return `
+    <article class="broadsheet ${pageAnimClass}">
+      <header class="masthead">
+        <div class="masthead-meta">
+          <span>${acc.editionMeta}</span>
+          <span>BIG THREE NUCLEAR CASE FILES</span>
+        </div>
+        <div class="paper-title-row">
+          <div class="paper-name">${acc.paperName}</div>
+          <div class="edition-switcher">
+            ${order.map(id => {
+              const item = ACCIDENTS[id];
+              const isDone = state.visitedHotspots[id].size === 3;
+              return `
+                <button class="ed-tab ${state.activeAccident === id ? "active" : ""}" data-case="${id}" onclick="selectEdition('${id}')">
+                  <span>${item.shortName} (${item.year})</span>
+                  ${isDone ? `<span class="check-pip">✓</span>` : ""}
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      </header>
+
+      <div class="headline-block">
+        <div class="kicker-row">
+          <span class="breaking-stamp ${acc.stampClass}">${acc.kicker}</span>
+          <span class="dateline">📍 ${acc.location} • ${acc.year}</span>
+        </div>
+        <h1 class="main-headline">${acc.headline}</h1>
+        <p class="sub-headline">${acc.subhead}</p>
+      </div>
+
+      <div class="frontpage-grid">
+        <div class="diagram-col">
+          <div class="diagram-header">
+            <span class="section-eyebrow">Incident Stage ${stepIdx + 1} of 3</span>
+            <span class="hotspot-counter ${isComplete ? "complete" : ""}">
+              ${isComplete ? "✓ Full Story Unlocked" : `Unlocked: ${visitedCount} / 3`}
+            </span>
+          </div>
+
+          <div class="diagram-frame ${stepAnimClass}">
+            ${spot.svg}
+          </div>
+
+          <div class="hotspot-bar">
+            ${acc.hotspots.map((h, idx) => {
+              const wasVisited = state.visitedHotspots[acc.id].has(idx);
+              return `
+                <button class="spot-btn ${stepIdx === idx ? "active" : ""} ${wasVisited ? "visited" : ""}" onclick="selectHotspot(${idx})">
+                  <span class="spot-num">${h.num}</span>
+                  <span>${h.label.replace(/^\d+\.\s*/, "")}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+
+          <div class="hotspot-callout ${stepAnimClass}">
+            <div class="callout-copy">
+              <div class="callout-title">${spot.title}</div>
+              <div class="callout-body">${spot.detail}</div>
+            </div>
+            ${stepIdx < 2 ? `
+              <button class="step-turn-btn" onclick="selectHotspot(${stepIdx + 1})">
+                Turn to Step ${stepIdx + 2} →
+              </button>
+            ` : `
+              <button class="step-turn-btn" onclick="selectEdition('${nextId}', 'next')">
+                Next Edition →
+              </button>
+            `}
+          </div>
+        </div>
+
+        <div class="dispatch-col">
+          <div class="news-blurb-box">
+            <div class="byline-tag">
+              <span>📰 Breaking Wire Dispatch</span>
+              <span>Part ${Math.min(maxStep + 1, 3)} of 3</span>
+            </div>
+            <p class="news-blurb-text">${revealedBlurbHtml}</p>
+          </div>
+
+          <div class="anatomy-card card-reveal ${stepIdx === 0 ? "highlight-step" : ""}">
+            <div class="anatomy-tag"><span>1. Trigger & Design Flaw</span></div>
+            <ul class="anatomy-bullets">
+              ${acc.causeBullets.map(b => `<li>${b}</li>`).join("")}
+            </ul>
+          </div>
+
+          ${maxStep >= 1 ? `
+            <div class="anatomy-card card-reveal ${stepIdx >= 1 ? "highlight-step" : ""}">
+              <div class="anatomy-tag"><span>2. Physical Consequence</span></div>
+              <ul class="anatomy-bullets">
+                ${acc.consequenceBullets.map(b => `<li>${b}</li>`).join("")}
+              </ul>
+            </div>
+          ` : `
+            <div class="sealed-card" onclick="selectHotspot(1)">
+              <span class="sealed-label">2. Physical Consequence</span>
+              <span class="sealed-cta">Reveal Step 2 →</span>
+            </div>
+          `}
+
+          ${maxStep >= 2 ? `
+            <div class="anatomy-card lesson-card card-reveal">
+              <div class="anatomy-tag"><span>3. Lessons Learned</span></div>
+              <ul class="anatomy-bullets">
+                ${acc.lessonBullets.map(b => `<li>${b}</li>`).join("")}
+              </ul>
+            </div>
+          ` : `
+            <div class="sealed-card" onclick="selectHotspot(${maxStep === 0 ? 1 : 2})">
+              <span class="sealed-label">3. Lessons Learned</span>
+              <span class="sealed-cta">${maxStep === 0 ? "Unlocks at Step 3" : "Reveal Step 3 →"}</span>
+            </div>
+          `}
+        </div>
+      </div>
+
+      <footer class="broadsheet-footer">
+        <div class="quote-strip">Common pattern: Design issues + equipment failure + human/organizational mistakes.</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn-ghost" onclick="setMode('matrix')">Compare All 3</button>
+          <button class="btn-primary" onclick="selectEdition('${nextId}', 'next')">Turn Page: ${ACCIDENTS[nextId].shortName} →</button>
+        </div>
+      </footer>
+    </article>
+  `;
+}
+
+function renderMatrix() {
+  const f = state.matrixFilter;
+  const rows = [
+    {
+      key: "meta",
+      label: "Year & Place",
+      tmi: "1979 • Pennsylvania, USA",
+      chernobyl: "1986 • Ukraine / USSR",
+      fukushima: "2011 • Fukushima, Japan"
+    },
+    {
+      key: "cause",
+      label: "What Went Wrong",
+      tmi: "Stuck valve + confusing control-room signals",
+      chernobyl: "Flawed reactor design + human error in risky test",
+      fukushima: "Tsunami flooded underground backup generators"
+    },
+    {
+      key: "consequence",
+      label: "Consequence",
+      tmi: "Partial meltdown; gas vented; 0 deaths (PR disaster)",
+      chernobyl: "Steam blast + graphite fire; wide fallout (no dome)",
+      fukushima: "Meltdowns, H₂ gas explosions & mass evacuations"
+    },
+    {
+      key: "lesson",
+      label: "Lessons Learned",
+      tmi: "Better training, clearer panels & safety systems",
+      chernobyl: "Safer designs, safety culture & containment domes",
+      fukushima: "Extreme-event planning, elevated backups & site design"
+    }
+  ].filter(r => f === "all" || r.key === "meta" || r.key === f);
+
+  return `
+    <section class="matrix-wrap">
+      <div class="matrix-header">
+        <div>
+          <h1>Side-by-Side Comparison Matrix</h1>
+          <p>Quick reference for your skeletal notes and Nuclear Debate evidence.</p>
+        </div>
+        <div class="filter-row">
+          <button class="pill-btn ${f === "all" ? "active" : ""}" onclick="setMatrixFilter('all')">All</button>
+          <button class="pill-btn ${f === "cause" ? "active" : ""}" onclick="setMatrixFilter('cause')">Triggers</button>
+          <button class="pill-btn ${f === "consequence" ? "active" : ""}" onclick="setMatrixFilter('consequence')">Consequences</button>
+          <button class="pill-btn ${f === "lesson" ? "active" : ""}" onclick="setMatrixFilter('lesson')">Lessons</button>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="comp-table">
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>
+                <span class="col-badge stamp-tmi">1979 • USA</span><br>
+                Three Mile Island
+              </th>
+              <th>
+                <span class="col-badge stamp-chernobyl">1986 • USSR</span><br>
+                Chernobyl
+              </th>
+              <th>
+                <span class="col-badge stamp-fukushima">2011 • JAPAN</span><br>
+                Fukushima Daiichi
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr>
+                <td>${r.label}</td>
+                <td>${r.tmi}</td>
+                <td>${r.chernobyl}</td>
+                <td>${r.fukushima}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="broadsheet-footer">
+        <span class="quote-strip">Test what you learned by matching safety reforms to each accident.</span>
+        <button class="btn-primary" onclick="setMode('challenge')">Play Lessons Learned Match →</button>
+      </div>
+    </section>
+  `;
+}
+
+function renderChallenge() {
+  const placedCount = Object.keys(state.placedReforms).length;
+  const order = ["tmi", "chernobyl", "fukushima"];
+
+  return `
+    <section class="challenge-wrap">
+      <div class="challenge-top">
+        <div>
+          <h1>Lessons Learned Match</h1>
+          <p>Tap a safety reform card, then tap the accident that caused engineers to adopt it.</p>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="score-pill">Matched: ${placedCount} / ${REFORM_CARDS.length}</span>
+          ${placedCount > 0 ? `<button class="btn-ghost" onclick="resetChallenge()">↻ Reset</button>` : ""}
+        </div>
+      </div>
+
+      <div class="reform-tray">
+        ${REFORM_CARDS.map(card => {
+          const isPlaced = Boolean(state.placedReforms[card.id]);
+          const isSelected = state.selectedReformId === card.id;
+          return `
+            <button class="reform-chip ${isPlaced ? "placed" : ""} ${isSelected ? "selected" : ""}"
+                    onclick="selectReformCard('${card.id}')"
+                    ${isPlaced ? "disabled" : ""}>
+              <span class="chip-icon">${card.icon}</span>
+              <span>${card.text}</span>
+            </button>
+          `;
+        }).join("")}
+      </div>
+
+      <div class="buckets-grid">
+        ${order.map(accId => {
+          const acc = ACCIDENTS[accId];
+          const itemsInBucket = REFORM_CARDS.filter(c => state.placedReforms[c.id] === accId);
+          const readyClass = state.selectedReformId ? "ready-target" : "";
+          const shakeClass = state.shakeBucket === accId ? "shake" : "";
+          return `
+            <div class="bucket-card ${readyClass} ${shakeClass}" onclick="placeInBucket('${accId}')">
+              <div class="bucket-head">
+                <span class="bucket-title">${acc.shortName}</span>
+                <span class="bucket-year ${acc.stampClass}">${acc.year}</span>
+              </div>
+              <div class="bucket-sub">${acc.location}</div>
+              <div class="bucket-slots">
+                ${itemsInBucket.map(item => `
+                  <div class="placed-item">
+                    <span>✓</span>
+                    <span>${item.text}</span>
+                  </div>
+                `).join("")}
+                ${itemsInBucket.length < 2 ? `
+                  <div class="empty-slot-hint">
+                    ${state.selectedReformId ? "Tap here to place reform" : `${2 - itemsInBucket.length} slot${2 - itemsInBucket.length > 1 ? "s" : ""} open`}
+                  </div>
+                ` : ""}
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+
+      <div class="feedback-banner ${state.feedback.type}">
+        <span>${state.feedback.text}</span>
+        ${placedCount === REFORM_CARDS.length ? `<button class="btn-primary" onclick="setMode('archive')">Back to Front Pages</button>` : ""}
+      </div>
+    </section>
+  `;
+}
+
+function render() {
+  const root = document.getElementById("appRoot");
+  if (state.mode === "archive") {
+    root.innerHTML = renderArchive();
+  } else if (state.mode === "matrix") {
+    root.innerHTML = renderMatrix();
+  } else {
+    root.innerHTML = renderChallenge();
+  }
+}
+
+/* Lightweight Celebration Confetti */
+function launchConfetti() {
+  const canvas = document.getElementById("confettiCanvas");
+  const ctx = canvas.getContext("2d");
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = window.innerWidth * dpr;
+  canvas.height = window.innerHeight * dpr;
+  ctx.scale(dpr, dpr);
+
+  const colors = ["#0284c7", "#dc2626", "#d97706", "#059669", "#1d4ed8", "#f59e0b"];
+  const pieces = Array.from({ length: 65 }, () => ({
+    x: window.innerWidth * 0.5 + (Math.random() - 0.5) * 240,
+    y: window.innerHeight * 0.35,
+    vx: (Math.random() - 0.5) * 11,
+    vy: -Math.random() * 9 - 3,
+    size: Math.random() * 7 + 5,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    rot: Math.random() * Math.PI * 2,
+    vrot: (Math.random() - 0.5) * 0.2
+  }));
+
+  let frame = 0;
+  function step() {
+    frame++;
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    pieces.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.32;
+      p.rot += p.vrot;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = Math.max(0, 1 - frame / 95);
+      ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+      ctx.restore();
+    });
+    if (frame < 95) {
+      requestAnimationFrame(step);
+    } else {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    }
+  }
+  requestAnimationFrame(step);
+}
+
+render();
+</script>
+</body>
+</html>
