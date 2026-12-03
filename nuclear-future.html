@@ -1,0 +1,3117 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Future of Nuclear Energy — Interactive Concept Explorer</title>
+  <style>
+    /* =========================================================================
+       THEME TOKENS — ZERO EXTERNAL DEPENDENCIES (LIGHT DEFAULT / DARK TOGGLE)
+       ========================================================================= */
+    :root {
+      --bg-app: #f3f6fc;
+      --bg-panel: #ffffff;
+      --bg-card: #f8fafd;
+      --bg-card-soft: #eef3fa;
+      --border: #d5dfec;
+      --border-bright: #b4c2d8;
+      --text-main: #0f172a;
+      --text-body: #1e293b;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --shadow-sm: 0 3px 10px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 14px 32px rgba(15, 23, 42, 0.1);
+
+      /* Reactor Semantic Palettes */
+      --smr: #0284c7;
+      --smr-strong: #0369a1;
+      --smr-bg: #eef8ff;
+      --smr-border: #7dd3fc;
+
+      --gen4: #059669;
+      --gen4-strong: #047857;
+      --gen4-bg: #ecfdf5;
+      --gen4-border: #6ee7b7;
+
+      --fusion: #d97706;
+      --fusion-strong: #b45309;
+      --fusion-bg: #fffbeb;
+      --fusion-border: #fcd34d;
+
+      /* Active Reactor Dynamic Theme (Updated dynamically on reactor switch) */
+      --active-accent: #0284c7;
+      --active-strong: #0369a1;
+      --active-bg: #eef8ff;
+      --active-border: #7dd3fc;
+      --active-stage-radius: 16px;
+      --active-font-display: "Outfit", ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --err-bg: #fef2f2;
+      --err-border: #fca5a5;
+      --err-text: #b91c1c;
+
+      --font-eq: "Outfit", ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+      --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #080d19;
+      --bg-panel: #101828;
+      --bg-card: #162034;
+      --bg-card-soft: #1d2a44;
+      --border: #273550;
+      --border-bright: #3b4e73;
+      --text-main: #f8fafc;
+      --text-body: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --shadow-sm: 0 3px 12px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 16px 36px rgba(0, 0, 0, 0.5);
+
+      --smr: #0ea5e9;
+      --smr-strong: #38bdf8;
+      --smr-bg: rgba(14, 165, 233, 0.16);
+      --smr-border: rgba(56, 189, 248, 0.55);
+
+      --gen4: #10b981;
+      --gen4-strong: #34d399;
+      --gen4-bg: rgba(16, 185, 129, 0.16);
+      --gen4-border: rgba(52, 211, 153, 0.5);
+
+      --fusion: #f59e0b;
+      --fusion-strong: #fbbf24;
+      --fusion-bg: rgba(245, 158, 11, 0.16);
+      --fusion-border: rgba(251, 191, 36, 0.55);
+
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --err-bg: rgba(239, 68, 68, 0.18);
+      --err-border: rgba(248, 113, 113, 0.5);
+      --err-text: #fca5a5;
+    }
+
+    /* =========================================================================
+       DISTINCT REACTOR ARCHETYPE THEMES (SMR / GEN IV / FUSION)
+       ========================================================================= */
+    /* 1. SMR: Industrial CAD Blueprint — Crisp steel-blue grid, chamfered corners */
+    [data-reactor="smr"] {
+      --active-accent: var(--smr);
+      --active-strong: var(--smr-strong);
+      --active-bg: var(--smr-bg);
+      --active-border: var(--smr-border);
+      --active-stage-radius: 10px;
+      --active-font-display: var(--font-mono);
+    }
+
+    /* 2. Gen IV: Bio-Circular Closed Loop — Emerald organic curves, laboratory sheen */
+    [data-reactor="gen4"] {
+      --active-accent: var(--gen4);
+      --active-strong: var(--gen4-strong);
+      --active-bg: var(--gen4-bg);
+      --active-border: var(--gen4-border);
+      --active-stage-radius: 24px;
+      --active-font-display: var(--font-eq);
+    }
+
+    /* 3. Fusion: Solar Astrophysics Observatory — Warm gold/amber glow, stellar pill geometry */
+    [data-reactor="fusion"] {
+      --active-accent: var(--fusion);
+      --active-strong: var(--fusion-strong);
+      --active-bg: var(--fusion-bg);
+      --active-border: var(--fusion-border);
+      --active-stage-radius: 28px;
+      --active-font-display: var(--font-eq);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-ui);
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease;
+    }
+
+    button {
+      font-family: inherit;
+    }
+
+    input, select, textarea {
+      font-family: inherit;
+      font-size: 16px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .surface-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .surface-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+
+    /* Tone Utilities */
+    .tone-smr { background: var(--smr-bg); border-color: var(--smr-border); color: var(--smr-strong); }
+    .tone-gen4 { background: var(--gen4-bg); border-color: var(--gen4-border); color: var(--gen4-strong); }
+    .tone-fusion { background: var(--fusion-bg); border-color: var(--fusion-border); color: var(--fusion-strong); }
+    .tone-error { background: var(--err-bg); border-color: var(--err-border); color: var(--err-text); }
+
+    /* =========================================================================
+       TOP BAR
+       ========================================================================= */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      border-top: 0;
+      border-left: 0;
+      border-right: 0;
+    }
+
+    .top-bar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--active-accent);
+      box-shadow: 0 0 8px var(--active-accent);
+      flex-shrink: 0;
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .view-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .view-pill {
+      border: 1px solid var(--border-bright);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .view-pill:hover {
+      border-color: var(--accent);
+      color: var(--text-main);
+    }
+
+    .view-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .score-pill {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      font-family: var(--font-eq);
+      font-variant-numeric: tabular-nums;
+      min-width: 5.5rem;
+      justify-content: center;
+    }
+
+    .btn-subtle {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 0.76rem;
+      font-weight: 700;
+      min-height: 44px;
+      padding: 8px 13px;
+      border-radius: 11px;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-subtle:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+
+    .btn-subtle:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border: 1px solid var(--accent);
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 800;
+      min-height: 46px;
+      padding: 10px 20px;
+      border-radius: 12px;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: var(--shadow-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      box-shadow: var(--shadow-md);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    /* =========================================================================
+       MAIN STAGE
+       ========================================================================= */
+    .main-stage {
+      flex: 1;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px 16px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* =========================================================================
+       VIEW 1: GUIDED CASE EXPLORER (THEMED PER REACTOR TYPE)
+       ========================================================================= */
+    .case-selector-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .case-tab {
+      background: var(--bg-panel);
+      border: 2px solid var(--border);
+      padding: 12px 14px;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      touch-action: manipulation;
+      transition: all 0.18s ease;
+    }
+
+    /* Distinct tab silhouettes per reactor archetype */
+    .case-tab[data-tone="smr"] { border-radius: 8px; }
+    .case-tab[data-tone="gen4"] { border-radius: 20px; }
+    .case-tab[data-tone="fusion"] { border-radius: 999px; padding-left: 18px; padding-right: 16px; }
+
+    .case-tab:hover {
+      border-color: var(--border-bright);
+      transform: translateY(-1px);
+    }
+
+    .case-tab.active-smr {
+      border-color: var(--smr);
+      background: var(--smr-bg);
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.16);
+    }
+
+    .case-tab.active-gen4 {
+      border-color: var(--gen4);
+      background: var(--gen4-bg);
+      box-shadow: 0 4px 14px rgba(5, 150, 105, 0.16);
+    }
+
+    .case-tab.active-fusion {
+      border-color: var(--fusion);
+      background: var(--fusion-bg);
+      box-shadow: 0 4px 14px rgba(217, 119, 6, 0.18);
+    }
+
+    .case-tab-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .case-icon {
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+
+    .case-tab-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .case-tab-sub {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .case-check {
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      font-family: var(--font-eq);
+    }
+
+    /* Broadsheet Stage — Dynamically Styled by Reactor Archetype */
+    .explorer-stage {
+      border-radius: var(--active-stage-radius);
+      border-width: 2px;
+      border-color: var(--active-border);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      perspective: 1300px;
+      transition: border-radius 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    /* SMR Blueprint Surface Pattern */
+    [data-reactor="smr"] .explorer-stage {
+      background-image:
+        linear-gradient(to right, rgba(2, 132, 199, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(2, 132, 199, 0.045) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* Gen IV Closed-Loop Radial Sheen */
+    [data-reactor="gen4"] .explorer-stage {
+      background-image: radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.08), transparent 46%);
+    }
+
+    /* Fusion Solar Corona Sheen */
+    [data-reactor="fusion"] .explorer-stage {
+      background-image: radial-gradient(circle at 24% 12%, rgba(245, 158, 11, 0.11), transparent 52%);
+    }
+
+    .broadsheet-card {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transform-style: preserve-3d;
+    }
+
+    .broadsheet-card.flip-next {
+      animation: techTurnNext 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .broadsheet-card.flip-prev {
+      animation: techTurnPrev 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes techTurnNext {
+      0% { opacity: 0.25; transform: perspective(1300px) rotateY(14deg) translateX(14px); }
+      100% { opacity: 1; transform: perspective(1300px) rotateY(0deg) translateX(0); }
+    }
+
+    @keyframes techTurnPrev {
+      0% { opacity: 0.25; transform: perspective(1300px) rotateY(-14deg) translateX(-14px); }
+      100% { opacity: 1; transform: perspective(1300px) rotateY(0deg) translateX(0); }
+    }
+
+    /* Hero Header — Typographic Identity Per Reactor */
+    .case-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1.5px solid var(--active-border);
+    }
+
+    .case-kicker {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      display: inline-block;
+      margin-bottom: 4px;
+      color: var(--active-strong);
+    }
+
+    .case-title {
+      margin: 0;
+      font-family: var(--active-font-display);
+      font-size: 2.1rem;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      color: var(--text-main);
+      line-height: 1.1;
+    }
+
+    .case-tagline {
+      margin: 5px 0 0;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* 3-Step Stage Selector */
+    .step-stepper {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .step-pill {
+      border: 1.5px solid var(--border-bright);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border-radius: calc(var(--active-stage-radius) * 0.65);
+      min-height: 46px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      touch-action: manipulation;
+      transition: all 0.16s ease;
+    }
+
+    .step-pill:hover {
+      border-color: var(--active-accent);
+      color: var(--text-main);
+    }
+
+    .step-pill.active {
+      background: var(--active-accent);
+      border-color: var(--active-accent);
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .step-pill.unlocked:not(.active) {
+      border-color: var(--active-border);
+      color: var(--text-main);
+    }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.22);
+      font-family: var(--font-eq);
+      font-size: 0.74rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-pill.active .step-num {
+      background: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+    }
+
+    /* Asymmetric Hero Layout: Dominant Interactive Reactor Stage (1.38fr) + Progressive Story Feed (1fr) */
+    .explorer-body {
+      display: grid;
+      grid-template-columns: 1.38fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .diagram-stage {
+      border-radius: calc(var(--active-stage-radius) * 0.85);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      position: relative;
+      overflow: hidden;
+      border: 1.5px solid var(--active-border);
+      background: var(--bg-card);
+    }
+
+    .diagram-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .diagram-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .diagram-caption {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-main);
+      font-family: var(--font-eq);
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .reactor-canvas-wrap {
+      width: 100%;
+      border-radius: calc(var(--active-stage-radius) * 0.65);
+      overflow: hidden;
+      border: 1.5px solid var(--active-border);
+      background: #0b1222;
+      position: relative;
+    }
+
+    #reactorCanvas {
+      width: 100%;
+      height: 280px;
+      display: block;
+      touch-action: none;
+    }
+
+    /* Interactive Sandbox Control Strip (Lets students click & make stuff happen!) */
+    .lab-controls-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: calc(var(--active-stage-radius) * 0.6);
+      background: var(--active-bg);
+      border: 1px solid var(--active-border);
+    }
+
+    .lab-controls-btns {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      flex: 1;
+    }
+
+    .lab-action-btn {
+      min-height: 44px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1.5px solid var(--active-accent);
+      background: var(--bg-panel);
+      color: var(--active-strong);
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.14s ease;
+    }
+
+    .lab-action-btn:hover {
+      background: var(--active-accent);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .lab-action-btn.is-on {
+      background: var(--active-accent);
+      color: #ffffff;
+    }
+
+    .lab-action-btn:active {
+      transform: scale(0.97);
+    }
+
+    .lab-hint-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--active-strong);
+      opacity: 0.9;
+    }
+
+    .diagram-callout {
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-body);
+      line-height: 1.48;
+      border-left: 4px solid var(--active-accent);
+    }
+
+    /* Progressive Slide-Up Story Feed (Zero Placeholders for Unrevealed Steps) */
+    .notes-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    @keyframes slideUpReveal {
+      0% {
+        opacity: 0;
+        transform: translateY(22px) scale(0.985);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .slide-up-enter {
+      animation: slideUpReveal 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .note-card {
+      border-radius: calc(var(--active-stage-radius) * 0.75);
+      padding: 15px 16px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-card);
+      cursor: pointer;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.15s ease;
+    }
+
+    .note-card:hover:not(.current-step) {
+      border-color: var(--border-bright);
+    }
+
+    .note-card.current-step {
+      border-width: 2px;
+      border-color: var(--active-accent);
+      background: var(--bg-panel);
+      box-shadow: var(--shadow-md);
+      cursor: default;
+    }
+
+    .note-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .note-card-label {
+      font-size: 0.73rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .note-card.current-step .note-card-label {
+      color: var(--active-strong);
+    }
+
+    .note-card-text {
+      margin: 0;
+      font-size: 0.94rem;
+      line-height: 1.52;
+      color: var(--text-body);
+    }
+
+    .note-card.current-step .note-card-text {
+      font-size: 1.02rem;
+      color: var(--text-main);
+    }
+
+    .note-card-text strong {
+      color: var(--active-strong);
+      background: var(--active-bg);
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-weight: 800;
+    }
+
+    /* Prominent Next-Discovery Teaser CTA */
+    .reveal-cta-btn {
+      width: 100%;
+      border-radius: calc(var(--active-stage-radius) * 0.75);
+      padding: 15px 18px;
+      min-height: 54px;
+      border: 2px solid var(--active-accent);
+      background: var(--active-accent);
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      box-shadow: var(--shadow-md);
+      touch-action: manipulation;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .reveal-cta-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+
+    .reveal-cta-btn:active {
+      transform: scale(0.99);
+    }
+
+    .reveal-cta-sub {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 600;
+      opacity: 0.92;
+      margin-top: 2px;
+    }
+
+    .reveal-cta-arrow {
+      font-size: 1.25rem;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    /* Takeaway Summary Card (Slides up only after Step 3 is revealed) */
+    .summary-card {
+      border-radius: calc(var(--active-stage-radius) * 0.75);
+      padding: 15px 16px;
+      border: 2px solid transparent;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .summary-title {
+      font-size: 0.76rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin: 0 0 5px;
+    }
+
+    .summary-body {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.52;
+      color: var(--text-body);
+      font-weight: 600;
+    }
+
+    .explorer-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-btns {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* =========================================================================
+       VIEW 2: FILTERABLE SIDE-BY-SIDE MATRIX
+       ========================================================================= */
+    .matrix-panel {
+      border-radius: 20px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .matrix-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .matrix-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-pill {
+      border: 1px solid var(--border-bright);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+      min-height: 44px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill:hover {
+      border-color: var(--accent);
+      color: var(--text-main);
+    }
+
+    .filter-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .compare-table {
+      width: 100%;
+      min-width: 680px;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.88rem;
+    }
+
+    .compare-table th,
+    .compare-table td {
+      padding: 13px 15px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      line-height: 1.5;
+    }
+
+    .compare-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .compare-table thead th {
+      background: var(--bg-card);
+      font-weight: 800;
+      font-size: 0.86rem;
+    }
+
+    .col-criterion {
+      width: 19%;
+      font-weight: 800;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: var(--bg-card);
+    }
+
+    .col-tech {
+      width: 27%;
+      color: var(--text-body);
+    }
+
+    .tech-th-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .debate-callout {
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: var(--text-body);
+    }
+
+    /* =========================================================================
+       VIEW 3: TAP-TO-MATCH SYNTHESIS CHALLENGE
+       ========================================================================= */
+    .challenge-panel {
+      border-radius: 20px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .challenge-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .challenge-prompt-card {
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      border: 2px dashed var(--border-bright);
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .challenge-prompt-card.ambient-invite {
+      animation: softInvite 2.8s ease-in-out infinite;
+    }
+
+    @keyframes softInvite {
+      0%, 100% { border-color: var(--border-bright); }
+      50% { border-color: var(--accent); }
+    }
+
+    .clue-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+
+    .clue-quote {
+      margin: 0;
+      font-family: var(--font-eq);
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--text-main);
+      max-width: 680px;
+      line-height: 1.35;
+    }
+
+    .bucket-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .bucket-btn {
+      border-radius: 16px;
+      padding: 14px;
+      min-height: 88px;
+      border: 2px solid var(--border);
+      background: var(--bg-panel);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+      touch-action: manipulation;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .bucket-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .bucket-btn.bucket-smr:hover:not(:disabled) { border-color: var(--smr); background: var(--smr-bg); }
+    .bucket-btn.bucket-gen4:hover:not(:disabled) { border-color: var(--gen4); background: var(--gen4-bg); }
+    .bucket-btn.bucket-fusion:hover:not(:disabled) { border-color: var(--fusion); background: var(--fusion-bg); }
+
+    .bucket-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .bucket-sub {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .feedback-box {
+      border-radius: 13px;
+      padding: 11px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      line-height: 1.45;
+      border: 1px solid transparent;
+    }
+
+    .sorted-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .sorted-col {
+      border-radius: 12px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sorted-col-title {
+      font-size: 0.73rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .sorted-chip {
+      font-size: 0.77rem;
+      font-weight: 600;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text-body);
+      line-height: 1.32;
+    }
+
+    /* Animations */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .animate-shake {
+      animation: gentleShake 0.4s ease-in-out;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 860px) {
+      .case-selector-bar {
+        grid-template-columns: 1fr;
+      }
+      .explorer-body {
+        grid-template-columns: 1fr;
+      }
+      .bucket-grid,
+      .sorted-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .top-bar-inner {
+        padding: 6px 10px;
+      }
+      .main-stage {
+        padding: 10px 10px 18px;
+      }
+      .explorer-stage,
+      .matrix-panel,
+      .challenge-panel {
+        padding: 14px;
+      }
+      .case-title {
+        font-size: 1.65rem;
+      }
+      #reactorCanvas {
+        height: 240px;
+      }
+      .step-stepper {
+        grid-template-columns: 1fr;
+      }
+      .clue-quote {
+        font-size: 1.08rem;
+      }
+    }
+  </style>
+</head>
+<body data-reactor="smr">
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <!-- TOP BAR -->
+  <header class="surface-panel top-bar">
+    <div class="top-bar-inner">
+      <div class="brand">
+        <span class="status-dot" aria-hidden="true"></span>
+        <h1 class="brand-title">Future of Nuclear Energy</h1>
+      </div>
+
+      <nav class="view-nav" aria-label="Activity Views">
+        <button type="button" class="view-pill active" data-view="explorer">🔬 1. Explore Designs</button>
+        <button type="button" class="view-pill" data-view="matrix">📊 2. Compare Matrix</button>
+        <button type="button" class="view-pill" data-view="challenge">🎯 3. Sort &amp; Match</button>
+      </nav>
+
+      <div class="top-actions">
+        <div class="surface-card score-pill" title="Discoveries unlocked">
+          <span id="progressBadge">3 / 9</span>
+        </div>
+        <button id="btnTheme" type="button" class="btn-subtle">🌙 Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-stage">
+    <!-- ===================================================================
+         VIEW 1: GUIDED CASE EXPLORER (3 REACTOR TECHNOLOGIES × 3 STAGES)
+         =================================================================== -->
+    <section id="viewExplorer" aria-label="Guided Reactor Design Explorer">
+      <div class="case-selector-bar" id="caseSelectorBar"></div>
+
+      <div class="surface-panel explorer-stage" style="margin-top: 12px;">
+        <div id="broadsheetCard" class="broadsheet-card">
+          <div class="case-header">
+            <div>
+              <span id="caseKicker" class="case-kicker"></span>
+              <h2 id="caseTitle" class="case-title"></h2>
+              <p id="caseTagline" class="case-tagline"></p>
+            </div>
+            <span id="caseStatusPill" class="diagram-badge"></span>
+          </div>
+
+          <!-- 3-Stage Selector -->
+          <div class="step-stepper" id="stepStepper"></div>
+
+          <!-- Interactive Live Reactor Canvas + Slide-Up Story Feed -->
+          <div class="explorer-body">
+            <div class="surface-card diagram-stage">
+              <div class="diagram-header">
+                <span id="diagramStageBadge" class="diagram-badge"></span>
+                <span id="diagramMetric" class="diagram-caption"></span>
+              </div>
+
+              <div class="reactor-canvas-wrap">
+                <canvas id="reactorCanvas" role="img" aria-label="Interactive reactor simulation — click directly on the diagram or buttons below to trigger events"></canvas>
+              </div>
+
+              <!-- Interactive Sandbox Buttons (Click to Make Stuff Happen!) -->
+              <div class="lab-controls-strip">
+                <div class="lab-controls-btns" id="labControlsBtns"></div>
+                <span class="lab-hint-pill" id="labHintPill">👆 Click canvas or controls</span>
+              </div>
+
+              <div id="diagramCallout" class="surface-panel diagram-callout"></div>
+            </div>
+
+            <div class="notes-feed" id="notesFeed"></div>
+          </div>
+
+          <!-- Bottom Navigation -->
+          <div class="explorer-footer">
+            <div class="nav-btns">
+              <button id="btnPrevStep" type="button" class="btn-subtle">← Previous</button>
+              <button id="btnNextStep" type="button" class="btn-primary">Continue →</button>
+            </div>
+            <button id="btnJumpMatrix" type="button" class="btn-subtle">Open Side-by-Side Table →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         VIEW 2: FILTERABLE SIDE-BY-SIDE MATRIX
+         =================================================================== -->
+    <section id="viewMatrix" class="surface-panel matrix-panel hidden" aria-label="Side-by-Side Comparison Matrix">
+      <div class="matrix-top">
+        <div>
+          <h2 class="matrix-title">Compare &amp; Contrast: Future Nuclear Technologies</h2>
+          <p style="margin: 3px 0 0; font-size: 0.82rem; color: var(--text-muted);">
+            Filter by evaluation lens to gather evidence for the Nuclear Debate.
+          </p>
+        </div>
+
+        <div class="filter-pills" id="matrixFilters">
+          <button type="button" class="filter-pill active" data-cat="all">All Criteria</button>
+          <button type="button" class="filter-pill" data-cat="design">Design &amp; Fuel</button>
+          <button type="button" class="filter-pill" data-cat="safety">Safety &amp; Waste</button>
+          <button type="button" class="filter-pill" data-cat="readiness">Readiness &amp; Hurdles</button>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th class="col-criterion">Comparison Lens</th>
+              <th class="col-tech"><span class="tech-th-badge tone-smr">🏭 Small Modular Reactors (SMRs)</span></th>
+              <th class="col-tech"><span class="tech-th-badge tone-gen4">♻️ Generation IV Reactors</span></th>
+              <th class="col-tech"><span class="tech-th-badge tone-fusion">☀️ Fusion Power Plants</span></th>
+            </tr>
+          </thead>
+          <tbody id="matrixTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="surface-card debate-callout">
+        <span>
+          <strong>Debate Prep Tip:</strong> Compare how each design addresses the 4 classic nuclear cons (<em>proliferation, waste storage, public perception, start-up costs</em>).
+        </span>
+        <button id="btnJumpChallenge" type="button" class="btn-primary">Test Yourself: Sort &amp; Match →</button>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         VIEW 3: TAP-TO-MATCH SYNTHESIS CHALLENGE
+         =================================================================== -->
+    <section id="viewChallenge" class="surface-panel challenge-panel hidden" aria-label="Tap-to-Match Synthesis Challenge">
+      <div class="challenge-top">
+        <div>
+          <h2 class="matrix-title">Tap-to-Match Synthesis Challenge</h2>
+          <p style="margin: 3px 0 0; font-size: 0.82rem; color: var(--text-muted);">
+            Match each design feature, advantage, or limitation to the correct future nuclear technology.
+          </p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span id="challengeCounter" class="score-pill surface-card">Card 1 of 9</span>
+          <button id="btnResetChallenge" type="button" class="btn-subtle">↻ Restart</button>
+        </div>
+      </div>
+
+      <div id="challengeCardArea"></div>
+
+      <div id="challengeFeedback" class="feedback-box hidden" role="alert"></div>
+
+      <div class="sorted-strip" id="sortedStrip"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =======================================================================
+      // 1. CURRICULUM DATA (ALIGNED TO LESSON NOTES: SMRs, GEN IV, FUSION)
+      // =======================================================================
+      const TECHNOLOGIES = [
+        {
+          id: 'smr',
+          shortName: 'SMRs',
+          name: 'Small Modular Reactors (SMRs)',
+          icon: '🏭',
+          tone: 'smr',
+          kicker: 'Near-Term Fission Innovation • Blueprint CAD Archetype',
+          tagline: 'Factory-built compact fission reactors with passive, gravity-driven cooling.',
+          statusBadge: 'Prototypes & Early Deployment',
+          summary: 'SMRs keep traditional nuclear fission fuel, but shrink the reactor so modules can be mass-produced in factories and cooled passively by gravity—cutting construction bottlenecks while still generating radioactive waste.',
+          steps: [
+            {
+              stepLabel: '1. Modular Build',
+              ctaTitle: 'See How SMRs Stay Safe Without Power',
+              ctaHint: 'Discover what happens if electric pumps fail',
+              noteTitle: 'Construction & Deployment',
+              noteHtml: 'Smaller nuclear reactors built in factories and <strong>shipped to sites for more flexibility</strong>—avoiding giant, custom on-site builds.',
+              metric: 'Output: ~50–300 MWe per module',
+              callout: 'Click "Ship & Lower Module" (or tap the crane) to install factory-built SMR modules into the underground bay!'
+            },
+            {
+              stepLabel: '2. Passive Cooling',
+              ctaTitle: 'Uncover the Catch With SMRs',
+              ctaHint: 'Check what stays behind in the core',
+              noteTitle: 'Safety Engineering',
+              noteHtml: '<strong>Enhanced passive safety features</strong> (use gravity and natural circulation vs. electric pumps) to keep the core cool even during a power blackout.',
+              metric: 'Cooling: Gravity + Natural Convection',
+              callout: 'Click "Cut Grid Power" to simulate a blackout—watch gravity and natural water circulation keep cooling the core with zero electricity!'
+            },
+            {
+              stepLabel: '3. Waste & Hurdles',
+              ctaTitle: 'Explore Generation IV Reactors Next',
+              ctaHint: 'What if a reactor could eat nuclear waste as fuel?',
+              noteTitle: 'Limitations & Open Questions',
+              noteHtml: 'Still produce <strong>radioactive waste</strong>. Need to prove real-world costs, safety, and security at commercial scale.',
+              metric: 'Waste: Spent Fission Fuel Remains',
+              callout: 'Click "Transfer Spent Fuel" to move glowing fission waste into dry storage casks—showing why waste storage remains an issue.'
+            }
+          ]
+        },
+        {
+          id: 'gen4',
+          shortName: 'Gen IV',
+          name: 'Generation IV Reactors',
+          icon: '♻️',
+          tone: 'gen4',
+          kicker: 'Closed-Cycle Fission • Bio-Circular Loop Archetype',
+          tagline: 'High-efficiency advanced reactors engineered to recycle nuclear waste and prevent meltdowns.',
+          statusBadge: 'Development & Testing',
+          summary: 'Generation IV reactors re-engineer fission using liquid salts, metals, or high-temperature gases so they can burn long-lived nuclear waste as fuel and eliminate physical core meltdowns.',
+          steps: [
+            {
+              stepLabel: '1. Waste as Fuel',
+              ctaTitle: 'Test What Happens If the Core Overheats',
+              ctaHint: 'Watch the passive freeze-plug safety system react',
+              noteTitle: 'Fuel Efficiency & Recycling',
+              noteHtml: 'More efficient designs that can <strong>use nuclear waste as fuel</strong>—extracting leftover energy from spent fuel rods.',
+              metric: 'Fuel Cycle: Closed / Waste-Recycling',
+              callout: 'Click "Feed Waste Pellets" (or tap the hopper) to inject spent nuclear waste into the liquid core and convert it into clean energy!'
+            },
+            {
+              stepLabel: '2. Meltdown-Proof',
+              ctaTitle: 'Check When Gen IV Reaches the Grid',
+              ctaHint: 'See where these designs stand today',
+              noteTitle: 'Inherent Core Safety',
+              noteHtml: 'Safer designs can <strong>eliminate the possibility of a physical meltdown</strong> using fuels already in liquid form or high-temperature ceramic pellets.',
+              metric: 'Core State: Low-Pressure / Melt-Proof',
+              callout: 'Click "Test Overheat Surge" to spike core temperature—watch the passive freeze plug melt and drain liquid fuel safely into emergency tanks!'
+            },
+            {
+              stepLabel: '3. Commercial Status',
+              ctaTitle: 'Explore Fusion Power Plants Next',
+              ctaHint: 'Step inside a 100-million-degree artificial star',
+              noteTitle: 'Readiness & Timeline',
+              noteHtml: 'Still being <strong>developed and tested, not yet commercial</strong>—requiring new materials, licensing frameworks, and supply chains.',
+              metric: 'Status: R&D & Test Reactors',
+              callout: 'Click "Run Stress Test" to cycle prototype sensors and high-temperature alloys through lab validation trials.'
+            }
+          ]
+        },
+        {
+          id: 'fusion',
+          shortName: 'Fusion',
+          name: 'Fusion Power Plants',
+          icon: '☀️',
+          tone: 'fusion',
+          kicker: 'Stellar Plasma Physics • Solar Observatory Archetype',
+          tagline: 'Fusing light hydrogen isotopes in a superheated plasma—just like the core of the Sun.',
+          statusBadge: 'Research Phase',
+          summary: 'Fusion power plants join light nuclei instead of splitting heavy uranium, promising abundant energy with dramatically less radioactive waste—though commercial power plants remain in the research phase.',
+          steps: [
+            {
+              stepLabel: '1. Solar Fusion',
+              ctaTitle: 'See Fusion’s Biggest Advantage Over Fission',
+              ctaHint: 'Compare the byproducts leaving the reactor',
+              noteTitle: 'How It Generates Energy',
+              noteHtml: 'Harness <strong>fusion like in the Sun</strong>, but in a controlled way on Earth—forcing light nuclei (such as deuterium and tritium) to combine.',
+              metric: 'Plasma Temp: >100 Million °C',
+              callout: 'Click "Inject Fuel & Fuse" (or tap the plasma ring) to slam deuterium and tritium nuclei together into helium + solar energy bursts!'
+            },
+            {
+              stepLabel: '2. Minimal Waste',
+              ctaTitle: 'Discover Why We Don’t Have Fusion Grids Yet',
+              ctaHint: 'Inspect the engineering bottleneck',
+              noteTitle: 'Major Environmental Advantage',
+              noteHtml: 'Big advantage: <strong>Would produce much less radioactive waste than fission</strong>—with zero long-lived spent uranium fuel rods or meltdown risk.',
+              metric: 'Byproduct: Stable Helium + Low Waste',
+              callout: 'Click "Compare Exhaust" to release clean helium bubbles vs. fission fuel rods—and toggle magnets to see how safely plasma self-quenches.'
+            },
+            {
+              stepLabel: '3. Research Hurdle',
+              ctaTitle: 'Compare All 3 Designs Side-by-Side',
+              ctaHint: 'Open the full comparison matrix for the debate',
+              noteTitle: 'Commercial Timeline',
+              noteHtml: 'Fusion is still in the <strong>research phase, nowhere near a commercial power source yet</strong>—engineers must sustain net-positive grid electricity.',
+              metric: 'Status: Experimental Labs',
+              callout: 'Click "Pulse Magnets" to push plasma confinement toward net energy gain—showing why commercial fusion power plants are still in R&D.'
+            }
+          ]
+        }
+      ];
+
+      const MATRIX_ROWS = [
+        {
+          category: 'design',
+          criterion: 'Nuclear Reaction',
+          smr: '<strong>Fission</strong> (splitting heavy uranium nuclei) in a compact core.',
+          gen4: '<strong>Advanced Fission</strong> using molten salt, liquid metal, or gas coolants.',
+          fusion: '<strong>Fusion</strong> (joining light hydrogen nuclei) like in the Sun.'
+        },
+        {
+          category: 'design',
+          criterion: 'Construction & Fuel',
+          smr: 'Built in <strong>factories and shipped to sites</strong> for flexible deployment.',
+          gen4: 'More efficient designs that can <strong>use nuclear waste as fuel</strong>.',
+          fusion: 'Uses abundant light isotopes (deuterium/tritium) inside magnetic or laser chambers.'
+        },
+        {
+          category: 'safety',
+          criterion: 'Safety Mechanism',
+          smr: '<strong>Enhanced passive safety</strong> using gravity and natural circulation instead of pumps.',
+          gen4: 'Inherent safety that can <strong>eliminate the possibility of a physical meltdown</strong>.',
+          fusion: 'No runaway chain reaction; plasma cools and stops immediately if containment breaks.'
+        },
+        {
+          category: 'safety',
+          criterion: 'Radioactive Waste',
+          smr: '<strong>Still produces radioactive waste</strong> requiring long-term storage.',
+          gen4: '<strong>Reduces existing waste</strong> by recycling spent nuclear fuel.',
+          fusion: '<strong>Produces much less radioactive waste</strong> than fission (no spent fuel rods).'
+        },
+        {
+          category: 'readiness',
+          criterion: 'Commercial Readiness',
+          smr: 'Closest to deployment; <strong>need to prove real-world costs, safety, and security</strong>.',
+          gen4: 'Still being <strong>developed and tested, not yet commercial</strong>.',
+          fusion: 'Still in the <strong>research phase, nowhere near a commercial power source yet</strong>.'
+        }
+      ];
+
+      const CHALLENGE_CARDS = [
+        {
+          id: 'c1',
+          text: 'Built in factories and shipped to sites for more flexible installation.',
+          answer: 'smr',
+          feedback: 'Small Modular Reactors (SMRs) are mass-produced in factories and transported to power plant sites.'
+        },
+        {
+          id: 'c2',
+          text: 'Uses gravity and natural circulation instead of electric pumps for passive cooling.',
+          answer: 'smr',
+          feedback: 'SMRs rely on enhanced passive safety features like gravity and natural circulation.'
+        },
+        {
+          id: 'c3',
+          text: 'Still produces traditional radioactive waste and must prove real-world costs and security.',
+          answer: 'smr',
+          feedback: 'Because SMRs still use standard fission fuel, they still produce radioactive waste.'
+        },
+        {
+          id: 'c4',
+          text: 'More efficient fission designs that can recycle and use nuclear waste as fuel.',
+          answer: 'gen4',
+          feedback: 'Generation IV reactors can extract leftover energy by using nuclear waste as fuel.'
+        },
+        {
+          id: 'c5',
+          text: 'Advanced core designs engineered to eliminate the possibility of a physical meltdown.',
+          answer: 'gen4',
+          feedback: 'Generation IV designs eliminate physical core meltdowns through low-pressure or liquid-fuel physics.'
+        },
+        {
+          id: 'c6',
+          text: 'Advanced fission designs currently being developed and tested, not yet commercial.',
+          answer: 'gen4',
+          feedback: 'Generation IV reactors are in active development and testing ahead of commercial rollout.'
+        },
+        {
+          id: 'c7',
+          text: 'Harnesses the same nuclear reaction that powers the Sun, controlled on Earth.',
+          answer: 'fusion',
+          feedback: 'Fusion power plants join light nuclei together just like the Sun’s core.'
+        },
+        {
+          id: 'c8',
+          text: 'Major advantage: produces much less radioactive waste than fission reactors.',
+          answer: 'fusion',
+          feedback: 'Fusion produces much less radioactive waste than fission and leaves no long-lived spent fuel rods.'
+        },
+        {
+          id: 'c9',
+          text: 'Still in the experimental research phase—nowhere near a commercial power source yet.',
+          answer: 'fusion',
+          feedback: 'Sustaining net-positive fusion energy for the power grid remains in the research phase.'
+        }
+      ];
+
+      // =======================================================================
+      // 2. STATE MANAGEMENT (IN-MEMORY ONLY — IFRAME SAFE)
+      // =======================================================================
+      const state = {
+        theme: 'light',
+        view: 'explorer',
+        techIndex: 0,
+        stepIndex: 0,
+        lastRevealedKey: 'smr-0',
+        unlockedSteps: {
+          smr: 0,
+          gen4: 0,
+          fusion: 0
+        },
+        // Interactive Sandbox Physics States (Triggered by clicking canvas or buttons!)
+        lab: {
+          smrModulesInstalled: 1,
+          smrDropAnim: 1,
+          smrBlackout: false,
+          smrWasteCasks: 1,
+          smrWasteTransferAnim: 0,
+
+          gen4WasteRecycled: 4,
+          gen4FeedPulse: 0,
+          gen4Overheat: false,
+          gen4DrainProgress: 0,
+          gen4StressTrial: 1,
+
+          fusionSparks: [],
+          fusionHeliumCount: 0,
+          fusionMagnetsOn: true,
+          fusionPulseBoost: 0
+        },
+        matrixFilter: 'all',
+        deck: [],
+        deckCursor: 0,
+        sortedByTech: {
+          smr: [],
+          gen4: [],
+          fusion: []
+        },
+        challengeInteracted: false
+      };
+
+      function shuffleArray(list) {
+        const arr = list.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = tmp;
+        }
+        return arr;
+      }
+
+      function initChallengeDeck() {
+        state.deck = shuffleArray(CHALLENGE_CARDS);
+        state.deckCursor = 0;
+        state.sortedByTech = { smr: [], gen4: [], fusion: [] };
+        state.challengeInteracted = false;
+      }
+
+      // =======================================================================
+      // 3. DOM REFERENCES
+      // =======================================================================
+      const el = {
+        body: document.body,
+        html: document.documentElement,
+        btnTheme: document.getElementById('btnTheme'),
+        progressBadge: document.getElementById('progressBadge'),
+        viewPills: document.querySelectorAll('.view-pill'),
+
+        viewExplorer: document.getElementById('viewExplorer'),
+        viewMatrix: document.getElementById('viewMatrix'),
+        viewChallenge: document.getElementById('viewChallenge'),
+
+        caseSelectorBar: document.getElementById('caseSelectorBar'),
+        broadsheetCard: document.getElementById('broadsheetCard'),
+        caseKicker: document.getElementById('caseKicker'),
+        caseTitle: document.getElementById('caseTitle'),
+        caseTagline: document.getElementById('caseTagline'),
+        caseStatusPill: document.getElementById('caseStatusPill'),
+        stepStepper: document.getElementById('stepStepper'),
+        diagramStageBadge: document.getElementById('diagramStageBadge'),
+        diagramMetric: document.getElementById('diagramMetric'),
+        reactorCanvas: document.getElementById('reactorCanvas'),
+        labControlsBtns: document.getElementById('labControlsBtns'),
+        labHintPill: document.getElementById('labHintPill'),
+        diagramCallout: document.getElementById('diagramCallout'),
+        notesFeed: document.getElementById('notesFeed'),
+        btnPrevStep: document.getElementById('btnPrevStep'),
+        btnNextStep: document.getElementById('btnNextStep'),
+        btnJumpMatrix: document.getElementById('btnJumpMatrix'),
+
+        matrixFilters: document.getElementById('matrixFilters'),
+        matrixTableBody: document.getElementById('matrixTableBody'),
+        btnJumpChallenge: document.getElementById('btnJumpChallenge'),
+
+        challengeCounter: document.getElementById('challengeCounter'),
+        btnResetChallenge: document.getElementById('btnResetChallenge'),
+        challengeCardArea: document.getElementById('challengeCardArea'),
+        challengeFeedback: document.getElementById('challengeFeedback'),
+        sortedStrip: document.getElementById('sortedStrip'),
+        confettiCanvas: document.getElementById('confettiCanvas')
+      };
+
+      // =======================================================================
+      // 4. INTERACTIVE SANDBOX TRIGGERS & HITBOXES (CLICK TO MAKE STUFF HAPPEN)
+      // =======================================================================
+      let canvasHitboxes = [];
+
+      function triggerLabAction(actionId) {
+        const lab = state.lab;
+        if (actionId === 'smr_ship') {
+          lab.smrModulesInstalled = lab.smrModulesInstalled >= 3 ? 1 : lab.smrModulesInstalled + 1;
+          lab.smrDropAnim = 0;
+        } else if (actionId === 'smr_blackout') {
+          lab.smrBlackout = !lab.smrBlackout;
+        } else if (actionId === 'smr_waste') {
+          lab.smrWasteCasks = lab.smrWasteCasks >= 4 ? 1 : lab.smrWasteCasks + 1;
+          lab.smrWasteTransferAnim = 1;
+        } else if (actionId === 'gen4_feed') {
+          lab.gen4WasteRecycled += 4;
+          lab.gen4FeedPulse = 1;
+        } else if (actionId === 'gen4_overheat') {
+          lab.gen4Overheat = !lab.gen4Overheat;
+          if (!lab.gen4Overheat) lab.gen4DrainProgress = 0;
+        } else if (actionId === 'gen4_stress') {
+          lab.gen4StressTrial += 1;
+          lab.gen4FeedPulse = 1;
+        } else if (actionId === 'fusion_fuse') {
+          lab.fusionMagnetsOn = true;
+          lab.fusionPulseBoost = 1;
+          for (let i = 0; i < 6; i++) {
+            const ang = (Math.PI * 2 * i) / 6 + Math.random() * 0.4;
+            lab.fusionSparks.push({
+              ang,
+              life: 1,
+              size: 10 + Math.random() * 10
+            });
+          }
+          lab.fusionHeliumCount += 2;
+        } else if (actionId === 'fusion_magnets') {
+          lab.fusionMagnetsOn = !lab.fusionMagnetsOn;
+          if (lab.fusionMagnetsOn) lab.fusionPulseBoost = 0.8;
+        } else if (actionId === 'fusion_helium') {
+          lab.fusionHeliumCount += 3;
+          lab.fusionPulseBoost = 0.6;
+        }
+        renderLabControls();
+      }
+
+      function renderLabControls() {
+        const techId = TECHNOLOGIES[state.techIndex].id;
+        const step = state.stepIndex;
+        const lab = state.lab;
+        let buttonsHtml = '';
+
+        if (techId === 'smr') {
+          if (step === 0) {
+            buttonsHtml = `
+              <button type="button" class="lab-action-btn" data-lab-act="smr_ship">
+                🏗️ Ship &amp; Lower Module (${lab.smrModulesInstalled}/3 Installed)
+              </button>
+              <button type="button" class="lab-action-btn ${lab.smrBlackout ? 'is-on' : ''}" data-lab-act="smr_blackout">
+                ${lab.smrBlackout ? '⚡ Restore Grid Power' : '🔌 Test Power Blackout'}
+              </button>
+            `;
+          } else if (step === 1) {
+            buttonsHtml = `
+              <button type="button" class="lab-action-btn ${lab.smrBlackout ? 'is-on' : ''}" data-lab-act="smr_blackout">
+                ${lab.smrBlackout ? '⚡ Grid Power: OFF (Gravity Active!)' : '🔌 Cut Grid Power (Blackout Test)'}
+              </button>
+              <button type="button" class="lab-action-btn" data-lab-act="smr_ship">
+                🏗️ Add SMR Module (${lab.smrModulesInstalled}/3)
+              </button>
+            `;
+          } else {
+            buttonsHtml = `
+              <button type="button" class="lab-action-btn" data-lab-act="smr_waste">
+                ☢ Transfer Spent Fuel to Cask (${lab.smrWasteCasks} Casks)
+              </button>
+              <button type="button" class="lab-action-btn ${lab.smrBlackout ? 'is-on' : ''}" data-lab-act="smr_blackout">
+                ${lab.smrBlackout ? '⚡ Restore Grid Power' : '🔌 Test Blackout Cooling'}
+              </button>
+            `;
+          }
+        } else if (techId === 'gen4') {
+          if (step === 0) {
+            buttonsHtml = `
+              <button type="button" class="lab-action-btn" data-lab-act="gen4_feed">
+                ♻️ Feed Nuclear Waste Pellets (${lab.gen4WasteRecycled} Recycled)
+              </button>
+              <button type="button" class="lab-action-btn ${lab.gen4Overheat ? 'is-on' : ''}" data-lab-act="gen4_overheat">
+                ${lab.gen4Overheat ? '❄️ Reset Core Temp' : '🔥 Test Overheat Surge'}
+              </button>
+            `;
+          } else if (step === 1) {
+            buttonsHtml = `
+              <button type="button" class="lab-action-btn ${lab.gen4Overheat ? 'is-on' : ''}" data-lab-act="gen4_overheat">
+                ${lab.gen4Overheat ? '✓ Freeze Plug Melted — Reset Core' : '🔥 Trigger Core Overheat Surge'}
+              </button>
+              <button type="button" class="lab-action-btn" data-lab-act="gen4_feed">
+                ♻️ Inject Waste Fuel
+              </button>
+            `;
+          } else {
+            buttonsHtml = `
+              <button type="button" class="lab-action-btn" data-lab-act="gen4_stress">
+                🔬 Run Prototype Lab Trial #${lab.gen4StressTrial}
+              </button>
+              <button type="button" class="lab-action-btn ${lab.gen4Overheat ? 'is-on' : ''}" data-lab-act="gen4_overheat">
+                ${lab.gen4Overheat ? '❄️ Reset Drain Tank' : '🔥 Test Freeze-Plug Drain'}
+              </button>
+            `;
+          }
+        } else {
+          if (step === 0) {
+            buttonsHtml = `
+              <button type="button" class="lab-action-btn" data-lab-act="fusion_fuse">
+                💥 Inject ²H + ³H &amp; Fuse!
+              </button>
+              <button type="button" class="lab-action-btn ${!lab.fusionMagnetsOn ? 'is-on' : ''}" data-lab-act="fusion_magnets">
+                ${lab.fusionMagnetsOn ? '🧲 Cut Magnets (Safety Check)' : '🧲 Energize Magnets'}
+              </button>
+            `;
+          } else if (step === 1) {
+            buttonsHtml = `
+              <button type="button" class="lab-action-btn" data-lab-act="fusion_helium">
+                🫧 Vent Harmless Helium (${lab.fusionHeliumCount} Released)
+              </button>
+              <button type="button" class="lab-action-btn ${!lab.fusionMagnetsOn ? 'is-on' : ''}" data-lab-act="fusion_magnets">
+                ${lab.fusionMagnetsOn ? '🧲 Test Magnet Loss' : '🧲 Restart Plasma'}
+              </button>
+            `;
+          } else {
+            buttonsHtml = `
+              <button type="button" class="lab-action-btn" data-lab-act="fusion_fuse">
+                ⚡ Pulse Superconducting Coils
+              </button>
+              <button type="button" class="lab-action-btn ${!lab.fusionMagnetsOn ? 'is-on' : ''}" data-lab-act="fusion_magnets">
+                ${lab.fusionMagnetsOn ? '🧲 Quench Plasma' : '🧲 Re-Ignite Plasma'}
+              </button>
+            `;
+          }
+        }
+
+        el.labControlsBtns.innerHTML = buttonsHtml;
+        el.labControlsBtns.querySelectorAll('[data-lab-act]').forEach((btn) => {
+          btn.addEventListener('click', () => triggerLabAction(btn.dataset.labAct));
+        });
+      }
+
+      // =======================================================================
+      // 5. LIVE ANIMATED REACTOR CANVAS ENGINE (60FPS + CLICKABLE HITBOXES)
+      // =======================================================================
+      let stageStartTime = performance.now();
+      let lastFrameTime = performance.now();
+      let hoveredHitboxId = null;
+
+      function resetStageClock() {
+        stageStartTime = performance.now();
+      }
+
+      function roundRectPath(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+      }
+
+      function drawInteractiveBadge(ctx, x, y, label, isHovered) {
+        ctx.save();
+        ctx.font = '800 9.5px system-ui, sans-serif';
+        const padX = 7;
+        const tw = ctx.measureText(label).width;
+        const bw = tw + padX * 2;
+        const bh = 18;
+        ctx.fillStyle = isHovered ? '#ffffff' : 'rgba(15, 23, 42, 0.88)';
+        roundRectPath(ctx, x - bw / 2, y - bh / 2, bw, bh, 9);
+        ctx.fill();
+        ctx.strokeStyle = isHovered ? '#38bdf8' : 'rgba(255, 255, 255, 0.35)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.fillStyle = isHovered ? '#0f172a' : '#f8fafc';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, x, y + 3.5);
+        ctx.restore();
+      }
+
+      function renderSmrCanvas(ctx, w, h, t) {
+        const step = state.stepIndex;
+        const lab = state.lab;
+        canvasHitboxes = [];
+
+        // CAD Blueprint Grid
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.11)';
+        ctx.lineWidth = 1;
+        for (let gx = 0; gx < w; gx += 24) {
+          ctx.beginPath();
+          ctx.moveTo(gx, 0);
+          ctx.lineTo(gx, h);
+          ctx.stroke();
+        }
+        for (let gy = 0; gy < h; gy += 24) {
+          ctx.beginPath();
+          ctx.moveTo(0, gy);
+          ctx.lineTo(w, gy);
+          ctx.stroke();
+        }
+
+        // Ground line & underground water containment pool
+        const groundY = h * 0.33;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+        ctx.fillRect(0, groundY, w, h - groundY);
+
+        ctx.strokeStyle = '#38bdf8';
+        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, groundY);
+        ctx.lineTo(w, groundY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Pool basin
+        const poolX = w * 0.08;
+        const poolW = w * 0.52;
+        const poolY = groundY + 12;
+        const poolH = h - poolY - 16;
+
+        const waterGrad = ctx.createLinearGradient(0, poolY, 0, poolY + poolH);
+        waterGrad.addColorStop(0, 'rgba(14, 165, 233, 0.22)');
+        waterGrad.addColorStop(1, 'rgba(2, 132, 199, 0.45)');
+        ctx.fillStyle = waterGrad;
+        roundRectPath(ctx, poolX, poolY, poolW, poolH, 10);
+        ctx.fill();
+        ctx.strokeStyle = lab.smrBlackout ? '#34d399' : '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#7dd3fc';
+        ctx.font = '700 9.5px ui-monospace, monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(`UNDERGROUND POOL • ${lab.smrModulesInstalled} MODULE${lab.smrModulesInstalled > 1 ? 'S' : ''} ONLINE`, poolX + 10, poolY + 15);
+
+        // Render Installed SMR Modules (1 to 3)
+        const count = lab.smrModulesInstalled;
+        const modW = count === 3 ? 52 : 62;
+        const modH = poolH * 0.66;
+        const spacing = (poolW - count * modW) / (count + 1);
+
+        for (let idx = 0; idx < count; idx++) {
+          const isNewest = idx === count - 1;
+          const dropEase = isNewest ? (1 - Math.pow(1 - lab.smrDropAnim, 3)) : 1;
+          const modX = poolX + spacing * (idx + 1) + modW * idx;
+          const targetModY = poolY + (poolH - modH) * 0.58;
+          const modY = 16 + (targetModY - 16) * dropEase;
+
+          if (isNewest && lab.smrDropAnim < 0.99) {
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(poolX, 12);
+            ctx.lineTo(poolX + poolW, 12);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#94a3b8';
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath();
+            ctx.moveTo(modX + modW / 2, 12);
+            ctx.lineTo(modX + modW / 2, modY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+
+          // Reactor Vessel
+          ctx.fillStyle = '#0f172a';
+          roundRectPath(ctx, modX, modY, modW, modH, 12);
+          ctx.fill();
+          ctx.strokeStyle = hoveredHitboxId === 'smr_pool' ? '#ffffff' : '#38bdf8';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          // Glowing Core
+          const pulse = 0.72 + 0.28 * Math.sin(t * 4.5 + idx);
+          const cw = modW * 0.56;
+          const ch = modH * 0.34;
+          const cx = modX + (modW - cw) / 2;
+          const cy = modY + modH - ch - 10;
+          ctx.fillStyle = `rgba(14, 165, 233, ${0.35 + pulse * 0.35})`;
+          roundRectPath(ctx, cx, cy, cw, ch, 5);
+          ctx.fill();
+          ctx.strokeStyle = '#7dd3fc';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = '800 9px ui-monospace, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(`M-${idx + 1}`, modX + modW / 2, modY + 15);
+
+          // Passive Convection Loops (Always active on step 1+, or whenever Blackout is toggled!)
+          if (step >= 1 || lab.smrBlackout) {
+            const speedMult = lab.smrBlackout ? 0.9 : 0.55;
+            for (let p = 0; p < 4; p++) {
+              const phase = (t * speedMult + p / 4 + idx * 0.2) % 1;
+              const angle = Math.PI * 0.5 + phase * Math.PI * 2;
+              const px = modX - 8 + Math.cos(angle) * 7;
+              const py = (modY + modH * 0.5) + Math.sin(angle) * (modH * 0.38);
+              ctx.fillStyle = Math.cos(angle) > 0 ? '#fb923c' : '#38bdf8';
+              ctx.beginPath();
+              ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+
+        // Hitbox 1: Reactor Pool (Click to add module or toggle blackout)
+        canvasHitboxes.push({
+          id: 'smr_pool',
+          x: poolX,
+          y: poolY,
+          w: poolW,
+          h: poolH,
+          action: step === 1 ? 'smr_blackout' : 'smr_ship'
+        });
+        drawInteractiveBadge(
+          ctx,
+          poolX + poolW / 2,
+          poolY + poolH - 12,
+          step === 1 ? '👆 Click Pool: Toggle Blackout' : '👆 Click Pool: + Add SMR Module',
+          hoveredHitboxId === 'smr_pool'
+        );
+
+        // Right-hand Panel (Interactive Status / Waste Cask Box)
+        const rightX = w * 0.64;
+        const rightW = w * 0.32;
+        const rightY = 20;
+        const rightH = h - 36;
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        roundRectPath(ctx, rightX, rightY, rightW, rightH, 12);
+        ctx.fill();
+        ctx.strokeStyle = hoveredHitboxId === 'smr_right'
+          ? '#ffffff'
+          : (step === 2 ? '#f59e0b' : (lab.smrBlackout ? '#10b981' : '#38bdf8'));
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        if (step === 0 && !lab.smrBlackout) {
+          ctx.fillStyle = '#38bdf8';
+          ctx.font = '800 10.5px ui-monospace, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('FACTORY LINE', rightX + rightW / 2, 42);
+
+          const trackY = 122;
+          ctx.strokeStyle = '#475569';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(rightX + 12, trackY);
+          ctx.lineTo(rightX + rightW - 12, trackY);
+          ctx.stroke();
+
+          for (let m = 0; m < 3; m++) {
+            const offset = ((t * 28 + m * 44) % Math.max(40, rightW - 40));
+            const bx = rightX + 14 + offset;
+            ctx.fillStyle = '#0284c7';
+            roundRectPath(ctx, bx, trackY - 30, 22, 26, 4);
+            ctx.fill();
+            ctx.strokeStyle = '#bae6fd';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = '600 10.5px system-ui, sans-serif';
+          ctx.fillText('Click to ship next', rightX + rightW / 2, 154);
+          ctx.fillText('factory module →', rightX + rightW / 2, 170);
+
+          canvasHitboxes.push({ id: 'smr_right', x: rightX, y: rightY, w: rightW, h: rightH, action: 'smr_ship' });
+          drawInteractiveBadge(ctx, rightX + rightW / 2, rightY + rightH - 16, '👆 Ship Module', hoveredHitboxId === 'smr_right');
+        } else if (step === 1 || lab.smrBlackout) {
+          ctx.fillStyle = lab.smrBlackout ? '#34d399' : '#38bdf8';
+          ctx.font = '800 10.5px ui-monospace, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('PASSIVE SAFETY', rightX + rightW / 2, 42);
+
+          ctx.fillStyle = lab.smrBlackout ? '#f87171' : '#34d399';
+          ctx.font = '800 11.5px system-ui, sans-serif';
+          ctx.fillText(lab.smrBlackout ? '⚡ Grid Power: OFF' : '⚡ Grid Power: ON', rightX + rightW / 2, 78);
+
+          ctx.fillStyle = '#34d399';
+          ctx.fillText('✓ Gravity Loop: SAFE', rightX + rightW / 2, 104);
+
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = '600 10px system-ui, sans-serif';
+          ctx.fillText('Natural circulation cools', rightX + rightW / 2, 138);
+          ctx.fillText('core without pumps', rightX + rightW / 2, 154);
+
+          canvasHitboxes.push({ id: 'smr_right', x: rightX, y: rightY, w: rightW, h: rightH, action: 'smr_blackout' });
+          drawInteractiveBadge(ctx, rightX + rightW / 2, rightY + rightH - 16, lab.smrBlackout ? '👆 Restore Power' : '👆 Cut Power', hoveredHitboxId === 'smr_right');
+        } else {
+          ctx.fillStyle = '#fbbf24';
+          ctx.font = '800 10.5px ui-monospace, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(`☢ DRY CASKS (${lab.smrWasteCasks})`, rightX + rightW / 2, 42);
+
+          // Render 1..4 Dry Casks
+          const cCount = lab.smrWasteCasks;
+          const cw = 26;
+          const ch = 48;
+          const startX = rightX + (rightW - (cCount * cw + (cCount - 1) * 6)) / 2;
+          for (let c = 0; c < cCount; c++) {
+            const cx = startX + c * (cw + 6);
+            const cy = 64;
+            ctx.fillStyle = '#334155';
+            roundRectPath(ctx, cx, cy, cw, ch, 6);
+            ctx.fill();
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = '800 11px system-ui, sans-serif';
+            ctx.fillText('☢', cx + cw / 2, cy + 28);
+          }
+
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = '600 10px system-ui, sans-serif';
+          ctx.fillText('Fission fuel still creates', rightX + rightW / 2, 138);
+          ctx.fillText('radioactive waste casks', rightX + rightW / 2, 154);
+
+          canvasHitboxes.push({ id: 'smr_right', x: rightX, y: rightY, w: rightW, h: rightH, action: 'smr_waste' });
+          drawInteractiveBadge(ctx, rightX + rightW / 2, rightY + rightH - 16, '👆 Add Waste Cask', hoveredHitboxId === 'smr_right');
+        }
+      }
+
+      function renderGen4Canvas(ctx, w, h, t) {
+        const step = state.stepIndex;
+        const lab = state.lab;
+        canvasHitboxes = [];
+
+        // Bio-Circular Concentric Ring Backdrop
+        ctx.strokeStyle = 'rgba(16, 185, 129, 0.1)';
+        ctx.lineWidth = 1.5;
+        for (let r = 40; r < w * 0.65; r += 36) {
+          ctx.beginPath();
+          ctx.arc(w * 0.5, h * 0.45, r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Left: Spent Nuclear Waste Fuel Hopper (Clickable!)
+        const leftX = 16;
+        const leftW = w * 0.25;
+        const leftY = 32;
+        const leftH = 122;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        roundRectPath(ctx, leftX, leftY, leftW, leftH, 18);
+        ctx.fill();
+        ctx.strokeStyle = hoveredHitboxId === 'gen4_hopper' ? '#ffffff' : '#34d399';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#34d399';
+        ctx.font = '800 10px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('♻ WASTE HOPPER', leftX + leftW / 2, leftY + 20);
+        ctx.fillStyle = '#fde68a';
+        ctx.font = '700 10px system-ui, sans-serif';
+        ctx.fillText(`${lab.gen4WasteRecycled} Rods Recycled`, leftX + leftW / 2, leftY + 42);
+
+        canvasHitboxes.push({ id: 'gen4_hopper', x: leftX, y: leftY, w: leftW, h: leftH, action: 'gen4_feed' });
+        drawInteractiveBadge(ctx, leftX + leftW / 2, leftY + leftH - 18, '👆 Feed Waste', hoveredHitboxId === 'gen4_hopper');
+
+        // Feed Pipe + Animated Pellets
+        const coreX = w * 0.36;
+        const coreW = w * 0.30;
+        const coreY = 24;
+        const coreH = 130;
+
+        ctx.strokeStyle = '#059669';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(leftX + leftW, leftY + leftH / 2);
+        ctx.lineTo(coreX, leftY + leftH / 2);
+        ctx.stroke();
+
+        const pelletCount = lab.gen4FeedPulse > 0.1 ? 7 : 4;
+        for (let i = 0; i < pelletCount; i++) {
+          const prog = (t * (0.85 + lab.gen4FeedPulse * 0.7) + i / pelletCount) % 1;
+          const px = leftX + leftW + prog * (coreX - leftX - leftW);
+          const py = leftY + leftH / 2;
+          ctx.fillStyle = prog < 0.5 ? '#fbbf24' : '#34d399';
+          ctx.beginPath();
+          ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Center: Liquid-Fuel Core (Clickable to trigger overheat!)
+        ctx.fillStyle = lab.gen4Overheat ? 'rgba(180, 83, 9, 0.55)' : 'rgba(6, 78, 59, 0.5)';
+        roundRectPath(ctx, coreX, coreY, coreW, coreH, 24);
+        ctx.fill();
+        ctx.strokeStyle = hoveredHitboxId === 'gen4_core'
+          ? '#ffffff'
+          : (lab.gen4Overheat ? '#f59e0b' : '#10b981');
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        const cx = coreX + coreW / 2;
+        const cy = coreY + coreH / 2 + 4;
+        for (let k = 0; k < 10; k++) {
+          const ang = t * (lab.gen4Overheat ? 4.2 : 1.7) + (k * Math.PI * 2) / 10;
+          const rad = 16 + (k % 3) * 9;
+          const mx = cx + Math.cos(ang) * rad;
+          const my = cy + Math.sin(ang) * (rad * 0.75);
+          ctx.fillStyle = lab.gen4Overheat ? '#fb923c' : '#34d399';
+          ctx.beginPath();
+          ctx.arc(mx, my, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '800 10.5px system-ui, sans-serif';
+        ctx.fillText(lab.gen4Overheat ? '🔥 OVERHEAT SURGE!' : 'GEN IV LIQUID CORE', cx, coreY + 19);
+
+        canvasHitboxes.push({ id: 'gen4_core', x: coreX, y: coreY, w: coreW, h: coreH, action: 'gen4_overheat' });
+        drawInteractiveBadge(
+          ctx,
+          cx,
+          coreY + coreH - 16,
+          lab.gen4Overheat ? '👆 Reset Core' : '👆 Click Core: Overheat',
+          hoveredHitboxId === 'gen4_core'
+        );
+
+        // Passive Freeze-Plug Drain Tank
+        const drainPipeX = cx;
+        const drainTopY = coreY + coreH;
+        const tankY = h - 66;
+        const tankW = coreW + 28;
+        const tankX = cx - tankW / 2;
+
+        ctx.strokeStyle = lab.gen4Overheat ? '#f59e0b' : '#475569';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(drainPipeX, drainTopY);
+        ctx.lineTo(drainPipeX, tankY);
+        ctx.stroke();
+
+        if (!lab.gen4Overheat) {
+          ctx.fillStyle = '#38bdf8';
+          ctx.fillRect(drainPipeX - 9, drainTopY + 7, 18, 8);
+        } else {
+          for (let d = 0; d < 5; d++) {
+            const dy = drainTopY + ((t * 65 + d * 12) % (tankY - drainTopY));
+            ctx.fillStyle = '#fb923c';
+            ctx.beginPath();
+            ctx.arc(drainPipeX, dy, 3.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.fillStyle = lab.gen4Overheat ? 'rgba(217, 119, 6, 0.35)' : 'rgba(15, 23, 42, 0.88)';
+        roundRectPath(ctx, tankX, tankY, tankW, 50, 14);
+        ctx.fill();
+        ctx.strokeStyle = lab.gen4Overheat ? '#fbbf24' : '#334155';
+        ctx.lineWidth = lab.gen4Overheat ? 2.2 : 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = lab.gen4Overheat ? '#fde68a' : '#94a3b8';
+        ctx.font = '800 10px system-ui, sans-serif';
+        ctx.fillText(lab.gen4Overheat ? '✓ PLUG MELTED — FUEL DRAINED!' : 'PASSIVE FREEZE-PLUG TANK', cx, tankY + 21);
+        ctx.font = '600 9.5px system-ui, sans-serif';
+        ctx.fillText('Zero physical meltdown possible', cx, tankY + 37);
+
+        // Right: Energy Efficiency & R&D Card
+        const rightX = w * 0.71;
+        const rightW = w * 0.26;
+        const rightY = 24;
+        const rightH = h - 42;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        roundRectPath(ctx, rightX, rightY, rightW, rightH, 18);
+        ctx.fill();
+        ctx.strokeStyle = hoveredHitboxId === 'gen4_right' ? '#ffffff' : '#34d399';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        ctx.fillStyle = step === 2 ? '#38bdf8' : '#34d399';
+        ctx.font = '800 10.5px system-ui, sans-serif';
+        ctx.fillText(step === 2 ? `🔬 LAB TRIAL #${lab.gen4StressTrial}` : '⚡ HIGH EFFICIENCY', rightX + rightW / 2, 48);
+
+        const barBaseY = 144;
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(rightX + 20, barBaseY - 26, 20, 26);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '700 9px system-ui, sans-serif';
+        ctx.fillText('Old', rightX + 30, barBaseY + 13);
+
+        const animBarH = Math.min(86, 68 + (lab.gen4WasteRecycled % 12) + Math.sin(t * 3) * 3);
+        ctx.fillStyle = '#10b981';
+        ctx.fillRect(rightX + rightW - 40, barBaseY - animBarH, 20, animBarH);
+        ctx.fillStyle = '#34d399';
+        ctx.fillText('Gen IV', rightX + rightW - 30, barBaseY + 13);
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '600 9.8px system-ui, sans-serif';
+        ctx.fillText(step === 2 ? 'Testing—not yet' : 'Extracts energy from', rightX + rightW / 2, 178);
+        ctx.fillText(step === 2 ? 'commercial on grid' : 'recycled waste fuel', rightX + rightW / 2, 192);
+
+        canvasHitboxes.push({
+          id: 'gen4_right',
+          x: rightX,
+          y: rightY,
+          w: rightW,
+          h: rightH,
+          action: step === 2 ? 'gen4_stress' : 'gen4_feed'
+        });
+      }
+
+      function renderFusionCanvas(ctx, w, h, t) {
+        const step = state.stepIndex;
+        const lab = state.lab;
+        canvasHitboxes = [];
+
+        const cx = w * 0.37;
+        const cy = h * 0.50;
+        const rx = Math.min(w * 0.28, 138);
+        const ry = Math.min(h * 0.34, 84);
+
+        // Outer Superconducting Magnetic Coils
+        ctx.strokeStyle = lab.fusionMagnetsOn ? 'rgba(251, 191, 36, 0.45)' : 'rgba(148, 163, 184, 0.2)';
+        ctx.lineWidth = 3;
+        for (let c = 0; c < 8; c++) {
+          const a = (c * Math.PI) / 4;
+          const mx = cx + Math.cos(a) * (rx * 0.72);
+          const my = cy + Math.sin(a) * (ry * 0.72);
+          ctx.beginPath();
+          ctx.ellipse(mx, my, 12, 22, a, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        if (lab.fusionMagnetsOn) {
+          const boost = lab.fusionPulseBoost * 16;
+          const glowRadius = rx + 18 + boost + Math.sin(t * 5) * 4;
+          const plasmaGlow = ctx.createRadialGradient(cx, cy, rx * 0.2, cx, cy, glowRadius);
+          plasmaGlow.addColorStop(0, 'rgba(251, 191, 36, 0.06)');
+          plasmaGlow.addColorStop(0.65, `rgba(245, 158, 11, ${0.38 + lab.fusionPulseBoost * 0.28})`);
+          plasmaGlow.addColorStop(0.85, 'rgba(234, 88, 12, 0.24)');
+          plasmaGlow.addColorStop(1, 'rgba(245, 158, 11, 0)');
+          ctx.fillStyle = plasmaGlow;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, glowRadius, ry + 18 + boost * 0.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 14 + lab.fusionPulseBoost * 6;
+          ctx.globalAlpha = 0.34;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, rx * 0.74, ry * 0.74, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+
+        // Tokamak Chamber Wall
+        ctx.strokeStyle = hoveredHitboxId === 'fusion_torus'
+          ? '#ffffff'
+          : (lab.fusionMagnetsOn ? '#fbbf24' : '#64748b');
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = '#0b1222';
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx * 0.36, ry * 0.36, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Orbiting Deuterium & Tritium Nuclei (Slow & cool instantly if magnets are cut!)
+        const orbSpeed = lab.fusionMagnetsOn ? (2.5 + lab.fusionPulseBoost * 2.5) : 0.25;
+        for (let p = 0; p < 6; p++) {
+          const speed = t * orbSpeed + (p * Math.PI) / 3;
+          const px = cx + Math.cos(speed) * (rx * 0.74);
+          const py = cy + Math.sin(speed) * (ry * 0.74);
+
+          ctx.fillStyle = !lab.fusionMagnetsOn
+            ? '#64748b'
+            : (p % 2 === 0 ? '#38bdf8' : '#34d399');
+          ctx.beginPath();
+          ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // User-triggered Fusion Sparks!
+        for (let s = lab.fusionSparks.length - 1; s >= 0; s--) {
+          const sp = lab.fusionSparks[s];
+          const sx = cx + Math.cos(sp.ang) * (rx * 0.74);
+          const sy = cy + Math.sin(sp.ang) * (ry * 0.74);
+          ctx.fillStyle = `rgba(255, 255, 255, ${sp.life})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, sp.size * (1.4 - sp.life * 0.5), 0, Math.PI * 2);
+          ctx.fill();
+          sp.life -= 0.035;
+          if (sp.life <= 0) lab.fusionSparks.splice(s, 1);
+        }
+
+        // Hitbox for Tokamak Ring (Click to fuse!)
+        canvasHitboxes.push({
+          id: 'fusion_torus',
+          x: cx - rx,
+          y: cy - ry,
+          w: rx * 2,
+          h: ry * 2,
+          action: 'fusion_fuse'
+        });
+
+        drawInteractiveBadge(
+          ctx,
+          cx,
+          h - 16,
+          lab.fusionMagnetsOn ? '👆 Click Plasma Ring: Trigger Fusion!' : 'PLASMA COOLED — Click to Re-Ignite!',
+          hoveredHitboxId === 'fusion_torus'
+        );
+
+        // Right-hand Panel
+        const rightX = w * 0.69;
+        const rightW = w * 0.28;
+        const rightY = 22;
+        const rightH = h - 42;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        roundRectPath(ctx, rightX, rightY, rightW, rightH, 20);
+        ctx.fill();
+        ctx.strokeStyle = hoveredHitboxId === 'fusion_right'
+          ? '#ffffff'
+          : (step === 1 ? '#10b981' : '#f59e0b');
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        if (step === 0) {
+          ctx.fillStyle = '#fbbf24';
+          ctx.font = '800 11px system-ui, sans-serif';
+          ctx.fillText('☀️ LIKE THE SUN', rightX + rightW / 2, 48);
+
+          ctx.fillStyle = '#38bdf8';
+          ctx.font = '800 11px system-ui, sans-serif';
+          ctx.fillText('²H  +  ³H', rightX + rightW / 2, 82);
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillText('↓  FUSE  ↓', rightX + rightW / 2, 104);
+          ctx.fillStyle = '#fde047';
+          ctx.fillText('⁴He  +  ENERGY', rightX + rightW / 2, 126);
+
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = '600 10px system-ui, sans-serif';
+          ctx.fillText(lab.fusionMagnetsOn ? 'Plasma: >100M °C' : 'Magnets OFF: Cooled!', rightX + rightW / 2, 158);
+
+          canvasHitboxes.push({ id: 'fusion_right', x: rightX, y: rightY, w: rightW, h: rightH, action: 'fusion_fuse' });
+          drawInteractiveBadge(ctx, rightX + rightW / 2, rightY + rightH - 18, '👆 Fuse Nuclei', hoveredHitboxId === 'fusion_right');
+        } else if (step === 1) {
+          ctx.fillStyle = '#34d399';
+          ctx.font = '800 11px system-ui, sans-serif';
+          ctx.fillText('✓ MINIMAL WASTE', rightX + rightW / 2, 48);
+
+          const bubbleTotal = 4 + Math.min(6, lab.fusionHeliumCount);
+          for (let b = 0; b < bubbleTotal; b++) {
+            const by = 142 - ((t * 34 + b * 16) % 72);
+            const bx = rightX + rightW / 2 + Math.sin(t * 3 + b * 1.4) * 20;
+            ctx.strokeStyle = '#34d399';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(bx, by, 6.5, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = '700 10px system-ui, sans-serif';
+          ctx.fillText('Harmless helium gas', rightX + rightW / 2, 162);
+
+          canvasHitboxes.push({ id: 'fusion_right', x: rightX, y: rightY, w: rightW, h: rightH, action: 'fusion_helium' });
+          drawInteractiveBadge(ctx, rightX + rightW / 2, rightY + rightH - 18, '👆 Vent Helium', hoveredHitboxId === 'fusion_right');
+        } else {
+          ctx.fillStyle = '#fbbf24';
+          ctx.font = '800 11px system-ui, sans-serif';
+          ctx.fillText('🔬 RESEARCH PHASE', rightX + rightW / 2, 48);
+
+          const barW = rightW - 36;
+          const bx = rightX + 18;
+          ctx.fillStyle = '#334155';
+          roundRectPath(ctx, bx, 76, barW, 16, 8);
+          ctx.fill();
+          const fillRatio = Math.min(0.95, 0.58 + lab.fusionPulseBoost * 0.34 + 0.08 * Math.sin(t * 2.5));
+          ctx.fillStyle = '#f59e0b';
+          roundRectPath(ctx, bx, 76, barW * fillRatio, 16, 8);
+          ctx.fill();
+
+          ctx.fillStyle = '#fde68a';
+          ctx.font = '700 10px system-ui, sans-serif';
+          ctx.fillText('Net Grid Power: Lab R&D', rightX + rightW / 2, 112);
+
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = '600 10px system-ui, sans-serif';
+          ctx.fillText('Nowhere near commercial', rightX + rightW / 2, 144);
+          ctx.fillText('power plants yet', rightX + rightW / 2, 159);
+
+          canvasHitboxes.push({ id: 'fusion_right', x: rightX, y: rightY, w: rightW, h: rightH, action: 'fusion_fuse' });
+          drawInteractiveBadge(ctx, rightX + rightW / 2, rightY + rightH - 18, '👆 Pulse Coils', hoveredHitboxId === 'fusion_right');
+        }
+      }
+
+      function animateReactorCanvas(now) {
+        const dtFrame = Math.min(0.05, (now - lastFrameTime) * 0.001);
+        lastFrameTime = now;
+
+        // Smooth decay/progression for user-triggered sandbox animations
+        if (state.lab.smrDropAnim < 1) {
+          state.lab.smrDropAnim = Math.min(1, state.lab.smrDropAnim + dtFrame * 1.1);
+        }
+        if (state.lab.gen4FeedPulse > 0) {
+          state.lab.gen4FeedPulse = Math.max(0, state.lab.gen4FeedPulse - dtFrame * 0.7);
+        }
+        if (state.lab.fusionPulseBoost > 0) {
+          state.lab.fusionPulseBoost = Math.max(0, state.lab.fusionPulseBoost - dtFrame * 0.8);
+        }
+
+        const canvas = el.reactorCanvas;
+        if (canvas && state.view === 'explorer') {
+          const rect = canvas.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const targetW = Math.floor(rect.width * dpr);
+            const targetH = Math.floor(rect.height * dpr);
+            if (canvas.width !== targetW || canvas.height !== targetH) {
+              canvas.width = targetW;
+              canvas.height = targetH;
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, rect.width, rect.height);
+
+            const t = now * 0.001;
+            const dt = (now - stageStartTime) * 0.001;
+            const techId = TECHNOLOGIES[state.techIndex].id;
+
+            if (techId === 'smr') renderSmrCanvas(ctx, rect.width, rect.height, t, dt);
+            else if (techId === 'gen4') renderGen4Canvas(ctx, rect.width, rect.height, t, dt);
+            else renderFusionCanvas(ctx, rect.width, rect.height, t);
+          }
+        }
+        requestAnimationFrame(animateReactorCanvas);
+      }
+
+      // Pointer Hit-Testing directly on the Reactor Canvas
+      function getCanvasCoords(e) {
+        const rect = el.reactorCanvas.getBoundingClientRect();
+        return {
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top
+        };
+      }
+
+      function findHitboxAt(x, y) {
+        for (let i = canvasHitboxes.length - 1; i >= 0; i--) {
+          const hb = canvasHitboxes[i];
+          if (x >= hb.x && x <= hb.x + hb.w && y >= hb.y && y <= hb.y + hb.h) {
+            return hb;
+          }
+        }
+        return null;
+      }
+
+      el.reactorCanvas.addEventListener('pointermove', (e) => {
+        const pt = getCanvasCoords(e);
+        const hb = findHitboxAt(pt.x, pt.y);
+        hoveredHitboxId = hb ? hb.id : null;
+        el.reactorCanvas.style.cursor = hb ? 'pointer' : 'default';
+      });
+
+      el.reactorCanvas.addEventListener('pointerleave', () => {
+        hoveredHitboxId = null;
+        el.reactorCanvas.style.cursor = 'default';
+      });
+
+      el.reactorCanvas.addEventListener('pointerdown', (e) => {
+        const pt = getCanvasCoords(e);
+        const hb = findHitboxAt(pt.x, pt.y);
+        if (hb) {
+          triggerLabAction(hb.action);
+        }
+      });
+
+      // =======================================================================
+      // 6. RENDERING — VIEW 1: EXPLORER (ZERO PLACEHOLDERS + SLIDE-UP REVEALS)
+      // =======================================================================
+      function updateMasteryBadge() {
+        const unlockedTotal = Object.values(state.unlockedSteps).reduce((acc, idx) => acc + (idx + 1), 0);
+        el.progressBadge.textContent = `${unlockedTotal} / 9 Ideas`;
+      }
+
+      function triggerTechTurn(dir) {
+        el.broadsheetCard.classList.remove('flip-next', 'flip-prev');
+        void el.broadsheetCard.offsetWidth;
+        el.broadsheetCard.classList.add(dir === 'prev' ? 'flip-prev' : 'flip-next');
+      }
+
+      function advanceDiscovery() {
+        const tech = TECHNOLOGIES[state.techIndex];
+        const maxUnlocked = state.unlockedSteps[tech.id];
+
+        if (maxUnlocked < 2) {
+          const nextStep = maxUnlocked + 1;
+          state.unlockedSteps[tech.id] = nextStep;
+          state.stepIndex = nextStep;
+          state.lastRevealedKey = `${tech.id}-${nextStep}`;
+          resetStageClock();
+          renderExplorer();
+        } else if (state.stepIndex < 2) {
+          state.stepIndex += 1;
+          resetStageClock();
+          renderExplorer();
+        } else if (state.techIndex < TECHNOLOGIES.length - 1) {
+          state.techIndex += 1;
+          state.stepIndex = 0;
+          state.lastRevealedKey = `${TECHNOLOGIES[state.techIndex].id}-0`;
+          resetStageClock();
+          triggerTechTurn('next');
+          renderExplorer();
+        } else {
+          switchView('matrix');
+        }
+      }
+
+      function renderExplorer() {
+        const tech = TECHNOLOGIES[state.techIndex];
+        const maxUnlocked = state.unlockedSteps[tech.id];
+
+        // Sync distinctive Reactor Archetype Theme onto <body>
+        el.body.setAttribute('data-reactor', tech.id);
+
+        // 1. Top 3 Reactor Case Tabs (Each with its own silhouette & palette)
+        el.caseSelectorBar.innerHTML = TECHNOLOGIES.map((t, idx) => {
+          const isActive = idx === state.techIndex;
+          const uCount = state.unlockedSteps[t.id] + 1;
+          const isComplete = uCount === 3;
+          return `
+            <button
+              type="button"
+              class="case-tab ${isActive ? 'active-' + t.tone : ''}"
+              data-tone="${t.tone}"
+              data-tech-idx="${idx}"
+              aria-pressed="${isActive}"
+            >
+              <div class="case-tab-left">
+                <span class="case-icon" aria-hidden="true">${t.icon}</span>
+                <div>
+                  <div class="case-tab-title">${t.name}</div>
+                  <div class="case-tab-sub">${t.statusBadge}</div>
+                </div>
+              </div>
+              <span class="case-check ${isComplete ? 'tone-' + t.tone : 'surface-card'}">
+                ${isComplete ? '✓ 3/3' : `${uCount}/3`}
+              </span>
+            </button>
+          `;
+        }).join('');
+
+        el.caseSelectorBar.querySelectorAll('.case-tab').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const nextIdx = Number(btn.dataset.techIdx);
+            if (nextIdx === state.techIndex) return;
+            const dir = nextIdx > state.techIndex ? 'next' : 'prev';
+            state.techIndex = nextIdx;
+            state.stepIndex = 0;
+            state.lastRevealedKey = `${TECHNOLOGIES[nextIdx].id}-0`;
+            resetStageClock();
+            triggerTechTurn(dir);
+            renderExplorer();
+          });
+        });
+
+        // 2. Hero Header & Stage Stepper
+        el.caseKicker.textContent = tech.kicker;
+        el.caseTitle.textContent = tech.name;
+        el.caseTagline.textContent = tech.tagline;
+        el.caseStatusPill.textContent = tech.statusBadge;
+        el.caseStatusPill.className = `diagram-badge tone-${tech.tone}`;
+
+        el.stepStepper.innerHTML = tech.steps.map((s, idx) => {
+          const isActive = idx === state.stepIndex;
+          const isUnlocked = idx <= maxUnlocked;
+          return `
+            <button
+              type="button"
+              class="step-pill ${isActive ? 'active' : ''} ${isUnlocked ? 'unlocked' : ''}"
+              data-step-idx="${idx}"
+            >
+              <span class="step-num">${isUnlocked && !isActive ? '✓' : idx + 1}</span>
+              <span>${s.stepLabel.replace(/^\d+\.\s*/, '')}</span>
+            </button>
+          `;
+        }).join('');
+
+        el.stepStepper.querySelectorAll('.step-pill').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const sIdx = Number(btn.dataset.stepIdx);
+            const wasLocked = sIdx > state.unlockedSteps[tech.id];
+            state.stepIndex = sIdx;
+            if (wasLocked) {
+              state.unlockedSteps[tech.id] = sIdx;
+              state.lastRevealedKey = `${tech.id}-${sIdx}`;
+            } else {
+              state.lastRevealedKey = '';
+            }
+            resetStageClock();
+            renderExplorer();
+          });
+        });
+
+        // 3. Interactive Sandbox Controls & Callout
+        const activeStep = tech.steps[state.stepIndex];
+        el.diagramStageBadge.textContent = activeStep.stepLabel;
+        el.diagramStageBadge.className = `diagram-badge tone-${tech.tone}`;
+        el.diagramMetric.textContent = activeStep.metric;
+        el.diagramCallout.textContent = activeStep.callout;
+        renderLabControls();
+
+        // 4. Progressive Slide-Up Story Feed — ONLY render revealed items (zero placeholders!)
+        const revealedCardsHtml = tech.steps
+          .slice(0, maxUnlocked + 1)
+          .map((s, idx) => {
+            const isCurrent = idx === state.stepIndex;
+            const isNewlyRevealed = state.lastRevealedKey === `${tech.id}-${idx}`;
+            return `
+              <div
+                class="note-card ${isCurrent ? 'current-step' : ''} ${isNewlyRevealed ? 'slide-up-enter' : ''}"
+                data-focus-step="${idx}"
+                role="button"
+                tabindex="0"
+              >
+                <div class="note-card-top">
+                  <span class="note-card-label">${s.stepLabel} — ${s.noteTitle}</span>
+                  <span>${isCurrent ? '● Active View' : '✓'}</span>
+                </div>
+                <p class="note-card-text">${s.noteHtml}</p>
+              </div>
+            `;
+          })
+          .join('');
+
+        let nextActionHtml = '';
+        if (maxUnlocked < 2) {
+          const currentUnlockedStep = tech.steps[maxUnlocked];
+          nextActionHtml = `
+            <button type="button" id="btnInlineReveal" class="reveal-cta-btn slide-up-enter">
+              <div>
+                <span>${currentUnlockedStep.ctaTitle}</span>
+                <span class="reveal-cta-sub">${currentUnlockedStep.ctaHint}</span>
+              </div>
+              <span class="reveal-cta-arrow">→</span>
+            </button>
+          `;
+        } else {
+          const finalStep = tech.steps[2];
+          const isSummaryFresh = state.lastRevealedKey === `${tech.id}-2`;
+          nextActionHtml = `
+            <div class="summary-card ${isSummaryFresh ? 'slide-up-enter' : ''} tone-${tech.tone}">
+              <h3 class="summary-title">✓ Synthesis Takeaway — ${tech.shortName}</h3>
+              <p class="summary-body">${tech.summary}</p>
+            </div>
+            <button type="button" id="btnInlineReveal" class="reveal-cta-btn">
+              <div>
+                <span>${finalStep.ctaTitle}</span>
+                <span class="reveal-cta-sub">${finalStep.ctaHint}</span>
+              </div>
+              <span class="reveal-cta-arrow">→</span>
+            </button>
+          `;
+        }
+
+        el.notesFeed.innerHTML = revealedCardsHtml + nextActionHtml;
+
+        el.notesFeed.querySelectorAll('[data-focus-step]').forEach((card) => {
+          const focusCard = () => {
+            const targetIdx = Number(card.dataset.focusStep);
+            if (targetIdx === state.stepIndex) return;
+            state.stepIndex = targetIdx;
+            state.lastRevealedKey = '';
+            resetStageClock();
+            renderExplorer();
+          };
+          card.addEventListener('click', focusCard);
+          card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              focusCard();
+            }
+          });
+        });
+
+        const inlineRevealBtn = document.getElementById('btnInlineReveal');
+        if (inlineRevealBtn) {
+          inlineRevealBtn.addEventListener('click', advanceDiscovery);
+        }
+
+        // 5. Footer Navigation Buttons
+        el.btnPrevStep.disabled = state.techIndex === 0 && state.stepIndex === 0;
+
+        if (maxUnlocked < 2) {
+          el.btnNextStep.textContent = `Reveal Step ${maxUnlocked + 2} →`;
+        } else if (state.techIndex < TECHNOLOGIES.length - 1) {
+          const nextTech = TECHNOLOGIES[state.techIndex + 1];
+          el.btnNextStep.textContent = `Next: ${nextTech.shortName} →`;
+        } else {
+          el.btnNextStep.textContent = 'Compare Side-by-Side →';
+        }
+
+        updateMasteryBadge();
+      }
+
+      // =======================================================================
+      // 7. RENDERING — VIEW 2: SIDE-BY-SIDE MATRIX
+      // =======================================================================
+      function renderMatrix() {
+        const rows = state.matrixFilter === 'all'
+          ? MATRIX_ROWS
+          : MATRIX_ROWS.filter((r) => r.category === state.matrixFilter);
+
+        el.matrixTableBody.innerHTML = rows.map((r) => `
+          <tr>
+            <td class="col-criterion">${r.criterion}</td>
+            <td class="col-tech">${r.smr}</td>
+            <td class="col-tech">${r.gen4}</td>
+            <td class="col-tech">${r.fusion}</td>
+          </tr>
+        `).join('');
+      }
+
+      // =======================================================================
+      // 8. RENDERING — VIEW 3: TAP-TO-MATCH SYNTHESIS CHALLENGE
+      // =======================================================================
+      function renderChallenge() {
+        const total = state.deck.length;
+        const doneCount = state.deckCursor;
+        const isComplete = doneCount >= total;
+
+        el.challengeCounter.textContent = isComplete
+          ? `✓ ${total} / ${total} Sorted`
+          : `Card ${doneCount + 1} of ${total}`;
+
+        if (isComplete) {
+          el.challengeCardArea.innerHTML = `
+            <div class="surface-card challenge-prompt-card slide-up-enter" style="border-style: solid; border-color: var(--gen4);">
+              <span class="clue-tag" style="color: var(--gen4-strong);">🎉 All 9 Key Ideas Sorted!</span>
+              <p class="clue-quote">You can now compare SMRs, Generation IV, and Fusion reactors in the Nuclear Debate.</p>
+              <button type="button" id="btnPlayAgain" class="btn-primary" style="margin-top: 6px;">↻ Shuffle &amp; Play Again</button>
+            </div>
+          `;
+          document.getElementById('btnPlayAgain').addEventListener('click', () => {
+            initChallengeDeck();
+            el.challengeFeedback.classList.add('hidden');
+            renderChallenge();
+          });
+        } else {
+          const card = state.deck[state.deckCursor];
+          const inviteClass = !state.challengeInteracted ? ' ambient-invite' : '';
+          el.challengeCardArea.innerHTML = `
+            <div class="challenge-prompt-card${inviteClass}">
+              <span class="clue-tag">Which Future Nuclear Technology Matches This?</span>
+              <p class="clue-quote">“${card.text}”</p>
+            </div>
+
+            <div class="bucket-grid" style="margin-top: 12px;">
+              <button type="button" class="bucket-btn bucket-smr" data-guess="smr">
+                <span style="font-size: 1.45rem;">🏭</span>
+                <span class="bucket-title">Small Modular Reactors (SMRs)</span>
+                <span class="bucket-sub">Factory-built • Passive cooling</span>
+              </button>
+
+              <button type="button" class="bucket-btn bucket-gen4" data-guess="gen4">
+                <span style="font-size: 1.45rem;">♻️</span>
+                <span class="bucket-title">Generation IV Reactors</span>
+                <span class="bucket-sub">Waste as fuel • Meltdown-proof</span>
+              </button>
+
+              <button type="button" class="bucket-btn bucket-fusion" data-guess="fusion">
+                <span style="font-size: 1.45rem;">☀️</span>
+                <span class="bucket-title">Fusion Power Plants</span>
+                <span class="bucket-sub">Like the Sun • Much less waste</span>
+              </button>
+            </div>
+          `;
+
+          el.challengeCardArea.querySelectorAll('.bucket-btn').forEach((btn) => {
+            btn.addEventListener('click', () => handleGuess(btn.dataset.guess));
+          });
+        }
+
+        // Render sorted bins below
+        el.sortedStrip.innerHTML = TECHNOLOGIES.map((t) => {
+          const items = state.sortedByTech[t.id];
+          return `
+            <div class="sorted-col">
+              <div class="sorted-col-title" style="color: var(--${t.tone}-strong);">
+                ${t.icon} ${t.shortName} (${items.length})
+              </div>
+              ${items.length === 0
+                ? `<div style="font-size: 0.75rem; color: var(--text-dim);">No cards sorted here yet</div>`
+                : items.map((txt) => `<div class="sorted-chip slide-up-enter">✓ ${txt}</div>`).join('')
+              }
+            </div>
+          `;
+        }).join('');
+      }
+
+      function handleGuess(guessId) {
+        const card = state.deck[state.deckCursor];
+        state.challengeInteracted = true;
+
+        if (guessId === card.answer) {
+          state.sortedByTech[card.answer].push(card.text);
+          state.deckCursor += 1;
+          el.challengeFeedback.textContent = `✓ Spot on! ${card.feedback}`;
+          el.challengeFeedback.className = 'feedback-box slide-up-enter tone-gen4';
+          renderChallenge();
+          if (state.deckCursor >= state.deck.length) {
+            launchConfetti();
+          }
+        } else {
+          const guessedTech = TECHNOLOGIES.find((t) => t.id === guessId);
+          el.challengeFeedback.textContent = `Not quite ${guessedTech.shortName}. Hint: ${getDiagnosticHint(card.answer)}`;
+          el.challengeFeedback.className = 'feedback-box slide-up-enter tone-error';
+          el.challengeCardArea.classList.remove('animate-shake');
+          void el.challengeCardArea.offsetWidth;
+          el.challengeCardArea.classList.add('animate-shake');
+        }
+      }
+
+      function getDiagnosticHint(answerId) {
+        if (answerId === 'smr') {
+          return 'Think about compact reactors built in factories that rely on gravity/natural circulation—and still produce radioactive waste.';
+        }
+        if (answerId === 'gen4') {
+          return 'Look for advanced fission designs that recycle nuclear waste as fuel and eliminate physical meltdowns.';
+        }
+        return 'Focus on joining light atoms like the Sun—producing much less radioactive waste while still in the research phase.';
+      }
+
+      // =======================================================================
+      // 9. VIEW SWITCHING & CONFETTI
+      // =======================================================================
+      function switchView(viewName) {
+        state.view = viewName;
+        el.viewPills.forEach((p) => {
+          p.classList.toggle('active', p.dataset.view === viewName);
+        });
+        el.viewExplorer.classList.toggle('hidden', viewName !== 'explorer');
+        el.viewMatrix.classList.toggle('hidden', viewName !== 'matrix');
+        el.viewChallenge.classList.toggle('hidden', viewName !== 'challenge');
+
+        if (viewName === 'explorer') {
+          resetStageClock();
+          renderExplorer();
+        }
+        if (viewName === 'matrix') renderMatrix();
+        if (viewName === 'challenge') renderChallenge();
+      }
+
+      let confettiParticles = [];
+      let confettiRaf = null;
+
+      function resizeConfettiCanvas() {
+        const canvas = el.confettiCanvas;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(window.innerWidth * dpr);
+        canvas.height = Math.floor(window.innerHeight * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function launchConfetti() {
+        resizeConfettiCanvas();
+        const canvas = el.confettiCanvas;
+        const ctx = canvas.getContext('2d');
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const colors = ['#0284c7', '#10b981', '#f59e0b', '#38bdf8', '#34d399'];
+
+        confettiParticles = [];
+        for (let i = 0; i < 75; i++) {
+          const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.4;
+          const speed = 6 + Math.random() * 8;
+          confettiParticles.push({
+            x: w * (0.35 + Math.random() * 0.3),
+            y: h * 0.42,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 2,
+            size: 6 + Math.random() * 5,
+            color: colors[i % colors.length],
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.25,
+            life: 1.0
+          });
+        }
+
+        if (confettiRaf) cancelAnimationFrame(confettiRaf);
+        function tick() {
+          ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+          let alive = 0;
+          for (let i = 0; i < confettiParticles.length; i++) {
+            const p = confettiParticles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.28;
+            p.rot += p.vrot;
+            p.life -= 0.015;
+            if (p.life > 0) {
+              alive++;
+              ctx.save();
+              ctx.globalAlpha = Math.max(0, p.life);
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.rot);
+              ctx.fillStyle = p.color;
+              ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+              ctx.restore();
+            }
+          }
+          if (alive > 0) {
+            confettiRaf = requestAnimationFrame(tick);
+          } else {
+            ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+            confettiRaf = null;
+          }
+        }
+        confettiRaf = requestAnimationFrame(tick);
+      }
+
+      window.addEventListener('resize', () => {
+        if (confettiRaf) resizeConfettiCanvas();
+      });
+
+      // =======================================================================
+      // 10. EVENT WIRING & INITIAL LAUNCH
+      // =======================================================================
+      el.viewPills.forEach((pill) => {
+        pill.addEventListener('click', () => switchView(pill.dataset.view));
+      });
+
+      el.btnPrevStep.addEventListener('click', () => {
+        if (state.stepIndex > 0) {
+          state.stepIndex -= 1;
+          state.lastRevealedKey = '';
+          resetStageClock();
+          renderExplorer();
+        } else if (state.techIndex > 0) {
+          state.techIndex -= 1;
+          state.stepIndex = state.unlockedSteps[TECHNOLOGIES[state.techIndex].id];
+          state.lastRevealedKey = '';
+          resetStageClock();
+          triggerTechTurn('prev');
+          renderExplorer();
+        }
+      });
+
+      el.btnNextStep.addEventListener('click', advanceDiscovery);
+
+      el.btnJumpMatrix.addEventListener('click', () => switchView('matrix'));
+      el.btnJumpChallenge.addEventListener('click', () => switchView('challenge'));
+
+      el.matrixFilters.querySelectorAll('.filter-pill').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          el.matrixFilters.querySelectorAll('.filter-pill').forEach((p) => p.classList.remove('active'));
+          pill.classList.add('active');
+          state.matrixFilter = pill.dataset.cat;
+          renderMatrix();
+        });
+      });
+
+      el.btnResetChallenge.addEventListener('click', () => {
+        initChallengeDeck();
+        el.challengeFeedback.classList.add('hidden');
+        renderChallenge();
+      });
+
+      el.btnTheme.addEventListener('click', () => {
+        state.theme = state.theme === 'light' ? 'dark' : 'light';
+        el.html.setAttribute('data-theme', state.theme);
+        el.btnTheme.textContent = state.theme === 'light' ? '🌙 Dark' : '☀️ Light';
+      });
+
+      initChallengeDeck();
+      renderExplorer();
+      requestAnimationFrame(animateReactorCanvas);
+    })();
+  </script>
+</body>
+</html>
