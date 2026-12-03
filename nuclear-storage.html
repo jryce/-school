@@ -1566,8 +1566,9 @@
         const appropriate = w.appropriateStage(yr);
         state.activeStage = appropriate;
 
-        // Apply progressive Deep Time body weathering class
+        // Apply progressive Deep Time body weathering class & data-era attribute
         el.body.classList.remove('era-weathered', 'era-ancient');
+        el.body.setAttribute('data-era', era.id);
         if (era.bodyClass) {
           el.body.classList.add(era.bodyClass);
         }
@@ -1651,7 +1652,7 @@
       }
 
       // =======================================================================
-      // 6. VISUAL ANIMATED FACILITY CANVAS WITH DECAY, VINES & MAD MAX CHASE
+      // 6. VISUAL ANIMATED FACILITY CANVAS WITH DECAY, VINES & POP CULTURE CAMEOS
       // =======================================================================
       let animPhase = 0;
 
@@ -1703,18 +1704,43 @@
 
       // Post-Apocalyptic Pop-Culture Horizon Vignettes across all 3 long-term scenarios:
       // 1) 'fuel' (Spent Fuel Rods): Mad Max V8 Interceptor & War-Boy buggy chase ("WITNESS ME!")
-      // 2) 'isotopes' (Short-Half-Life Isotopes): Planet of the Apes half-buried Lady Liberty torch & crown + Fallout Lone Wanderer & dog ("SAFE NOW!")
-      // 3) 'tools' (Tools & Clothing): Vault-Tec bunker wheel + WALL-E compactor bot rolling past with a green sprout ("ALL CLEAR!")
+      // 2) 'isotopes' (Short-Half-Life Isotopes): Planet of the Apes half-buried Lady Liberty torch & crown + Fallout Lone Wanderer & dog ("WAR NEVER CHANGES!")
+      // 3) 'tools' (Tools & Clothing): Vault-Tec bunker wheel + WALL-E compactor bot rolling past with a green sprout ("DIRECTIVE: PLANT!" / "EEEVA? 🌱")
       function drawFloatingShout(ctx, text, x, y, alpha, isDark) {
+        if (alpha <= 0.02) return;
         ctx.save();
         ctx.globalAlpha = alpha;
-        ctx.font = '900 8px system-ui, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.lineWidth = 2.5;
-        ctx.strokeStyle = isDark ? 'rgba(20, 15, 10, 0.85)' : 'rgba(255, 251, 235, 0.92)';
-        ctx.strokeText(text, x, y);
+        ctx.font = '900 8.5px system-ui, sans-serif';
+        const metrics = ctx.measureText(text);
+        const padX = 6;
+        const bw = metrics.width + padX * 2;
+        const bh = 15;
+        const bx = Math.max(12, Math.min(ctx.canvas.clientWidth - bw - 12, x - bw / 2));
+        const by = Math.max(38, y - bh);
+
+        // Crisp speech bubble pill with pointer tail rendered in foreground layer
+        ctx.fillStyle = isDark ? 'rgba(28, 22, 16, 0.95)' : 'rgba(255, 251, 235, 0.96)';
+        ctx.strokeStyle = isDark ? '#fbbf24' : '#b45309';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bw, bh, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        // Pointer triangle
+        const tailX = Math.max(bx + 6, Math.min(bx + bw - 6, x));
+        ctx.fillStyle = isDark ? 'rgba(28, 22, 16, 0.95)' : 'rgba(255, 251, 235, 0.96)';
+        ctx.beginPath();
+        ctx.moveTo(tailX - 3, by + bh - 0.5);
+        ctx.lineTo(tailX + 3, by + bh - 0.5);
+        ctx.lineTo(tailX, by + bh + 4);
+        ctx.closePath();
+        ctx.fill();
+
         ctx.fillStyle = isDark ? '#fde68a' : '#9a3412';
-        ctx.fillText(text, x, y);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, bx + bw / 2, by + bh / 2 + 0.5);
         ctx.restore();
       }
 
@@ -1742,6 +1768,7 @@
 
         const cycleDuration = 12.0;
         const cycleProgress = (animPhase % cycleDuration) / cycleDuration;
+        let pendingShout = null;
 
         if (wasteType === 'fuel') {
           // --- SCENARIO 1 (SPENT FUEL RODS): MAD MAX FURY ROAD CAR CHASE ---
@@ -1822,9 +1849,9 @@
             ctx.arc(chaser1X + 4.5, y1 - 1.3, 1.7, 0, Math.PI * 2);
             ctx.fill();
 
-            if (cycleProgress > 0.34 && cycleProgress < 0.66) {
-              const popAlpha = Math.sin(((cycleProgress - 0.34) / 0.32) * Math.PI);
-              drawFloatingShout(ctx, 'WITNESS ME!', chaser1X, y1 - 12, alpha * popAlpha, isDark);
+            if (cycleProgress > 0.34 && cycleProgress < 0.68) {
+              const popAlpha = Math.sin(((cycleProgress - 0.34) / 0.34) * Math.PI);
+              pendingShout = { text: 'WITNESS ME!', x: chaser1X, y: y1 - 11, alpha: alpha * popAlpha };
             }
           }
 
@@ -1843,7 +1870,7 @@
           }
         } else if (wasteType === 'isotopes') {
           // --- SCENARIO 2 (SHORT-HALF-LIFE ISOTOPES): PLANET OF THE APES + FALLOUT LONE WANDERER ---
-          const libX = w - 64;
+          const libX = w - 58;
           ctx.save();
           ctx.translate(libX, groundY + 1);
           ctx.rotate(-0.34);
@@ -1871,10 +1898,19 @@
           ctx.fill();
           ctx.restore();
 
-          const walkStart = 54;
-          const walkEnd = Math.max(walkStart + 80, w - 92);
+          // Lone Wanderer & Dog walk continuously and talk as they walk
+          const walkStart = 36;
+          const walkEnd = Math.max(walkStart + 60, w - 86);
           const walkerX = walkStart + cycleProgress * (walkEnd - walkStart);
           const stride = Math.sin(animPhase * 8) * 1.4;
+
+          if (cycleProgress > 0.12 && cycleProgress < 0.38) {
+            const popAlpha = Math.sin(((cycleProgress - 0.12) / 0.26) * Math.PI);
+            pendingShout = { text: 'WAR NEVER CHANGES!', x: walkerX + 4, y: groundY - 16, alpha: alpha * popAlpha };
+          } else if (cycleProgress > 0.62 && cycleProgress < 0.88) {
+            const popAlpha = Math.sin(((cycleProgress - 0.62) / 0.26) * Math.PI);
+            pendingShout = { text: 'WAR NEVER CHANGES!', x: walkerX + 4, y: groundY - 16, alpha: alpha * popAlpha };
+          }
 
           ctx.fillStyle = isDark ? '#38bdf8' : '#1d4ed8';
           ctx.fillRect(walkerX - 2, groundY - 10 + Math.abs(stride) * 0.3, 4, 6);
@@ -1899,14 +1935,9 @@
           ctx.moveTo(dogX - 2.5, groundY - 2.5); ctx.lineTo(dogX - 2.5 + stride * 0.7, groundY);
           ctx.moveTo(dogX + 2.5, groundY - 2.5); ctx.lineTo(dogX + 2.5 - stride * 0.7, groundY);
           ctx.stroke();
-
-          if (cycleProgress > 0.36 && cycleProgress < 0.68) {
-            const popAlpha = Math.sin(((cycleProgress - 0.36) / 0.32) * Math.PI);
-            drawFloatingShout(ctx, 'SAFE NOW!', walkerX + 4, groundY - 17, alpha * popAlpha, isDark);
-          }
         } else {
           // --- SCENARIO 3 (TOOLS & CLOTHING): VAULT-TEC DOOR + WALL-E COMPACTOR BOT ---
-          const vaultX = 48;
+          const vaultX = 42;
           ctx.fillStyle = isDark ? '#57534e' : '#78716c';
           ctx.beginPath();
           ctx.arc(vaultX, groundY - 9, 10, 0, Math.PI * 2);
@@ -1917,10 +1948,19 @@
           ctx.arc(vaultX, groundY - 9, 5.5, 0, Math.PI * 2);
           ctx.stroke();
 
-          const botStart = 76;
-          const botEnd = Math.max(botStart + 80, w - 54);
+          // Compactor bot rolls continuously and talks as he moves (without saying his own name)
+          const botStart = 64;
+          const botEnd = Math.max(botStart + 60, w - 42);
           const botX = botStart + cycleProgress * (botEnd - botStart);
           const trackBob = Math.sin(animPhase * 14) * 0.4;
+
+          if (cycleProgress > 0.12 && cycleProgress < 0.38) {
+            const popAlpha = Math.sin(((cycleProgress - 0.12) / 0.26) * Math.PI);
+            pendingShout = { text: 'DIRECTIVE: PLANT! 🌱', x: botX + 2, y: groundY - 18, alpha: alpha * popAlpha };
+          } else if (cycleProgress > 0.62 && cycleProgress < 0.88) {
+            const popAlpha = Math.sin(((cycleProgress - 0.62) / 0.26) * Math.PI);
+            pendingShout = { text: 'EEEVA? 🌱', x: botX + 2, y: groundY - 18, alpha: alpha * popAlpha };
+          }
 
           ctx.fillStyle = isDark ? '#44403c' : '#292524';
           ctx.beginPath();
@@ -1955,14 +1995,10 @@
           ctx.beginPath();
           ctx.ellipse(botX + 9.2, groundY - 10.6 + trackBob, 2.2, 1.1, -0.4, 0, Math.PI * 2);
           ctx.fill();
-
-          if (cycleProgress > 0.34 && cycleProgress < 0.66) {
-            const popAlpha = Math.sin(((cycleProgress - 0.34) / 0.32) * Math.PI);
-            drawFloatingShout(ctx, 'ALL CLEAR!', botX + 2, groundY - 19, alpha * popAlpha, isDark);
-          }
         }
 
         ctx.restore();
+        return pendingShout;
       }
 
       function drawFacilityCanvas() {
@@ -1997,6 +2033,7 @@
 
         const cx = w / 2;
         const cy = h / 2 + 8;
+        let foregroundShout = null;
 
         // Top Stage Header + Civilizational Horizon Stamp
         ctx.font = '800 11px system-ui, sans-serif';
@@ -2047,7 +2084,7 @@
           const groundY = ky + caskH;
 
           // Wasteland horizon behind on-site dry casks in Era III/IV/V (Planet of the Apes / WALL-E vignettes)
-          drawWastelandHorizon(ctx, w, groundY, era.ageLevel, isDark, state.wasteType);
+          foregroundShout = drawWastelandHorizon(ctx, w, groundY, era.ageLevel, isDark, state.wasteType);
 
           // Ground line under cask
           ctx.fillStyle = isDark ? '#44403c' : '#a8a29e';
@@ -2073,7 +2110,7 @@
           const rockH = 142;
 
           // Wasteland Horizon (dunes, tilted sign, Mad Max car chase + floating "WITNESS ME!" easter egg)
-          drawWastelandHorizon(ctx, w, rockTop - 6, era.ageLevel, isDark, state.wasteType);
+          foregroundShout = drawWastelandHorizon(ctx, w, rockTop - 6, era.ageLevel, isDark, state.wasteType);
 
           // Surface crust line with ruined silhouette on top
           ctx.fillStyle = isDark ? '#44403c' : '#a8a29e';
@@ -2207,6 +2244,11 @@
             ctx.arc(mx, my, 1.6, 0, Math.PI * 2);
             ctx.fill();
           }
+        }
+
+        // Render foreground easter-egg speech bubble above all casks, chambers & labels
+        if (foregroundShout) {
+          drawFloatingShout(ctx, foregroundShout.text, foregroundShout.x, foregroundShout.y, foregroundShout.alpha, isDark);
         }
 
         // Bottom caption
@@ -2535,6 +2577,8 @@
         card.addEventListener('click', () => {
           stopAutoPlay();
           state.wasteType = card.dataset.waste;
+          state.sliderVal = 0;
+          el.timeSlider.value = 0;
           renderAll();
         });
       });
