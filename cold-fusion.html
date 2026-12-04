@@ -1,0 +1,2387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The 1989 Cold Fusion Detective Lab — Issue #89</title>
+<style>
+  :root {
+    --font-comic: "Bangers", "Outfit", ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, sans-serif;
+    --font-eq: "Outfit", ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+    --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+    --bg-app: #f7f1e1;
+    --bg-panel: #ffffff;
+    --bg-card: #fffbeb;
+    --bg-stage: #f4ecda;
+    --ink: #18181b;
+    --ink-muted: #4b5563;
+    --border: #18181b;
+    --shadow: 5px 5px 0px #18181b;
+    --shadow-sm: 3px 3px 0px #18181b;
+    --dot-color: rgba(24, 24, 27, 0.08);
+
+    --accent: #2563eb;
+    --accent-bg: #dbeafe;
+    --accent-text: #1e40af;
+
+    --good: #059669;
+    --good-strong: #047857;
+    --good-bg: #d1fae5;
+    --good-border: #065f46;
+
+    --warn: #d97706;
+    --warn-strong: #b45309;
+    --warn-bg: #fef3c7;
+    --warn-border: #92400e;
+
+    --bad: #dc2626;
+    --bad-strong: #b91c1c;
+    --bad-bg: #fee2e2;
+    --bad-border: #991b1b;
+
+    --info: #2563eb;
+    --info-strong: #1d4ed8;
+    --info-bg: #dbeafe;
+    --info-border: #1e40af;
+  }
+
+  [data-theme="dark"] {
+    --bg-app: #12141a;
+    --bg-panel: #1b1f29;
+    --bg-card: #232836;
+    --bg-stage: #161922;
+    --ink: #f4f4f5;
+    --ink-muted: #a1a1aa;
+    --border: #e4e4e7;
+    --shadow: 5px 5px 0px #000000;
+    --shadow-sm: 3px 3px 0px #000000;
+    --dot-color: rgba(255, 255, 255, 0.07);
+
+    --good-bg: #064e3b;
+    --good-border: #34d399;
+    --warn-bg: #451a03;
+    --warn-border: #fbbf24;
+    --bad-bg: #450a0a;
+    --bad-border: #f87171;
+    --info-bg: #1e3a8a;
+    --info-border: #60a5fa;
+  }
+
+  /* Dynamic Act Sub-Themes */
+  body[data-act="0"] { --accent: #2563eb; --accent-bg: #dbeafe; --accent-text: #1e40af; }
+  body[data-act="1"] { --accent: #d97706; --accent-bg: #fef3c7; --accent-text: #92400e; }
+  body[data-act="2"] { --accent: #e11d48; --accent-bg: #ffe4e6; --accent-text: #9f1239; }
+  body[data-act="3"] { --accent: #059669; --accent-bg: #d1fae5; --accent-text: #065f46; }
+  [data-theme="dark"] body[data-act="0"], body[data-theme="dark"][data-act="0"] { --accent-bg: #1e3a8a; --accent-text: #93c5fd; }
+  [data-theme="dark"] body[data-act="1"], body[data-theme="dark"][data-act="1"] { --accent-bg: #451a03; --accent-text: #fcd34d; }
+  [data-theme="dark"] body[data-act="2"], body[data-theme="dark"][data-act="2"] { --accent-bg: #4c0519; --accent-text: #fda4af; }
+  [data-theme="dark"] body[data-act="3"], body[data-theme="dark"][data-act="3"] { --accent-bg: #064e3b; --accent-text: #6ee7b7; }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    font-family: var(--font-ui);
+    color: var(--ink);
+    background-color: var(--bg-app);
+    background-image: radial-gradient(var(--dot-color) 1.6px, transparent 1.6px);
+    background-size: 14px 14px;
+    line-height: 1.45;
+  }
+
+  .app-shell {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 0.65rem 0.9rem 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  /* Comic Book Masthead Header */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.55rem;
+    background: var(--bg-panel);
+    border: 3px solid var(--border);
+    box-shadow: var(--shadow);
+    border-radius: 6px;
+    padding: 0.5rem 0.8rem;
+    position: relative;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .comic-price-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #fde047;
+    color: #18181b;
+    border: 2.5px solid #18181b;
+    padding: 0.15rem 0.45rem;
+    font-family: var(--font-eq);
+    font-weight: 900;
+    line-height: 1.05;
+    transform: rotate(-2.5deg);
+    box-shadow: 2px 2px 0px #18181b;
+  }
+  .comic-price-box span:first-child { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .comic-price-box span:last-child { font-size: 0.88rem; }
+
+  .brand-title {
+    font-family: var(--font-eq);
+    font-weight: 900;
+    font-size: 1.18rem;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    margin: 0;
+  }
+
+  .act-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .act-pill {
+    min-height: 44px;
+    padding: 0.35rem 0.7rem;
+    border: 2.5px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg-card);
+    color: var(--ink);
+    font-family: var(--font-eq);
+    font-weight: 900;
+    font-size: 0.82rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
+  }
+
+  .act-pill:hover:not(:disabled) { transform: translateY(-2px); }
+  .act-pill[aria-selected="true"] {
+    background: var(--accent);
+    color: #ffffff;
+    box-shadow: var(--shadow-sm);
+  }
+  .act-pill:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    background: var(--bg-stage);
+  }
+
+  .util-group {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .clue-counter {
+    font-family: var(--font-eq);
+    font-weight: 900;
+    font-size: 0.82rem;
+    padding: 0.35rem 0.6rem;
+    background: var(--accent-bg);
+    color: var(--accent-text);
+    border: 2.5px solid var(--border);
+    border-radius: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .icon-btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.35rem 0.6rem;
+    border: 2.5px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg-panel);
+    color: var(--ink);
+    font-family: var(--font-eq);
+    font-weight: 800;
+    font-size: 0.8rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+  }
+
+  .icon-btn:hover { background: var(--bg-card); }
+  .icon-btn:focus-visible, .act-pill:focus-visible, .comic-btn:focus-visible, .investigator-tab:focus-visible, .pred-btn:focus-visible, .stamp-chip:focus-visible, .drop-slot:focus-visible {
+    outline: 3px solid var(--info);
+    outline-offset: 2px;
+  }
+
+  /* Comic Narrator Banner Strip */
+  .big-idea-strip {
+    background: #fde047;
+    color: #18181b;
+    border: 3px solid #18181b;
+    border-radius: 6px;
+    padding: 0.48rem 0.85rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .big-idea-text {
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .big-idea-tag {
+    font-family: var(--font-eq);
+    font-weight: 900;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: #18181b;
+    color: #fde047;
+    padding: 0.16rem 0.48rem;
+    border-radius: 4px;
+    margin-right: 0.45rem;
+  }
+
+  /* Main Comic Asymmetric Split Gutter */
+  .comic-grid {
+    display: grid;
+    grid-template-columns: 1.42fr 1fr;
+    gap: 0.9rem;
+    align-items: stretch;
+  }
+
+  .comic-panel {
+    background: var(--bg-panel);
+    border: 3px solid var(--border);
+    border-radius: 6px;
+    box-shadow: var(--shadow);
+    padding: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    position: relative;
+  }
+
+  .panel-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .caption-box {
+    background: #fde047;
+    color: #18181b;
+    border: 2.5px solid #18181b;
+    padding: 0.22rem 0.6rem;
+    font-family: var(--font-eq);
+    font-weight: 900;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    box-shadow: 2px 2px 0px #18181b;
+  }
+
+  .readout-badge {
+    font-family: var(--font-eq);
+    font-weight: 900;
+    font-size: 0.84rem;
+    font-variant-numeric: tabular-nums;
+    padding: 0.22rem 0.6rem;
+    border: 2.5px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg-stage);
+    min-width: 7.5rem;
+    text-align: right;
+  }
+
+  /* Comic Frame Stage Wrapper */
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: clamp(275px, 43dvh, 375px);
+    background: var(--bg-stage);
+    border: 3px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+
+  /* Consistent Bottom-Right Action Dock */
+  .corner-action-dock {
+    position: absolute;
+    right: 0.65rem;
+    bottom: 0.65rem;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .verify-corner-btn {
+    min-height: 46px;
+    padding: 0.45rem 0.95rem;
+    border: 3px solid #18181b;
+    border-radius: 999px;
+    background: #fde047;
+    color: #18181b;
+    font-family: var(--font-eq);
+    font-weight: 900;
+    font-size: 0.86rem;
+    letter-spacing: 0.02em;
+    box-shadow: 3px 3px 0px #18181b;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+
+  .verify-corner-btn:hover { transform: translate(-1px, -1px); }
+  .verify-corner-btn:active { transform: translate(1px, 1px); box-shadow: none; }
+  .verify-corner-btn.pulse-cta {
+    animation: invitePulse 1.5s infinite ease-in-out;
+  }
+  .verify-corner-btn.verified {
+    background: var(--good);
+    color: #ffffff;
+  }
+
+  @keyframes invitePulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+
+  /* Primary Control Strip */
+  .control-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.55rem;
+    background: var(--bg-card);
+    border: 2.5px solid var(--border);
+    border-radius: 6px;
+    padding: 0.5rem 0.7rem;
+    min-height: 58px;
+  }
+
+  .slider-group {
+    flex: 1 1 200px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .slider-label-row {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-eq);
+    font-weight: 800;
+    font-size: 0.8rem;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    min-height: 32px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .comic-btn {
+    min-height: 44px;
+    padding: 0.45rem 0.9rem;
+    border: 2.5px solid var(--border);
+    border-radius: 6px;
+    background: var(--accent);
+    color: #ffffff;
+    font-family: var(--font-eq);
+    font-weight: 900;
+    font-size: 0.86rem;
+    letter-spacing: 0.02em;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    transition: transform 0.1s ease;
+  }
+
+  .comic-btn:hover:not(:disabled) { transform: translate(-1px, -1px); }
+  .comic-btn:active:not(:disabled) { transform: translate(1px, 1px); box-shadow: none; }
+  .comic-btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+  .comic-btn.secondary { background: var(--bg-panel); color: var(--ink); }
+  .comic-btn.good { background: var(--good); color: #fff; }
+
+  /* Right Column: Comic Speech Bubbles with True Tail Pointers & Character Avatars */
+  .narrative-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    justify-content: space-between;
+  }
+
+  .speech-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    animation: popIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .character-badge {
+    flex: 0 0 54px;
+    height: 54px;
+    border: 3px solid var(--border);
+    border-radius: 50%;
+    background: #fde047;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .speech-bubble {
+    position: relative;
+    flex: 1;
+    background: var(--bg-panel);
+    border: 3px solid var(--border);
+    border-radius: 16px;
+    padding: 0.68rem 0.85rem;
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* Comic Speech Bubble Left Pointer Tail */
+  .speech-bubble::before {
+    content: "";
+    position: absolute;
+    left: -13px;
+    top: 16px;
+    width: 0;
+    height: 0;
+    border-top: 8px solid transparent;
+    border-bottom: 8px solid transparent;
+    border-right: 13px solid var(--border);
+  }
+  .speech-bubble::after {
+    content: "";
+    position: absolute;
+    left: -9px;
+    top: 18px;
+    width: 0;
+    height: 0;
+    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
+    border-right: 10px solid var(--bg-panel);
+  }
+
+  .speech-bubble.reward-card {
+    background: var(--good-bg);
+    border-color: var(--good-border);
+  }
+  .speech-bubble.reward-card::before { border-right-color: var(--good-border); }
+  .speech-bubble.reward-card::after { border-right-color: var(--good-bg); }
+
+  .speech-speaker {
+    font-family: var(--font-eq);
+    font-weight: 900;
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    margin-bottom: 0.2rem;
+  }
+
+  .speech-bubble.reward-card .speech-speaker { color: var(--good-strong); }
+
+  .speech-body {
+    margin: 0;
+    font-size: 0.91rem;
+    line-height: 1.44;
+  }
+
+  /* Gut-Check Prediction Box with Explicit Correct/Mismatch Feedback */
+  .gut-check-box {
+    background: var(--warn-bg);
+    border: 3px solid var(--border);
+    border-radius: 10px;
+    padding: 0.65rem 0.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    box-shadow: var(--shadow-sm);
+    animation: popIn 0.22s ease;
+  }
+
+  .gut-title {
+    font-family: var(--font-eq);
+    font-weight: 900;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--warn-strong);
+  }
+
+  .pred-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.45rem;
+  }
+
+  .pred-btn {
+    min-height: 44px;
+    padding: 0.42rem 0.6rem;
+    border: 2.5px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-panel);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-weight: 700;
+    font-size: 0.81rem;
+    cursor: pointer;
+    text-align: left;
+    line-height: 1.25;
+    transition: transform 0.1s ease, background 0.15s ease;
+  }
+
+  .pred-btn.selected {
+    background: var(--ink);
+    color: var(--bg-panel);
+  }
+
+  .pred-btn.verified-right {
+    background: var(--good);
+    color: #ffffff;
+    border-color: var(--good-border);
+  }
+
+  .pred-btn.verified-wrong {
+    background: var(--bad-bg);
+    color: var(--ink);
+    border-color: var(--bad-border);
+    text-decoration: line-through;
+    opacity: 0.8;
+  }
+
+  /* Investigator Tabs in Act 2 */
+  .investigator-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.4rem;
+  }
+
+  .investigator-tab {
+    min-height: 44px;
+    padding: 0.35rem 0.45rem;
+    border: 2.5px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg-card);
+    color: var(--ink);
+    font-family: var(--font-eq);
+    font-weight: 800;
+    font-size: 0.78rem;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.1rem;
+    text-align: center;
+  }
+
+  .investigator-tab[aria-selected="true"] {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .investigator-tab.done {
+    border-color: var(--good-border);
+  }
+
+  .investigator-tab:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  /* Empathy / Humanity Nuance Callout */
+  .nuance-drawer {
+    border: 2.5px dashed var(--border);
+    border-radius: 8px;
+    padding: 0.45rem 0.7rem;
+    background: var(--bg-stage);
+    font-size: 0.84rem;
+  }
+
+  .nuance-drawer summary {
+    font-family: var(--font-eq);
+    font-weight: 800;
+    cursor: pointer;
+    min-height: 30px;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  /* Act 3 Drag & Drop Myth-Buster Stamp Challenge */
+  .verdict-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.7rem;
+  }
+
+  .claim-card {
+    background: var(--bg-panel);
+    border: 3px solid var(--border);
+    border-radius: 6px;
+    padding: 0.7rem;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.5rem;
+    position: relative;
+  }
+
+  .claim-header-art {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .claim-quote {
+    font-weight: 700;
+    font-size: 0.88rem;
+    margin: 0;
+  }
+
+  .drop-slot {
+    min-height: 52px;
+    border: 2.5px dashed var(--border);
+    border-radius: 6px;
+    background: var(--bg-stage);
+    color: var(--ink-muted);
+    font-family: var(--font-eq);
+    font-weight: 800;
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.45rem 0.6rem;
+    cursor: pointer;
+    text-align: center;
+    transition: background 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+  }
+
+  .drop-slot.drag-over {
+    background: var(--warn-bg);
+    border-color: var(--accent);
+    transform: scale(1.02);
+  }
+
+  .drop-slot.filled-ok {
+    border-style: solid;
+    background: var(--good-bg);
+    color: var(--ink);
+    border-color: var(--good-border);
+    animation: stampSlam 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .stamp-tray {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    padding: 0.7rem;
+    background: var(--bg-card);
+    border: 3px solid var(--border);
+    border-radius: 6px;
+    align-items: center;
+  }
+
+  .stamp-chip {
+    min-height: 44px;
+    padding: 0.45rem 0.85rem;
+    border: 2.5px solid var(--border);
+    border-radius: 6px;
+    background: #fde047;
+    color: #18181b;
+    font-family: var(--font-eq);
+    font-weight: 900;
+    font-size: 0.82rem;
+    box-shadow: 3px 3px 0px #18181b;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .stamp-chip:active { cursor: grabbing; }
+
+  .stamp-chip[aria-pressed="true"] {
+    background: var(--accent);
+    color: #fff;
+    transform: translateY(-2px);
+  }
+
+  .stamp-chip.used {
+    opacity: 0.35;
+    pointer-events: none;
+    box-shadow: none;
+  }
+
+  .drag-ghost {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    padding: 0.45rem 0.85rem;
+    border: 3px solid #18181b;
+    border-radius: 6px;
+    background: #fde047;
+    color: #18181b;
+    font-family: var(--font-eq);
+    font-weight: 900;
+    font-size: 0.84rem;
+    box-shadow: 5px 5px 0px #18181b;
+    transform: translate(-50%, -50%) rotate(-4deg) scale(1.06);
+  }
+
+  .legacy-banner {
+    background: var(--good-bg);
+    border: 3px solid var(--border);
+    border-radius: 6px;
+    padding: 0.85rem 1rem;
+    box-shadow: var(--shadow);
+    animation: popIn 0.3s ease;
+  }
+
+  #confettiCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 9990;
+  }
+
+  .hidden { display: none !important; }
+
+  @keyframes popIn {
+    0% { opacity: 0; transform: scale(0.96) translateY(4px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  @keyframes stampSlam {
+    0% { transform: scale(1.12) rotate(-2deg); }
+    60% { transform: scale(0.97) rotate(1deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .speech-row, .comic-btn, .act-pill, .verify-corner-btn, .drop-slot { animation: none; transition: none; }
+  }
+
+  @media (max-width: 860px) {
+    .comic-grid { grid-template-columns: 1fr; }
+    .verdict-grid { grid-template-columns: 1fr; }
+    .investigator-bar { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 480px) {
+    .brand-title { font-size: 0.98rem; }
+    .pred-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body data-act="0">
+<canvas id="confettiCanvas"></canvas>
+
+<div class="app-shell">
+  <!-- Comic Book Cover Masthead -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="comic-price-box" aria-hidden="true">
+        <span>Issue</span>
+        <span>#89</span>
+      </div>
+      <h1 class="brand-title">The Cold Fusion Detective Lab</h1>
+    </div>
+
+    <nav class="act-nav" role="tablist" aria-label="Story Acts">
+      <button class="act-pill" role="tab" id="tab-0" aria-selected="true" data-act-btn="0">0. Atom Smash</button>
+      <button class="act-pill" role="tab" id="tab-1" aria-selected="false" data-act-btn="1" disabled>🔒 1. 1989 Shortcut</button>
+      <button class="act-pill" role="tab" id="tab-2" aria-selected="false" data-act-btn="2" disabled>🔒 2. 4 Lab Clues</button>
+      <button class="act-pill" role="tab" id="tab-3" aria-selected="false" data-act-btn="3" disabled>🔒 3. Final Verdict</button>
+    </nav>
+
+    <div class="util-group">
+      <span class="clue-counter" id="clueCounter" title="Progress">Progress: 0 / 7</span>
+      <button class="icon-btn" id="sfxBtn" aria-pressed="false" title="Toggle comic sound effects">🔇 SFX</button>
+      <button class="icon-btn" id="themeBtn" title="Switch light or dark ink">🌙 Dark</button>
+      <button class="icon-btn" id="resetBtn" title="Reset entire simulation">↻ Reset</button>
+    </div>
+  </header>
+
+  <!-- Yellow Comic Narrator Caption Strip -->
+  <div class="big-idea-strip">
+    <p class="big-idea-text" id="bigIdeaText">
+      <span class="big-idea-tag">Meanwhile, in Physics...</span>
+      Chemistry rearranges outer electrons; <strong>nuclear fusion</strong> forces atom cores together—which normally takes star-level heat.
+    </p>
+    <span style="font-family:var(--font-eq);font-weight:900;font-size:0.78rem;" id="stepIndicator">Act 0 of 3</span>
+  </div>
+
+  <!-- ACTS 0, 1, 2: Interactive Comic Canvas + Progressive Narrative Panel -->
+  <main class="comic-grid" id="stageGrid">
+    <!-- Left Hero Comic Panel -->
+    <section class="comic-panel" aria-label="Interactive Comic Stage">
+      <div class="panel-header">
+        <span class="caption-box" id="panelCaption">Panel 1: Why Fusion Is So Hard</span>
+        <span class="readout-badge" id="liveReadout">Temp: 300 K</span>
+      </div>
+
+      <!-- Act 2 Investigator Selector (Unlocks sequentially!) -->
+      <div class="investigator-bar hidden" id="investigatorBar" role="tablist" aria-label="Four Scientific Perspectives">
+        <button class="investigator-tab" role="tab" aria-selected="true" data-clue="0">🌡️ 1. Chemist<br><small id="cBadge0">Hot-Spot</small></button>
+        <button class="investigator-tab" role="tab" aria-selected="false" data-clue="1" disabled>🔒 2. Physicist<br><small id="cBadge1">Locked</small></button>
+        <button class="investigator-tab" role="tab" aria-selected="false" data-clue="2" disabled>🔒 3. Controls<br><small id="cBadge2">Locked</small></button>
+        <button class="investigator-tab" role="tab" aria-selected="false" data-clue="3" disabled>🔒 4. World Labs<br><small id="cBadge3">Locked</small></button>
+      </div>
+
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="comicCanvas"></canvas>
+        <!-- CONSISTENT BOTTOM-RIGHT ACTION BUTTON IN EVERY STAGE -->
+        <div class="corner-action-dock" id="cornerDock">
+          <button class="verify-corner-btn pulse-cta" id="verifyActionBtn">⚡ Run Experiment!</button>
+        </div>
+      </div>
+
+      <!-- Primary Control Strip -->
+      <div class="control-strip" id="controlStrip"></div>
+    </section>
+
+    <!-- Right Comic Dialogue Column with Character Avatars & True Speech Tails -->
+    <aside class="narrative-col" aria-label="Comic Dialogue and Controls">
+      <div style="display:flex;flex-direction:column;gap:0.7rem;">
+        <!-- Step 1: Primary Speaker Bubble -->
+        <div class="speech-row" id="rowPrimary">
+          <div class="character-badge" id="avatar1" aria-hidden="true"></div>
+          <div class="speech-bubble" id="bubblePrimary">
+            <div class="speech-speaker" id="speaker1">🎙️ Lab Narrator</div>
+            <p class="speech-body" id="body1"></p>
+          </div>
+        </div>
+
+        <!-- Step 2 (Act 2): Gut Check Prediction Card -->
+        <div class="gut-check-box hidden" id="gutCheckBox">
+          <div class="gut-title">🤔 Step 1: Lock In Your Prediction First</div>
+          <div style="font-size:0.86rem;font-weight:700;" id="gutQuestion"></div>
+          <div class="pred-row">
+            <button class="pred-btn" id="predA" data-pred="A"></button>
+            <button class="pred-btn" id="predB" data-pred="B"></button>
+          </div>
+          <div style="font-size:0.81rem;font-weight:600;" id="gutFeedback">Pick A or B to unlock the corner experiment button!</div>
+        </div>
+
+        <!-- Step 3: Post-Action Reward / Takeaway Bubble (Hidden until user completes the action!) -->
+        <div class="speech-row hidden" id="rowSecondary">
+          <div class="character-badge" style="background:#34d399;" aria-hidden="true">
+            <svg width="36" height="36" viewBox="0 0 40 40">
+              <circle cx="20" cy="20" r="16" fill="#fef08a" stroke="#18181b" stroke-width="2.5"/>
+              <path d="M13 21l5 5 10-11" fill="none" stroke="#18181b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="speech-bubble reward-card" id="bubbleSecondary">
+            <div class="speech-speaker" id="speaker2">✨ Discovery Unlocked!</div>
+            <p class="speech-body" id="body2"></p>
+          </div>
+        </div>
+
+
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+        <button class="comic-btn secondary" id="prevStepBtn">← Back</button>
+        <button class="comic-btn" id="nextStepBtn" disabled>Complete Step First 🔒</button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ACT 3: Drag-and-Drop Comic Myth-Buster Verdict & Good Science Aftermath -->
+  <section class="comic-panel hidden" id="verdictSection" aria-label="Final Verdict Challenge">
+    <div class="panel-header">
+      <span class="caption-box">Final Issue: Drag &amp; Drop the 4 Science Rule Stamps</span>
+      <span class="readout-badge" id="verdictScore">Stamped: 0 / 4</span>
+    </div>
+
+    <p style="margin:0;font-size:0.9rem;">
+      <strong>How to play:</strong> <strong>Drag</strong> a yellow Science Rule Stamp onto the matching 1989 claim card below (or tap a stamp and tap a card).
+    </p>
+
+    <div class="stamp-tray" id="stampTray"></div>
+    <div class="verdict-grid" id="verdictGrid"></div>
+
+    <div class="legacy-banner hidden" id="legacyBanner">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.45rem;">
+        <div style="display:flex;align-items:center;gap:0.6rem;">
+          <svg width="38" height="38" viewBox="0 0 48 48" aria-hidden="true">
+            <circle cx="24" cy="24" r="21" fill="#fde047" stroke="#18181b" stroke-width="3"/>
+            <path d="M14 25l7 7 14-15" fill="none" stroke="#059669" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div style="font-family:var(--font-eq);font-weight:900;font-size:1.02rem;">
+            Case Closed: How Science Self-Corrected
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
+          <button class="comic-btn" id="pfSlideBtn" aria-expanded="false">👤 What about Pons &amp; Fleischmann?</button>
+          <button class="comic-btn secondary" id="fusionSlideBtn" aria-expanded="false">🔥 Why Isn’t Real Fusion Here Yet?</button>
+        </div>
+      </div>
+      <p style="margin:0;font-size:0.88rem;">
+        By <strong>November 1989</strong>, a U.S. Department of Energy panel found no persuasive evidence of cold fusion. Journals tightened rules against press-conference science, while verified high-temperature fusion research pushed ahead—achieving <strong>target breakeven</strong> in 2022.
+      </p>
+
+      <!-- Lean Epilogue Slide 1: Pons & Fleischmann -->
+      <div class="hidden" id="pfEpilogueSlide" style="margin-top:0.65rem;padding:0.65rem 0.8rem;background:var(--bg-panel);border:2.5px solid var(--border);border-radius:6px;box-shadow:var(--shadow-sm);">
+        <div style="font-family:var(--font-eq);font-weight:900;font-size:0.88rem;text-transform:uppercase;letter-spacing:0.03em;color:var(--accent);margin-bottom:0.35rem;">
+          Epilogue: What Happened to Pons &amp; Fleischmann?
+        </div>
+        <ul style="margin:0;padding-left:1.15rem;font-size:0.85rem;display:flex;flex-direction:column;gap:0.25rem;">
+          <li><strong>1989–1991 (Utah Institute):</strong> Utah lawmakers funded a $5M National Cold Fusion Institute so they could keep trying, but it closed in 1991 after failing to produce reliable proof.</li>
+          <li><strong>1992–1998 (Toyota Lab in France):</strong> Toyota’s subsidiary Technova funded a private lab for them in France; after years of work still yielded no reproducible excess energy, the lab closed in 1998 and both retired.</li>
+        </ul>
+      </div>
+
+      <!-- Lean Epilogue Slide 2: Real High-Temp Fusion Hurdles -->
+      <div class="hidden" id="fusionEpilogueSlide" style="margin-top:0.65rem;padding:0.65rem 0.8rem;background:var(--bg-panel);border:2.5px solid var(--border);border-radius:6px;box-shadow:var(--shadow-sm);">
+        <div style="font-family:var(--font-eq);font-weight:900;font-size:0.88rem;text-transform:uppercase;letter-spacing:0.03em;color:var(--warn-strong);margin-bottom:0.35rem;">
+          Epilogue: Why Is Real Fusion Still Hard?
+        </div>
+        <p style="margin:0 0 0.35rem;font-size:0.85rem;">
+          In 2022, laser fusion hit <strong>target breakeven</strong>—getting more energy out of a tiny vaporized fuel capsule than the lasers delivered to it—but powering the whole grid is still ahead:
+        </p>
+        <ul style="margin:0;padding-left:1.15rem;font-size:0.85rem;display:flex;flex-direction:column;gap:0.25rem;">
+          <li><strong>Holding a "Star in a Bottle":</strong> Keeping 100-million-degree plasma steady without touching (or melting) the reactor walls is like squeezing jelly with invisible magnetic fields.</li>
+          <li><strong>Wall-Plug Energy &amp; Speed:</strong> Giant lasers and super-cold magnets pull far more electricity from the wall than one shot makes, and a power plant must fire <strong>10+ fresh fuel capsules per second</strong> instead of once a day.</li>
+          <li><strong>Tough Walls &amp; Self-Made Fuel:</strong> Reactor walls must survive years of high-speed neutron bombardment while breeding rare tritium fuel inside a lithium blanket.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  // Custom Comic Character SVG Avatars
+  const AVATARS = {
+    narrator: `<svg width="44" height="44" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#fde047"/><rect x="12" y="18" width="10" height="7" rx="2" fill="#18181b"/><rect x="26" y="18" width="10" height="7" rx="2" fill="#18181b"/><line x1="22" y1="21" x2="26" y2="21" stroke="#18181b" stroke-width="2.5"/><path d="M17 32q7 5 14 0" fill="none" stroke="#18181b" stroke-width="2.8" stroke-linecap="round"/></svg>`,
+    press: `<svg width="44" height="44" viewBox="0 0 48 48"><rect x="10" y="12" width="28" height="24" rx="3" fill="#ffffff" stroke="#18181b" stroke-width="2.5"/><line x1="14" y1="18" x2="34" y2="18" stroke="#18181b" stroke-width="3"/><line x1="14" y1="24" x2="26" y2="24" stroke="#e11d48" stroke-width="2.5"/><line x1="14" y1="30" x2="32" y2="30" stroke="#18181b" stroke-width="2"/></svg>`,
+    chemist: `<svg width="44" height="44" viewBox="0 0 48 48"><path d="M18 12h12v6l6 14a3 3 0 0 1-2.7 4.2H14.7A3 3 0 0 1 12 32l6-14z" fill="#60a5fa" stroke="#18181b" stroke-width="2.5"/><circle cx="22" cy="28" r="2" fill="#fff"/><circle cx="27" cy="24" r="1.5" fill="#fff"/></svg>`,
+    physicist: `<svg width="44" height="44" viewBox="0 0 48 48"><circle cx="24" cy="24" r="4" fill="#e11d48"/><ellipse cx="24" cy="24" rx="16" ry="6" fill="none" stroke="#18181b" stroke-width="2" transform="rotate(30 24 24)"/><ellipse cx="24" cy="24" rx="16" ry="6" fill="none" stroke="#18181b" stroke-width="2" transform="rotate(-30 24 24)"/></svg>`,
+    controls: `<svg width="44" height="44" viewBox="0 0 48 48"><rect x="12" y="14" width="10" height="22" rx="3" fill="#93c5fd" stroke="#18181b" stroke-width="2.2"/><rect x="26" y="14" width="10" height="22" rx="3" fill="#fde047" stroke="#18181b" stroke-width="2.2"/><text x="24" y="11" font-size="9" font-weight="900" text-anchor="middle" fill="#18181b">VS</text></svg>`,
+    world: `<svg width="44" height="44" viewBox="0 0 48 48"><circle cx="24" cy="24" r="16" fill="#34d399" stroke="#18181b" stroke-width="2.5"/><ellipse cx="24" cy="24" rx="8" ry="16" fill="none" stroke="#18181b" stroke-width="2"/><line x1="8" y1="24" x2="40" y2="24" stroke="#18181b" stroke-width="2"/></svg>`
+  };
+
+  // Pure In-Memory State
+  const state = {
+    act: 0,
+    unlockedActs: [true, false, false, false],
+    theme: 'light',
+    sfx: false,
+
+    // Act 0: Two crisp temperature buttons (No fake slider!)
+    atomTemp: 300,
+    collisionMode: 'idle',
+    collisionProgress: 0,
+    act0Completed: false,
+
+    // Act 1: 1989 Shortcut vs Normal Science
+    pathMode: '1989',
+    pathStep: 0,
+    tested1989: false,
+    testedNormal: false,
+    completed1989: false,
+    completedNormal: false,
+    act1Completed: false,
+
+    // Act 2: 4 Clues
+    clueIdx: 0,
+    unlockedClues: [true, false, false, false],
+    cluesAudited: [false, false, false, false],
+    predictions: [null, null, null, null],
+
+    // Clue parameters
+    stirrerOn: false,
+    claimedWatts: 5,
+    geigerScanned: false,
+    waterType: 'D2O',
+    repProgress: 0,
+    repRunning: false,
+
+    // Comic Onomatopoeia Burst on Canvas
+    sfxBurst: null, // { text, color, life }
+
+    // Act 3: Drag & Drop Verdict
+    selectedStamp: null,
+    matchedClaims: [false, false, false, false],
+
+    animTick: 0,
+    lastFrame: performance.now()
+  };
+
+  function triggerSfxBurst(text, color = '#fde047') {
+    state.sfxBurst = { text, color, life: 1.0 };
+  }
+
+  // Procedural Web Audio
+  let audioCtx = null;
+  function playTone(type) {
+    if (!state.sfx) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const now = audioCtx.currentTime;
+      if (type === 'pop') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(680, now + 0.09);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+      } else if (type === 'bonk') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.exponentialRampToValueAtTime(95, now + 0.16);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      } else if (type === 'fanfare') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.setValueAtTime(554, now + 0.08);
+        osc.frequency.setValueAtTime(659, now + 0.16);
+        gain.gain.setValueAtTime(0.13, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+      } else if (type === 'stamp') {
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.14);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      }
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.34);
+    } catch (_) {}
+  }
+
+  // Non-blocking Confetti Burst
+  const confettiCanvas = document.getElementById('confettiCanvas');
+  const cCtx = confettiCanvas.getContext('2d');
+  let confettiPieces = [];
+  function fireConfetti(count = 45) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    confettiCanvas.width = window.innerWidth;
+    confettiCanvas.height = window.innerHeight;
+    const colors = ['#fde047', '#2563eb', '#e11d48', '#059669', '#f97316'];
+    for (let i = 0; i < count; i++) {
+      confettiPieces.push({
+        x: window.innerWidth * (0.25 + Math.random() * 0.5),
+        y: window.innerHeight * 0.38,
+        vx: (Math.random() - 0.5) * 11,
+        vy: -Math.random() * 10 - 3,
+        size: 6 + Math.random() * 6,
+        color: colors[i % colors.length],
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.25,
+        life: 1
+      });
+    }
+  }
+
+  // DOM References
+  const canvas = document.getElementById('comicCanvas');
+  const ctx = canvas.getContext('2d');
+  const canvasWrap = document.getElementById('canvasWrap');
+  const stageGrid = document.getElementById('stageGrid');
+  const verdictSection = document.getElementById('verdictSection');
+  const controlStrip = document.getElementById('controlStrip');
+  const panelCaption = document.getElementById('panelCaption');
+  const liveReadout = document.getElementById('liveReadout');
+  const bigIdeaText = document.getElementById('bigIdeaText');
+  const stepIndicator = document.getElementById('stepIndicator');
+  const avatar1 = document.getElementById('avatar1');
+  const speaker1 = document.getElementById('speaker1');
+  const body1 = document.getElementById('body1');
+  const rowSecondary = document.getElementById('rowSecondary');
+  const speaker2 = document.getElementById('speaker2');
+  const body2 = document.getElementById('body2');
+  const gutCheckBox = document.getElementById('gutCheckBox');
+  const gutQuestion = document.getElementById('gutQuestion');
+  const predA = document.getElementById('predA');
+  const predB = document.getElementById('predB');
+  const gutFeedback = document.getElementById('gutFeedback');
+  const investigatorBar = document.getElementById('investigatorBar');
+  const verifyActionBtn = document.getElementById('verifyActionBtn');
+  const clueCounter = document.getElementById('clueCounter');
+  const nextStepBtn = document.getElementById('nextStepBtn');
+  
+  // Responsive DPR Canvas ResizeObserver
+  let cw = 600, ch = 300;
+  function resizeCanvas() {
+    const rect = canvasWrap.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cw = Math.max(280, rect.width);
+    ch = Math.max(230, rect.height);
+    canvas.width = Math.round(cw * dpr);
+    canvas.height = Math.round(ch * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  const ro = new ResizeObserver(resizeCanvas);
+  ro.observe(canvasWrap);
+  window.addEventListener('orientationchange', resizeCanvas);
+
+  // Act 2 Clues Data
+  const CLUES = [
+    {
+      title: 'Clue 1: The Chemist & The Unstirred Jar',
+      avatar: 'chemist',
+      speaker: '🌡️ Analytical Chemist',
+      intro: 'Pons & Fleischmann measured heat with one thermometer inside a small unstirred jar. Before we test it, make a quick prediction below!',
+      gutQ: 'If the "excess heat" is just a local warm pocket near the metal rod, what happens when we turn ON a stirrer?',
+      optA: 'A) Heat spreads evenly & the fake spike vanishes',
+      optB: 'B) Stirring creates even more fusion energy',
+      correct: 'A',
+      btnIdle: '🌀 Turn Stirrer ON (Verify)',
+      btnDone: '✓ Stirrer Tested (Toggle)',
+      reveal: '<strong>CLUE 1 SOLVED!</strong> Without stirring, warm liquid pooled right on the thermometer, faking extra energy. Turning on the magnetic stirrer mixed the water and the "miracle heat" vanished!'
+    },
+    {
+      title: 'Clue 2: The Physicist & "Smoke Without Fire"',
+      avatar: 'physicist',
+      speaker: '☢️ Nuclear Physicist',
+      intro: 'In real nuclear fusion, combining heavy hydrogen nuclei MUST shoot out high-energy neutrons—like smoke from a fire.',
+      gutQ: 'If the jar really produced enough fusion heat to warm a cup of coffee, what should a radiation detector next to it show?',
+      optA: 'A) Off-the-charts lethal neutron radiation',
+      optB: 'B) Zero radiation—just clean heat',
+      correct: 'A',
+      btnIdle: '☢️ Scan Radiation (Verify)',
+      btnDone: '✓ Radiation Scanned',
+      reveal: '<strong>CLUE 2 SOLVED!</strong> At several watts of real fusion, a detector next to the jar would scream with lethal neutrons. Instead, detectors heard normal room background—no smoke, no nuclear fire!'
+    },
+    {
+      title: 'Clue 3: The Control Group Swap',
+      avatar: 'controls',
+      speaker: '🧪 Experimental Chemist',
+      intro: 'Good science always runs a "blank" control test: run the exact same electrical setup, minus the special fusion fuel.',
+      gutQ: 'Heavy water (D₂O) is the fuel needed for fusion. What happened when labs swapped in plain regular water (H₂O)?',
+      optA: 'A) Regular water showed zero heat blips',
+      optB: 'B) Regular water showed the exact same heat blip',
+      correct: 'B',
+      btnIdle: '🚰 Swap Plain Water (Verify)',
+      btnDone: '✓ Control Water Tested',
+      reveal: '<strong>CLUE 3 SOLVED!</strong> Plain regular water (H₂O) cannot do cold fusion—yet it showed the exact same "excess heat" blips! That proved the blip came from an electrical/thermometer glitch.'
+    },
+    {
+      title: 'Clue 4: Global Labs Try to Replicate',
+      avatar: 'world',
+      speaker: '🌍 MIT, Caltech & Harwell Teams',
+      intro: 'A scientific discovery isn’t real until independent labs around the world follow the recipe and get the same result.',
+      gutQ: 'When 12 major labs around the world ran careful, controlled versions of the experiment, what did they find?',
+      optA: 'A) Nearly all found zero fusion & traced blips to errors',
+      optB: 'B) Almost every lab confirmed steady room-temp fusion',
+      correct: 'A',
+      btnIdle: '🌍 Run Global Check (Verify)',
+      btnDone: '✓ Global Check Complete',
+      reveal: '<strong>ALL 4 CLUES SOLVED!</strong> Once independent teams tested carefully with proper controls, the effect vanished. You’re ready for the Final Verdict!'
+    }
+  ];
+
+  const VERDICT_ITEMS = [
+    {
+      id: 0,
+      icon: '📰',
+      claim: '“We held a press conference before letting experts review our data.”',
+      stamp: 'Peer Review First',
+      why: 'Independent experts catch math and setup errors before headlines mislead the public.'
+    },
+    {
+      id: 1,
+      icon: '🌡️',
+      claim: '“Our thermometer showed extra heat in a small unstirred jar.”',
+      stamp: 'Calibrate & Mix Controls',
+      why: 'Uneven temperature pockets and sensor drift can masquerade as new energy.'
+    },
+    {
+      id: 2,
+      icon: '☢️',
+      claim: '“We got fusion-level heat without dangerous neutron radiation.”',
+      stamp: 'Check All Byproducts',
+      why: 'Nuclear reactions obey conservation laws—you cannot get nuclear heat without nuclear particles.'
+    },
+    {
+      id: 3,
+      icon: '🌍',
+      claim: '“Other labs couldn’t copy it because we kept details secret.”',
+      stamp: 'Open Reproducibility',
+      why: 'Science only counts when independent teams can follow clear methods and repeat the result.'
+    }
+  ];
+
+  function updateTopProgress() {
+    const completedSteps =
+      (state.act0Completed ? 1 : 0) +
+      (state.act1Completed ? 1 : 0) +
+      state.cluesAudited.filter(Boolean).length +
+      (state.matchedClaims.every(Boolean) ? 1 : 0);
+    clueCounter.textContent = `Progress: ${completedSteps} / 7`;
+
+    const actNames = ['0. Atom Smash', '1. 1989 Shortcut', '2. 4 Lab Clues', '3. Final Verdict'];
+    document.querySelectorAll('.act-pill').forEach((btn, i) => {
+      const unlocked = state.unlockedActs[i];
+      btn.disabled = !unlocked;
+      btn.textContent = unlocked ? actNames[i] : `🔒 ${actNames[i]}`;
+      btn.setAttribute('aria-selected', i === state.act ? 'true' : 'false');
+    });
+  }
+
+  function unlockAct(actIdx) {
+    state.unlockedActs[actIdx] = true;
+    updateTopProgress();
+  }
+
+  function setAct(newAct) {
+    if (!state.unlockedActs[newAct]) return;
+    state.act = newAct;
+    state.sfxBurst = null;
+    document.body.setAttribute('data-act', String(newAct));
+    updateTopProgress();
+
+    stepIndicator.textContent = `Act ${newAct} of 3`;
+    document.getElementById('prevStepBtn').disabled = newAct === 0;
+
+    if (newAct === 3) {
+      stageGrid.classList.add('hidden');
+      verdictSection.classList.remove('hidden');
+      bigIdeaText.innerHTML = '<span class="big-idea-tag">Final Issue</span> Extraordinary claims require <strong>transparent methods, control tests, and independent replication</strong>.';
+      renderVerdictBoard();
+      return;
+    }
+
+    stageGrid.classList.remove('hidden');
+    verdictSection.classList.add('hidden');
+    investigatorBar.classList.toggle('hidden', newAct !== 2);
+
+    if (newAct === 0) {
+      bigIdeaText.innerHTML = '<span class="big-idea-tag">Act 0: The Hook</span> Atoms repel like super-magnets—forcing their cores together (<strong>fusion</strong>) takes star-level heat.';
+      panelCaption.textContent = 'Panel 1: Can You Fuse Two Deuterium Nuclei?';
+      avatar1.innerHTML = AVATARS.narrator;
+      speaker1.textContent = '🎙️ Lab Narrator';
+      body1.innerHTML = 'First, try smashing two heavy hydrogen cores (<strong>D⁺</strong>) together at <strong>Room Temp (300 K)</strong> using the corner button. Then switch to <strong>Sun Core (15,000,000 K)</strong> to actually fuse them into Helium!';
+      gutCheckBox.classList.add('hidden');
+
+      rowSecondary.classList.toggle('hidden', !state.act0Completed);
+      speaker2.textContent = '💥 Helium Formed! Now Hear the 1989 Claim';
+      body2.innerHTML = 'You saw it: real fusion into <strong>Helium-4 (⁴He)</strong> needs 15 million Kelvin! Yet on March 23, 1989, two chemists claimed a metal rod in a glass jar fused atoms at <strong>room temperature</strong>!';
+
+      nextStepBtn.disabled = !state.act0Completed;
+      nextStepBtn.textContent = state.act0Completed ? 'Next: 1989 Shortcut →' : 'Fuse Nuclei to Unlock 🔒';
+      renderAct0Controls();
+    } else if (newAct === 1) {
+      bigIdeaText.innerHTML = '<span class="big-idea-tag">Act 1: Process</span> Science relies on <strong>peer review before press releases</strong> so blind spots get caught early.';
+      panelCaption.textContent = 'Panel 2: Compare Both Science Pipelines';
+      avatar1.innerHTML = AVATARS.press;
+      speaker1.textContent = '📰 March 23, 1989 — Salt Lake City';
+      body1.innerHTML = 'Instead of letting skeptical experts check their blueprints first, the University of Utah held a <strong>press conference</strong>. Use the corner button to step through the <strong>1989 Shortcut</strong>, then compare the <strong>Normal Science Path</strong>.';
+      gutCheckBox.classList.add('hidden');
+
+      rowSecondary.classList.toggle('hidden', !state.act1Completed);
+      speaker2.textContent = '⚠️ Why Skipping Review Backfires';
+      body2.innerHTML = 'When headlines come <em>before</em> independent checking, honest lab errors spark a global media frenzy before anyone has a chance to run control tests.';
+
+      nextStepBtn.disabled = !state.act1Completed;
+      nextStepBtn.textContent = state.act1Completed ? 'Next: Audit 4 Clues →' : 'Compare Both Paths 🔒';
+      renderAct1Controls();
+    } else if (newAct === 2) {
+      bigIdeaText.innerHTML = '<span class="big-idea-tag">Act 2: Investigation</span> Lock in your prediction first, then hit the corner button to test each clue.';
+      loadClue(state.clueIdx);
+    }
+    resizeCanvas();
+  }
+
+  // Act 0 Controls: Two crisp buttons only (No fake slider!)
+  function renderAct0Controls() {
+    const isSun = state.atomTemp >= 10000000;
+    controlStrip.innerHTML = `
+      <span style="font-family:var(--font-eq);font-weight:900;font-size:0.84rem;">Chamber Setting:</span>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <button class="comic-btn ${!isSun ? '' : 'secondary'}" id="roomBtn" aria-pressed="${!isSun}">🧊 Room Temp (300 K)</button>
+        <button class="comic-btn ${isSun ? 'good' : 'secondary'}" id="sunBtn" aria-pressed="${isSun}">☀️ Sun Core (15,000,000 K)</button>
+      </div>
+    `;
+    verifyActionBtn.textContent = isSun ? '⚡ Smash & Fuse into He!' : '⚡ Smash at 300 K!';
+    verifyActionBtn.classList.toggle('verified', state.act0Completed);
+    verifyActionBtn.classList.toggle('pulse-cta', !state.act0Completed);
+
+    document.getElementById('roomBtn').addEventListener('click', () => {
+      state.atomTemp = 300;
+      state.collisionMode = 'idle';
+      state.collisionProgress = 0;
+      state.sfxBurst = null;
+      playTone('pop');
+      renderAct0Controls();
+    });
+    document.getElementById('sunBtn').addEventListener('click', () => {
+      state.atomTemp = 15000000;
+      state.collisionMode = 'idle';
+      state.collisionProgress = 0;
+      state.sfxBurst = null;
+      playTone('pop');
+      renderAct0Controls();
+    });
+    liveReadout.textContent = isSun ? '15,000,000 K' : '300 K';
+  }
+
+  function renderAct1Controls() {
+    controlStrip.innerHTML = `
+      <button class="comic-btn ${state.pathMode === '1989' ? '' : 'secondary'}" id="mode1989Btn">🚨 1989 Shortcut ${state.completed1989 ? '✓' : ''}</button>
+      <button class="comic-btn ${state.pathMode === 'normal' ? 'good' : 'secondary'}" id="modeNormBtn">✅ Normal Path ${state.completedNormal ? '✓' : ''}</button>
+    `;
+    liveReadout.textContent = state.pathMode === '1989' ? `1989 Step ${state.pathStep + 1}/4` : `Normal Step ${state.pathStep + 1}/4`;
+    verifyActionBtn.textContent = state.pathStep < 3 ? `▶ Advance Pipeline (${state.pathStep + 1}/4)` : '↻ Replay Pipeline';
+    verifyActionBtn.classList.toggle('verified', state.act1Completed);
+    verifyActionBtn.classList.toggle('pulse-cta', !state.act1Completed);
+
+    document.getElementById('mode1989Btn').addEventListener('click', () => {
+      state.pathMode = '1989';
+      state.pathStep = 0;
+      state.tested1989 = true;
+      checkAct1Completion();
+      playTone('bonk');
+      triggerSfxBurst('HEADLINES FIRST!', '#fee2e2');
+      renderAct1Controls();
+    });
+    document.getElementById('modeNormBtn').addEventListener('click', () => {
+      state.pathMode = 'normal';
+      state.pathStep = 0;
+      state.testedNormal = true;
+      checkAct1Completion();
+      playTone('pop');
+      triggerSfxBurst('CHECK FIRST!', '#d1fae5');
+      renderAct1Controls();
+    });
+  }
+
+  function checkAct1Completion() {
+    if (state.pathStep === 3) {
+      if (state.pathMode === '1989') state.completed1989 = true;
+      if (state.pathMode === 'normal') state.completedNormal = true;
+    }
+    if (state.completed1989 && state.completedNormal && !state.act1Completed) {
+      state.act1Completed = true;
+      unlockAct(2);
+      rowSecondary.classList.remove('hidden');
+      nextStepBtn.disabled = false;
+      nextStepBtn.textContent = 'Next: Audit 4 Clues →';
+      playTone('fanfare');
+      fireConfetti(30);
+    }
+  }
+
+  function markClueAudited(idx) {
+    if (!state.cluesAudited[idx]) {
+      state.cluesAudited[idx] = true;
+      if (idx < 3) state.unlockedClues[idx + 1] = true;
+      if (state.cluesAudited.every(Boolean)) {
+        unlockAct(3);
+      }
+      updateTopProgress();
+      playTone('fanfare');
+      fireConfetti(28);
+    }
+  }
+
+  function loadClue(idx) {
+    if (!state.unlockedClues[idx]) return;
+    state.clueIdx = idx;
+    const clueLabels = ['Hot-Spot', 'Missing Smoke', 'Water Swap', 'Replication'];
+    document.querySelectorAll('.investigator-tab').forEach((t, i) => {
+      const unlocked = state.unlockedClues[i];
+      const done = state.cluesAudited[i];
+      t.disabled = !unlocked;
+      t.classList.toggle('done', done);
+      t.setAttribute('aria-selected', i === idx ? 'true' : 'false');
+      const badge = document.getElementById(`cBadge${i}`);
+      if (badge) badge.textContent = done ? '✓ Solved' : (unlocked ? clueLabels[i] : 'Locked');
+      if (i === 1) t.childNodes[0].textContent = unlocked ? '☢️ 2. Physicist' : '🔒 2. Physicist';
+      if (i === 2) t.childNodes[0].textContent = unlocked ? '🧪 3. Controls' : '🔒 3. Controls';
+      if (i === 3) t.childNodes[0].textContent = unlocked ? '🌍 4. World Labs' : '🔒 4. World Labs';
+    });
+
+    const c = CLUES[idx];
+    const userPred = state.predictions[idx];
+    const hasPred = userPred !== null;
+    const isAudited = state.cluesAudited[idx];
+
+    panelCaption.textContent = c.title;
+    avatar1.innerHTML = AVATARS[c.avatar];
+    speaker1.textContent = c.speaker;
+    body1.innerHTML = c.intro;
+
+    // Gut-check setup with explicit grading AFTER experiment runs!
+    gutCheckBox.classList.remove('hidden');
+    gutQuestion.textContent = c.gutQ;
+    predA.textContent = c.optA;
+    predB.textContent = c.optB;
+
+    predA.className = 'pred-btn';
+    predB.className = 'pred-btn';
+    if (isAudited) {
+      if (c.correct === 'A') predA.classList.add('verified-right');
+      else predB.classList.add('verified-right');
+      if (userPred && userPred !== c.correct) {
+        (userPred === 'A' ? predA : predB).classList.add('verified-wrong');
+      }
+      const matched = userPred === c.correct;
+      gutFeedback.innerHTML = matched
+        ? `🎯 <strong>Spot-on prediction (${userPred})!</strong> Your hunch matched the lab evidence.`
+        : `🔄 <strong>Nice hypothesis (${userPred})—the lab revealed ${c.correct}!</strong> That’s why scientists test every assumption.`;
+    } else {
+      predA.classList.toggle('selected', userPred === 'A');
+      predB.classList.toggle('selected', userPred === 'B');
+      gutFeedback.innerHTML = hasPred
+        ? `Locked in <strong>${userPred}</strong>! Now click the yellow button in the corner of the stage to test it.`
+        : '☝️ Pick A or B first so you can test your hunch!';
+    }
+
+    // Reveal verdict bubble ONLY after verifying!
+    rowSecondary.classList.toggle('hidden', !isAudited);
+    speaker2.textContent = '🔍 Evidence Verdict';
+    body2.innerHTML = c.reveal;
+
+    verifyActionBtn.textContent = isAudited ? c.btnDone : (hasPred ? c.btnIdle : '🔒 Pick Prediction First');
+    verifyActionBtn.classList.toggle('verified', isAudited);
+    verifyActionBtn.classList.toggle('pulse-cta', hasPred && !isAudited);
+
+    if (idx < 3) {
+      nextStepBtn.disabled = !isAudited;
+      nextStepBtn.textContent = isAudited ? `Next: Clue ${idx + 2} →` : 'Verify Clue to Unlock 🔒';
+    } else {
+      nextStepBtn.disabled = !isAudited;
+      nextStepBtn.textContent = isAudited ? 'Final Verdict →' : 'Verify Clue 4 🔒';
+    }
+
+    // Minimal Parameter Controls in Strip
+    if (idx === 0) {
+      liveReadout.textContent = state.stirrerOn ? 'Stirrer: ON (0 W)' : 'Stirrer: OFF (+Fake W)';
+      controlStrip.innerHTML = `
+        <span style="font-size:0.84rem;font-weight:700;">Beaker Mixing: <strong>${state.stirrerOn ? 'Evenly Mixed (No Hotspot)' : 'Unstirred (Heat Trapped at Thermometer)'}</strong></span>
+      `;
+    } else if (idx === 1) {
+      liveReadout.textContent = `Heat: ${state.claimedWatts} W | Rad: 0`;
+      controlStrip.innerHTML = `
+        <div class="slider-group">
+          <div class="slider-label-row">
+            <span>Adjust Claimed "Fusion Heat"</span>
+            <span>${state.claimedWatts} Watts</span>
+          </div>
+          <input type="range" id="wattSlider" min="1" max="10" value="${state.claimedWatts}">
+        </div>
+      `;
+      document.getElementById('wattSlider').addEventListener('input', (e) => {
+        state.claimedWatts = Number(e.target.value);
+        liveReadout.textContent = `Heat: ${state.claimedWatts} W | Rad: 0`;
+      });
+    } else if (idx === 2) {
+      liveReadout.textContent = state.waterType === 'D2O' ? 'Jar: Heavy D₂O' : 'Jar: Plain H₂O';
+      controlStrip.innerHTML = `
+        <span style="font-size:0.84rem;font-weight:700;">Active Sample: <strong>${state.waterType === 'D2O' ? 'Heavy Water (D₂O)' : 'Plain Control Water (H₂O)'}</strong></span>
+      `;
+    } else if (idx === 3) {
+      liveReadout.textContent = state.repProgress > 0 ? 'Labs: 99% No Fusion' : '12 Labs Ready';
+      controlStrip.innerHTML = `
+        <span style="font-size:0.84rem;font-weight:700;">Replication Status: <strong>${state.repProgress > 0 ? '11 Labs Found Zero Fusion' : 'Awaiting Independent Audit'}</strong></span>
+      `;
+    }
+  }
+
+  // Unified Corner Action Button Handler
+  verifyActionBtn.addEventListener('click', () => {
+    if (state.act === 0) {
+      state.collisionMode = 'approaching';
+      state.collisionProgress = 0;
+      state.sfxBurst = null;
+      playTone('pop');
+    } else if (state.act === 1) {
+      if (state.pathMode === '1989') state.tested1989 = true;
+      else state.testedNormal = true;
+      state.pathStep = (state.pathStep + 1) % 4;
+      checkAct1Completion();
+      playTone(state.pathMode === '1989' ? 'bonk' : 'pop');
+      triggerSfxBurst(state.pathMode === '1989' ? 'WHOOPS!' : 'VERIFIED!', state.pathMode === '1989' ? '#fee2e2' : '#d1fae5');
+      renderAct1Controls();
+    } else if (state.act === 2) {
+      const idx = state.clueIdx;
+      if (state.predictions[idx] === null) {
+        gutFeedback.innerHTML = '⚠️ <strong>Pick A or B above first</strong> before running the test!';
+        playTone('bonk');
+        return;
+      }
+      if (idx === 0) {
+        state.stirrerOn = !state.stirrerOn;
+        triggerSfxBurst(state.stirrerOn ? 'WHIRRR!' : 'HOTSPOT!', '#dbeafe');
+        if (state.stirrerOn) markClueAudited(0);
+      } else if (idx === 1) {
+        state.geigerScanned = true;
+        triggerSfxBurst('SILENCE... 0 CPM!', '#d1fae5');
+        markClueAudited(1);
+      } else if (idx === 2) {
+        state.waterType = state.waterType === 'D2O' ? 'H2O' : 'D2O';
+        triggerSfxBurst('SAME BLIP!', '#fee2e2');
+        if (state.waterType === 'H2O') markClueAudited(2);
+      } else if (idx === 3) {
+        state.repRunning = true;
+        state.repProgress = 0.05;
+        triggerSfxBurst('REPLICATING!', '#fde047');
+        markClueAudited(3);
+      }
+      loadClue(idx);
+    }
+  });
+
+  // Gut-Check Prediction Buttons
+  [predA, predB].forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (state.cluesAudited[state.clueIdx]) return;
+      const choice = btn.dataset.pred;
+      state.predictions[state.clueIdx] = choice;
+      playTone('pop');
+      loadClue(state.clueIdx);
+    });
+  });
+
+  // Act 3 Drag-and-Drop + Tap-to-Stamp Verdict Board
+  function applyStampToSlot(stampId, targetId, slotEl) {
+    if (state.matchedClaims[targetId]) return;
+    if (stampId === targetId) {
+      state.matchedClaims[targetId] = true;
+      state.selectedStamp = null;
+      playTone('stamp');
+      updateTopProgress();
+      renderVerdictBoard();
+      if (state.matchedClaims.every(Boolean)) {
+        playTone('fanfare');
+        fireConfetti(75);
+      }
+    } else {
+      playTone('bonk');
+      if (slotEl) slotEl.textContent = 'Not quite—which rule did this specific claim break?';
+    }
+  }
+
+  function renderVerdictBoard() {
+    const tray = document.getElementById('stampTray');
+    const grid = document.getElementById('verdictGrid');
+    const matchedCount = state.matchedClaims.filter(Boolean).length;
+    document.getElementById('verdictScore').textContent = `Stamped: ${matchedCount} / 4`;
+    document.getElementById('legacyBanner').classList.toggle('hidden', matchedCount < 4);
+
+    tray.innerHTML = VERDICT_ITEMS.map(item => `
+      <div class="stamp-chip ${state.matchedClaims[item.id] ? 'used' : ''}"
+        role="button"
+        tabindex="${state.matchedClaims[item.id] ? '-1' : '0'}"
+        aria-pressed="${state.selectedStamp === item.id}"
+        data-stamp="${item.id}">
+        🏷️ ${item.stamp}
+      </div>
+    `).join('');
+
+    grid.innerHTML = VERDICT_ITEMS.map(item => {
+      const done = state.matchedClaims[item.id];
+      return `
+        <div class="claim-card">
+          <div class="claim-header-art">
+            <span style="font-size:1.55rem;" aria-hidden="true">${item.icon}</span>
+            <p class="claim-quote">${item.claim}</p>
+          </div>
+          <div class="drop-slot ${done ? 'filled-ok' : ''}" role="button" tabindex="0" data-slot="${item.id}">
+            ${done ? `✅ ${item.stamp} — ${item.why}` : '🎯 Drag stamp here (or tap)'}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    tray.querySelectorAll('.stamp-chip').forEach(chip => {
+      const stampId = Number(chip.dataset.stamp);
+      chip.addEventListener('pointerdown', (e) => {
+        if (state.matchedClaims[stampId]) return;
+        e.preventDefault();
+        const startX = e.clientX, startY = e.clientY;
+        let dragging = false;
+        let ghost = null;
+
+        const onMove = (ev) => {
+          if (!dragging && Math.hypot(ev.clientX - startX, ev.clientY - startY) > 6) {
+            dragging = true;
+            ghost = document.createElement('div');
+            ghost.className = 'drag-ghost';
+            ghost.textContent = chip.textContent;
+            document.body.appendChild(ghost);
+          }
+          if (dragging && ghost) {
+            ghost.style.left = ev.clientX + 'px';
+            ghost.style.top = ev.clientY + 'px';
+            grid.querySelectorAll('.drop-slot').forEach(s => {
+              const r = s.getBoundingClientRect();
+              const over = ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom;
+              s.classList.toggle('drag-over', over);
+            });
+          }
+        };
+
+        const onUp = (ev) => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          grid.querySelectorAll('.drop-slot').forEach(s => s.classList.remove('drag-over'));
+          if (ghost) ghost.remove();
+
+          if (dragging) {
+            grid.querySelectorAll('.drop-slot').forEach(s => {
+              const r = s.getBoundingClientRect();
+              if (ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom) {
+                applyStampToSlot(stampId, Number(s.dataset.slot), s);
+              }
+            });
+          } else {
+            state.selectedStamp = state.selectedStamp === stampId ? null : stampId;
+            playTone('pop');
+            renderVerdictBoard();
+          }
+        };
+
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+      });
+
+      chip.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          state.selectedStamp = stampId;
+          renderVerdictBoard();
+        }
+      });
+    });
+
+    grid.querySelectorAll('.drop-slot').forEach(slot => {
+      const targetId = Number(slot.dataset.slot);
+      slot.addEventListener('click', () => {
+        if (state.matchedClaims[targetId]) return;
+        if (state.selectedStamp === null) {
+          slot.textContent = '☝️ Drag a yellow stamp above onto this card!';
+          return;
+        }
+        applyStampToSlot(state.selectedStamp, targetId, slot);
+      });
+    });
+  }
+
+  // Word-Wrap Helper so Canvas Text NEVER Overflows Boxes or Bubbles!
+  function wrapLines(text, maxWidth) {
+    const words = text.split(' ');
+    const lines = [];
+    let current = '';
+    for (const w of words) {
+      const test = current ? current + ' ' + w : w;
+      if (ctx.measureText(test).width <= maxWidth) {
+        current = test;
+      } else {
+        if (current) lines.push(current);
+        current = w;
+      }
+    }
+    if (current) lines.push(current);
+    return lines;
+  }
+
+  // Comic Speech Bubble with Auto-Wrapping & Tail Pointer
+  function drawComicBubble(x, y, text, fill = '#ffffff', textColor = '#18181b', tailTargetX = null) {
+    ctx.save();
+    const fontSize = cw < 420 ? 11.5 : 12.5;
+    ctx.font = `800 ${fontSize}px system-ui, sans-serif`;
+    const maxBubbleW = cw - 20;
+    const padX = 14;
+    const padY = 7;
+    const lines = wrapLines(text, maxBubbleW - padX * 2);
+    const longestLine = Math.max(...lines.map(l => ctx.measureText(l).width));
+    const w = Math.min(maxBubbleW, Math.max(120, longestLine + padX * 2));
+    const lineH = fontSize + 4;
+    const h = lines.length * lineH + padY * 2;
+    const bx = Math.max(10, Math.min(cw - w - 10, x - w / 2));
+    const by = Math.max(8, Math.min(ch - h - 18, y));
+
+    // Hard comic offset shadow
+    ctx.fillStyle = '#18181b';
+    ctx.beginPath();
+    ctx.roundRect(bx + 3, by + 3, w, h, 10);
+    ctx.fill();
+
+    // Bubble body
+    ctx.fillStyle = fill;
+    ctx.strokeStyle = '#18181b';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, w, h, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    // Optional downward comic tail pointer
+    if (tailTargetX !== null) {
+      const tx = Math.max(bx + 18, Math.min(bx + w - 18, tailTargetX));
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      ctx.moveTo(tx - 7, by + h - 1);
+      ctx.lineTo(tx, by + h + 10);
+      ctx.lineTo(tx + 7, by + h - 1);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(tx - 7, by + h);
+      ctx.lineTo(tx, by + h + 10);
+      ctx.lineTo(tx + 7, by + h);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = textColor;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    lines.forEach((line, idx) => {
+      const ly = by + padY + lineH * (idx + 0.5);
+      ctx.fillText(line, bx + w / 2, ly);
+    });
+    ctx.restore();
+  }
+
+  function drawHalftoneCorner() {
+    ctx.save();
+    ctx.fillStyle = 'rgba(24, 24, 27, 0.09)';
+    for (let x = 10; x < 106; x += 11) {
+      for (let y = 10; y < 76; y += 11) {
+        ctx.beginPath();
+        ctx.arc(x, y, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawOnomatopoeia() {
+    if (!state.sfxBurst || state.sfxBurst.life <= 0) return;
+    ctx.save();
+    const b = state.sfxBurst;
+    const scale = 1 + (1 - b.life) * 0.25;
+    ctx.globalAlpha = Math.min(1, b.life * 1.4);
+    ctx.translate(cw * 0.22, ch - 34);
+    ctx.rotate(-0.08);
+    ctx.scale(scale, scale);
+    ctx.font = '900 18px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#18181b';
+    ctx.strokeText(b.text, 0, 0);
+    ctx.fillStyle = b.color;
+    ctx.fillText(b.text, 0, 0);
+    ctx.restore();
+  }
+
+  function drawAct0(t) {
+    drawHalftoneCorner();
+    const isSun = state.atomTemp >= 10000000;
+    const cy = ch * 0.52;
+    const midX = cw * 0.5;
+
+    if (isSun) {
+      const grad = ctx.createRadialGradient(midX, cy, 12, midX, cy, cw * 0.48);
+      grad.addColorStop(0, 'rgba(253, 224, 71, 0.7)');
+      grad.addColorStop(0.6, 'rgba(249, 115, 22, 0.25)');
+      grad.addColorStop(1, 'rgba(225, 29, 72, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, cw, ch);
+    }
+
+    if (state.collisionMode === 'fused') {
+      ctx.save();
+      ctx.fillStyle = '#fde047';
+      ctx.strokeStyle = '#18181b';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      for (let i = 0; i < 18; i++) {
+        const r = i % 2 === 0 ? 74 + Math.sin(t * 8) * 5 : 38;
+        const ang = (i * Math.PI) / 9 + t * 0.8;
+        const px = midX + Math.cos(ang) * r;
+        const py = cy + Math.sin(ang) * r;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      const nucleons = [
+        { dx: -11, dy: -9, col: '#e11d48', lbl: '+' },
+        { dx: 11, dy: 9, col: '#e11d48', lbl: '+' },
+        { dx: 11, dy: -9, col: '#64748b', lbl: 'n' },
+        { dx: -11, dy: 9, col: '#64748b', lbl: 'n' }
+      ];
+      nucleons.forEach(n => {
+        ctx.fillStyle = n.col;
+        ctx.beginPath();
+        ctx.arc(midX + n.dx, cy + n.dy, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#fff';
+        ctx.font = '900 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(n.lbl, midX + n.dx, cy + n.dy);
+      });
+
+      drawComicBubble(midX, 10, 'KA-POW! Fused into Helium-4 (⁴He) + Huge Energy!', '#d1fae5', '#065f46', midX);
+      ctx.restore();
+      return;
+    }
+
+    let sep = cw * 0.24;
+    if (state.collisionMode === 'approaching') {
+      sep = Math.max(24, (1 - state.collisionProgress) * (cw * 0.24));
+    } else if (state.collisionMode === 'bounced') {
+      sep = 48 + Math.min(1, state.collisionProgress) * (cw * 0.22);
+      ctx.strokeStyle = '#e11d48';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(midX, cy - 38);
+      ctx.lineTo(midX, cy + 38);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      drawComicBubble(midX, 10, 'BOING! At 300 K, (+) charges repel & bounce apart!', '#ffe4e6', '#9f1239', midX);
+    } else {
+      drawComicBubble(
+        midX,
+        10,
+        isSun ? '15M K Ready! Hit the yellow corner button to smash & fuse!' : '300 K Ready: Hit the yellow corner button to test collision!',
+        '#fde047',
+        '#18181b',
+        midX
+      );
+    }
+
+    [-1, 1].forEach(dir => {
+      const nx = midX + dir * sep;
+      ctx.strokeStyle = 'rgba(37, 99, 235, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(nx, cy, 34, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#64748b';
+      ctx.strokeStyle = '#18181b';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(nx + dir * 7, cy - 5, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#2563eb';
+      ctx.beginPath();
+      ctx.arc(nx - dir * 6, cy + 5, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 11px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('D⁺', nx - dir * 6, cy + 5);
+    });
+  }
+
+  function drawAct1(t) {
+    drawHalftoneCorner();
+    const steps1989 = [
+      { label: '1. Lab Blip', icon: '🧪', sub: 'Unverified heat seen' },
+      { label: '2. Skip Review', icon: '🚫', sub: 'Bypassed expert check' },
+      { label: '3. Press Frenzy', icon: '📸', sub: 'TV & headlines explode' },
+      { label: '4. Scramble', icon: '😵', sub: 'Labs lack full recipe' }
+    ];
+    const stepsNorm = [
+      { label: '1. Lab Blip', icon: '🧪', sub: 'Run control blanks' },
+      { label: '2. Peer Review', icon: '🔍', sub: 'Experts audit math' },
+      { label: '3. Replication', icon: '🌍', sub: 'Other labs verify' },
+      { label: '4. Press Release', icon: '📰', sub: 'Confirmed discovery!' }
+    ];
+    const list = state.pathMode === '1989' ? steps1989 : stepsNorm;
+    const outerPad = 14;
+    const gap = 10;
+    const cardW = (cw - outerPad * 2 - gap * 3) / 4;
+    const cardH = 102;
+    const cy = ch * 0.54;
+
+    // Connecting pipeline bar
+    ctx.strokeStyle = state.pathMode === '1989' ? '#e11d48' : '#059669';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(outerPad + cardW * 0.5, cy);
+    ctx.lineTo(cw - outerPad - cardW * 0.5, cy);
+    ctx.stroke();
+
+    list.forEach((st, i) => {
+      const left = outerPad + i * (cardW + gap);
+      const cx = left + cardW / 2;
+      const active = i <= state.pathStep;
+      const bounce = i === state.pathStep ? Math.sin(t * 5) * 4 : 0;
+      const top = cy - cardH / 2 + bounce;
+
+      // Hard comic shadow
+      ctx.fillStyle = '#18181b';
+      ctx.beginPath();
+      ctx.roundRect(left + 3, top + 3, cardW, cardH, 8);
+      ctx.fill();
+
+      ctx.fillStyle = active ? (state.pathMode === '1989' ? '#ffe4e6' : '#d1fae5') : '#ffffff';
+      ctx.strokeStyle = '#18181b';
+      ctx.lineWidth = i === state.pathStep ? 3.2 : 2.2;
+      ctx.beginPath();
+      ctx.roundRect(left, top, cardW, cardH, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.font = '22px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(st.icon, cx, top + 20);
+
+      ctx.fillStyle = '#18181b';
+      ctx.font = `900 ${cardW < 110 ? 10.5 : 11.5}px system-ui, sans-serif`;
+      ctx.fillText(st.label, cx, top + 44, cardW - 8);
+
+      // Wrapped multi-line subtitle inside card bounds!
+      ctx.font = `600 ${cardW < 110 ? 9.5 : 10.5}px system-ui, sans-serif`;
+      const subLines = wrapLines(st.sub, cardW - 12);
+      subLines.forEach((line, li) => {
+        ctx.fillText(line, cx, top + 64 + li * 13, cardW - 8);
+      });
+    });
+
+    const activeCenterX = outerPad + state.pathStep * (cardW + gap) + cardW / 2;
+    drawComicBubble(
+      cw * 0.5,
+      10,
+      state.pathMode === '1989'
+        ? '1989 Shortcut: Headlines came BEFORE independent checking!'
+        : 'Healthy Science: Skeptical checking happens BEFORE the hype!',
+      state.pathMode === '1989' ? '#fee2e2' : '#d1fae5',
+      '#18181b',
+      activeCenterX
+    );
+  }
+
+  function drawAct2(t) {
+    drawHalftoneCorner();
+    const idx = state.clueIdx;
+    const cx = cw * 0.5;
+    const cy = ch * 0.55;
+
+    if (idx === 0) {
+      const bx = cx - 68, by = cy - 62, bw = 136, bh = 128;
+      ctx.fillStyle = '#dbeafe';
+      ctx.strokeStyle = '#18181b';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bw, bh, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      if (!state.stirrerOn) {
+        const pulse = 1 + Math.sin(t * 4) * 0.08;
+        const g = ctx.createRadialGradient(bx + 36, by + 60, 4, bx + 36, by + 60, 52 * pulse);
+        g.addColorStop(0, 'rgba(225, 29, 72, 0.88)');
+        g.addColorStop(1, 'rgba(225, 29, 72, 0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(bx + 2, by + 2, bw - 4, bh - 4);
+      } else {
+        ctx.strokeStyle = 'rgba(37, 99, 235, 0.45)';
+        ctx.lineWidth = 2.2;
+        for (let k = 0; k < 3; k++) {
+          ctx.beginPath();
+          ctx.arc(cx, cy + 8, 22 + k * 14, t * 4 + k, t * 4 + k + 2.2);
+          ctx.stroke();
+        }
+      }
+
+      ctx.fillStyle = '#71717a';
+      ctx.fillRect(bx + 26, by - 12, 15, 92);
+      ctx.strokeRect(bx + 26, by - 12, 15, 92);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(bx + 56, by - 16, 11, 88);
+      ctx.strokeRect(bx + 56, by - 16, 11, 88);
+      ctx.fillStyle = '#e11d48';
+      const mercH = state.stirrerOn ? 32 : 72;
+      ctx.fillRect(bx + 58, by + 72 - mercH, 7, mercH);
+
+      const barW = state.stirrerOn ? Math.abs(Math.cos(t * 16)) * 46 + 8 : 46;
+      ctx.fillStyle = '#18181b';
+      ctx.fillRect(cx - barW / 2, by + bh - 14, barW, 8);
+
+      drawComicBubble(
+        cx,
+        10,
+        state.stirrerOn ? 'Stirrer ON: Heat mixes evenly—spike disappears!' : 'Stirrer OFF: Hot pocket sits right on thermometer!',
+        state.stirrerOn ? '#d1fae5' : '#fee2e2',
+        '#18181b',
+        cx
+      );
+    } else if (idx === 1) {
+      const leftX = cw * 0.28, rightX = cw * 0.72;
+      const barMax = 104;
+      const expH = (state.claimedWatts / 10) * barMax;
+
+      ctx.fillStyle = '#fee2e2';
+      ctx.strokeStyle = '#18181b';
+      ctx.lineWidth = 2.5;
+      ctx.fillRect(leftX - 36, cy - 46, 72, barMax);
+      ctx.strokeRect(leftX - 36, cy - 46, 72, barMax);
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(leftX - 36, cy - 46 + (barMax - expH), 72, expH);
+
+      ctx.fillStyle = '#e4e4e7';
+      ctx.fillRect(rightX - 36, cy - 46, 72, barMax);
+      ctx.strokeRect(rightX - 36, cy - 46, 72, barMax);
+      ctx.fillStyle = '#059669';
+      ctx.fillRect(rightX - 36, cy - 46 + (barMax - 6), 72, 6);
+
+      ctx.fillStyle = '#18181b';
+      ctx.font = '900 12px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Expected Neutrons', leftX, cy + 74);
+      ctx.fillText('Actual Detector', rightX, cy + 74);
+
+      drawComicBubble(
+        cx,
+        10,
+        state.geigerScanned
+          ? `Scanned at ${state.claimedWatts} W: Expected lethal radiation, measured ZERO!`
+          : `Set claimed heat (${state.claimedWatts} W), then click Scan Radiation!`,
+        state.geigerScanned ? '#d1fae5' : '#fef3c7',
+        '#18181b',
+        rightX
+      );
+    } else if (idx === 2) {
+      const isHeavy = state.waterType === 'D2O';
+      ctx.fillStyle = isHeavy ? '#dbeafe' : '#fef3c7';
+      ctx.strokeStyle = '#18181b';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(cx - 84, cy - 48, 168, 110, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = '#e11d48';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let x = -68; x <= 68; x += 4) {
+        const spike = Math.exp(-Math.pow(x - Math.sin(t * 2.2) * 20, 2) / 140) * 32;
+        const y = cy + 16 - spike;
+        if (x === -68) ctx.moveTo(cx + x, y); else ctx.lineTo(cx + x, y);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = '#18181b';
+      ctx.font = '900 13px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(isHeavy ? 'Sample: Heavy Water (D₂O)' : 'Control: Plain Water (H₂O)', cx, cy + 44);
+
+      drawComicBubble(
+        cx,
+        10,
+        isHeavy ? 'Heavy water shows a heat blip. Swap in plain water to test!' : 'SAME BLIP IN PLAIN WATER! Proves it was an instrument glitch!',
+        isHeavy ? '#dbeafe' : '#fee2e2',
+        '#18181b',
+        cx
+      );
+    } else if (idx === 3) {
+      const labs = ['MIT', 'Caltech', 'Harwell', 'CERN', 'Yale', 'Tokyo', 'Oxford', 'Sandia', 'ETH', 'MaxPlanck', 'Brookhaven', 'Utah*'];
+      const cols = 4, rows = 3;
+      const cellW = (cw - 36) / cols;
+      const cellH = (ch - 96) / rows;
+      const revealed = Math.floor(state.repProgress * labs.length);
+
+      labs.forEach((name, i) => {
+        const col = i % cols;
+        const row = Math.floor(i / cols);
+        const x = 18 + col * cellW + 4;
+        const y = 52 + row * cellH + 4;
+        const w = cellW - 8;
+        const h = cellH - 8;
+        const isDone = i < revealed;
+        const isUtah = name === 'Utah*';
+
+        ctx.fillStyle = !isDone ? '#ffffff' : (isUtah ? '#fef3c7' : '#fee2e2');
+        ctx.strokeStyle = '#18181b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#18181b';
+        ctx.font = '900 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(name, x + w / 2, y + h * 0.42, w - 6);
+        ctx.font = '800 10px system-ui, sans-serif';
+        ctx.fillStyle = !isDone ? '#6b7280' : (isUtah ? '#b45309' : '#b91c1c');
+        ctx.fillText(!isDone ? 'Waiting...' : (isUtah ? 'Claimed +' : '✗ No Fusion'), x + w / 2, y + h * 0.76, w - 6);
+      });
+
+      drawComicBubble(
+        cx,
+        8,
+        state.repProgress > 0 ? '11 Independent Labs: Zero Fusion!' : 'Predict first, then launch the global check!',
+        '#fde047',
+        '#18181b',
+        cx
+      );
+    }
+  }
+
+  // Main Animation Loop
+  function loop(now) {
+    const dt = Math.min(0.05, (now - state.lastFrame) / 1000);
+    state.lastFrame = now;
+    state.animTick += dt;
+
+    if (state.sfxBurst) {
+      state.sfxBurst.life -= dt * 1.15;
+      if (state.sfxBurst.life <= 0) state.sfxBurst = null;
+    }
+
+    if (state.act === 0 && state.collisionMode === 'approaching') {
+      state.collisionProgress += dt * 1.8;
+      if (state.collisionProgress >= 1) {
+        if (state.atomTemp >= 10000000) {
+          state.collisionMode = 'fused';
+          playTone('fanfare');
+          triggerSfxBurst('KA-POW! FUSION!', '#fde047');
+          if (!state.act0Completed) {
+            state.act0Completed = true;
+            unlockAct(1);
+            rowSecondary.classList.remove('hidden');
+            nextStepBtn.disabled = false;
+            nextStepBtn.textContent = 'Next: 1989 Shortcut →';
+            verifyActionBtn.textContent = '✓ Fused into He-4!';
+            verifyActionBtn.classList.add('verified');
+            verifyActionBtn.classList.remove('pulse-cta');
+            fireConfetti(42);
+          }
+        } else {
+          state.collisionMode = 'bounced';
+          state.collisionProgress = 0;
+          playTone('bonk');
+          triggerSfxBurst('BOING! REPELLED!', '#fee2e2');
+        }
+      }
+    } else if (state.act === 0 && state.collisionMode === 'bounced') {
+      state.collisionProgress = Math.min(1, state.collisionProgress + dt * 1.6);
+    }
+
+    if (state.repRunning && state.repProgress < 1) {
+      state.repProgress = Math.min(1, state.repProgress + dt * 0.75);
+    }
+
+    ctx.clearRect(0, 0, cw, ch);
+    if (state.act === 0) drawAct0(state.animTick);
+    else if (state.act === 1) drawAct1(state.animTick);
+    else if (state.act === 2) drawAct2(state.animTick);
+    drawOnomatopoeia();
+
+    if (confettiPieces.length > 0) {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiPieces.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.35;
+        p.rot += p.vrot;
+        p.life -= dt * 0.7;
+        cCtx.save();
+        cCtx.globalAlpha = Math.max(0, p.life);
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate(p.rot);
+        cCtx.fillStyle = p.color;
+        cCtx.strokeStyle = '#18181b';
+        cCtx.lineWidth = 1.5;
+        cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.7);
+        cCtx.strokeRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.7);
+        cCtx.restore();
+      });
+      confettiPieces = confettiPieces.filter(p => p.life > 0);
+    }
+
+    requestAnimationFrame(loop);
+  }
+
+  // Wire Navigation & Utility Buttons
+  document.querySelectorAll('.act-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = Number(btn.dataset.actBtn);
+      if (state.unlockedActs[target]) {
+        playTone('pop');
+        setAct(target);
+      }
+    });
+  });
+
+  document.querySelectorAll('.investigator-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const idx = Number(tab.dataset.clue);
+      if (state.unlockedClues[idx]) {
+        playTone('pop');
+        loadClue(idx);
+      }
+    });
+  });
+
+  document.getElementById('prevStepBtn').addEventListener('click', () => {
+    if (state.act === 2 && state.clueIdx > 0) {
+      playTone('pop');
+      loadClue(state.clueIdx - 1);
+    } else if (state.act > 0) {
+      playTone('pop');
+      setAct(state.act - 1);
+    }
+  });
+
+  nextStepBtn.addEventListener('click', () => {
+    if (state.act === 2 && state.clueIdx < 3 && state.cluesAudited[state.clueIdx]) {
+      playTone('pop');
+      loadClue(state.clueIdx + 1);
+    } else if (state.act < 3 && state.unlockedActs[state.act + 1]) {
+      playTone('pop');
+      setAct(state.act + 1);
+    }
+  });
+
+  document.getElementById('sfxBtn').addEventListener('click', (e) => {
+    state.sfx = !state.sfx;
+    e.currentTarget.setAttribute('aria-pressed', String(state.sfx));
+    e.currentTarget.textContent = state.sfx ? '🔊 SFX' : '🔇 SFX';
+    if (state.sfx) playTone('pop');
+  });
+
+  document.getElementById('themeBtn').addEventListener('click', (e) => {
+    state.theme = state.theme === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', state.theme);
+    e.currentTarget.textContent = state.theme === 'light' ? '🌙 Dark' : '☀️ Light';
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    state.unlockedActs = [true, false, false, false];
+    state.atomTemp = 300;
+    state.collisionMode = 'idle';
+    state.collisionProgress = 0;
+    state.act0Completed = false;
+    state.pathMode = '1989';
+    state.pathStep = 0;
+    state.tested1989 = false;
+    state.testedNormal = false;
+    state.completed1989 = false;
+    state.completedNormal = false;
+    state.act1Completed = false;
+    state.clueIdx = 0;
+    state.unlockedClues = [true, false, false, false];
+    state.cluesAudited = [false, false, false, false];
+    state.predictions = [null, null, null, null];
+    state.stirrerOn = false;
+    state.claimedWatts = 5;
+    state.geigerScanned = false;
+    state.waterType = 'D2O';
+    state.repProgress = 0;
+    state.repRunning = false;
+    state.sfxBurst = null;
+    state.selectedStamp = null;
+    state.matchedClaims = [false, false, false, false];
+    if (pfEpilogueSlide) pfEpilogueSlide.classList.add('hidden');
+    if (fusionEpilogueSlide) fusionEpilogueSlide.classList.add('hidden');
+    if (pfSlideBtn) {
+      pfSlideBtn.setAttribute('aria-expanded', 'false');
+      pfSlideBtn.textContent = '👤 What about Pons & Fleischmann?';
+    }
+    if (fusionSlideBtn) {
+      fusionSlideBtn.setAttribute('aria-expanded', 'false');
+      fusionSlideBtn.textContent = '🔥 Why Isn’t Real Fusion Here Yet?';
+    }
+    playTone('pop');
+    setAct(0);
+  });
+
+  const pfSlideBtn = document.getElementById('pfSlideBtn');
+  const fusionSlideBtn = document.getElementById('fusionSlideBtn');
+  const pfEpilogueSlide = document.getElementById('pfEpilogueSlide');
+  const fusionEpilogueSlide = document.getElementById('fusionEpilogueSlide');
+
+  pfSlideBtn.addEventListener('click', () => {
+    const willOpen = pfEpilogueSlide.classList.contains('hidden');
+    pfEpilogueSlide.classList.toggle('hidden', !willOpen);
+    fusionEpilogueSlide.classList.add('hidden');
+    pfSlideBtn.setAttribute('aria-expanded', String(willOpen));
+    fusionSlideBtn.setAttribute('aria-expanded', 'false');
+    pfSlideBtn.textContent = willOpen ? '✕ Hide Pons & Fleischmann' : '👤 What about Pons & Fleischmann?';
+    fusionSlideBtn.textContent = '🔥 Why Isn’t Real Fusion Here Yet?';
+    playTone('pop');
+  });
+
+  fusionSlideBtn.addEventListener('click', () => {
+    const willOpen = fusionEpilogueSlide.classList.contains('hidden');
+    fusionEpilogueSlide.classList.toggle('hidden', !willOpen);
+    pfEpilogueSlide.classList.add('hidden');
+    fusionSlideBtn.setAttribute('aria-expanded', String(willOpen));
+    pfSlideBtn.setAttribute('aria-expanded', 'false');
+    fusionSlideBtn.textContent = willOpen ? '✕ Hide Fusion Hurdles' : '🔥 Why Isn’t Real Fusion Here Yet?';
+    pfSlideBtn.textContent = '👤 What about Pons & Fleischmann?';
+    playTone('pop');
+  });
+
+  // Boot
+  resizeCanvas();
+  setAct(0);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
