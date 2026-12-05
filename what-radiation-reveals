@@ -1,0 +1,4087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>What Radiation Revealed About the Atom</title>
+<style>
+  :root {
+    --bg-app: #fbf5e6;
+    --bg-dot: #e6d8bd;
+    --bg-panel: #fffdf8;
+    --bg-card: #fff4dd;
+    --bg-hover: #ffebc2;
+    --text-main: #231942;
+    --text-muted: #5a4e8c;
+    --border: #e0cfa9;
+    --accent: #ff595e;
+    --arc-light: #0096c7;
+    --arc-rad: #f77f00;
+    --arc-atom: #8338ec;
+    --arc-bio: #e63946;
+    --arc-chem: #00916e;
+    --shadow: 0 8px 20px rgba(35, 25, 66, 0.11);
+    --shadow-open: 0 18px 38px rgba(35, 25, 66, 0.18);
+    --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-eq: "Outfit", ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+  }
+
+  [data-theme="dark"] {
+    --bg-app: #141024;
+    --bg-dot: #241e3d;
+    --bg-panel: #1e1836;
+    --bg-card: #282047;
+    --bg-hover: #34295c;
+    --text-main: #f8f5ff;
+    --text-muted: #c4b5fd;
+    --border: #3d326b;
+    --accent: #ff6b6b;
+    --shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    --shadow-open: 0 20px 44px rgba(0, 0, 0, 0.65);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--font-ui);
+    background-color: var(--bg-app);
+    background-image:
+      radial-gradient(circle at 12% 18%, color-mix(in srgb, var(--arc-light) 7%, transparent) 0%, transparent 32%),
+      radial-gradient(circle at 86% 45%, color-mix(in srgb, var(--arc-rad) 7%, transparent) 0%, transparent 34%),
+      radial-gradient(circle at 22% 78%, color-mix(in srgb, var(--arc-atom) 7%, transparent) 0%, transparent 34%),
+      radial-gradient(var(--bg-dot) 1.6px, transparent 1.6px);
+    background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+    color: var(--text-main);
+    min-height: 100dvh;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  /* Entry Title Plate Overlay */
+  .title-plate-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(20, 16, 36, 0.72);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    transition: opacity 0.32s ease, visibility 0.32s ease;
+  }
+  .title-plate-overlay.dismissed {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .title-plate {
+    max-width: 680px;
+    width: 100%;
+    background: var(--bg-panel);
+    border: 3.5px solid #ffca3a;
+    border-radius: 28px;
+    padding: 1.5rem 1.6rem;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    animation: platePop 0.35s cubic-bezier(0.22, 1.25, 0.36, 1);
+  }
+  @keyframes platePop {
+    from { opacity: 0; transform: scale(0.93) translateY(12px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .plate-eyebrow {
+    display: inline-block;
+    font-family: var(--font-eq);
+    font-size: 0.76rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    background: #ffca3a;
+    color: #231942;
+    padding: 0.2rem 0.68rem;
+    border-radius: 999px;
+    margin-bottom: 0.5rem;
+  }
+  .title-plate h2 {
+    font-family: var(--font-eq);
+    font-size: clamp(1.38rem, 3vw, 1.85rem);
+    font-weight: 900;
+    margin: 0 0 0.45rem;
+    line-height: 1.15;
+  }
+  .plate-intro {
+    margin: 0 0 1rem;
+    font-size: 0.94rem;
+    line-height: 1.48;
+    color: var(--text-muted);
+  }
+  .dual-radiation-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin-bottom: 1.1rem;
+  }
+  @media (max-width: 600px) {
+    .dual-radiation-grid { grid-template-columns: 1fr; }
+  }
+  .rad-type-card {
+    background: var(--bg-card);
+    border-radius: 18px;
+    padding: 0.8rem 0.95rem;
+    border: 2px solid var(--border);
+  }
+  .rad-type-card.em { border-color: var(--arc-light); }
+  .rad-type-card.particle { border-color: var(--arc-rad); }
+  .rad-type-head {
+    display: flex;
+    align-items: center;
+    gap: 0.48rem;
+    font-family: var(--font-eq);
+    font-size: 0.98rem;
+    font-weight: 900;
+    margin-bottom: 0.3rem;
+  }
+  .rad-type-card p {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.42;
+  }
+  .plate-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+    padding-top: 0.5rem;
+    border-top: 1.5px solid var(--border);
+  }
+  .plate-tip {
+    font-size: 0.81rem;
+    font-weight: 750;
+    color: var(--text-muted);
+  }
+  .start-explore-btn {
+    background: linear-gradient(135deg, #0096c7, #8338ec);
+    color: #fff;
+    border: none;
+    font-family: var(--font-eq);
+    font-size: 0.95rem;
+    font-weight: 900;
+    padding: 0.62rem 1.3rem;
+    border-radius: 14px;
+    box-shadow: 0 8px 20px rgba(0, 150, 199, 0.35);
+  }
+  .start-explore-btn:hover {
+    background: linear-gradient(135deg, #0077b6, #6a4c93);
+    transform: translateY(-2px);
+  }
+
+  /* Sticky Header */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: color-mix(in srgb, var(--bg-panel) 94%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 2px solid var(--border);
+    padding: 0.55rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.7rem;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  .brand-badge {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #0096c7, #ffca3a);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    box-shadow: 0 3px 10px rgba(0, 150, 199, 0.35);
+  }
+  .brand h1 {
+    font-family: var(--font-eq);
+    font-size: 1.05rem;
+    font-weight: 900;
+    margin: 0;
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 0.42rem;
+    flex-wrap: wrap;
+  }
+  .progress-pill {
+    font-family: var(--font-eq);
+    font-size: 0.82rem;
+    font-weight: 850;
+    padding: 0.32rem 0.75rem;
+    border-radius: 999px;
+    background: #ffca3a;
+    color: #231942;
+    font-variant-numeric: tabular-nums;
+  }
+  button {
+    font-family: var(--font-ui);
+    cursor: pointer;
+    border: 2px solid var(--border);
+    background: var(--bg-panel);
+    color: var(--text-main);
+    border-radius: 12px;
+    padding: 0.34rem 0.68rem;
+    font-size: 0.8rem;
+    font-weight: 750;
+    min-height: 44px;
+    transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+  }
+  button:hover { background: var(--bg-hover); transform: translateY(-1px); }
+  button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  .jump-game-btn {
+    background: linear-gradient(135deg, #8338ec, #0096c7);
+    color: #fff;
+    border-color: transparent;
+  }
+  .jump-game-btn:hover {
+    background: linear-gradient(135deg, #6a4c93, #0077b6);
+    color: #fff;
+  }
+
+  /* Filter Controls Bar */
+  .controls-wrap {
+    max-width: 1180px;
+    margin: 0.8rem auto 0;
+    padding: 0 1rem;
+  }
+  .filter-bar {
+    background: var(--bg-panel);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    padding: 0.6rem 0.88rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    box-shadow: var(--shadow);
+  }
+  .filter-group {
+    display: flex;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.76rem;
+    font-weight: 800;
+    padding: 0.24rem 0.62rem;
+    border-radius: 999px;
+    border: 2px solid var(--border);
+    background: var(--bg-card);
+  }
+  .filter-chip.active {
+    background: #231942;
+    color: #ffca3a;
+    border-color: #231942;
+  }
+  [data-theme="dark"] .filter-chip.active {
+    background: #ffca3a;
+    color: #141024;
+    border-color: #ffca3a;
+  }
+  .dot-swatch {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+  }
+  .context-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.77rem;
+    font-weight: 850;
+    padding: 0.26rem 0.74rem;
+    border-radius: 999px;
+    border: 2px solid #8338ec;
+    background: color-mix(in srgb, #8338ec 12%, var(--bg-panel));
+  }
+  .context-toggle-btn.off {
+    border-color: var(--border);
+    background: var(--bg-card);
+    opacity: 0.82;
+  }
+
+  /* Horizontally Scrollable Pan Viewport */
+  .pan-viewport {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: visible;
+    scroll-behavior: smooth;
+    padding: 1.2rem 0 2.5rem;
+    -webkit-overflow-scrolling: touch;
+  }
+  .pan-viewport::-webkit-scrollbar {
+    height: 11px;
+  }
+  .pan-viewport::-webkit-scrollbar-track {
+    background: color-mix(in srgb, var(--bg-dot) 45%, transparent);
+    border-radius: 999px;
+  }
+  .pan-viewport::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--text-muted) 45%, transparent);
+    border-radius: 999px;
+    border: 2px solid var(--bg-app);
+  }
+  .pan-viewport::-webkit-scrollbar-thumb:hover {
+    background: var(--arc-light);
+  }
+
+  .map-stage {
+    position: relative;
+    width: max(1180px, 100%);
+    padding: 0.5rem 260px 2rem;
+    margin: 0 auto;
+  }
+
+  /* Dynamic SVG Layer for Vertical Future-Drop Connectors */
+  .lineage-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+    overflow: visible;
+  }
+
+  .main-spine {
+    position: absolute;
+    top: 0;
+    bottom: 260px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 7px;
+    border-radius: 999px;
+    background: linear-gradient(
+      to bottom,
+      var(--arc-light) 0%,
+      var(--arc-light) 28%,
+      var(--arc-rad) 32%,
+      var(--arc-rad) 54%,
+      var(--arc-atom) 58%,
+      var(--arc-atom) 79%,
+      var(--arc-chem) 83%,
+      var(--arc-chem) 100%
+    );
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--bg-app) 85%, transparent);
+    z-index: 1;
+  }
+
+  .milestones-stack {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    gap: 2.3rem;
+  }
+
+  .m-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 118px minmax(0, 1fr);
+    align-items: start;
+    position: relative;
+    opacity: 0.48;
+    transform: translateY(12px);
+    transition: opacity 0.42s ease, transform 0.44s cubic-bezier(0.22, 1.25, 0.36, 1), filter 0.25s ease;
+  }
+  .m-row.revealed {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .m-row.filtered-out {
+    opacity: 0.17 !important;
+    filter: grayscale(0.85);
+  }
+  .m-row.is-tangential-hidden {
+    display: none;
+  }
+
+  .spine-hub {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 5;
+    padding-top: 38px;
+  }
+  .spine-pip {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--bg-panel);
+    border: 5px solid var(--node-color);
+    box-shadow: 0 0 0 4px var(--bg-app);
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+  .m-row.is-followup-row .spine-pip {
+    width: 15px;
+    height: 15px;
+    border-width: 4px;
+  }
+  .m-row:hover .spine-pip,
+  .m-row.has-open .spine-pip {
+    transform: scale(1.28);
+    background: var(--node-color);
+  }
+  .year-tag {
+    margin-top: 0.26rem;
+    font-family: var(--font-eq);
+    font-size: 0.81rem;
+    font-weight: 900;
+    padding: 0.14rem 0.55rem;
+    border-radius: 999px;
+    background: var(--bg-panel);
+    border: 2.5px solid var(--node-color);
+    color: var(--node-color);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+    transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+  }
+  .m-row:hover .year-tag,
+  .m-row.has-open .year-tag {
+    background: var(--node-color);
+    color: #fff;
+    transform: scale(1.06);
+  }
+
+  .branch-zone {
+    display: flex;
+    align-items: flex-start;
+    position: relative;
+  }
+  .branch-zone.left { justify-content: flex-end; }
+  .branch-zone.right { justify-content: flex-start; }
+
+  /* Horizontal Arm Tethering Node to Spine */
+  .spine-arm {
+    width: 108px;
+    height: 5px;
+    margin-top: 46px;
+    background: var(--node-color);
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+  .branch-zone.left .spine-arm {
+    margin-left: -6px;
+    margin-right: -59px;
+  }
+  .branch-zone.right .spine-arm {
+    margin-right: -6px;
+    margin-left: -59px;
+  }
+
+  /* Follow-up nodes positioned further out in a parallel lane so vertical drop line comes cleanly from above */
+  .branch-zone.is-child-lane.left .spine-arm,
+  .branch-zone.is-child-lane.right .spine-arm {
+    width: 196px;
+    height: 3px;
+    opacity: 0.55;
+    background: repeating-linear-gradient(
+      to right,
+      var(--node-color) 0 6px,
+      transparent 6px 11px
+    );
+  }
+  .branch-zone.is-child-lane-2.left .spine-arm,
+  .branch-zone.is-child-lane-2.right .spine-arm {
+    width: 288px;
+  }
+
+  .node-anchor {
+    width: 96px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    z-index: 4;
+  }
+  .node-anchor.is-sub-anchor {
+    width: 86px;
+    margin-top: 5px;
+  }
+  .node-anchor.is-expanded-anchor {
+    width: auto;
+    z-index: 30;
+  }
+  .branch-zone.left .node-anchor.is-expanded-anchor {
+    align-items: flex-end;
+  }
+  .branch-zone.right .node-anchor.is-expanded-anchor {
+    align-items: flex-start;
+  }
+
+  /* Circular Animated Node That Expands In-Place Into Full Bubble */
+  .morph-node {
+    position: relative;
+    background: var(--bg-panel);
+    border: 3.5px solid var(--node-color);
+    border-radius: 50%;
+    width: 96px;
+    height: 96px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    overflow: visible;
+    margin-bottom: 18px;
+    transition:
+      width 0.34s cubic-bezier(0.22, 1.28, 0.36, 1),
+      border-radius 0.3s ease,
+      padding 0.25s ease,
+      box-shadow 0.25s ease,
+      transform 0.2s ease,
+      background-color 0.2s ease;
+  }
+  .morph-node.is-sub {
+    width: 86px;
+    height: 86px;
+    border-width: 3px;
+  }
+  .morph-node.is-tangential {
+    border-style: dashed;
+  }
+  .morph-node:not(.expanded):hover,
+  .morph-node:not(.expanded):focus-visible {
+    transform: scale(1.09);
+    background: var(--bg-hover);
+    box-shadow: 0 12px 26px color-mix(in srgb, var(--node-color) 32%, transparent);
+  }
+
+  .circle-face {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding: 8px;
+  }
+  .morph-node.expanded .circle-face { display: none; }
+  .anim-graphic {
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: aliveBob 3s ease-in-out infinite;
+  }
+  .morph-node.is-sub .anim-graphic {
+    width: 48px;
+    height: 48px;
+  }
+  .anim-art-live { animation: alivePulse 3.4s ease-in-out infinite; }
+  .m-row:nth-child(even) .anim-graphic { animation-delay: -1.1s; }
+  .m-row:nth-child(3n) .anim-graphic { animation-delay: -2.1s; }
+
+  @keyframes aliveBob {
+    0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+    50% { transform: translateY(-3.5px) rotate(2.5deg) scale(1.06); }
+  }
+  @keyframes alivePulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+
+  .node-pill-label {
+    position: absolute;
+    bottom: -22px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--node-color);
+    color: #fff;
+    font-family: var(--font-eq);
+    font-size: 0.7rem;
+    font-weight: 850;
+    padding: 0.14rem 0.52rem;
+    border-radius: 999px;
+    white-space: nowrap;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.16);
+    pointer-events: none;
+  }
+  .morph-node.expanded .node-pill-label { display: none; }
+
+  .star-pin {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #ffca3a;
+    color: #231942;
+    font-size: 0.8rem;
+    font-weight: 900;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--bg-panel);
+    z-index: 6;
+  }
+  .morph-node.visited .star-pin { display: flex; }
+
+  /* Expanded Bubble State */
+  .morph-node.expanded {
+    width: min(445px, 86vw);
+    height: auto;
+    border-radius: 26px;
+    border-style: solid;
+    padding: 1rem 1.08rem;
+    cursor: default;
+    text-align: left;
+    align-items: stretch;
+    justify-content: flex-start;
+    box-shadow: var(--shadow-open);
+    background: var(--bg-panel);
+    margin-bottom: 4px;
+    z-index: 25;
+  }
+
+  .bubble-content {
+    display: none;
+    flex-direction: column;
+    gap: 0.52rem;
+    animation: bubbleFade 0.25s ease;
+  }
+  .morph-node.expanded .bubble-content { display: flex; }
+  @keyframes bubbleFade {
+    from { opacity: 0; transform: scale(0.96); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .b-top {
+    display: flex;
+    align-items: center;
+    gap: 0.72rem;
+    padding-bottom: 0.58rem;
+    border-bottom: 1.5px solid var(--border);
+  }
+  .b-art {
+    width: 68px;
+    height: 68px;
+    flex-shrink: 0;
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--node-color) 14%, var(--bg-card));
+    border: 2px solid var(--node-color);
+    padding: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .b-head-info { flex: 1; min-width: 0; }
+  .b-pills-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.28rem;
+    margin-bottom: 0.22rem;
+  }
+  .b-year-pill {
+    font-family: var(--font-eq);
+    font-size: 0.71rem;
+    font-weight: 900;
+    padding: 0.12rem 0.48rem;
+    border-radius: 999px;
+    background: var(--node-color);
+    color: #fff;
+  }
+  .b-probe-pill {
+    font-size: 0.7rem;
+    font-weight: 850;
+    padding: 0.12rem 0.48rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--node-color) 15%, var(--bg-panel));
+    border: 1.5px solid var(--node-color);
+    color: var(--text-main);
+  }
+  .b-place-pill {
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 0.12rem 0.46rem;
+    border-radius: 999px;
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    color: var(--text-muted);
+  }
+  .b-mentor-pill {
+    font-size: 0.7rem;
+    font-weight: 850;
+    padding: 0.12rem 0.46rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, #ffca3a 35%, var(--bg-panel));
+    border: 1.5px solid #e0a800;
+    color: var(--text-main);
+  }
+  .b-title {
+    font-family: var(--font-eq);
+    font-size: 1.05rem;
+    font-weight: 900;
+    margin: 0;
+    line-height: 1.2;
+  }
+  .b-who {
+    font-size: 0.8rem;
+    font-weight: 750;
+    color: var(--text-muted);
+    margin-top: 0.12rem;
+  }
+  .b-close-btn {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0.2rem 0.52rem;
+    font-size: 0.85rem;
+    border-radius: 10px;
+    align-self: flex-start;
+  }
+
+  .b-card {
+    background: var(--bg-card);
+    border-radius: 12px;
+    padding: 0.48rem 0.72rem;
+    border-left: 4px solid var(--node-color);
+  }
+  .b-card.impact { border-left-color: #00916e; }
+  .b-card.spark {
+    border-left-color: #8338ec;
+    background: color-mix(in srgb, #8338ec 10%, var(--bg-card));
+  }
+  .b-label {
+    font-size: 0.66rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin-bottom: 0.12rem;
+  }
+  .b-text {
+    margin: 0;
+    font-size: 0.84rem;
+    line-height: 1.42;
+  }
+  .b-next-branch {
+    background: color-mix(in srgb, var(--node-color) 12%, var(--bg-panel));
+    border: 1.5px dashed var(--node-color);
+    border-radius: 12px;
+    padding: 0.38rem 0.66rem;
+    font-size: 0.78rem;
+    font-weight: 800;
+  }
+
+  /* Interactive Mini-Lab Widgets Inside Key Bubbles */
+  .mini-lab-box {
+    background: var(--bg-panel);
+    border: 2px solid var(--node-color);
+    border-radius: 14px;
+    padding: 0.55rem 0.7rem;
+  }
+  .mini-lab-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    margin-bottom: 0.4rem;
+    flex-wrap: wrap;
+  }
+  .mini-lab-title {
+    font-family: var(--font-eq);
+    font-size: 0.76rem;
+    font-weight: 900;
+    color: var(--node-color);
+  }
+  .mini-lab-btns {
+    display: flex;
+    gap: 0.28rem;
+    flex-wrap: wrap;
+  }
+  .mini-btn {
+    min-height: 36px;
+    padding: 0.18rem 0.55rem;
+    font-size: 0.72rem;
+    border-radius: 8px;
+  }
+  .mini-btn.active {
+    background: var(--node-color);
+    color: #fff;
+    border-color: var(--node-color);
+  }
+  .spectrum-bar {
+    height: 30px;
+    border-radius: 8px;
+    background: #0f172a;
+    position: relative;
+    overflow: hidden;
+    border: 1.5px solid #334155;
+  }
+  .spectrum-bar.solar-cont {
+    background: linear-gradient(90deg, #4c1d95 0%, #3b82f6 22%, #06b6d4 40%, #22c55e 56%, #eab308 72%, #f97316 84%, #dc2626 100%);
+  }
+  .spec-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    border-radius: 2px;
+  }
+  .mini-readout {
+    margin: 0.35rem 0 0;
+    font-size: 0.77rem;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  /* Opposite-Side Location / Lineage Tag */
+  .context-echo {
+    display: flex;
+    align-items: center;
+    padding: 36px 0.8rem 0;
+    opacity: 0.82;
+  }
+  .context-echo.left { justify-content: flex-end; text-align: right; }
+  .context-echo.right { justify-content: flex-start; text-align: left; }
+  .echo-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.77rem;
+    font-weight: 750;
+    color: var(--text-muted);
+    background: color-mix(in srgb, var(--bg-panel) 84%, transparent);
+    border: 1.5px solid var(--border);
+    padding: 0.28rem 0.68rem;
+    border-radius: 999px;
+  }
+
+  /* Modern Ramifications Finale Tier Lined Up at the Bottom of the Timeline */
+  .modern-finale {
+    position: relative;
+    z-index: 4;
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 3px dashed var(--arc-chem);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .modern-finale-badge {
+    font-family: var(--font-eq);
+    font-size: 0.86rem;
+    font-weight: 900;
+    background: var(--arc-chem);
+    color: #fff;
+    padding: 0.32rem 1rem;
+    border-radius: 999px;
+    box-shadow: 0 4px 12px rgba(0, 145, 110, 0.28);
+    margin-bottom: 1.35rem;
+    letter-spacing: 0.03em;
+  }
+  .modern-ramifications-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 1.6rem;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .modern-ramifications-row .node-anchor {
+    width: 112px;
+  }
+  .modern-ramifications-row .node-anchor.is-expanded-anchor {
+    width: auto;
+  }
+
+  /* =========================================================
+     CHRONO-TIMELINE CHALLENGE GAME SECTION AT THE END
+     ========================================================= */
+  .chrono-game-wrap {
+    max-width: 1120px;
+    margin: 0 auto 4.5rem;
+    padding: 0 1rem;
+  }
+  .chrono-game-card {
+    background: var(--bg-panel);
+    border: 3.5px solid #8338ec;
+    border-radius: 28px;
+    padding: 1.35rem 1.45rem 1.6rem;
+    box-shadow: var(--shadow-open);
+    position: relative;
+    overflow: hidden;
+  }
+  .game-confetti-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 20;
+  }
+  .game-header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    padding-bottom: 0.85rem;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 1rem;
+  }
+  .game-title-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  .game-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    width: fit-content;
+    font-family: var(--font-eq);
+    font-size: 0.72rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    background: color-mix(in srgb, #8338ec 16%, var(--bg-card));
+    color: #8338ec;
+    border: 1.5px solid #8338ec;
+    padding: 0.16rem 0.6rem;
+    border-radius: 999px;
+  }
+  [data-theme="dark"] .game-eyebrow {
+    color: #d8b4fe;
+    border-color: #c084fc;
+  }
+  .game-title-group h2 {
+    font-family: var(--font-eq);
+    font-size: clamp(1.25rem, 2.5vw, 1.6rem);
+    font-weight: 900;
+    margin: 0;
+  }
+  .game-subtitle {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    font-weight: 650;
+  }
+  .game-hud {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .streak-meter {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.36rem;
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+    border-radius: 999px;
+    padding: 0.34rem 0.78rem;
+    font-family: var(--font-eq);
+    font-size: 0.84rem;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+  }
+  .streak-pips {
+    display: inline-flex;
+    gap: 0.25rem;
+    margin-left: 0.25rem;
+  }
+  .s-pip {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: transform 0.25s cubic-bezier(0.22, 1.35, 0.36, 1), background 0.2s ease;
+  }
+  .s-pip.filled {
+    background: #00916e;
+    transform: scale(1.18);
+    box-shadow: 0 0 0 2px color-mix(in srgb, #00916e 25%, transparent);
+  }
+
+  /* Active Tile Staging Dock */
+  .game-stage-top {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    background: var(--bg-card);
+    border: 2px dashed #8338ec;
+    border-radius: 22px;
+    padding: 0.9rem 1rem;
+    margin-bottom: 1.1rem;
+    min-height: 132px;
+  }
+  .mystery-deck-badge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 92px;
+    height: 108px;
+    border-radius: 16px;
+    background: linear-gradient(145deg, #231942, #3c2a70);
+    color: #ffca3a;
+    border: 2.5px solid #ffca3a;
+    box-shadow: 0 6px 16px rgba(35, 25, 66, 0.22);
+    font-family: var(--font-eq);
+    text-align: center;
+    padding: 0.4rem;
+    flex-shrink: 0;
+  }
+  .mystery-deck-badge .deck-icon { font-size: 1.45rem; }
+  .mystery-deck-badge .deck-count {
+    font-size: 0.72rem;
+    font-weight: 850;
+    margin-top: 0.22rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .active-tile-card {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    background: var(--bg-panel);
+    border: 3.5px solid var(--tile-color, #8338ec);
+    border-radius: 20px;
+    padding: 0.72rem 1rem;
+    max-width: 490px;
+    width: 100%;
+    box-shadow: 0 10px 24px rgba(35, 25, 66, 0.14);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    animation: tileDeal 0.32s cubic-bezier(0.22, 1.28, 0.36, 1);
+  }
+  @keyframes tileDeal {
+    from { opacity: 0; transform: translateY(-10px) scale(0.94); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .active-tile-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px color-mix(in srgb, var(--tile-color, #8338ec) 28%, transparent);
+  }
+  .active-tile-card.is-dragging {
+    opacity: 0.45;
+    cursor: grabbing;
+  }
+  .tile-art-box {
+    width: 58px;
+    height: 58px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--tile-color, #8338ec) 14%, var(--bg-card));
+    border: 2px solid var(--tile-color, #8338ec);
+    padding: 5px;
+    flex-shrink: 0;
+  }
+  .tile-body { flex: 1; min-width: 0; }
+  .tile-year-hidden {
+    display: inline-block;
+    font-family: var(--font-eq);
+    font-size: 0.72rem;
+    font-weight: 900;
+    padding: 0.12rem 0.52rem;
+    border-radius: 999px;
+    background: #ffca3a;
+    color: #231942;
+    margin-bottom: 0.22rem;
+  }
+  .tile-title {
+    font-family: var(--font-eq);
+    font-size: 0.98rem;
+    font-weight: 900;
+    margin: 0 0 0.14rem;
+    line-height: 1.22;
+  }
+  .tile-who {
+    font-size: 0.78rem;
+    font-weight: 750;
+    color: var(--text-muted);
+  }
+  .tile-clue-chip {
+    margin-top: 0.32rem;
+    font-size: 0.76rem;
+    font-weight: 750;
+    color: var(--text-main);
+    background: color-mix(in srgb, #8338ec 11%, var(--bg-card));
+    border-left: 3px solid #8338ec;
+    padding: 0.24rem 0.5rem;
+    border-radius: 6px;
+  }
+
+  /* Feedback Banner */
+  .game-feedback {
+    border-radius: 14px;
+    padding: 0.55rem 0.85rem;
+    margin-bottom: 0.95rem;
+    font-size: 0.85rem;
+    font-weight: 750;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    background: color-mix(in srgb, #0096c7 11%, var(--bg-card));
+    border: 2px solid #0096c7;
+  }
+  .game-feedback.ok {
+    background: color-mix(in srgb, #00916e 14%, var(--bg-card));
+    border-color: #00916e;
+  }
+  .game-feedback.miss {
+    background: color-mix(in srgb, #ff595e 14%, var(--bg-card));
+    border-color: #ff595e;
+  }
+  .game-feedback.win {
+    background: linear-gradient(135deg, color-mix(in srgb, #ffca3a 32%, var(--bg-card)), color-mix(in srgb, #00916e 22%, var(--bg-card)));
+    border-color: #00916e;
+  }
+
+  /* Horizontal Sliding Timeline Track */
+  .game-track-scroller {
+    width: 100%;
+    overflow-x: auto;
+    padding: 0.65rem 0.35rem 0.95rem;
+    -webkit-overflow-scrolling: touch;
+  }
+  .game-track {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 0.45rem;
+    min-width: max-content;
+    margin: 0 auto;
+    position: relative;
+  }
+  .track-axis-labels {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-eq);
+    font-size: 0.74rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin-bottom: 0.35rem;
+    padding: 0 0.25rem;
+  }
+
+  /* Insertion Slot Seam Between Placed Tiles */
+  .insert-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 78px;
+    min-height: 158px;
+    padding: 0.45rem 0.35rem;
+    border-radius: 16px;
+    border: 2.5px dashed #8338ec;
+    background: color-mix(in srgb, #8338ec 8%, var(--bg-card));
+    color: #8338ec;
+    font-family: var(--font-eq);
+    font-size: 0.73rem;
+    font-weight: 900;
+    text-align: center;
+    cursor: pointer;
+    transition:
+      min-width 0.22s cubic-bezier(0.22, 1.28, 0.36, 1),
+      background 0.18s ease,
+      border-color 0.18s ease,
+      transform 0.18s ease;
+  }
+  [data-theme="dark"] .insert-slot {
+    color: #d8b4fe;
+    border-color: #a855f7;
+  }
+  .insert-slot:hover,
+  .insert-slot:focus-visible,
+  .insert-slot.drag-over {
+    min-width: 124px;
+    background: color-mix(in srgb, #8338ec 22%, var(--bg-hover));
+    border-style: solid;
+    border-color: #ffca3a;
+    transform: scale(1.04);
+  }
+  .insert-slot .slot-plus {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #8338ec;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    margin-bottom: 0.3rem;
+  }
+  .insert-slot.drag-over .slot-plus {
+    background: #ffca3a;
+    color: #231942;
+  }
+
+  /* Placed Timeline Tile */
+  .placed-tile {
+    width: 164px;
+    min-height: 158px;
+    background: var(--bg-panel);
+    border: 3px solid var(--tile-color, #00916e);
+    border-radius: 18px;
+    padding: 0.6rem 0.62rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    box-shadow: var(--shadow);
+    position: relative;
+    animation: slideSettle 0.36s cubic-bezier(0.22, 1.32, 0.36, 1);
+  }
+  @keyframes slideSettle {
+    from { opacity: 0; transform: scale(0.84) translateY(-10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .placed-tile.anchor-tile {
+    border-style: solid;
+  }
+  .placed-year-pill {
+    font-family: var(--font-eq);
+    font-size: 0.78rem;
+    font-weight: 900;
+    padding: 0.14rem 0.58rem;
+    border-radius: 999px;
+    background: var(--tile-color, #00916e);
+    color: #fff;
+    margin-bottom: 0.38rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .placed-icon {
+    width: 42px;
+    height: 42px;
+    margin-bottom: 0.32rem;
+  }
+  .placed-label {
+    font-family: var(--font-eq);
+    font-size: 0.83rem;
+    font-weight: 900;
+    line-height: 1.2;
+    margin-bottom: 0.16rem;
+  }
+  .placed-who {
+    font-size: 0.71rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    line-height: 1.25;
+  }
+  .placed-badge {
+    position: absolute;
+    top: -9px;
+    right: -8px;
+    background: #00916e;
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 900;
+    padding: 0.12rem 0.42rem;
+    border-radius: 999px;
+    border: 2px solid var(--bg-panel);
+  }
+  .placed-badge.anchor {
+    background: #ffca3a;
+    color: #231942;
+  }
+
+  /* Floating Drag Ghost */
+  .drag-ghost {
+    position: fixed;
+    pointer-events: none;
+    z-index: 200;
+    width: 240px;
+    background: var(--bg-panel);
+    border: 3px solid #ffca3a;
+    border-radius: 16px;
+    padding: 0.55rem 0.75rem;
+    box-shadow: 0 18px 36px rgba(0,0,0,0.32);
+    transform: translate(-50%, -50%) rotate(2deg);
+    font-family: var(--font-eq);
+    font-size: 0.85rem;
+    font-weight: 900;
+  }
+
+  /* Floating Quick-Return Pill when user is scrolled horizontally away from the timeline spine */
+  .recenter-fab {
+    position: fixed;
+    bottom: 1.15rem;
+    right: 1.15rem;
+    z-index: 70;
+    background: #231942;
+    color: #ffca3a;
+    border: 2px solid #ffca3a;
+    border-radius: 999px;
+    padding: 0.52rem 1rem;
+    font-family: var(--font-eq);
+    font-size: 0.84rem;
+    font-weight: 900;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+    transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
+  }
+  .recenter-fab.visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+  .recenter-fab:hover {
+    background: #34295c;
+    transform: translateY(-2px);
+  }
+
+
+  /* View Switching: Timeline View vs. Dedicated Timeline Game Page */
+  body.view-game .controls-wrap,
+  body.view-game .pan-viewport,
+  body.view-game #centerSpineBtn,
+  body.view-game .recenter-fab {
+    display: none !important;
+  }
+  body:not(.view-game) .chrono-game-wrap {
+    display: none;
+  }
+  body.view-game .chrono-game-wrap {
+    display: block;
+    margin-top: 1.35rem;
+    margin-bottom: 3rem;
+  }
+
+  /* Bottom of Timeline CTA Card to Launch Game Page */
+  .bottom-game-cta {
+    margin-top: 2.25rem;
+    padding: 1.25rem 1.45rem;
+    max-width: 680px;
+    width: 100%;
+    background: var(--bg-panel);
+    border: 3px solid #8338ec;
+    border-radius: 24px;
+    box-shadow: var(--shadow-open);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .bottom-game-cta-text h3 {
+    font-family: var(--font-eq);
+    font-size: 1.12rem;
+    font-weight: 900;
+    margin: 0 0 0.2rem;
+  }
+  .bottom-game-cta-text p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-weight: 650;
+  }
+  .launch-game-cta-btn {
+    background: linear-gradient(135deg, #8338ec, #0096c7);
+    color: #fff;
+    border: none;
+    font-family: var(--font-eq);
+    font-size: 0.94rem;
+    font-weight: 900;
+    padding: 0.65rem 1.25rem;
+    border-radius: 14px;
+    box-shadow: 0 8px 20px rgba(131, 56, 236, 0.32);
+    white-space: nowrap;
+  }
+  .launch-game-cta-btn:hover {
+    background: linear-gradient(135deg, #6a4c93, #0077b6);
+    color: #fff;
+    transform: translateY(-2px);
+  }
+
+  /* Tap-to-Select Armed State & Game View Back Bar */
+  .active-tile-card.is-armed {
+    border-color: #ffca3a;
+    box-shadow: 0 0 0 4px color-mix(in srgb, #ffca3a 45%, transparent), 0 14px 28px rgba(35, 25, 66, 0.18);
+  }
+  .game-top-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-bottom: 0.85rem;
+    flex-wrap: wrap;
+  }
+  .back-timeline-btn {
+    background: var(--bg-card);
+    border: 2px solid #8338ec;
+    font-family: var(--font-eq);
+    font-weight: 850;
+    padding: 0.42rem 0.9rem;
+    border-radius: 12px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html, .pan-viewport { scroll-behavior: auto; }
+    .anim-graphic, .anim-art-live, .m-row, .morph-node, .active-tile-card, .placed-tile {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Entry Title Plate Explaining Light vs. Nuclear Particles -->
+<div class="title-plate-overlay" id="titlePlateOverlay" role="dialog" aria-modal="true" aria-labelledby="plateHeading">
+  <div class="title-plate">
+    <span class="plate-eyebrow">Interactive Chemistry Timeline</span>
+    <h2 id="plateHeading">What Radiation Revealed About the Atom</h2>
+    <p class="plate-intro">
+      Because atoms are far too small to see with an ordinary microscope, chemists and physicists used <strong>radiation as a probe</strong>—firing waves and particles at matter and watching what bounced back or glowed. Before you explore, notice the two families of radiation you will meet:
+    </p>
+    <div class="dual-radiation-grid">
+      <div class="rad-type-card em">
+        <div class="rad-type-head">🌈 1. Electromagnetic Radiation (Light)</div>
+        <p>Pure energy waves—from <strong>infrared heat</strong> and <strong>visible spectral colors</strong> to <strong>UV, X-rays, and gamma rays</strong>. Light revealed electron energy levels, atomic numbers, and molecular shapes.</p>
+      </div>
+      <div class="rad-type-card particle">
+        <div class="rad-type-head">⚛️ 2. Particle Radiation (Matter)</div>
+        <p>Tiny fast-moving pieces of atoms—such as <strong>electrons (cathode/beta rays)</strong>, <strong>alpha particles (2p⁺ + 2n⁰)</strong>, and <strong>neutrons</strong>. Firing them at atoms uncovered the nucleus, protons, and isotopes.</p>
+      </div>
+    </div>
+    <div class="plate-footer">
+      <span class="plate-tip">💡 Click any animated circle to expand its story, then test your skills in the Timeline Game at the bottom!</span>
+      <button type="button" class="start-explore-btn" id="startExploreBtn">Start Exploring →</button>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="brand">
+    <span class="brand-badge" aria-hidden="true">⚛️</span>
+    <h1>What Radiation Revealed About the Atom</h1>
+  </div>
+  <div class="header-right">
+    <span class="progress-pill" id="progressPill" aria-live="polite">⭐ Discovered: 0 / 40</span>
+    <button type="button" class="jump-game-btn" id="jumpGameBtn" title="Switch to the 5-Tile Timeline Challenge Game page">🎮 Timeline Game</button>
+    <button type="button" id="centerSpineBtn" title="Scroll smoothly back to the center timeline spine">⌖ Center Timeline</button>
+    <button type="button" id="openPlateBtn" title="Re-open Light vs. Particle Radiation Intro">📘 Radiation Guide</button>
+    <button type="button" id="resetBtn" title="Close all bubbles & reset">↻ Reset</button>
+    <button type="button" id="themeBtn" title="Toggle Dark/Light Theme">🌙 Dark</button>
+  </div>
+</header>
+
+<div class="controls-wrap">
+  <div class="filter-bar">
+    <div class="filter-group" role="group" aria-label="Filter discoveries by theme or mentor lineage">
+      <button type="button" class="filter-chip active" data-filter="all">All</button>
+      <button type="button" class="filter-chip" data-filter="light"><span class="dot-swatch" style="background:var(--arc-light)"></span>Light &amp; Spectra</button>
+      <button type="button" class="filter-chip" data-filter="rad"><span class="dot-swatch" style="background:var(--arc-rad)"></span>Radioactivity</button>
+      <button type="button" class="filter-chip" data-filter="atom"><span class="dot-swatch" style="background:var(--arc-atom)"></span>Inside the Atom</button>
+      <button type="button" class="filter-chip" data-filter="bio"><span class="dot-swatch" style="background:var(--arc-bio)"></span>Health &amp; DNA</button>
+      <button type="button" class="filter-chip" data-filter="chem"><span class="dot-swatch" style="background:var(--arc-chem)"></span>Periodic Table &amp; Tools</button>
+      <button type="button" class="filter-chip" data-filter="rutherford">🎓 Rutherford's Lab Network</button>
+    </div>
+    <button type="button" class="context-toggle-btn" id="tangentialBtn" aria-pressed="true" title="Toggle foundational theories of light, heat & atomic models">
+      🔬 Historical Context Milestones: ON
+    </button>
+  </div>
+</div>
+
+<div class="pan-viewport" id="panViewport">
+  <main class="map-stage" id="mapStage">
+    <svg class="lineage-svg" id="lineageSvg" aria-hidden="true"></svg>
+    <div class="main-spine" id="mainSpine" aria-hidden="true"></div>
+    <div class="milestones-stack" id="milestonesStack"></div>
+
+    <!-- Modern Ramifications Lined Up at the Bottom of the Timeline -->
+    <section class="modern-finale" id="modernFinale" aria-label="Modern Ramifications Today">
+      <div class="modern-finale-badge">🌍 Today • Modern Ramifications Past the End of the Historical Timeline</div>
+      <div class="modern-ramifications-row" id="modernRow"></div>
+      <div class="bottom-game-cta">
+        <div class="bottom-game-cta-text">
+          <h3>🎮 Ready to Test Your Timeline Skills?</h3>
+          <p>Jump to the Timeline Builder Challenge and slide 5 discoveries into chronological order.</p>
+        </div>
+        <button type="button" class="launch-game-cta-btn" id="bottomJumpGameBtn">Play Timeline Game →</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Interactive Chronological Sliding-Tile Challenge Game -->
+<section class="chrono-game-wrap" id="chronoGameSection" aria-labelledby="chronoGameHeading">
+  <div class="chrono-game-card">
+    <canvas class="game-confetti-canvas" id="gameConfettiCanvas" aria-hidden="true"></canvas>
+
+    <div class="game-top-nav">
+      <button type="button" class="back-timeline-btn" id="gameBackTimelineBtn">← Back to Interactive Timeline</button>
+      <span style="font-size:0.8rem;font-weight:750;color:var(--text-muted);">Tip: Drag the tile OR tap it, then tap any <strong>+ Insert</strong> slot</span>
+    </div>
+
+    <div class="game-header-bar">
+      <div class="game-title-group">
+        <span class="game-eyebrow">🎮 Timeline Builder Challenge</span>
+        <h2 id="chronoGameHeading">Slide the Accomplishments Into Chronological Order</h2>
+        <p class="game-subtitle">Drag the active discovery tile—or click any <strong>+ Insert Here</strong> slot—to slide it before, between, or after the tiles on the timeline. Place <strong>5 new tiles</strong> in order to win!</p>
+      </div>
+      <div class="game-hud">
+        <div class="streak-meter" aria-live="polite">
+          <span>Placed: <strong id="gameStreakText">0 / 5</strong></span>
+          <span class="streak-pips" id="streakPips">
+            <span class="s-pip"></span>
+            <span class="s-pip"></span>
+            <span class="s-pip"></span>
+            <span class="s-pip"></span>
+            <span class="s-pip"></span>
+          </span>
+        </div>
+        <button type="button" id="gameHintBtn">💡 Clue</button>
+        <button type="button" id="gameNewBtn">↻ New Round</button>
+      </div>
+    </div>
+
+    <!-- Active Tile to Place -->
+    <div class="game-stage-top" id="gameStageTop">
+      <div class="mystery-deck-badge" aria-hidden="true">
+        <span class="deck-icon">🃏</span>
+        <span class="deck-count" id="deckCountLabel">Next Tile</span>
+      </div>
+      <div id="activeTileSlot"></div>
+    </div>
+
+    <!-- Diagnostic Feedback Strip -->
+    <div class="game-feedback" id="gameFeedback" role="status" aria-live="polite">
+      <span>🎯 Start with the anchor discovery below, then slide the new accomplishment onto either its <strong>Earlier (Left)</strong> or <strong>Later (Right)</strong> side!</span>
+    </div>
+
+    <!-- Track Axis Labels + Sliding Timeline -->
+    <div class="track-axis-labels">
+      <span>← Earlier in History</span>
+      <span>Later in History →</span>
+    </div>
+    <div class="game-track-scroller" id="gameTrackScroller">
+      <div class="game-track" id="gameTrack"></div>
+    </div>
+  </div>
+</section>
+
+<button type="button" class="recenter-fab" id="recenterFab" title="Scroll back to the central timeline spine">⌖ Back to Timeline</button>
+
+<script>
+/* Chronological Timeline Rows:
+   Every follow-up / future discovery sits on its own true chronological year row,
+   with `parentId` specifying the earlier discovery whose vertical drop connector descends to it! */
+const TIMELINE_EVENTS = [
+  {
+    year: "1672–1690",
+    side: "left",
+    laneDepth: 0,
+    tangentialRow: true,
+    locationEcho: "📍 Cambridge, UK & The Hague",
+    node: {
+      id: "newton-huygens-1672",
+      year: "1672–1690",
+      sortYear: 1680,
+      tangential: true,
+      label: "Particles vs. Waves",
+      probe: "🌈 Early Nature of Light",
+      place: "🇬🇧 England & 🇳🇱 Holland",
+      tags: ["light"],
+      color: "#0077b6",
+      title: "Newton's Light 'Corpuscles' vs. Huygens' Light Waves",
+      who: "Isaac Newton (1672) & Christiaan Huygens (1678/1690)",
+      what: "Using a glass prism, Newton showed white sunlight splits into a rainbow of pure colors and argued light is a stream of tiny particles ('corpuscles'). Contemporary Christiaan Huygens countered that light spreads out like ripples on water (waves).",
+      why: "Launched the 250-year wave-particle debate over what light actually is—a puzzle finally resolved when Einstein and quantum mechanics showed light has both wave and particle properties!",
+      spark: "Follow the vertical drop line below ↓ to 1801 when Thomas Young's double-slit experiment tipped the scale toward waves!",
+      nextHint: "Drop line connects down ↓ to Thomas Young's 1801 wave interference experiment!",
+      icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+        <polygon points="14,48 30,16 46,48" fill="#caf0f8" stroke="#0077b6" stroke-width="3.5" stroke-linejoin="round"/>
+        <circle cx="48" cy="22" r="3" fill="#ff595e"/>
+        <circle cx="55" cy="27" r="3" fill="#ffca3a"/>
+        <path d="M44,38 Q50,33 56,38" fill="none" stroke="#0096c7" stroke-width="3" stroke-linecap="round"/>
+      </svg>`,
+      art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <polygon points="14,58 34,18 54,58" fill="#caf0f8" stroke="#0077b6" stroke-width="3.5" stroke-linejoin="round"/>
+        <line x1="4" y1="38" x2="24" y2="38" stroke="#ffca3a" stroke-width="4.5" stroke-linecap="round"/>
+        <circle cx="54" cy="24" r="3.5" fill="#ff595e"/>
+        <circle cx="63" cy="28" r="3.5" fill="#f77f00"/>
+        <circle cx="71" cy="32" r="3.5" fill="#ffca3a"/>
+        <path d="M48,46 Q55,39 62,46 T76,46" fill="none" stroke="#0096c7" stroke-width="3" stroke-linecap="round"/>
+        <text x="12" y="72" font-size="9.5" font-weight="900" fill="#023e8a">Corpuscles vs. Waves</text>
+      </svg>`
+    }
+  },
+  {
+    year: "1783–1798",
+    side: "right",
+    laneDepth: 0,
+    tangentialRow: true,
+    locationEcho: "📍 Paris, France & Munich",
+    node: {
+      id: "caloric-rumford-1798",
+      year: "1783–1798",
+      sortYear: 1798,
+      tangential: true,
+      label: "Caloric vs. Motion",
+      probe: "🔥 Early Theories of Heat",
+      place: "🇫🇷 Paris & 🇩🇪 Munich",
+      tags: ["atom", "chem"],
+      color: "#e85d04",
+      title: "From Lavoisier's 'Caloric' Fluid to Heat as Atomic Motion",
+      who: "Antoine Lavoisier (1783) & Count Rumford (1798)",
+      what: "Antoine Lavoisier listed 'caloric' as a weightless, invisible fluid that flowed from hot objects into cold ones. In 1798, Count Rumford (Benjamin Thompson) watched dull brass cannon borers boil water endlessly via friction—indicating heat is motion, not a stored fluid!",
+      why: "Replacing caloric fluid with kinetic energy (jiggling atoms and molecules) laid the foundation for thermodynamics, infrared radiant heat, and kinetic molecular theory.",
+      spark: "Rumford's cannon-boring test became a classic chemistry lesson: if heat were a material fluid inside metal, the metal would eventually run out of it—yet friction kept producing heat without limit!",
+      nextHint: "Follow the vertical drop line below ↓ to 1800 when Herschel measured radiant heat past red light!",
+      icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+        <path d="M32,12 C42,24 46,32 42,42 C39,49 25,49 22,42 C18,32 24,24 32,12 Z" fill="#ff9f1c" stroke="#d97706" stroke-width="3"/>
+        <circle cx="32" cy="37" r="6" fill="#ffca3a"/>
+      </svg>`,
+      art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <path d="M26,16 C35,27 38,34 35,43 C32,49 20,49 17,43 C14,34 19,27 26,16 Z" fill="#ff9f1c" stroke="#d97706" stroke-width="2.5"/>
+        <circle cx="56" cy="30" r="5" fill="#ff595e"/>
+        <path d="M47,24 L51,27 M65,36 L61,33" stroke="#ff595e" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="54" cy="48" r="5" fill="#3a86ff"/>
+        <path d="M45,52 L49,50 M63,44 L59,46" stroke="#3a86ff" stroke-width="2.5" stroke-linecap="round"/>
+        <text x="12" y="69" font-size="9.5" font-weight="900" fill="#b45309">Caloric → Kinetic Motion</text>
+      </svg>`
+    }
+  },
+  {
+    year: "1800",
+    side: "right",
+    laneDepth: 1,
+    parentId: "caloric-rumford-1798",
+    tangentialRow: false,
+    locationEcho: "📍 Slough, England",
+    node: {
+      id: "ir-1800",
+      year: "1800",
+      sortYear: 1800,
+      isSub: true,
+      label: "Infrared Rays",
+      probe: "🌈 Invisible Radiant Heat",
+      place: "🇬🇧 Slough, England",
+      tags: ["light"],
+      color: "#0096c7",
+      title: "Herschel Discovers Invisible Infrared Heat Rays",
+      who: "William Herschel • Astronomer",
+      what: "Testing how much heat each rainbow color carried through a glass prism, Herschel placed a control thermometer just past red—and watched the temperature spike!",
+      why: "Verified that visible rainbow light is only a tiny slice of a much wider electromagnetic spectrum and connected radiant heat directly to light waves.",
+      spark: "Opened the door to infrared spectroscopy, which chemists use today to identify covalent bonds by how molecules vibrate.",
+      nextHint: "Follow the vertical drop line below ↓ to 1801 when Ritter tested past violet!",
+      icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+        <polygon points="24,10 46,50 6,50" fill="#90e0ef" stroke="#0077b6" stroke-width="4" stroke-linejoin="round"/>
+        <line x1="36" y1="30" x2="58" y2="20" stroke="#ffb703" stroke-width="4.5" stroke-linecap="round"/>
+        <line x1="40" y1="41" x2="58" y2="43" stroke="#ff595e" stroke-width="4.5" stroke-dasharray="4,3" stroke-linecap="round"/>
+        <circle cx="55" cy="52" r="6" fill="#ff595e"/>
+      </svg>`,
+      art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <polygon points="26,14 52,58 6,58" fill="#90e0ef" stroke="#0077b6" stroke-width="3.5" stroke-linejoin="round"/>
+        <line x1="2" y1="36" x2="24" y2="36" stroke="#ffb703" stroke-width="5" stroke-linecap="round"/>
+        <line x1="40" y1="34" x2="66" y2="22" stroke="#8338ec" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="44" y1="43" x2="66" y2="39" stroke="#ff595e" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="48" y1="52" x2="66" y2="56" stroke="#ff006e" stroke-width="3.5" stroke-dasharray="4,3"/>
+        <rect x="64" y="42" width="10" height="28" rx="5" fill="#fff" stroke="#231942" stroke-width="2.5"/>
+        <circle cx="69" cy="64" r="4" fill="#ff595e"/>
+        <line x1="69" y1="62" x2="69" y2="48" stroke="#ff595e" stroke-width="3"/>
+      </svg>`
+    }
+  },
+  {
+    year: "1801",
+    side: "left",
+    laneDepth: 1,
+    parentId: "newton-huygens-1672",
+    tangentialRow: true,
+    locationEcho: "📍 London, UK • Wave Interference",
+    node: {
+      id: "young-1801",
+      year: "1801",
+      sortYear: 1801,
+      isSub: true,
+      tangential: true,
+      label: "Double-Slit Waves",
+      probe: "🌈 Light Wave Interference",
+      place: "🇬🇧 London, UK",
+      tags: ["light"],
+      color: "#0096c7",
+      title: "Thomas Young's Double-Slit Experiment Shows Light Interferes Like Waves",
+      who: "Thomas Young • Polymath & Physicist",
+      what: "Shining a narrow beam of sunlight through two closely spaced slits onto a screen produced alternating bright and dark stripes (interference fringes) instead of two bright spots.",
+      why: "Demonstrated constructive and destructive wave interference—establishing the wave model of light (later unified with electromagnetism by James Clerk Maxwell in 1865).",
+      spark: "Two light waves overlapping out of step actually cancel each other out into darkness—something Newton's billiard-ball corpuscles alone could not explain!",
+      icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+        <line x1="22" y1="10" x2="22" y2="24" stroke="#231942" stroke-width="4" stroke-linecap="round"/>
+        <line x1="22" y1="30" x2="22" y2="34" stroke="#231942" stroke-width="4" stroke-linecap="round"/>
+        <line x1="22" y1="40" x2="22" y2="54" stroke="#231942" stroke-width="4" stroke-linecap="round"/>
+        <path d="M26,27 Q38,20 48,16 M26,37 Q38,44 48,48 M26,32 L48,32" stroke="#0096c7" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>`,
+      art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <line x1="24" y1="12" x2="24" y2="28" stroke="#231942" stroke-width="4"/>
+        <line x1="24" y1="36" x2="24" y2="44" stroke="#231942" stroke-width="4"/>
+        <line x1="24" y1="52" x2="24" y2="68" stroke="#231942" stroke-width="4"/>
+        <path d="M28,32 Q44,22 62,18 M28,48 Q44,58 62,62 M28,40 L62,40" stroke="#0096c7" stroke-width="3" fill="none"/>
+        <rect x="64" y="14" width="6" height="52" rx="2" fill="#0f172a"/>
+        <circle cx="67" cy="22" r="2.5" fill="#ffca3a"/>
+        <circle cx="67" cy="40" r="3" fill="#ffca3a"/>
+        <circle cx="67" cy="58" r="2.5" fill="#ffca3a"/>
+      </svg>`
+    }
+  },
+  {
+    year: "1801",
+    side: "right",
+    laneDepth: 1,
+    parentId: "ir-1800",
+    tangentialRow: false,
+    locationEcho: "↳ 1 yr later • Jena, Germany",
+    node: {
+      id: "uv-1801",
+      year: "1801",
+      sortYear: 1801.5,
+      isSub: true,
+      label: "UV Rays",
+      probe: "🌈 High-Energy UV Light",
+      place: "🇩🇪 Jena, Germany",
+      tags: ["light"],
+      color: "#0077b6",
+      title: "Ritter Discovers Ultraviolet 'Chemical Rays'",
+      who: "Johann Wilhelm Ritter • Chemist",
+      what: "Inspired by Herschel's heat rays, Ritter tested silver chloride paper past the violet end of a prism—and it turned pitch black in seconds!",
+      why: "Revealed high-energy invisible light capable of driving chemical reactions and exciting outer electrons.",
+      spark: "Ritter's discovery sparked photography—and today UV-Vis spectrometers measure solution concentrations in every chemistry lab.",
+      icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+        <polygon points="14,50 32,14 50,50" fill="#e0aaff" stroke="#7b2cbf" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M44,18 L57,11 M48,29 L60,25" stroke="#9d4edd" stroke-width="4.5" stroke-linecap="round"/>
+      </svg>`,
+      art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <polygon points="24,14 48,58 6,58" fill="#e0aaff" stroke="#7b2cbf" stroke-width="3.5" stroke-linejoin="round"/>
+        <line x1="36" y1="32" x2="64" y2="18" stroke="#9d4edd" stroke-width="3.5" stroke-dasharray="4,3"/>
+        <rect x="56" y="14" width="16" height="40" rx="4" fill="#fff" stroke="#231942" stroke-width="2.5"/>
+        <rect x="59" y="17" width="10" height="15" rx="2" fill="#231942"/>
+        <text x="48" y="70" font-size="13" font-weight="900" fill="#7b2cbf">UV⚡</text>
+      </svg>`
+    }
+  },
+  {
+    year: "1803–1808",
+    side: "left",
+    laneDepth: 0,
+    tangentialRow: true,
+    locationEcho: "📍 Manchester, UK • Atomic Model 1",
+    node: {
+      id: "dalton-1808",
+      year: "1803–1808",
+      sortYear: 1808,
+      tangential: true,
+      label: "Model 1: Dalton",
+      probe: "🧪 Solid Sphere Atomic Model",
+      place: "🇬🇧 Manchester, UK",
+      tags: ["atom", "chem"],
+      color: "#6a4c93",
+      title: "Atomic Model #1: John Dalton's Solid Sphere ('Billiard Ball') Model",
+      who: "John Dalton • Chemist & Schoolteacher",
+      what: "Measuring how elements combine in fixed whole-number mass ratios (such as CO vs. CO₂), Dalton proposed that every element consists of tiny, indivisible, indestructible solid spheres with characteristic atomic weights.",
+      why: "Transformed atoms from ancient philosophy into a quantitative chemical model—launching the century-long quest to peer inside Dalton's 'solid spheres'!",
+      spark: "Follow the atomic model drop line below ↓ to 1904 when J.J. Thomson cracked open Dalton's solid sphere with his 'Plum Pudding' model!",
+      nextHint: "Atomic Model lineage connects down ↓ to Thomson's 1904 Plum Pudding Model!",
+      icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+        <circle cx="32" cy="32" r="20" fill="#8338ec" stroke="#231942" stroke-width="3.5"/>
+        <circle cx="25" cy="25" r="5" fill="#c77dff" opacity="0.75"/>
+      </svg>`,
+      art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <circle cx="40" cy="36" r="22" fill="#8338ec" stroke="#231942" stroke-width="3"/>
+        <circle cx="32" cy="28" r="6" fill="#e0aaff" opacity="0.65"/>
+        <text x="15" y="71" font-size="9.5" font-weight="900" fill="#560bad">1. Solid Sphere</text>
+      </svg>`
+    }
+  },
+  {
+    year: "1814",
+    side: "left",
+    laneDepth: 0,
+    tangentialRow: false,
+    locationEcho: "📍 Benediktbeuern, Bavaria • Solar Lines",
+    node: {
+      id: "fraunhofer-1814",
+      year: "1814",
+      sortYear: 1814,
+      label: "Fraunhofer Lines",
+      probe: "🌈 Solar Absorption Dark Lines",
+      place: "🇩🇪 Bavaria, Germany",
+      tags: ["light", "chem"],
+      color: "#0077b6",
+      title: "Fraunhofer Maps 574 Dark Absorption Lines in Sunlight",
+      who: "Joseph von Fraunhofer • Optician & Physicist",
+      what: "Using a precision diffraction grating and prism spectroscope, Fraunhofer discovered hundreds of razor-sharp dark vertical gaps (labeled A through K) slicing across the Sun's continuous rainbow spectrum.",
+      why: "Revealed that cooler gases in the Sun's outer atmosphere absorb exact wavelengths of light—setting the stage for Bunsen & Kirchhoff (1859) and allowing astronomers to read the chemistry of stars!",
+      spark: "Dark absorption lines are the exact mirror image of bright emission lines: atoms absorb the exact same photon energies they emit!",
+      nextHint: "Follow the drop line below ↓ to 1859 when Bunsen & Kirchhoff matched Fraunhofer's dark lines to elements on Earth!",
+      icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+        <defs>
+          <linearGradient id="sunGradIcon" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#7b2cbf"/>
+            <stop offset="28%" stop-color="#00bbf9"/>
+            <stop offset="55%" stop-color="#38b000"/>
+            <stop offset="80%" stop-color="#ffca3a"/>
+            <stop offset="100%" stop-color="#ff595e"/>
+          </linearGradient>
+        </defs>
+        <rect x="8" y="18" width="48" height="28" rx="6" fill="url(#sunGradIcon)" stroke="#023e8a" stroke-width="3.5"/>
+        <line x1="18" y1="19" x2="18" y2="45" stroke="#0f172a" stroke-width="3"/>
+        <line x1="30" y1="19" x2="30" y2="45" stroke="#0f172a" stroke-width="2.5"/>
+        <line x1="41" y1="19" x2="41" y2="45" stroke="#0f172a" stroke-width="3.5"/>
+        <line x1="49" y1="19" x2="49" y2="45" stroke="#0f172a" stroke-width="2.5"/>
+      </svg>`,
+      art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <defs>
+          <linearGradient id="sunGradArt" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#7b2cbf"/>
+            <stop offset="28%" stop-color="#00bbf9"/>
+            <stop offset="55%" stop-color="#38b000"/>
+            <stop offset="80%" stop-color="#ffca3a"/>
+            <stop offset="100%" stop-color="#ff595e"/>
+          </linearGradient>
+        </defs>
+        <rect x="8" y="18" width="64" height="36" rx="7" fill="url(#sunGradArt)" stroke="#023e8a" stroke-width="3"/>
+        <line x1="20" y1="19" x2="20" y2="53" stroke="#0f172a" stroke-width="3"/>
+        <line x1="35" y1="19" x2="35" y2="53" stroke="#0f172a" stroke-width="2.5"/>
+        <line x1="49" y1="19" x2="49" y2="53" stroke="#0f172a" stroke-width="3.5"/>
+        <line x1="60" y1="19" x2="60" y2="53" stroke="#0f172a" stroke-width="2.5"/>
+        <text x="14" y="69" font-size="9.5" font-weight="900" fill="#023e8a">574 Solar Dark Lines</text>
+      </svg>`
+    }
+  },
+  {
+    year: "1857",
+    side: "right",
+    laneDepth: 0,
+    tangentialRow: true,
+    locationEcho: "📍 Bonn, Germany",
+    node: {
+      id: "geissler-1857",
+      year: "1857",
+      sortYear: 1857,
+      tangential: true,
+      label: "Geissler Tube",
+      probe: "⚡ Glowing Gas Discharge",
+      place: "🇩🇪 Bonn, Germany",
+      tags: ["light", "atom"],
+      color: "#3a86ff",
+      title: "Geissler Invents the Glowing Gas-Discharge Tube",
+      who: "Heinrich Geissler • Glassblower & Physicist",
+      what: "Using a mercury vacuum pump, Geissler sealed electrodes inside glass tubes with low-pressure gases that glowed vivid colors when electrified.",
+      why: "Gave chemists and physicists the hardware to study emission spectra of pure gases, cathode rays, and X-rays!",
+      spark: "Geissler tubes are the direct ancestors of neon signs and hydrogen discharge tubes used in classroom spectroscopy.",
+      nextHint: "Follow the drop connector below ↓ to 1875 when Crookes pumped out nearly all the air!",
+      icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+        <rect x="10" y="24" width="44" height="16" rx="8" fill="#caf0f8" stroke="#3a86ff" stroke-width="3.5"/>
+        <line x1="4" y1="32" x2="16" y2="32" stroke="#231942" stroke-width="3.5"/>
+        <line x1="48" y1="32" x2="60" y2="32" stroke="#231942" stroke-width="3.5"/>
+        <path d="M18,32 Q25,26 32,32 T46,32" fill="none" stroke="#ff006e" stroke-width="3" stroke-linecap="round"/>
+      </svg>`,
+      art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <rect x="10" y="28" width="60" height="24" rx="12" fill="#e0f2fe" stroke="#3a86ff" stroke-width="3"/>
+        <line x1="3" y1="40" x2="18" y2="40" stroke="#231942" stroke-width="3.5"/>
+        <line x1="62" y1="40" x2="77" y2="40" stroke="#231942" stroke-width="3.5"/>
+        <ellipse cx="40" cy="40" rx="20" ry="7" fill="#ff70a6" opacity="0.7"/>
+        <path d="M22,40 Q31,32 40,40 T58,40" fill="none" stroke="#fff" stroke-width="2.5"/>
+      </svg>`
+    }
+  },
+  {
+    year: "1859",
+    side: "left",
+    laneDepth: 1,
+    parentId: "fraunhofer-1814",
+    tangentialRow: false,
+    locationEcho: "📍 Heidelberg, Germany",
+    node: {
+      id: "spectroscopy-1859",
+      year: "1859",
+      sortYear: 1859,
+      isSub: true,
+      label: "Atomic Spectra",
+      probe: "🌈 Emission Line Fingerprints",
+      place: "🇩🇪 Heidelberg, Germany",
+      tags: ["light", "chem", "atom"],
+      color: "#0096c7",
+      title: "Bunsen & Kirchhoff Discover Spectral Fingerprints",
+      who: "Robert Bunsen & Gustav Kirchhoff • Chemist & Physicist",
+      what: "Heating ultrapure elements in a clean-burning Bunsen flame and passing the light through a prism revealed that every single element emits its own sharp barcode of bright colored lines—matching Fraunhofer's dark solar lines!",
+      why: "Gave chemists a cosmic barcode scanner—discovering Cesium & Rubidium and revealing what elements make up the Sun and distant stars.",
+      spark: "Why did each ultrapure element emit only specific colors instead of a full rainbow? Follow the drop connector down to 1885 & 1913!",
+      nextHint: "Drop line connects down ↓ to Johann Balmer's 1885 hydrogen formula!",
+      miniLab: "spectrum",
+      icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+        <rect x="8" y="18" width="48" height="28" rx="6" fill="#1e1b4b" stroke="#0096c7" stroke-width="3.5"/>
+        <line x1="17" y1="22" x2="17" y2="42" stroke="#ff595e" stroke-width="3.5"/>
+        <line x1="29" y1="22" x2="29" y2="42" stroke="#00bbf9" stroke-width="3.5"/>
+        <line x1="39" y1="22" x2="39" y2="42" stroke="#8338ec" stroke-width="3.5"/>
+        <line x1="47" y1="22" x2="47" y2="42" stroke="#c77dff" stroke-width="3.5"/>
+      </svg>`,
+      art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <rect x="8" y="20" width="64" height="40" rx="8" fill="#0f172a" stroke="#0096c7" stroke-width="3"/>
+        <line x1="18" y1="25" x2="18" y2="55" stroke="#ff595e" stroke-width="4"/>
+        <line x1="34" y1="25" x2="34" y2="55" stroke="#00bbf9" stroke-width="4"/>
+        <line x1="48" y1="25" x2="48" y2="55" stroke="#6366f1" stroke-width="4"/>
+        <line x1="59" y1="25" x2="59" y2="55" stroke="#c084fc" stroke-width="4"/>
+      </svg>`
+    }
+  },
+  {
+    year: "1865",
+    side: "right",
+    laneDepth: 0,
+    tangentialRow: true,
+    locationEcho: "📍 London, UK • EM Wave Theory",
+    node: {
+      id: "maxwell-1865",
+      year: "1865",
+      sortYear: 1865,
+      tangential: true,
+      label: "EM Light Waves",
+      probe: "🌈 Unified Electricity & Light",
+      place: "🇬🇧 London, UK",
+      tags: ["light"],
+      color: "#0077b6",
+      title: "James Clerk Maxwell Shows Light Is an Electromagnetic Wave",
+      who: "James Clerk Maxwell • Theoretical Physicist",
+      what: "Unifying electricity and magnetism into four equations, Maxwell calculated the speed of oscillating electric and magnetic fields—and matched the measured speed of light!",
+      why: "Unified radio, infrared, visible light, UV, X-rays, and gamma rays into one single electromagnetic wave family traveling at c ≈ 3.0 × 10⁸ m/s.",
+      spark: "Heinrich Hertz experimentally generated and detected radio waves in 1887—confirming Maxwell's electromagnetic equations in the lab!",
+      icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+        <path d="M8,32 Q16,14 24,32 T40,32 T56,32" fill="none" stroke="#ff595e" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M8,32 Q16,50 24,32 T40,32 T56,32" fill="none" stroke="#0096c7" stroke-width="3.5" stroke-dasharray="4,3" stroke-linecap="round"/>
+      </svg>`,
+      art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <line x1="8" y1="40" x2="72" y2="40" stroke="#94a3b8" stroke-width="2"/>
+        <path d="M10,40 Q20,16 30,40 T50,40 T70,40" fill="none" stroke="#ff595e" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M10,40 Q20,64 30,40 T50,40 T70,40" fill="none" stroke="#0096c7" stroke-width="3" stroke-dasharray="4,3" stroke-linecap="round"/>
+        <text x="15" y="72" font-size="10" font-weight="900" fill="#023e8a">c = 3.0 × 10⁸ m/s</text>
+      </svg>`
+    }
+  },
+  {
+    year: "1869",
+    side: "left",
+    laneDepth: 0,
+    tangentialRow: false,
+    locationEcho: "📍 St. Petersburg, Russia • Periodic Table 1",
+    node: {
+      id: "mendeleev-1869",
+      year: "1869",
+      sortYear: 1869,
+      label: "Mendeleev's Table",
+      probe: "📊 Mass-Ordered Periodic Law",
+      place: "🇷🇺 St. Petersburg, Russia",
+      tags: ["chem"],
+      color: "#00916e",
+      title: "Periodic Table Update #1: Dmitri Mendeleev Orders Elements by Atomic Mass",
+      who: "Dmitri Mendeleev • Chemist",
+      what: "Arranging the 63 known elements by increasing atomic weight and grouping columns by shared chemical reactivity, Mendeleev boldly left blank gaps—and even swapped Tellurium (127.6 u) before Iodine (126.9 u) so their chemical families lined up!",
+      why: "Predicted the exact properties of undiscovered Gallium, Scandium, and Germanium—yet left a mystery: why did mass order occasionally fail (Ar/K, Co/Ni, Te/I)?",
+      spark: "Follow the Periodic Table drop line below ↓ to 1913 when Henry Moseley's X-ray proton staircase solved why Mendeleev had to swap those pairs!",
+      nextHint: "Periodic Table lineage connects down ↓ to Moseley's 1913 Atomic Number fix!",
+      icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+        <rect x="10" y="14" width="44" height="36" rx="6" fill="#d8f3dc" stroke="#00916e" stroke-width="3.5"/>
+        <line x1="24" y1="14" x2="24" y2="50" stroke="#00916e" stroke-width="2.5"/>
+        <line x1="39" y1="14" x2="39" y2="50" stroke="#00916e" stroke-width="2.5"/>
+        <line x1="10" y1="32" x2="54" y2="32" stroke="#00916e" stroke-width="2.5"/>
+        <text x="29" y="27" font-size="11" font-weight="900" fill="#d97706">?</text>
+      </svg>`,
+      art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <rect x="10" y="14" width="60" height="44" rx="7" fill="#d8f3dc" stroke="#00916e" stroke-width="3"/>
+        <line x1="30" y1="14" x2="30" y2="58" stroke="#00916e" stroke-width="2.5"/>
+        <line x1="50" y1="14" x2="50" y2="58" stroke="#00916e" stroke-width="2.5"/>
+        <line x1="10" y1="36" x2="70" y2="36" stroke="#00916e" stroke-width="2.5"/>
+        <text x="15" y="29" font-size="10" font-weight="900" fill="#004b23">Al</text>
+        <text x="36" y="29" font-size="11" font-weight="900" fill="#d97706">?</text>
+        <text x="55" y="29" font-size="10" font-weight="900" fill="#004b23">In</text>
+        <text x="15" y="51" font-size="10" font-weight="900" fill="#004b23">Si</text>
+        <text x="36" y="51" font-size="11" font-weight="900" fill="#d97706">?</text>
+        <text x="55" y="51" font-size="10" font-weight="900" fill="#004b23">Sn</text>
+        <text x="14" y="71" font-size="9.5" font-weight="900" fill="#007f5f">Ordered by Mass + Gaps</text>
+      </svg>`
+    }
+  },
+  {
+    year: "1875",
+    side: "right",
+    laneDepth: 1,
+    parentId: "geissler-1857",
+    tangentialRow: true,
+    locationEcho: "↳ 18 yrs later • London, UK",
+    node: {
+      id: "crookes-1875",
+      year: "1875",
+      sortYear: 1875,
+      isSub: true,
+      tangential: true,
+      label: "Crookes Tube",
+      probe: "⚛️ Electron Beam (Cathode Rays)",
+      place: "🇬🇧 London, UK",
+      tags: ["light", "atom"],
+      color: "#4361ee",
+      title: "Crookes Tube Reveals 'Cathode Rays'",
+      who: "William Crookes • Chemist & Physicist",
+      what: "Pumping nearly all the air out of a Geissler tube stopped the gas glow—and instead made the glass wall fluoresce green opposite the negative electrode.",
+      why: "Created clean beams of fast electrons ('cathode rays')—directly enabling both Röntgen's X-rays (1895) and Thomson's electron (1897)!",
+      spark: "Crookes placed a tiny Maltese cross inside the tube and saw a sharp shadow on the glowing glass, indicating cathode rays travel in straight lines.",
+      icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+        <path d="M10,27 L30,27 L48,14 L48,50 L30,37 L10,37 Z" fill="#d8f3dc" stroke="#4361ee" stroke-width="3.5" stroke-linejoin="round"/>
+        <line x1="16" y1="32" x2="44" y2="32" stroke="#38b000" stroke-width="3" stroke-dasharray="4,3"/>
+      </svg>`,
+      art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <path d="M10,33 L36,33 L62,16 L62,64 L36,47 L10,47 Z" fill="#ecfdf5" stroke="#4361ee" stroke-width="3" stroke-linejoin="round"/>
+        <line x1="14" y1="40" x2="58" y2="40" stroke="#22c55e" stroke-width="3.5" stroke-dasharray="5,3"/>
+        <path d="M46,33 L46,47 M41,40 L51,40" stroke="#231942" stroke-width="3"/>
+        <line x1="62" y1="20" x2="62" y2="60" stroke="#4ade80" stroke-width="5"/>
+      </svg>`
+    }
+  },
+  {
+    year: "1885",
+    side: "left",
+    laneDepth: 1,
+    parentId: "spectroscopy-1859",
+    tangentialRow: false,
+    locationEcho: "↳ 26 yrs later • Basel, Switzerland",
+    node: {
+      id: "balmer-1885",
+      year: "1885",
+      sortYear: 1885,
+      isSub: true,
+      label: "Balmer Series",
+      probe: "🌈 Hydrogen Spectral Math",
+      place: "🇨🇭 Basel, Switzerland",
+      tags: ["light", "atom"],
+      color: "#0077b6",
+      title: "Balmer Finds Hydrogen's Exact Spectral Formula",
+      who: "Johann Balmer • Mathematics Teacher",
+      what: "Analyzing the 4 visible lines of pure hydrogen gas (red, cyan, blue, violet), Balmer discovered a simple whole-number equation (1/2² − 1/n²) predicting every single wavelength!",
+      why: "Revealed hidden whole-number steps inside the hydrogen atom—giving Niels Bohr the exact mathematical test for his 1913 quantum atom.",
+      spark: "Balmer was a 60-year-old Swiss girls' school math teacher when he cracked the code of hydrogen light!",
+      icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+        <rect x="10" y="14" width="44" height="36" rx="8" fill="#caf0f8" stroke="#0077b6" stroke-width="3.5"/>
+        <text x="15" y="36" font-size="11" font-weight="900" fill="#023e8a">1/2²−1/n²</text>
+      </svg>`,
+      art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <rect x="8" y="16" width="64" height="48" rx="9" fill="#caf0f8" stroke="#0077b6" stroke-width="3"/>
+        <text x="14" y="36" font-size="11" font-weight="900" fill="#023e8a">n = 3, 4, 5, 6</text>
+        <text x="16" y="53" font-size="12" font-weight="900" fill="#0077b6">Hα Hβ Hγ Hδ</text>
+      </svg>`
+    }
+  },
+  {
+    year: "1894",
+    side: "right",
+    laneDepth: 0,
+    tangentialRow: true,
+    locationEcho: "📍 London, UK • Periodic Table 2",
+    node: {
+      id: "noble-gases-1894",
+      year: "1894",
+      sortYear: 1894,
+      tangential: true,
+      label: "Noble Gases Added",
+      probe: "🌈 Spectral Column 18",
+      place: "🇬🇧 London, UK",
+      tags: ["chem", "light"],
+      color: "#00916e",
+      title: "Periodic Table Update #2: Ramsay & Rayleigh Add the Noble Gases (Group 18)",
+      who: "William Ramsay & Lord Rayleigh • Chemist & Physicist",
+      what: "Noticing nitrogen extracted from air weighed slightly more than pure chemical nitrogen, Ramsay and Rayleigh isolated Argon—and using emission spectroscopy soon discovered Neon, Krypton, and Xenon!",
+      why: "Added an entire brand-new column (Group 18, the Noble Gases) to Mendeleev's Periodic Table—revealing the stability of full outer electron shells.",
+      spark: "Helium was actually spotted in the Sun's spectrum in 1868 (named after Helios, the Greek sun god) 27 years before Ramsay isolated it on Earth in 1895!",
+      icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+        <rect x="20" y="10" width="24" height="44" rx="6" fill="#d8f3dc" stroke="#00916e" stroke-width="3.5"/>
+        <text x="25" y="23" font-size="9.5" font-weight="900" fill="#004b23">He</text>
+        <text x="25" y="35" font-size="9.5" font-weight="900" fill="#004b23">Ne</text>
+        <text x="26" y="47" font-size="9.5" font-weight="900" fill="#004b23">Ar</text>
+      </svg>`,
+      art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <rect x="24" y="10" width="32" height="52" rx="7" fill="#d8f3dc" stroke="#00916e" stroke-width="3"/>
+        <text x="32" y="24" font-size="10" font-weight="900" fill="#004b23">He</text>
+        <text x="32" y="36" font-size="10" font-weight="900" fill="#004b23">Ne</text>
+        <text x="33" y="48" font-size="10" font-weight="900" fill="#004b23">Ar</text>
+        <text x="33" y="59" font-size="10" font-weight="900" fill="#004b23">Kr</text>
+        <text x="15" y="73" font-size="9.5" font-weight="900" fill="#007f5f">Group 18: Full Shells</text>
+      </svg>`
+    }
+  },
+  {
+    year: "1895",
+    side: "right",
+    laneDepth: 0,
+    tangentialRow: false,
+    locationEcho: "📍 Würzburg, Germany",
+    node: {
+      id: "xray-1895",
+      year: "1895",
+      sortYear: 1895,
+      label: "X-Rays Found",
+      probe: "🌈 High-Energy X-Ray Light",
+      place: "🇩🇪 Würzburg, Germany",
+      tags: ["light", "bio"],
+      color: "#0096c7",
+      title: "Röntgen Captures the First X-Ray Photo",
+      who: "Wilhelm Röntgen • Physicist",
+      what: "Covering a Crookes tube in black cardboard, Röntgen noticed a chemical screen glowing across his dark lab—and photographed the bones inside his wife Bertha's hand.",
+      why: "Revealed high-energy electromagnetic waves that pass straight through soft tissue, transforming medicine and chemistry.",
+      spark: "Röntgen refused to patent X-rays so hospitals everywhere could immediately use them.",
+      nextHint: "Follow the drop connector below ↓ to 1896–1904 when early labs discovered ionizing radiation damage!",
+      icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+        <rect x="16" y="8" width="32" height="48" rx="9" fill="#1e1b4b" stroke="#00bbf9" stroke-width="3.5"/>
+        <circle cx="32" cy="40" r="6" fill="none" stroke="#fff" stroke-width="2.5"/>
+        <path d="M27,34 L25,20 M32,32 L32,17 M37,34 L39,20" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>`,
+      art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <circle cx="24" cy="28" r="11" fill="#ffedd8" stroke="#231942" stroke-width="2.5"/>
+        <path d="M13,25 Q24,13 35,25" fill="#94a3b8"/>
+        <path d="M15,35 Q24,44 33,35" fill="#94a3b8"/>
+        <rect x="42" y="12" width="30" height="56" rx="7" fill="#1e1b4b" stroke="#00bbf9" stroke-width="3"/>
+        <circle cx="57" cy="46" r="6.5" fill="none" stroke="#fff" stroke-width="2.5"/>
+        <line x1="52" y1="39" x2="50" y2="24" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="57" y1="38" x2="57" y2="21" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="62" y1="39" x2="64" y2="24" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>`
+    }
+  },
+  {
+    year: "1896",
+    side: "left",
+    laneDepth: 0,
+    tangentialRow: false,
+    locationEcho: "📍 Paris, France • Becquerel's Drawer",
+    node: {
+      id: "becquerel-1896",
+      year: "1896",
+      sortYear: 1896,
+      label: "Radioactivity",
+      probe: "⚛️🌈 Spontaneous Nuclear Rays",
+      place: "🇫🇷 Paris, France",
+      tags: ["rad"],
+      color: "#f77f00",
+      title: "Becquerel's Uranium Glows in a Dark Drawer",
+      who: "Henri Becquerel • Physicist",
+      what: "Cloudy Paris weather forced Becquerel to lock uranium salts and wrapped photo plates inside a dark desk drawer. Days later, the film was exposed anyway!",
+      why: "Discovered natural radioactivity: unstable nuclei spontaneously emit particles and high-energy rays on their own.",
+      spark: "A copper Maltese cross under the uranium left a sharp silhouette on the film—showing the rays came straight from the uranium.",
+      nextHint: "Follow the drop line below ↓ to 1898 when Marie & Pierre Curie isolated Radium!",
+      icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+        <polygon points="32,12 49,26 42,48 22,48 15,26" fill="#ffca3a" stroke="#d97706" stroke-width="3.5" stroke-linejoin="round"/>
+        <circle cx="32" cy="31" r="22" fill="none" stroke="#f77f00" stroke-width="3.5" stroke-dasharray="5,4"/>
+      </svg>`,
+      art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <rect x="12" y="54" width="56" height="14" rx="4" fill="#231942" stroke="#f77f00" stroke-width="2.5"/>
+        <polygon points="30,24 44,18 55,30 47,44 28,42" fill="#ffca3a" stroke="#d97706" stroke-width="3"/>
+        <circle cx="41" cy="31" r="18" fill="none" stroke="#ff9f1c" stroke-width="2.5" stroke-dasharray="4,3"/>
+        <ellipse cx="41" cy="61" rx="16" ry="3.5" fill="#fef08a"/>
+      </svg>`
+    }
+  },
+  {
+    year: "1896–1904",
+    side: "right",
+    laneDepth: 1,
+    parentId: "xray-1895",
+    tangentialRow: false,
+    locationEcho: "↳ X-Ray Aftermath • Early Labs",
+    node: {
+      id: "safety-1896",
+      year: "1896–1904",
+      sortYear: 1896.5,
+      isSub: true,
+      label: "Radiation Damage",
+      probe: "⚡ Ionizing Radiation & Cells",
+      place: "🇺🇸 🇩🇪 Early X-Ray Labs",
+      tags: ["bio"],
+      color: "#e63946",
+      title: "Grubbé, Walkhoff & Dally Discover Ionizing Damage",
+      who: "Émil Grubbé, Friedrich Walkhoff & Clarence Dally",
+      what: "Testing unshielded X-ray tubes on their own hands caused severe radiation burns, hair loss, and fatal radiation sickness (Thomas Edison's assistant Clarence Dally died in 1904).",
+      why: "Demonstrated that ionizing radiation knocks electrons off DNA and living cells—leading to lead shielding, safety dosimeters, and targeted cancer therapy!",
+      spark: "In January 1896, Émil Grubbé realized X-rays' cell-destroying power could shrink tumors—becoming the first to treat breast cancer with radiation.",
+      icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+        <path d="M32,10 L52,18 L52,34 Q52,48 32,56 Q12,48 12,34 L12,18 Z" fill="#ffe5ec" stroke="#e63946" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M32,22 L32,35" stroke="#e63946" stroke-width="4.5" stroke-linecap="round"/>
+        <circle cx="32" cy="43" r="3" fill="#e63946"/>
+      </svg>`,
+      art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <path d="M40,10 L66,20 L66,40 Q66,58 40,70 Q14,58 14,40 L14,20 Z" fill="#ffe5ec" stroke="#e63946" stroke-width="3.5" stroke-linejoin="round"/>
+        <circle cx="40" cy="39" r="11" fill="#ffca3a" stroke="#231942" stroke-width="2.5"/>
+        <circle cx="40" cy="39" r="3.5" fill="#231942"/>
+        <path d="M40,28 L40,33 M31,44 L35,41 M49,44 L45,41" stroke="#231942" stroke-width="3" stroke-linecap="round"/>
+      </svg>`
+    }
+  },
+  {
+    year: "1897",
+    side: "right",
+    laneDepth: 0,
+    tangentialRow: false,
+    locationEcho: "📍 Cambridge, UK • First Subatomic Particle",
+    node: {
+      id: "electron-1897",
+      year: "1897",
+      sortYear: 1897,
+      label: "The Electron",
+      probe: "⚛️ Negative Particle Beam",
+      place: "🇬🇧 Cambridge, UK",
+      tags: ["atom"],
+      color: "#8338ec",
+      title: "J.J. Thomson Identifies the Electron (Named by Stoney!)",
+      who: "J.J. Thomson (1897) & G. Johnstone Stoney (1891)",
+      what: "George Johnstone Stoney proposed the fundamental unit of electricity and coined 'electron' in 1891; in 1897, J.J. Thomson bent cathode rays in electric and magnetic fields to show electrons are particles ~1,836× lighter than hydrogen!",
+      why: "Overturned the model of atoms as indivisible solid spheres—demonstrating negatively charged particles live inside every atom.",
+      spark: "Thomson mentored Ernest Rutherford at Cambridge's Cavendish Lab—launching one of the greatest mentor-student trees in science!",
+      nextHint: "Follow the drop line below ↓ to 1904 when Thomson proposed his Plum Pudding Atomic Model!",
+      icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+        <circle cx="32" cy="32" r="22" fill="none" stroke="#8338ec" stroke-width="3.5" stroke-dasharray="6,4"/>
+        <circle cx="32" cy="32" r="11" fill="#3a86ff"/>
+        <line x1="26" y1="32" x2="38" y2="32" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>`,
+      art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <circle cx="40" cy="40" r="28" fill="#f3e8ff" stroke="#8338ec" stroke-width="3.5"/>
+        <circle cx="29" cy="30" r="6.5" fill="#3a86ff"/><text x="25.5" y="34" font-size="11" font-weight="bold" fill="#fff">−</text>
+        <circle cx="51" cy="32" r="6.5" fill="#3a86ff"/><text x="47.5" y="36" font-size="11" font-weight="bold" fill="#fff">−</text>
+        <circle cx="39" cy="51" r="6.5" fill="#3a86ff"/><text x="35.5" y="55" font-size="11" font-weight="bold" fill="#fff">−</text>
+        <text x="36" y="23" font-size="12" font-weight="900" fill="#8338ec">+</text>
+        <text x="51" y="54" font-size="12" font-weight="900" fill="#8338ec">+</text>
+      </svg>`
+    }
+  },
+  {
+    year: "1898",
+    side: "left",
+    laneDepth: 1,
+    parentId: "becquerel-1896",
+    tangentialRow: false,
+    locationEcho: "↳ 2 yrs later • Paris, France",
+    node: {
+      id: "curies-1898",
+      year: "1898",
+      sortYear: 1898,
+      isSub: true,
+      label: "Polonium & Radium",
+      probe: "⚛️ Nuclear Decay of New Elements",
+      place: "🇫🇷 Paris, France",
+      tags: ["rad", "chem"],
+      color: "#e85d04",
+      title: "Marie & Pierre Curie Isolate Polonium & Radium",
+      who: "Marie & Pierre Curie • Chemists",
+      what: "Seeing raw pitchblende ore was 4× more radioactive than pure uranium, the Curies refined tons of ore by hand to isolate two brand-new radioactive elements.",
+      why: "Coined 'radioactivity' and showed radiation comes from inside the atom itself, not chemical reactions.",
+      spark: "Marie Curie remains the only person in history to win Nobel Prizes in two different sciences: Physics (1903) and Chemistry (1911).",
+      icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+        <path d="M26,12 L38,12 L38,24 L48,48 Q50,53 44,53 L20,53 Q14,53 16,48 L26,24 Z" fill="#d8f3dc" stroke="#00916e" stroke-width="3.5"/>
+        <circle cx="32" cy="41" r="8" fill="#38b000"/>
+      </svg>`,
+      art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <circle cx="28" cy="22" r="7.5" fill="#334155"/>
+        <circle cx="28" cy="36" r="12.5" fill="#ffedd8" stroke="#231942" stroke-width="2.5"/>
+        <path d="M15.5,33 Q28,20 40.5,33" fill="#334155"/>
+        <circle cx="24" cy="35" r="1.8" fill="#231942"/><circle cx="32" cy="35" r="1.8" fill="#231942"/>
+        <path d="M25,41 Q28,44 31,41" fill="none" stroke="#231942" stroke-width="2" stroke-linecap="round"/>
+        <path d="M12,70 Q14,50 28,50 Q42,50 44,70 Z" fill="#231942"/>
+        <path d="M58,28 L65,28 L65,39 L74,63 Q76,68 70,68 L53,68 Q47,68 49,63 L58,39 Z" fill="#d8f3dc" stroke="#00916e" stroke-width="2.5"/>
+        <circle cx="61.5" cy="56" r="7" fill="#38b000"/>
+      </svg>`
+    }
+  },
+  {
+    year: "1899",
+    side: "left",
+    laneDepth: 0,
+    tangentialRow: false,
+    locationEcho: "📍 Montreal, Canada • McGill University",
+    node: {
+      id: "alpha-beta-gamma-1899",
+      year: "1899",
+      sortYear: 1899,
+      label: "α, β & γ Rays",
+      probe: "⚛️🌈 Three Types of Radiation",
+      place: "🇨🇦 Montreal, Canada",
+      tags: ["rad", "rutherford"],
+      mentorBadge: "🎓 Rutherford",
+      color: "#f77f00",
+      title: "Rutherford Separates Alpha (α), Beta (β) & Gamma (γ) Rays",
+      who: "Ernest Rutherford • Physicist",
+      what: "Using thin foil absorbers and magnetic fields, Rutherford demonstrated radioactivity consists of three distinct emissions: heavy positive Alpha (α) particles, fast negative Beta (β) electrons, and penetrating Gamma (γ) waves.",
+      why: "Gave scientists three different subatomic probes—and supplied the alpha-particle 'bullets' Rutherford's team later used to discover the nucleus.",
+      spark: "A sheet of paper stops alpha rays, aluminum foil stops beta rays, and thick lead is needed to block gamma rays!",
+      miniLab: "shielding",
+      icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+        <path d="M12,32 Q34,28 52,12" fill="none" stroke="#ff595e" stroke-width="4" stroke-linecap="round"/>
+        <line x1="12" y1="32" x2="54" y2="32" stroke="#00916e" stroke-width="4" stroke-dasharray="4,4" stroke-linecap="round"/>
+        <path d="M12,32 Q34,36 52,52" fill="none" stroke="#3a86ff" stroke-width="4" stroke-linecap="round"/>
+      </svg>`,
+      art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <rect x="6" y="30" width="18" height="20" rx="4" fill="#475569" stroke="#231942" stroke-width="2.5"/>
+        <circle cx="15" cy="40" r="4" fill="#ffca3a"/>
+        <path d="M24,40 Q46,36 66,18" fill="none" stroke="#ff595e" stroke-width="3.5"/>
+        <line x1="24" y1="40" x2="68" y2="40" stroke="#00916e" stroke-width="3" stroke-dasharray="4,3"/>
+        <path d="M24,40 Q46,44 66,62" fill="none" stroke="#3a86ff" stroke-width="3.5"/>
+        <text x="67" y="21" font-size="12" font-weight="900" fill="#ff595e">α</text>
+        <text x="69" y="44" font-size="12" font-weight="900" fill="#00916e">γ</text>
+        <text x="67" y="68" font-size="12" font-weight="900" fill="#3a86ff">β</text>
+      </svg>`
+    }
+  },
+  {
+    year: "1900–1905",
+    side: "right",
+    laneDepth: 0,
+    tangentialRow: true,
+    locationEcho: "📍 Berlin & Bern • Light Quanta",
+    node: {
+      id: "planck-einstein-1905",
+      year: "1900–1905",
+      sortYear: 1905,
+      tangential: true,
+      label: "Light Quanta",
+      probe: "🌈 Photons & Photoelectric Effect",
+      place: "🇩🇪 Berlin & 🇨🇭 Bern",
+      tags: ["light", "atom"],
+      color: "#6a4c93",
+      title: "Planck & Einstein Show Light Travels in Packets (Photons)",
+      who: "Max Planck (1900) & Albert Einstein (1905)",
+      what: "Building on Max Planck's 1900 blackbody quantum hypothesis, Albert Einstein proposed in his 1905 Miracle Year (the same year he published Special Relativity and E = mc²) that light travels as discrete energy packets (photons) with energy E = hf.",
+      why: "Explained the photoelectric effect—how high-frequency light knocks electrons cleanly out of metals—and laid the quantum foundation for Niels Bohr's 1913 quantized atom!",
+      spark: "Einstein won the 1921 Nobel Prize in Physics specifically for explaining the photoelectric effect with light quanta, rather than for relativity!",
+      icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+        <path d="M10,32 Q17,22 24,32 T38,32" fill="none" stroke="#ff595e" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="48" cy="32" r="9" fill="#ffca3a" stroke="#6a4c93" stroke-width="3"/>
+      </svg>`,
+      art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <path d="M10,40 Q18,26 26,40 T42,40" fill="none" stroke="#ff595e" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="56" cy="40" r="13" fill="#ffca3a" stroke="#231942" stroke-width="2.5"/>
+        <text x="45" y="44" font-size="10" font-weight="900" fill="#231942">E=hf</text>
+      </svg>`
+    }
+  },
+  {
+    year: "1904",
+    side: "right",
+    laneDepth: 1,
+    parentId: "electron-1897",
+    tangentialRow: true,
+    locationEcho: "↳ +7 yrs • Cambridge, UK • Atomic Model 2",
+    node: {
+      id: "thomson-model-1904",
+      year: "1904",
+      sortYear: 1904,
+      isSub: true,
+      tangential: true,
+      label: "Model 2: Plum Pudding",
+      probe: "⚛️ Diffuse Positive Sphere + e⁻",
+      place: "🇬🇧 Cambridge, UK",
+      tags: ["atom"],
+      color: "#8338ec",
+      title: "Atomic Model #2: J.J. Thomson's 'Plum Pudding' Model",
+      who: "J.J. Thomson • Physicist",
+      what: "Since atoms are electrically neutral overall yet contain negatively charged electrons, Thomson pictured the atom as a diffuse, positively charged sphere with tiny negative electrons embedded throughout like raisins in a pudding.",
+      why: "First atomic model to incorporate subatomic particles—and created the exact testable prediction that Rutherford's gold-foil experiment refuted in 1911!",
+      spark: "Thomson predicted fast alpha bullets would pass straight through his soft, spread-out positive cloud with barely a nudge—making the 1911 bounce-back a jaw-dropping surprise!",
+      icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+        <circle cx="32" cy="32" r="21" fill="#f3e8ff" stroke="#8338ec" stroke-width="3.5"/>
+        <circle cx="24" cy="24" r="4" fill="#3a86ff"/>
+        <circle cx="40" cy="26" r="4" fill="#3a86ff"/>
+        <circle cx="27" cy="41" r="4" fill="#3a86ff"/>
+        <circle cx="41" cy="40" r="4" fill="#3a86ff"/>
+      </svg>`,
+      art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <circle cx="40" cy="36" r="23" fill="#f3e8ff" stroke="#8338ec" stroke-width="3"/>
+        <circle cx="29" cy="27" r="5" fill="#3a86ff"/><text x="26.5" y="30" font-size="9" font-weight="bold" fill="#fff">−</text>
+        <circle cx="50" cy="29" r="5" fill="#3a86ff"/><text x="47.5" y="32" font-size="9" font-weight="bold" fill="#fff">−</text>
+        <circle cx="33" cy="45" r="5" fill="#3a86ff"/><text x="30.5" y="48" font-size="9" font-weight="bold" fill="#fff">−</text>
+        <circle cx="49" cy="44" r="5" fill="#3a86ff"/><text x="46.5" y="47" font-size="9" font-weight="bold" fill="#fff">−</text>
+        <text x="37" y="22" font-size="11" font-weight="900" fill="#8338ec">+</text>
+        <text x="14" y="71" font-size="9.5" font-weight="900" fill="#560bad">2. Plum Pudding Model</text>
+      </svg>`
+    }
+  },
+  {
+    year: "1905",
+    side: "left",
+    laneDepth: 0,
+    tangentialRow: true,
+    locationEcho: "📍 Bern, Switzerland • Kinetic Theory",
+    node: {
+      id: "brownian-1905",
+      year: "1905",
+      sortYear: 1905.5,
+      tangential: true,
+      label: "Brownian Motion",
+      probe: "🔬 Random Molecular Collisions",
+      place: "🇨🇭 Bern, Switzerland",
+      tags: ["atom", "chem"],
+      color: "#560bad",
+      title: "Einstein's Brownian Motion Math Predicts Atomic Size & Jitter",
+      who: "Albert Einstein • Theoretical Physicist",
+      what: "In a separate 1905 paper from his work on light quanta and relativity, Einstein derived equations showing that the erratic zig-zag dance of microscopic pollen grains in water (Brownian motion) is caused by millions of invisible water molecules colliding with them.",
+      why: "Provided a direct mathematical way to calculate the exact size of atoms and Avogadro's number from visible liquid motion—turning atomic theory into a measurable reality.",
+      spark: "Follow the vertical drop line below ↓ to 1908 when Jean Perrin tracked tiny resin droplets under a microscope to confirm Einstein's equations!",
+      nextHint: "Drop line connects down ↓ to Jean Perrin's 1908 experimental confirmation of atoms!",
+      icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+        <polyline points="14,44 24,24 34,38 42,18 52,32" fill="none" stroke="#560bad" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="52" cy="32" r="5.5" fill="#ffca3a" stroke="#560bad" stroke-width="2.5"/>
+        <circle cx="20" cy="48" r="3" fill="#0096c7"/>
+        <circle cx="44" cy="46" r="3" fill="#ff595e"/>
+      </svg>`,
+      art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <polyline points="14,50 26,26 38,44 48,20 62,36" fill="none" stroke="#560bad" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="62" cy="36" r="7" fill="#ffca3a" stroke="#231942" stroke-width="2.5"/>
+        <circle cx="22" cy="54" r="3.5" fill="#0096c7"/>
+        <circle cx="52" cy="52" r="3.5" fill="#ff595e"/>
+        <circle cx="34" cy="18" r="3.5" fill="#00916e"/>
+        <text x="14" y="71" font-size="9.5" font-weight="900" fill="#560bad">Molecular Random Walk</text>
+      </svg>`
+    }
+  },
+  {
+    year: "1908",
+    side: "left",
+    laneDepth: 1,
+    parentId: "brownian-1905",
+    tangentialRow: true,
+    locationEcho: "↳ 3 yrs later • Paris, France",
+    node: {
+      id: "perrin-1908",
+      year: "1908",
+      sortYear: 1908,
+      isSub: true,
+      tangential: true,
+      label: "Atoms Verified",
+      probe: "🔬 Counting Real Molecules",
+      place: "🇫🇷 Paris, France",
+      tags: ["atom"],
+      color: "#560bad",
+      title: "Jean Perrin Validates Einstein & Confirms Atomic Reality",
+      who: "Jean Perrin • Experimental Physicist",
+      what: "Tracking thousands of tiny resin droplets suspended in water under a microscope, Perrin confirmed Einstein's Brownian motion equations to the decimal point.",
+      why: "Provided overwhelming empirical verification for the existence of atoms and molecules—earning Perrin the 1926 Nobel Prize.",
+      spark: "Perrin measured Avogadro's number (6.02 × 10²³) using 13 independent experimental methods—and every single one agreed!",
+      icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+        <circle cx="32" cy="30" r="18" fill="#f3e8ff" stroke="#560bad" stroke-width="4"/>
+        <circle cx="27" cy="27" r="4" fill="#ff595e"/>
+        <circle cx="38" cy="34" r="3.5" fill="#3a86ff"/>
+        <line x1="20" y1="54" x2="44" y2="54" stroke="#560bad" stroke-width="4.5" stroke-linecap="round"/>
+      </svg>`,
+      art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <circle cx="40" cy="38" r="24" fill="#f3e8ff" stroke="#560bad" stroke-width="3.5"/>
+        <circle cx="32" cy="33" r="5" fill="#ff595e"/>
+        <circle cx="48" cy="43" r="4.5" fill="#3a86ff"/>
+        <circle cx="43" cy="27" r="3.5" fill="#00916e"/>
+        <text x="23" y="72" font-size="10" font-weight="900" fill="#560bad">Nₐ = 6.02×10²³</text>
+      </svg>`
+    }
+  },
+  {
+    year: "1911",
+    side: "left",
+    laneDepth: 0,
+    tangentialRow: false,
+    locationEcho: "📍 Manchester, UK • Atomic Model 3",
+    node: {
+      id: "nucleus-1911",
+      year: "1911",
+      sortYear: 1911,
+      label: "Model 3: Nuclear Atom",
+      probe: "⚛️ Alpha Particle Scattering",
+      place: "🇬🇧 Manchester, UK",
+      tags: ["atom", "rutherford"],
+      mentorBadge: "🎓 Rutherford Lab",
+      color: "#8338ec",
+      title: "Atomic Model #3: Rutherford's Nuclear Model (Gold Foil Experiment)",
+      who: "Hans Geiger, Ernest Marsden & E. Rutherford",
+      what: "Working under Rutherford in Manchester, Geiger and undergrad Marsden fired alpha particles at ultra-thin gold foil—and saw 1 in 8,000 bounce straight back, refuting Thomson's Plum Pudding model!",
+      why: "Replaced the Plum Pudding model with the Nuclear Atom: 99.99% empty space surrounding a tiny, dense, positively charged central nucleus.",
+      spark: "Rutherford compared it to firing a 15-inch artillery shell at tissue paper and having it bounce back and hit you.",
+      nextHint: "Follow Rutherford's lab drop connectors down ↓ through Bohr's 1913 Shell Model and Moseley's Periodic Table fix!",
+      icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+        <line x1="38" y1="10" x2="38" y2="54" stroke="#ffca3a" stroke-width="4.5" stroke-linecap="round"/>
+        <circle cx="38" cy="32" r="6" fill="#ff595e"/>
+        <path d="M10,32 L29,32 L14,15" fill="none" stroke="#f77f00" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`,
+      art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <line x1="40" y1="10" x2="40" y2="62" stroke="#ffca3a" stroke-width="4.5"/>
+        <circle cx="40" cy="36" r="7.5" fill="#ff595e" stroke="#991b1b" stroke-width="2"/>
+        <line x1="10" y1="19" x2="70" y2="19" stroke="#00bbf9" stroke-width="2.5"/>
+        <line x1="10" y1="53" x2="70" y2="53" stroke="#00bbf9" stroke-width="2.5"/>
+        <path d="M10,36 L31,36 L14,16" fill="none" stroke="#f77f00" stroke-width="3" stroke-linecap="round"/>
+        <text x="15" y="73" font-size="9.5" font-weight="900" fill="#560bad">3. Nuclear Atom Model</text>
+      </svg>`
+    }
+  },
+  {
+    year: "1913",
+    side: "left",
+    laneDepth: 1,
+    parentId: "nucleus-1911",
+    tangentialRow: false,
+    locationEcho: "↳ +2 yrs • Atomic Model 4",
+    node: {
+      id: "bohr-1913",
+      year: "1913",
+      sortYear: 1913,
+      isSub: true,
+      label: "Model 4: Bohr Orbits",
+      probe: "🌈 Quantized Light & Spectra",
+      place: "🇬🇧 Manchester & 🇩🇰 Copenhagen",
+      tags: ["light", "atom", "chem", "rutherford"],
+      mentorBadge: "🎓 Rutherford Visitor",
+      color: "#0096c7",
+      title: "Atomic Model #4: Niels Bohr's Quantized Energy-Level ('Planetary') Model",
+      who: "Niels Bohr • Physicist",
+      what: "Joining Rutherford's Manchester group, Bohr solved Bunsen & Kirchhoff's 1859 mystery: electrons occupy fixed quantized energy levels (shells) around the nucleus and emit specific photons of light only when jumping down to a lower level!",
+      why: "Explained why electrons don't spiral into the nucleus, decoded atomic emission spectra, and introduced valence electron shells that govern chemical bonding.",
+      spark: "Bohr's formula matched Johann Balmer's 1885 hydrogen spectrum lines down to five significant figures!",
+      icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+        <circle cx="32" cy="32" r="6" fill="#ff595e"/>
+        <circle cx="32" cy="32" r="14" fill="none" stroke="#0096c7" stroke-width="2.5"/>
+        <circle cx="32" cy="32" r="23" fill="none" stroke="#8338ec" stroke-width="2.5" stroke-dasharray="4,3"/>
+        <circle cx="55" cy="32" r="4" fill="#3a86ff"/>
+      </svg>`,
+      art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <circle cx="40" cy="36" r="6.5" fill="#ff595e"/>
+        <circle cx="40" cy="36" r="15" fill="none" stroke="#0096c7" stroke-width="2.5"/>
+        <circle cx="40" cy="36" r="24" fill="none" stroke="#8338ec" stroke-width="2.5" stroke-dasharray="4,3"/>
+        <circle cx="64" cy="36" r="4.5" fill="#3a86ff"/>
+        <path d="M55,27 L70,14" stroke="#ffca3a" stroke-width="3.5" stroke-linecap="round"/>
+        <text x="15" y="73" font-size="9.5" font-weight="900" fill="#023e8a">4. Bohr Quantized Orbits</text>
+      </svg>`
+    }
+  },
+  {
+    year: "1913",
+    side: "left",
+    laneDepth: 1,
+    parentId: "mendeleev-1869",
+    tangentialRow: false,
+    locationEcho: "↳ 1913 • Periodic Table Update 3",
+    node: {
+      id: "moseley-1913",
+      year: "1913",
+      sortYear: 1913.3,
+      isSub: true,
+      label: "Atomic Number Fix",
+      probe: "🌈 Characteristic X-Ray Spectra",
+      place: "🇬🇧 Manchester, UK",
+      tags: ["light", "chem", "rutherford"],
+      mentorBadge: "🎓 Rutherford Protégé",
+      color: "#0077b6",
+      title: "Periodic Table Update #3: Henry Moseley Reorders by Atomic Number (Z)",
+      who: "Henry Moseley • Physicist",
+      what: "Working in Rutherford's Manchester lab, Moseley measured X-ray wavelengths emitted by elements and found a clean staircase matching positive nuclear charge—explaining why Mendeleev had to swap Ar/K, Co/Ni, and Te/I!",
+      why: "Established the modern Periodic Law: elements are ordered by proton count (Atomic Number Z) rather than atomic mass.",
+      spark: "Moseley accurately predicted 4 missing elements (Z = 43, 61, 72, and 75) years before chemists discovered them.",
+      icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+        <rect x="12" y="14" width="40" height="36" rx="8" fill="#caf0f8" stroke="#0077b6" stroke-width="3.5"/>
+        <text x="19" y="31" font-size="12" font-weight="900" fill="#023e8a">Z = p⁺</text>
+        <path d="M18,41 L46,41" stroke="#0077b6" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>`,
+      art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <rect x="10" y="16" width="60" height="48" rx="9" fill="#caf0f8" stroke="#0077b6" stroke-width="3"/>
+        <text x="18" y="34" font-size="11" font-weight="900" fill="#023e8a">X-Ray Staircase</text>
+        <polyline points="18,56 30,56 30,48 44,48 44,40 58,40" fill="none" stroke="#0077b6" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`
+    }
+  },
+  {
+    year: "1913",
+    side: "left",
+    laneDepth: 1,
+    parentId: "moseley-1913",
+    tangentialRow: false,
+    locationEcho: "↳ 1913 • McGill & Glasgow",
+    node: {
+      id: "isotopes-1913",
+      year: "1913",
+      sortYear: 1913.6,
+      isSub: true,
+      label: "Isotopes",
+      probe: "⚛️ Radioactive Decay Chains",
+      place: "🇨🇦 🇬🇧 McGill & Glasgow",
+      tags: ["rad", "chem", "rutherford"],
+      mentorBadge: "🎓 Rutherford Co-Worker",
+      color: "#00916e",
+      title: "Frederick Soddy Discovers Half-Life & Isotopes",
+      who: "Frederick Soddy • Radiochemist",
+      what: "First working with Rutherford at McGill to show radioactive elements transmute at steady half-lives, Soddy later demonstrated elements come in different-weight 'twins' called isotopes.",
+      why: "Explained why atomic weights aren't whole numbers (and why Argon can weigh more than Potassium!) while giving chemistry radioactive half-life tracers.",
+      spark: "Soddy coined 'isotope' from Greek for 'same place' because chemical twins occupy the same Periodic Table box.",
+      icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+        <rect x="8" y="16" width="21" height="32" rx="5" fill="#d8f3dc" stroke="#00916e" stroke-width="3"/>
+        <rect x="35" y="16" width="21" height="32" rx="5" fill="#caf0f8" stroke="#0096c7" stroke-width="3"/>
+        <text x="13" y="36" font-size="11" font-weight="900" fill="#004b23">12</text>
+        <text x="40" y="36" font-size="11" font-weight="900" fill="#023e8a">14</text>
+      </svg>`,
+      art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <rect x="8" y="18" width="29" height="44" rx="8" fill="#d8f3dc" stroke="#00916e" stroke-width="3"/>
+        <text x="14" y="34" font-size="10" font-weight="900" fill="#004b23">6 p⁺</text>
+        <text x="11" y="50" font-size="12" font-weight="900" fill="#007200">C-12</text>
+        <rect x="43" y="18" width="29" height="44" rx="8" fill="#caf0f8" stroke="#0096c7" stroke-width="3"/>
+        <text x="49" y="34" font-size="10" font-weight="900" fill="#023e8a">6 p⁺</text>
+        <text x="46" y="50" font-size="12" font-weight="900" fill="#0077b6">C-14</text>
+      </svg>`
+    }
+  },
+  {
+    year: "1919",
+    side: "left",
+    laneDepth: 1,
+    parentId: "isotopes-1913",
+    tangentialRow: false,
+    locationEcho: "↳ +6 yrs • Manchester, UK",
+    node: {
+      id: "proton-1919",
+      year: "1919",
+      sortYear: 1919,
+      isSub: true,
+      label: "The Proton",
+      probe: "⚛️ Alpha-Nitrogen Collision",
+      place: "🇬🇧 Manchester, UK",
+      tags: ["atom", "chem", "rutherford"],
+      mentorBadge: "🎓 Rutherford Himself",
+      color: "#ff595e",
+      title: "Rutherford Discovers the Proton & Splits Nitrogen",
+      who: "Ernest Rutherford • Physicist",
+      what: "Firing alpha particles into pure nitrogen gas knocked out positively charged hydrogen nuclei—showing hydrogen nuclei are universal building blocks inside all elements.",
+      why: "Named the Proton and achieved the first artificial nuclear reaction (turning nitrogen into oxygen).",
+      spark: "Proton count is every atom's permanent ID badge: change the protons, and you change the element.",
+      icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+        <circle cx="32" cy="32" r="18" fill="#ff595e" stroke="#991b1b" stroke-width="3"/>
+        <path d="M32,23 L32,41 M23,32 L41,32" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>
+      </svg>`,
+      art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <circle cx="16" cy="40" r="8" fill="#f77f00"/><text x="12" y="44" font-size="11" font-weight="bold" fill="#fff">α</text>
+        <line x1="25" y1="40" x2="34" y2="40" stroke="#f77f00" stroke-width="3"/>
+        <circle cx="46" cy="40" r="12" fill="#dbeafe" stroke="#3a86ff" stroke-width="2.5"/>
+        <text x="41" y="44" font-size="11" font-weight="900" fill="#1d4ed8">N</text>
+        <line x1="59" y1="34" x2="67" y2="25" stroke="#ff595e" stroke-width="3"/>
+        <circle cx="71" cy="21" r="7" fill="#ff595e"/><text x="67" y="25" font-size="11" font-weight="900" fill="#fff">+</text>
+      </svg>`
+    }
+  },
+  {
+    year: "1926",
+    side: "right",
+    laneDepth: 0,
+    tangentialRow: true,
+    locationEcho: "📍 Zurich, Switzerland • Atomic Model 5",
+    node: {
+      id: "schrodinger-1926",
+      year: "1926",
+      sortYear: 1926,
+      tangential: true,
+      label: "Model 5: Quantum Cloud",
+      probe: "🌈 Matter Waves & 3D Orbitals",
+      place: "🇨🇭 Zurich, Switzerland",
+      tags: ["atom", "chem"],
+      color: "#7209b7",
+      title: "Atomic Model #5: Schrödinger's Quantum Mechanical ('Electron Cloud') Model",
+      who: "Erwin Schrödinger (1926) & Louis de Broglie (1924)",
+      what: "Building on Louis de Broglie's hypothesis that electrons travel as matter waves, Schrödinger formulated the wave equation replacing flat circular Bohr orbits with 3D probability regions called atomic orbitals (s, p, d, f).",
+      why: "Explains the subshell block structure (s, p, d, f) of the entire Periodic Table, 3D molecular shapes, and how atoms share electrons in chemical bonds!",
+      spark: "Follow the drop connector below ↓ to 1927 when Davisson & Germer experimentally verified de Broglie's electron matter waves!",
+      nextHint: "Drop line connects down ↓ to Davisson & Germer's 1927 Electron Diffraction experiment!",
+      icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+        <ellipse cx="32" cy="32" rx="22" ry="10" transform="rotate(-30 32 32)" fill="rgba(114,9,183,0.22)" stroke="#7209b7" stroke-width="3"/>
+        <ellipse cx="32" cy="32" rx="22" ry="10" transform="rotate(30 32 32)" fill="rgba(58,134,255,0.22)" stroke="#3a86ff" stroke-width="3"/>
+        <circle cx="32" cy="32" r="5" fill="#ff595e"/>
+      </svg>`,
+      art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <ellipse cx="40" cy="36" rx="26" ry="11" transform="rotate(-35 40 36)" fill="rgba(114,9,183,0.2)" stroke="#7209b7" stroke-width="2.5"/>
+        <ellipse cx="40" cy="36" rx="26" ry="11" transform="rotate(35 40 36)" fill="rgba(58,134,255,0.2)" stroke="#3a86ff" stroke-width="2.5"/>
+        <circle cx="40" cy="36" r="5.5" fill="#ff595e"/>
+        <text x="12" y="72" font-size="9.5" font-weight="900" fill="#560bad">5. Quantum Cloud Model</text>
+      </svg>`
+    }
+  },
+  {
+    year: "1927",
+    side: "right",
+    laneDepth: 1,
+    parentId: "schrodinger-1926",
+    tangentialRow: false,
+    locationEcho: "↳ +1 yr • New York, USA",
+    node: {
+      id: "davisson-germer-1927",
+      year: "1927",
+      sortYear: 1927,
+      isSub: true,
+      label: "Electron Waves",
+      probe: "⚛️🌈 Crystal Electron Diffraction",
+      place: "🇺🇸 New York, USA",
+      tags: ["atom", "light"],
+      color: "#7209b7",
+      title: "Davisson & Germer Confirm Electron Wave Diffraction",
+      who: "Clinton Davisson & Lester Germer • Physicists",
+      what: "Firing a beam of electrons at a crystalline nickel target produced concentric wave interference rings—directly mirroring Young's 1801 light diffraction and matching de Broglie's wavelength formula (λ = h/mv)!",
+      why: "Confirmed wave-particle duality for matter itself—validating quantum mechanics and paving the way for electron microscopes that image individual atoms.",
+      spark: "Just like light waves cancel and reinforce through slits, electrons diffract off rows of nickel atoms like ripples on a pond!",
+      icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+        <circle cx="32" cy="32" r="21" fill="none" stroke="#7209b7" stroke-width="3" stroke-dasharray="5,4"/>
+        <circle cx="32" cy="32" r="13" fill="none" stroke="#3a86ff" stroke-width="3" stroke-dasharray="4,3"/>
+        <circle cx="32" cy="32" r="5" fill="#ffca3a" stroke="#231942" stroke-width="2"/>
+      </svg>`,
+      art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <circle cx="40" cy="36" r="25" fill="none" stroke="#7209b7" stroke-width="3" stroke-dasharray="6,4"/>
+        <circle cx="40" cy="36" r="16" fill="none" stroke="#3a86ff" stroke-width="3" stroke-dasharray="4,3"/>
+        <circle cx="40" cy="36" r="6" fill="#ffca3a" stroke="#231942" stroke-width="2"/>
+        <text x="14" y="72" font-size="9.5" font-weight="900" fill="#560bad">Matter Wave Rings (λ=h/p)</text>
+      </svg>`
+    }
+  },
+  {
+    year: "1932",
+    side: "right",
+    laneDepth: 0,
+    tangentialRow: false,
+    locationEcho: "📍 Cambridge, UK",
+    node: {
+      id: "neutron-1932",
+      year: "1932",
+      sortYear: 1932,
+      label: "The Neutron",
+      probe: "⚛️ Neutral Nuclear Probe",
+      place: "🇬🇧 Cambridge, UK",
+      tags: ["atom", "rutherford"],
+      mentorBadge: "🎓 Rutherford Deputy",
+      color: "#8338ec",
+      title: "James Chadwick Discovers the Neutron",
+      who: "James Chadwick • Physicist (Under Rutherford)",
+      what: "Bombarding beryllium with alpha rays knocked out neutral particles matching a proton's mass—explaining why nuclei weigh twice as much as their protons alone.",
+      why: "Completed the 3 core building blocks of the atom (p⁺, n⁰, e⁻) and gave chemists an uncharged particle able to enter any nucleus.",
+      spark: "Because neutrons carry zero electric charge, positive nuclei never repel them—making neutrons the ultimate key for nuclear chemistry.",
+      nextHint: "Follow the drop line below ↓ to 1934 when Irène & Frédéric Joliot-Curie created artificial medical isotopes!",
+      icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+        <circle cx="26" cy="27" r="10" fill="#ff595e"/>
+        <circle cx="40" cy="27" r="10" fill="#64748b"/>
+        <circle cx="33" cy="40" r="10" fill="#ff595e"/>
+      </svg>`,
+      art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <circle cx="33" cy="35" r="12" fill="#ff595e"/><text x="27" y="39" font-size="11" font-weight="900" fill="#fff">p⁺</text>
+        <circle cx="50" cy="35" r="12" fill="#64748b"/><text x="44" y="39" font-size="11" font-weight="900" fill="#fff">n⁰</text>
+        <circle cx="42" cy="50" r="12" fill="#ff595e"/><text x="36" y="54" font-size="11" font-weight="900" fill="#fff">p⁺</text>
+        <circle cx="26" cy="50" r="12" fill="#64748b"/><text x="20" y="54" font-size="11" font-weight="900" fill="#fff">n⁰</text>
+      </svg>`
+    }
+  },
+  {
+    year: "1934",
+    side: "right",
+    laneDepth: 1,
+    parentId: "neutron-1932",
+    tangentialRow: false,
+    locationEcho: "↳ +2 yrs • Paris, France",
+    node: {
+      id: "joliot-1934",
+      year: "1934",
+      sortYear: 1934,
+      isSub: true,
+      label: "Artificial Isotopes",
+      probe: "⚛️ Created Radioisotopes",
+      place: "🇫🇷 Paris, France",
+      tags: ["bio", "chem"],
+      color: "#00916e",
+      title: "Irène & Frédéric Joliot-Curie Invent Artificial Isotopes",
+      who: "Irène & Frédéric Joliot-Curie • Chemists",
+      what: "Marie Curie's daughter Irène bombarded stable aluminum foil with alpha particles and turned it into radioactive phosphorus-30—still clicking on a Geiger counter after the source was removed!",
+      why: "Enabled hospitals and chemists to manufacture custom, short-lived radioactive tracers to track chemical pathways and diagnose cancer.",
+      spark: "Every hospital PET scan today relies on artificial radioisotopes pioneered by the Joliot-Curies.",
+      icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+        <path d="M32,14 L32,50 M14,32 L50,32" stroke="#00916e" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="48" cy="16" r="6" fill="#ffca3a"/>
+      </svg>`,
+      art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <circle cx="13" cy="40" r="7" fill="#f77f00"/><text x="9.5" y="43.5" font-size="9.5" font-weight="bold" fill="#fff">α</text>
+        <line x1="21" y1="40" x2="29" y2="40" stroke="#f77f00" stroke-width="3"/>
+        <rect x="31" y="27" width="18" height="26" rx="5" fill="#e2e8f0" stroke="#475569" stroke-width="2.5"/>
+        <text x="35" y="44" font-size="11" font-weight="900" fill="#231942">Al</text>
+        <text x="51" y="44" font-size="12" font-weight="900" fill="#00916e">→</text>
+        <rect x="60" y="27" width="18" height="26" rx="5" fill="#d8f3dc" stroke="#00916e" stroke-width="2.5"/>
+        <text x="63" y="44" font-size="10" font-weight="900" fill="#004b23">P*</text>
+      </svg>`
+    }
+  },
+  {
+    year: "1938",
+    side: "left",
+    laneDepth: 0,
+    tangentialRow: false,
+    locationEcho: "📍 Kungälv, Sweden & Berlin",
+    node: {
+      id: "meitner-1938",
+      year: "1938",
+      sortYear: 1938,
+      label: "Nuclear Fission",
+      probe: "⚛️ Slow Neutron Splitting",
+      place: "🇸🇪 Sweden & 🇩🇪 Berlin",
+      tags: ["rad", "chem"],
+      color: "#d62828",
+      title: "Lise Meitner Explains Nuclear Fission",
+      who: "Lise Meitner & Otto Frisch (with Hahn & Strassmann)",
+      what: "When chemists Otto Hahn and Fritz Strassmann found lightweight barium after bombarding uranium with neutrons, exiled physicist Lise Meitner and her nephew Otto Frisch calculated that the uranium nucleus had split in two—releasing huge energy via E = mc²!",
+      why: "Coined 'nuclear fission' and revealed how heavy nuclei split when absorbing a slow neutron.",
+      spark: "Element 109 on the Periodic Table is named Meitnerium (Mt) in Lise Meitner's honor.",
+      nextHint: "Follow the drop connectors below ↓ to 1940s Transuranics & 1949 Carbon-14 Dating!",
+      icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+        <circle cx="21" cy="32" r="12" fill="#ff595e"/>
+        <circle cx="43" cy="32" r="12" fill="#ffca3a"/>
+        <path d="M32,12 L32,20 M32,44 L32,52" stroke="#f77f00" stroke-width="4" stroke-linecap="round"/>
+      </svg>`,
+      art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <circle cx="25" cy="40" r="14" fill="#ff595e" stroke="#991b1b" stroke-width="2.5"/>
+        <circle cx="55" cy="40" r="14" fill="#ffca3a" stroke="#b45309" stroke-width="2.5"/>
+        <path d="M40,12 L40,23 M40,57 L40,68 M14,18 L22,24 M66,18 L58,24" stroke="#f77f00" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>`
+    }
+  },
+  {
+    year: "1940s",
+    side: "left",
+    laneDepth: 1,
+    parentId: "meitner-1938",
+    tangentialRow: false,
+    locationEcho: "↳ +2 yrs • Periodic Table Update 4",
+    node: {
+      id: "seaborg-1940s",
+      year: "1940s",
+      sortYear: 1944,
+      isSub: true,
+      label: "Actinide Series",
+      probe: "⚛️ Neutron & Cyclotron Synthesis",
+      place: "🇺🇸 Berkeley & Chicago",
+      tags: ["chem", "rad"],
+      color: "#00916e",
+      title: "Periodic Table Update #4: Glenn Seaborg Adds the Actinides & Transuranics",
+      who: "Glenn T. Seaborg & Team • Nuclear Chemists",
+      what: "Using neutron and cyclotron bombardment, Seaborg's team synthesized Plutonium (94) and 9 more transuranic elements—and reorganized the Periodic Table by pulling the Actinide f-block row underneath the Lanthanides!",
+      why: "Gave the Periodic Table its modern f-block footer layout and expanded chemistry beyond Uranium (92).",
+      spark: "Follow the drop connector below ↓ to 2016 when IUPAC officially completed Period 7 all the way to Oganesson (Z = 118)!",
+      nextHint: "Periodic Table lineage connects down ↓ to the 2016 Period 7 completion (Z = 113–118)!",
+      icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+        <rect x="14" y="12" width="36" height="40" rx="8" fill="#ffedd8" stroke="#f77f00" stroke-width="3.5"/>
+        <text x="20" y="27" font-size="10" font-weight="900" fill="#b45309">94</text>
+        <text x="21" y="44" font-size="16" font-weight="900" fill="#d97706">Pu</text>
+      </svg>`,
+      art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <rect x="10" y="18" width="28" height="44" rx="7" fill="#ffedd8" stroke="#f77f00" stroke-width="3"/>
+        <text x="14" y="32" font-size="9.5" font-weight="900" fill="#b45309">94</text>
+        <text x="16" y="49" font-size="15" font-weight="900" fill="#d97706">Pu</text>
+        <rect x="42" y="18" width="28" height="44" rx="7" fill="#f3e8ff" stroke="#8338ec" stroke-width="3"/>
+        <text x="45" y="32" font-size="9.5" font-weight="900" fill="#5b21b6">106</text>
+        <text x="47" y="49" font-size="15" font-weight="900" fill="#7c3aed">Sg</text>
+      </svg>`
+    }
+  },
+  {
+    year: "1949",
+    side: "left",
+    laneDepth: 1,
+    parentId: "seaborg-1940s",
+    tangentialRow: false,
+    locationEcho: "↳ 1949 • Chicago, USA",
+    node: {
+      id: "c14-1949",
+      year: "1949",
+      sortYear: 1949,
+      isSub: true,
+      label: "C-14 Dating",
+      probe: "⚛️ Beta Decay Atomic Clock",
+      place: "🇺🇸 Chicago, USA",
+      tags: ["chem", "rad"],
+      color: "#007f5f",
+      title: "Willard Libby Invents Radiocarbon Dating",
+      who: "Willard Libby • Chemist",
+      what: "Every living thing absorbs tiny traces of radioactive Carbon-14; once an organism dies, C-14 decays by beta emission at a steady 5,730-year half-life.",
+      why: "Gave archaeologists and geologists an atomic stopwatch to date ancient artifacts and fossils up to 50,000 years old!",
+      spark: "Libby won the 1960 Nobel Prize in Chemistry after calibrating his atomic clock with ancient Egyptian cedar wood.",
+      icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+        <circle cx="32" cy="32" r="20" fill="#d8f3dc" stroke="#00916e" stroke-width="4"/>
+        <path d="M32,20 L32,32 L41,37" fill="none" stroke="#004b23" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`,
+      art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <circle cx="40" cy="40" r="26" fill="#d8f3dc" stroke="#00916e" stroke-width="3.5"/>
+        <line x1="40" y1="40" x2="40" y2="23" stroke="#004b23" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="40" y1="40" x2="53" y2="46" stroke="#004b23" stroke-width="3.5" stroke-linecap="round"/>
+        <text x="27" y="61" font-size="10" font-weight="900" fill="#004b23">C-14</text>
+      </svg>`
+    }
+  },
+  {
+    year: "1952",
+    side: "right",
+    laneDepth: 0,
+    tangentialRow: false,
+    locationEcho: "📍 London, UK • Double Helix",
+    node: {
+      id: "franklin-1952",
+      year: "1952",
+      sortYear: 1952,
+      label: "Photo 51 & DNA",
+      probe: "🌈 X-Ray Diffraction",
+      place: "🇬🇧 London, UK",
+      tags: ["light", "bio", "chem"],
+      color: "#0096c7",
+      title: "Rosalind Franklin Maps DNA With X-Ray Crystallography",
+      who: "Rosalind Franklin & Raymond Gosling • Physical Chemists",
+      what: "Firing a razor-thin X-ray beam at crystallized DNA fibers for 100 hours captured 'Photo 51'—whose crisp X-shaped diffraction pattern revealed DNA is a double helix!",
+      why: "Showed chemists how X-ray diffraction maps the exact 3D coordinates of atoms inside complex biological molecules.",
+      spark: "Follow the drop connections below ↓ to see all four modern ramifications lined up at the end of the timeline!",
+      icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+        <circle cx="32" cy="32" r="21" fill="#1e1b4b" stroke="#0096c7" stroke-width="3.5"/>
+        <line x1="19" y1="19" x2="45" y2="45" stroke="#38bdf8" stroke-width="4" stroke-dasharray="4,3" stroke-linecap="round"/>
+        <line x1="45" y1="19" x2="19" y2="45" stroke="#38bdf8" stroke-width="4" stroke-dasharray="4,3" stroke-linecap="round"/>
+      </svg>`,
+      art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <circle cx="40" cy="40" r="27" fill="#0f172a" stroke="#0096c7" stroke-width="3"/>
+        <line x1="22" y1="22" x2="58" y2="58" stroke="#38bdf8" stroke-width="4" stroke-dasharray="4,3" stroke-linecap="round"/>
+        <line x1="58" y1="22" x2="22" y2="58" stroke="#38bdf8" stroke-width="4" stroke-dasharray="4,3" stroke-linecap="round"/>
+        <circle cx="40" cy="40" r="4" fill="#fff"/>
+      </svg>`
+    }
+  },
+  {
+    year: "2016",
+    side: "left",
+    laneDepth: 1,
+    parentId: "seaborg-1940s",
+    tangentialRow: false,
+    locationEcho: "↳ Periodic Table Update 5 • IUPAC 113–118",
+    node: {
+      id: "period7-2016",
+      year: "2016",
+      sortYear: 2016,
+      isSub: true,
+      label: "Period 7 Completed",
+      probe: "⚛️ Superheavy Ion Collisions",
+      place: "🇯🇵 🇷🇺 🇺🇸 Global Accelerator Labs",
+      tags: ["chem", "rad"],
+      color: "#00916e",
+      title: "Periodic Table Update #5: Superheavy Elements 113–118 Complete Period 7",
+      who: "RIKEN (Japan), JINR (Russia) & LLNL/ORNL (USA)",
+      what: "By fusing heavy calcium-48 beams into actinide targets and tracking their millisecond alpha-decay chains, IUPAC officially named Nihonium (113), Moscovium (115), Tennessine (117), and Oganesson (118)—completing all 7 rows of the Periodic Table!",
+      why: "Fills every single slot from Hydrogen (Z = 1) through Oganesson (Z = 118), while testing how relativistic electron speeds alter chemical behavior in superheavy atoms.",
+      spark: "Oganesson (Z = 118) sits at the bottom of the Noble Gases, yet relativistic effects make its electron cloud so smeared out that chemists predict it behaves more like a reactive semiconductor than an inert gas!",
+      icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+        <rect x="12" y="12" width="40" height="40" rx="8" fill="#d8f3dc" stroke="#00916e" stroke-width="3.5"/>
+        <text x="17" y="27" font-size="10" font-weight="900" fill="#004b23">118</text>
+        <text x="19" y="44" font-size="16" font-weight="900" fill="#007f5f">Og</text>
+      </svg>`,
+      art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <rect x="14" y="14" width="52" height="44" rx="9" fill="#d8f3dc" stroke="#00916e" stroke-width="3"/>
+        <text x="21" y="29" font-size="10.5" font-weight="900" fill="#004b23">Z = 113–118</text>
+        <text x="20" y="48" font-size="14" font-weight="900" fill="#007f5f">Nh Mc Ts Og</text>
+        <text x="16" y="71" font-size="9.5" font-weight="900" fill="#007f5f">All 7 Rows Complete!</text>
+      </svg>`
+    }
+  }
+];
+
+/* Modern Ramifications Past the End of the Timeline — Lined Up Together at the Bottom */
+const MODERN_RAMIFICATIONS = [
+  {
+    id: "modern-spec",
+    parentId: "bohr-1913",
+    year: "Today • Spectra",
+    label: "NMR, IR & MRI",
+    probe: "🌈 Radio, IR & UV Spectroscopy",
+    place: "🌍 Chemistry & Hospital Labs",
+    tags: ["light", "chem", "bio"],
+    color: "#0096c7",
+    title: "Full-Spectrum Spectroscopy & Hospital MRI",
+    who: "Modern Analytical Chemists & Radiologists",
+    what: "Shining harmless radio waves (NMR/MRI), infrared heat (IR), and UV-visible light through samples reads molecular structures and soft-tissue scans non-destructively in seconds.",
+    why: "Directly grows out of Herschel's IR prism (1800), Fraunhofer & Bunsen/Kirchhoff's spectral lines (1814–1859), and Bohr's quantized energy levels (1913).",
+    spark: "Hospital MRI scanners are Nuclear Magnetic Resonance (NMR) spectrometers tuned to hydrogen protons in water molecules.",
+    icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+      <rect x="10" y="16" width="44" height="32" rx="8" fill="#caf0f8" stroke="#0096c7" stroke-width="3.5"/>
+      <polyline points="14,36 22,36 26,22 31,42 36,28 41,36 50,36" fill="none" stroke="#0077b6" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`,
+    art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+      <rect x="10" y="18" width="60" height="44" rx="9" fill="#caf0f8" stroke="#0096c7" stroke-width="3"/>
+      <polyline points="15,48 26,48 31,26 37,54 43,32 49,48 65,48" fill="none" stroke="#0077b6" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`
+  },
+  {
+    id: "modern-medicine",
+    parentId: "joliot-1934",
+    year: "Today • Medicine",
+    label: "PET & Radiation Tx",
+    probe: "⚛️🌈 Targeted Medical Isotopes",
+    place: "🌍 Oncology & Nuclear Medicine",
+    tags: ["bio", "rad"],
+    color: "#e63946",
+    title: "Targeted Cancer Therapy & PET Diagnostic Scans",
+    who: "Modern Nuclear Medicine & Radiation Oncology",
+    what: "Short-lived artificial radioisotopes (like F-18 and Tc-99m) light up metabolic activity inside PET scanners, while precision radiation beams target tumors while sparing healthy cells.",
+    why: "Builds directly on Grubbé's 1896 radiation insights, the Curies' radium therapy (1898), and the Joliot-Curies' artificial isotopes (1934).",
+    spark: "Over half of all cancer patients today receive precision radiation therapy guided by 3D atomic imaging.",
+    icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+      <path d="M32,14 L32,50 M14,32 L50,32" stroke="#e63946" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="48" cy="16" r="6" fill="#ffca3a"/>
+    </svg>`,
+    art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+      <path d="M40,16 L40,64 M16,40 L64,40" stroke="#e63946" stroke-width="10" stroke-linecap="round"/>
+      <circle cx="60" cy="20" r="8" fill="#ffca3a" stroke="#231942" stroke-width="2"/>
+    </svg>`
+  },
+  {
+    id: "modern-nuclear",
+    parentId: "c14-1949",
+    year: "Today • Isotopes",
+    label: "Atomic Clocks & Power",
+    probe: "⚛️ Half-Life Dating & Fission",
+    place: "🌍 Archaeology, Earth Science & Energy",
+    tags: ["chem", "rad"],
+    color: "#00916e",
+    title: "Radiometric Earth Dating & Nuclear Energy",
+    who: "Geochemists, Archaeologists & Nuclear Engineers",
+    what: "Isotope ratios (C-14, U-238/Pb-206) date ancient artifacts and confirm Earth's 4.54-billion-year age, while controlled neutron fission generates carbon-free electricity.",
+    why: "Direct legacy of Soddy's isotopes (1913), Chadwick's neutron (1932), Meitner's fission (1938), and Libby's C-14 clock (1949).",
+    spark: "Atomic clocks using cesium-133 electron transitions keep GPS satellites accurate to within a few billionths of a second!",
+    icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+      <circle cx="32" cy="32" r="20" fill="#d8f3dc" stroke="#00916e" stroke-width="4"/>
+      <path d="M32,20 L32,32 L41,37" fill="none" stroke="#004b23" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`,
+    art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+      <circle cx="40" cy="40" r="26" fill="#d8f3dc" stroke="#00916e" stroke-width="3.5"/>
+      <line x1="40" y1="40" x2="40" y2="23" stroke="#004b23" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="40" y1="40" x2="53" y2="46" stroke="#004b23" stroke-width="3.5" stroke-linecap="round"/>
+      <text x="23" y="61" font-size="9.5" font-weight="900" fill="#004b23">4.54 B yrs</text>
+    </svg>`
+  },
+  {
+    id: "modern-struct",
+    parentId: "franklin-1952",
+    year: "Today • 3D Atoms",
+    label: "Drug & Protein Maps",
+    probe: "🌈 Synchrotron X-Ray & Cryo-EM",
+    place: "🌍 Structural Biology & Drug Design",
+    tags: ["light", "bio", "chem"],
+    color: "#8338ec",
+    title: "3D Protein Mapping & Structure-Guided Drug Design",
+    who: "Modern Structural Chemists & Biochemists",
+    what: "Ultra-bright synchrotron X-rays and electron beams map viruses, enzymes, and custom medicines atom-by-atom in 3D.",
+    why: "Continues Rosalind Franklin's 1952 X-ray diffraction breakthrough and Davisson-Germer's electron diffraction—now mapping over 200,000 biological molecules in the Protein Data Bank.",
+    spark: "Modern antiviral and targeted cancer drugs are custom-shaped on computers using X-ray atomic maps of target proteins.",
+    icon: `<svg viewBox="0 0 64 64" width="100%" height="100%">
+      <circle cx="32" cy="32" r="21" fill="#f3e8ff" stroke="#8338ec" stroke-width="3.5"/>
+      <path d="M22,20 Q42,32 22,44 M42,20 Q22,32 42,44" fill="none" stroke="#8338ec" stroke-width="3.5" stroke-linecap="round"/>
+    </svg>`,
+    art: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+      <circle cx="40" cy="40" r="27" fill="#f3e8ff" stroke="#8338ec" stroke-width="3"/>
+      <path d="M26,20 Q54,40 26,60 M54,20 Q26,40 54,60" fill="none" stroke="#8338ec" stroke-width="4" stroke-linecap="round"/>
+      <line x1="30" y1="30" x2="50" y2="30" stroke="#0096c7" stroke-width="3"/>
+      <line x1="30" y1="50" x2="50" y2="50" stroke="#0096c7" stroke-width="3"/>
+    </svg>`
+  }
+];
+
+const SPECTRUM_DATA = {
+  H: {
+    name: "Hydrogen (H): 4 crisp emission lines (656 nm red, 486 nm cyan, 434 nm blue, 410 nm violet) — solved by Bohr!",
+    isSolar: false,
+    lines: [
+      { pos: "18%", color: "#a855f7" },
+      { pos: "28%", color: "#3b82f6" },
+      { pos: "44%", color: "#06b6d4" },
+      { pos: "82%", color: "#ef4444" }
+    ]
+  },
+  Na: {
+    name: "Sodium (Na): Famous bright yellow-orange doublet (589 nm) — matches Fraunhofer's dark solar D-lines!",
+    isSolar: false,
+    lines: [
+      { pos: "63%", color: "#facc15" },
+      { pos: "64.5%", color: "#fb923c" }
+    ]
+  },
+  Ne: {
+    name: "Neon (Ne): Dense cluster of glowing red-orange lines — why neon signs shine bright red-orange!",
+    isSolar: false,
+    lines: [
+      { pos: "56%", color: "#facc15" },
+      { pos: "67%", color: "#fb923c" },
+      { pos: "72%", color: "#f97316" },
+      { pos: "77%", color: "#ef4444" },
+      { pos: "84%", color: "#dc2626" },
+      { pos: "89%", color: "#b91c1c" }
+    ]
+  },
+  Sun: {
+    name: "Solar Absorption (Fraunhofer): Dark gaps where cooler solar H & Na atoms absorb the exact same wavelengths!",
+    isSolar: true,
+    lines: [
+      { pos: "18%", color: "#0f172a" },
+      { pos: "44%", color: "#0f172a" },
+      { pos: "63.5%", color: "#0f172a" },
+      { pos: "82%", color: "#0f172a" }
+    ]
+  }
+};
+
+const SHIELDING_DATA = {
+  alpha: "Alpha (α = 2p⁺ + 2n⁰): Heavy positive helium nucleus — stopped completely by a single sheet of paper or outer skin!",
+  beta: "Beta (β = fast e⁻): High-speed electron — passes through paper, stopped by a thin sheet of aluminum foil.",
+  gamma: "Gamma (γ = pure EM wave): Uncharged high-energy photon — passes through paper & aluminum; requires thick lead or concrete."
+};
+
+const panViewport = document.getElementById("panViewport");
+const mapStage = document.getElementById("mapStage");
+const lineageSvg = document.getElementById("lineageSvg");
+const stackEl = document.getElementById("milestonesStack");
+const modernRowEl = document.getElementById("modernRow");
+const progressPill = document.getElementById("progressPill");
+const tangentialBtn = document.getElementById("tangentialBtn");
+const titlePlateOverlay = document.getElementById("titlePlateOverlay");
+const recenterFab = document.getElementById("recenterFab");
+
+let discoveredIds = new Set();
+let currentFilter = "all";
+let showTangential = true;
+let openStack = [];
+
+/* Title Plate Controls */
+document.getElementById("startExploreBtn").addEventListener("click", () => {
+  titlePlateOverlay.classList.add("dismissed");
+});
+document.getElementById("openPlateBtn").addEventListener("click", () => {
+  titlePlateOverlay.classList.remove("dismissed");
+});
+let activeView = "timeline";
+
+function cleanupDragGhosts() {
+  document.querySelectorAll(".drag-ghost").forEach((el) => el.remove());
+  document.querySelectorAll(".insert-slot.drag-over").forEach((s) => s.classList.remove("drag-over"));
+  const activeCard = document.getElementById("draggableActiveTile");
+  if (activeCard) activeCard.classList.remove("is-dragging");
+}
+
+function switchPageView(view) {
+  cleanupDragGhosts();
+  activeView = view;
+  const isGame = view === "game";
+  document.body.classList.toggle("view-game", isGame);
+  const topBtn = document.getElementById("jumpGameBtn");
+  if (topBtn) {
+    topBtn.textContent = isGame ? "← Back to Timeline" : "🎮 Timeline Game";
+    topBtn.title = isGame ? "Return to the Interactive Timeline" : "Switch to the 5-Tile Timeline Challenge Game page";
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (!isGame) {
+    requestAnimationFrame(() => {
+      drawLineageConnectors();
+      if (openStack.length === 0) centerTimelineSpine(false);
+    });
+  }
+}
+
+document.getElementById("jumpGameBtn").addEventListener("click", () => {
+  switchPageView(activeView === "game" ? "timeline" : "game");
+});
+document.getElementById("bottomJumpGameBtn").addEventListener("click", () => {
+  switchPageView("game");
+});
+document.getElementById("gameBackTimelineBtn").addEventListener("click", () => {
+  switchPageView("timeline");
+});
+
+window.addEventListener("blur", cleanupDragGhosts);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) cleanupDragGhosts();
+});
+
+function buildMiniLabHtml(type) {
+  if (type === "spectrum") {
+    const initial = SPECTRUM_DATA.H;
+    return `
+      <div class="mini-lab-box" data-minilab="spectrum">
+        <div class="mini-lab-head">
+          <span class="mini-lab-title">🧪 Interactive Emission &amp; Absorption Spectra</span>
+          <div class="mini-lab-btns">
+            <button type="button" class="mini-btn active" data-el="H">Hydrogen</button>
+            <button type="button" class="mini-btn" data-el="Na">Sodium</button>
+            <button type="button" class="mini-btn" data-el="Ne">Neon</button>
+            <button type="button" class="mini-btn" data-el="Sun">☀️ Solar Dark</button>
+          </div>
+        </div>
+        <div class="spectrum-bar">
+          ${initial.lines.map(l => `<span class="spec-line" style="left:${l.pos};background:${l.color};box-shadow:0 0 8px ${l.color}"></span>`).join("")}
+        </div>
+        <p class="mini-readout">${initial.name}</p>
+      </div>
+    `;
+  }
+  if (type === "shielding") {
+    return `
+      <div class="mini-lab-box" data-minilab="shielding">
+        <div class="mini-lab-head">
+          <span class="mini-lab-title">🛡️ Compare α, β &amp; γ Penetration</span>
+          <div class="mini-lab-btns">
+            <button type="button" class="mini-btn active" data-ray="alpha">Alpha (α)</button>
+            <button type="button" class="mini-btn" data-ray="beta">Beta (β)</button>
+            <button type="button" class="mini-btn" data-ray="gamma">Gamma (γ)</button>
+          </div>
+        </div>
+        <p class="mini-readout">${SHIELDING_DATA.alpha}</p>
+      </div>
+    `;
+  }
+  return "";
+}
+
+function buildNodeMarkup(n, parentId = "") {
+  const isSub = Boolean(n.isSub);
+  const mentorPill = n.mentorBadge ? `<span class="b-mentor-pill">${n.mentorBadge}</span>` : "";
+  const probePill = n.probe ? `<span class="b-probe-pill">${n.probe}</span>` : "";
+  const nextCallout = n.nextHint ? `<div class="b-next-branch"><span>🌿 ${n.nextHint}</span></div>` : "";
+  const miniLab = n.miniLab ? buildMiniLabHtml(n.miniLab) : "";
+
+  return `
+    <div class="node-anchor ${isSub ? "is-sub-anchor" : ""}">
+      <div
+        class="morph-node ${isSub ? "is-sub" : ""} ${n.tangential ? "is-tangential" : ""}"
+        role="button"
+        tabindex="0"
+        aria-expanded="false"
+        aria-label="${n.year}: ${n.title}"
+        data-node-id="${n.id}"
+        data-parent-id="${parentId}"
+        data-tags="${n.tags.join(",")}"
+        style="--node-color:${n.color}"
+      >
+        <span class="star-pin" aria-hidden="true">★</span>
+        <div class="circle-face">
+          <div class="anim-graphic">${n.icon}</div>
+        </div>
+        <span class="node-pill-label">${n.label}</span>
+
+        <div class="bubble-content">
+          <div class="b-top">
+            <div class="b-art anim-art-live">${n.art}</div>
+            <div class="b-head-info">
+              <div class="b-pills-row">
+                <span class="b-year-pill">${n.year}</span>
+                ${probePill}
+                <span class="b-place-pill">${n.place}</span>
+                ${mentorPill}
+              </div>
+              <h3 class="b-title">${n.title}</h3>
+              <div class="b-who">${n.who}</div>
+            </div>
+            <button type="button" class="b-close-btn" aria-label="Collapse bubble">✕</button>
+          </div>
+          <div class="b-card">
+            <div class="b-label">What Happened</div>
+            <p class="b-text">${n.what}</p>
+          </div>
+          <div class="b-card impact">
+            <div class="b-label">How It Shaped Chemistry &amp; Atomic Science</div>
+            <p class="b-text">${n.why}</p>
+          </div>
+          ${miniLab}
+          <div class="b-card spark">
+            <div class="b-label">✨ Curiosity Spark</div>
+            <p class="b-text">${n.spark}</p>
+          </div>
+          ${nextCallout}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderMap() {
+  stackEl.innerHTML = "";
+
+  TIMELINE_EVENTS.forEach((ev) => {
+    const row = document.createElement("section");
+    row.className = `m-row ${ev.parentId ? "is-followup-row" : ""}`;
+    row.dataset.tangentialRow = ev.tangentialRow ? "true" : "false";
+    row.style.setProperty("--node-color", ev.node.color);
+
+    const laneClass = ev.laneDepth === 1 ? "is-child-lane" : (ev.laneDepth === 2 ? "is-child-lane is-child-lane-2" : "");
+    const nodeHtml = buildNodeMarkup(ev.node, ev.parentId || "");
+
+    const branchHtml = `
+      <div class="branch-zone ${ev.side} ${laneClass}">
+        ${ev.side === "right" ? `<span class="spine-arm" aria-hidden="true"></span>` : ""}
+        ${nodeHtml}
+        ${ev.side === "left" ? `<span class="spine-arm" aria-hidden="true"></span>` : ""}
+      </div>
+    `;
+
+    const spineHtml = `
+      <div class="spine-hub">
+        <div class="spine-pip"></div>
+        <span class="year-tag">${ev.year}</span>
+      </div>
+    `;
+
+    const oppositeSide = ev.side === "left" ? "right" : "left";
+    const echoHtml = `
+      <div class="context-echo ${oppositeSide}">
+        <span class="echo-badge">${ev.locationEcho}</span>
+      </div>
+    `;
+
+    if (ev.side === "left") {
+      row.innerHTML = branchHtml + spineHtml + echoHtml;
+    } else {
+      row.innerHTML = echoHtml + spineHtml + branchHtml;
+    }
+
+    stackEl.appendChild(row);
+  });
+
+  modernRowEl.innerHTML = MODERN_RAMIFICATIONS.map((mr) => buildNodeMarkup(mr, mr.parentId || "")).join("");
+
+  bindNodeInteractions();
+  bindMiniLabs();
+  updateProgressCount();
+  setupScrollReveal();
+  requestAnimationFrame(drawLineageConnectors);
+}
+
+/* Draw dynamic vertical drop connectors underneath parent discoveries down to their future years */
+function drawLineageConnectors() {
+  const stageRect = mapStage.getBoundingClientRect();
+  if (!stageRect.width || !stageRect.height) return;
+
+  lineageSvg.setAttribute("viewBox", `0 0 ${stageRect.width} ${stageRect.height}`);
+  let paths = "";
+
+  document.querySelectorAll(".morph-node[data-parent-id]").forEach((childEl) => {
+    const parentId = childEl.dataset.parentId;
+    if (!parentId) return;
+    const parentEl = document.querySelector(`.morph-node[data-node-id="${parentId}"]`);
+    if (!parentEl) return;
+
+    const parentRow = parentEl.closest(".m-row");
+    const childRow = childEl.closest(".m-row");
+    if ((parentRow && parentRow.classList.contains("is-tangential-hidden")) ||
+        (childRow && childRow.classList.contains("is-tangential-hidden"))) {
+      return;
+    }
+
+    const pRect = parentEl.getBoundingClientRect();
+    const cRect = childEl.getBoundingClientRect();
+
+    const pX = pRect.left - stageRect.left + pRect.width / 2;
+    const pY = pRect.bottom - stageRect.top;
+    const cX = cRect.left - stageRect.left + cRect.width / 2;
+    const cY = cRect.top - stageRect.top;
+
+    if (cY <= pY) return;
+
+    const color = getComputedStyle(childEl).getPropertyValue("--node-color").trim() || "#0096c7";
+    const isModernDrop = Boolean(childEl.closest(".modern-finale"));
+    const dropElbowY = isModernDrop
+      ? cY - 26
+      : pY + Math.min(28, (cY - pY) * 0.35);
+
+    const d = `M ${pX.toFixed(1)} ${pY.toFixed(1)} L ${pX.toFixed(1)} ${dropElbowY.toFixed(1)} L ${cX.toFixed(1)} ${dropElbowY.toFixed(1)} L ${cX.toFixed(1)} ${cY.toFixed(1)}`;
+    const dashAttr = isModernDrop ? `stroke-dasharray="7 5"` : "";
+
+    paths += `
+      <path d="${d}" fill="none" stroke="${color}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" ${dashAttr} opacity="0.88" />
+      <circle cx="${cX.toFixed(1)}" cy="${(cY - 3).toFixed(1)}" r="4.5" fill="${color}" />
+    `;
+  });
+
+  lineageSvg.innerHTML = paths;
+}
+
+function bindMiniLabs() {
+  document.querySelectorAll('[data-minilab="spectrum"]').forEach((box) => {
+    const bar = box.querySelector(".spectrum-bar");
+    const readout = box.querySelector(".mini-readout");
+    box.querySelectorAll(".mini-btn").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        box.querySelectorAll(".mini-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const d = SPECTRUM_DATA[btn.dataset.el];
+        bar.classList.toggle("solar-cont", Boolean(d.isSolar));
+        bar.innerHTML = d.lines.map(l => `<span class="spec-line" style="left:${l.pos};background:${l.color};${d.isSolar ? "" : `box-shadow:0 0 8px ${l.color}`}"></span>`).join("");
+        readout.textContent = d.name;
+        requestAnimationFrame(drawLineageConnectors);
+      });
+    });
+  });
+
+  document.querySelectorAll('[data-minilab="shielding"]').forEach((box) => {
+    const readout = box.querySelector(".mini-readout");
+    box.querySelectorAll(".mini-btn").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        box.querySelectorAll(".mini-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        readout.textContent = SHIELDING_DATA[btn.dataset.ray];
+        requestAnimationFrame(drawLineageConnectors);
+      });
+    });
+  });
+}
+
+function updateProgressCount() {
+  const visibleNodes = Array.from(document.querySelectorAll(".morph-node")).filter((n) => {
+    const row = n.closest(".m-row");
+    return !row || !row.classList.contains("is-tangential-hidden");
+  });
+  const count = visibleNodes.filter((n) => discoveredIds.has(n.dataset.nodeId)).length;
+  progressPill.textContent = `⭐ Discovered: ${count} / ${visibleNodes.length}`;
+}
+
+function bindNodeInteractions() {
+  document.querySelectorAll(".morph-node").forEach((nodeEl) => {
+    const closeBtn = nodeEl.querySelector(".b-close-btn");
+
+    nodeEl.addEventListener("click", (e) => {
+      if (e.target.closest(".b-close-btn") || e.target.closest(".mini-lab-box")) return;
+      if (nodeEl.classList.contains("expanded")) return;
+      expandNode(nodeEl);
+    });
+
+    nodeEl.addEventListener("keydown", (e) => {
+      if ((e.key === "Enter" || e.key === " ") && !nodeEl.classList.contains("expanded")) {
+        e.preventDefault();
+        expandNode(nodeEl);
+      }
+    });
+
+    closeBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      collapseNode(nodeEl);
+    });
+  });
+}
+
+function getCenteredSpineScrollLeft() {
+  return Math.max(0, (panViewport.scrollWidth - panViewport.clientWidth) / 2);
+}
+
+function centerTimelineSpine(smooth = true) {
+  panViewport.scrollTo({
+    left: getCenteredSpineScrollLeft(),
+    behavior: smooth ? "smooth" : "auto"
+  });
+}
+
+function scrollViewportToNode(nodeEl, ensureVertical = true) {
+  if (!nodeEl || !nodeEl.classList.contains("expanded")) {
+    centerTimelineSpine(true);
+    return;
+  }
+
+  const finalWidth = Math.min(445, window.innerWidth * 0.86);
+  const rect = nodeEl.getBoundingClientRect();
+  const isLeftBranch = Boolean(nodeEl.closest(".branch-zone.left"));
+
+  let predictedCenterX;
+  if (Math.abs(rect.width - finalWidth) < 10 || !nodeEl.closest(".branch-zone")) {
+    predictedCenterX = rect.left + rect.width / 2;
+  } else if (isLeftBranch) {
+    predictedCenterX = rect.right - finalWidth / 2;
+  } else {
+    predictedCenterX = rect.left + finalWidth / 2;
+  }
+
+  const deltaX = predictedCenterX - window.innerWidth / 2;
+  const targetLeft = Math.max(
+    0,
+    Math.min(panViewport.scrollWidth - panViewport.clientWidth, panViewport.scrollLeft + deltaX)
+  );
+
+  panViewport.scrollTo({
+    left: targetLeft,
+    behavior: "smooth"
+  });
+
+  if (ensureVertical) {
+    requestAnimationFrame(() => {
+      const r = nodeEl.getBoundingClientRect();
+      const topMargin = 88;
+      const bottomMargin = 28;
+      if (r.top < topMargin) {
+        window.scrollBy({ top: r.top - topMargin, behavior: "smooth" });
+      } else if (r.bottom > window.innerHeight - bottomMargin) {
+        const shift = Math.min(r.top - topMargin, r.bottom - (window.innerHeight - bottomMargin));
+        if (shift > 0) window.scrollBy({ top: shift, behavior: "smooth" });
+      }
+    });
+  }
+}
+
+function animateConnectorsDuringTransition(durationMs = 420) {
+  const start = performance.now();
+  function tick(now) {
+    drawLineageConnectors();
+    if (now - start < durationMs) {
+      requestAnimationFrame(tick);
+    }
+  }
+  requestAnimationFrame(tick);
+}
+
+function expandNode(nodeEl) {
+  const id = nodeEl.dataset.nodeId;
+  discoveredIds.add(id);
+  nodeEl.classList.add("expanded", "visited");
+  if (nodeEl.parentElement) nodeEl.parentElement.classList.add("is-expanded-anchor");
+  nodeEl.setAttribute("aria-expanded", "true");
+  const row = nodeEl.closest(".m-row");
+  if (row) row.classList.add("has-open");
+
+  openStack = openStack.filter((el) => el !== nodeEl && el.classList.contains("expanded"));
+  openStack.push(nodeEl);
+
+  updateProgressCount();
+  scrollViewportToNode(nodeEl, true);
+  animateConnectorsDuringTransition(440);
+
+  const onEnd = (ev) => {
+    if (ev.propertyName === "width" && openStack[openStack.length - 1] === nodeEl) {
+      scrollViewportToNode(nodeEl, true);
+      drawLineageConnectors();
+      nodeEl.removeEventListener("transitionend", onEnd);
+    }
+  };
+  nodeEl.addEventListener("transitionend", onEnd);
+}
+
+function collapseNode(nodeEl) {
+  nodeEl.classList.remove("expanded");
+  if (nodeEl.parentElement) nodeEl.parentElement.classList.remove("is-expanded-anchor");
+  nodeEl.setAttribute("aria-expanded", "false");
+  const row = nodeEl.closest(".m-row");
+  if (row && !row.querySelector(".morph-node.expanded")) {
+    row.classList.remove("has-open");
+  }
+
+  animateConnectorsDuringTransition(440);
+
+  openStack = openStack.filter((el) => el !== nodeEl && el.classList.contains("expanded"));
+  if (openStack.length > 0) {
+    const nextWindow = openStack[openStack.length - 1];
+    scrollViewportToNode(nextWindow, true);
+  } else {
+    centerTimelineSpine(true);
+  }
+}
+
+/* Show "Back to Timeline" floating pill whenever user scrolls horizontally away from center */
+panViewport.addEventListener("scroll", () => {
+  const centerScroll = getCenteredSpineScrollLeft();
+  const offCenter = Math.abs(panViewport.scrollLeft - centerScroll) > 120;
+  recenterFab.classList.toggle("visible", offCenter);
+}, { passive: true });
+
+document.getElementById("centerSpineBtn").addEventListener("click", () => centerTimelineSpine(true));
+recenterFab.addEventListener("click", () => centerTimelineSpine(true));
+
+window.addEventListener("resize", () => {
+  drawLineageConnectors();
+  if (openStack.length > 0) {
+    scrollViewportToNode(openStack[openStack.length - 1], false);
+  } else {
+    centerTimelineSpine(false);
+  }
+});
+
+/* Historical Context Milestones Toggle */
+tangentialBtn.addEventListener("click", () => {
+  showTangential = !showTangential;
+  tangentialBtn.setAttribute("aria-pressed", String(showTangential));
+  tangentialBtn.classList.toggle("off", !showTangential);
+  tangentialBtn.textContent = showTangential
+    ? "🔬 Historical Context Milestones: ON"
+    : "🔬 Historical Context Milestones: OFF";
+
+  document.querySelectorAll('.m-row[data-tangential-row="true"]').forEach((row) => {
+    row.classList.toggle("is-tangential-hidden", !showTangential);
+  });
+  updateProgressCount();
+  requestAnimationFrame(drawLineageConnectors);
+});
+
+/* Filter by Theme or Rutherford's Network */
+document.querySelectorAll(".filter-chip").forEach((chip) => {
+  chip.addEventListener("click", () => {
+    document.querySelectorAll(".filter-chip").forEach((c) => c.classList.remove("active"));
+    chip.classList.add("active");
+    currentFilter = chip.dataset.filter;
+
+    document.querySelectorAll(".m-row").forEach((row) => {
+      const nodes = Array.from(row.querySelectorAll(".morph-node"));
+      const anyMatch = currentFilter === "all" || nodes.some((n) => n.dataset.tags.split(",").includes(currentFilter));
+      row.classList.toggle("filtered-out", !anyMatch);
+    });
+
+    document.querySelectorAll(".modern-ramifications-row .morph-node").forEach((node) => {
+      const match = currentFilter === "all" || node.dataset.tags.split(",").includes(currentFilter);
+      node.style.opacity = match ? "1" : "0.2";
+    });
+  });
+});
+
+/* Scroll Reveal */
+function setupScrollReveal() {
+  const rows = document.querySelectorAll(".m-row");
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) entry.target.classList.add("revealed");
+    });
+  }, { threshold: 0.12 });
+
+  rows.forEach((r, idx) => {
+    if (idx < 4) r.classList.add("revealed");
+    io.observe(r);
+  });
+}
+
+/* Reset & Theme Controls */
+document.getElementById("resetBtn").addEventListener("click", () => {
+  openStack = [];
+  document.querySelectorAll(".morph-node.expanded").forEach(collapseNode);
+  discoveredIds.clear();
+  document.querySelectorAll(".morph-node").forEach((n) => {
+    n.classList.remove("visited");
+    n.style.opacity = "1";
+  });
+  document.querySelectorAll(".m-row").forEach((r) => r.classList.remove("filtered-out", "has-open"));
+  document.querySelectorAll(".filter-chip").forEach((c) => c.classList.toggle("active", c.dataset.filter === "all"));
+  updateProgressCount();
+  centerTimelineSpine(true);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  animateConnectorsDuringTransition(440);
+});
+
+document.getElementById("themeBtn").addEventListener("click", (e) => {
+  const isDark = document.body.getAttribute("data-theme") === "dark";
+  document.body.setAttribute("data-theme", isDark ? "light" : "dark");
+  e.target.textContent = isDark ? "🌙 Dark" : "☀️ Light";
+});
+
+/* =========================================================
+   CHRONO-TIMELINE SLIDING-TILE CHALLENGE GAME
+   ========================================================= */
+const GAME_POOL = TIMELINE_EVENTS.map((ev) => ({
+  id: ev.node.id,
+  year: ev.node.year,
+  sortYear: ev.node.sortYear,
+  label: ev.node.label,
+  title: ev.node.title,
+  who: ev.node.who,
+  clue: ev.node.why,
+  color: ev.node.color,
+  icon: ev.node.icon
+}));
+
+const GOAL_STREAK = 5;
+let gameDeck = [];
+let placedTiles = [];
+let activeTile = null;
+let streakCount = 0;
+let clueShown = false;
+let gameWon = false;
+
+const activeTileSlot = document.getElementById("activeTileSlot");
+const gameTrack = document.getElementById("gameTrack");
+const gameTrackScroller = document.getElementById("gameTrackScroller");
+const gameFeedback = document.getElementById("gameFeedback");
+const gameStreakText = document.getElementById("gameStreakText");
+const streakPips = document.getElementById("streakPips");
+const deckCountLabel = document.getElementById("deckCountLabel");
+const gameConfettiCanvas = document.getElementById("gameConfettiCanvas");
+
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function initChronoGame() {
+  cleanupDragGhosts();
+  gameDeck = shuffleArray(GAME_POOL);
+  const anchor = gameDeck.pop();
+  placedTiles = [{ ...anchor, isAnchor: true }];
+  activeTile = gameDeck.pop();
+  streakCount = 0;
+  clueShown = false;
+  gameWon = false;
+
+  updateGameHud();
+  setFeedback(
+    "neutral",
+    `🎯 Start with <strong>${anchor.label} (${anchor.year})</strong> on the timeline, then slide <strong>${activeTile.label}</strong> onto either its <strong>Earlier (Left)</strong> or <strong>Later (Right)</strong> side!`
+  );
+  renderActiveTile();
+  renderGameTrack();
+}
+
+function updateGameHud() {
+  gameStreakText.textContent = `${streakCount} / ${GOAL_STREAK}`;
+  streakPips.innerHTML = Array.from({ length: GOAL_STREAK }, (_, idx) =>
+    `<span class="s-pip ${idx < streakCount ? "filled" : ""}"></span>`
+  ).join("");
+  deckCountLabel.textContent = gameWon ? "5 / 5 Done!" : `Tile ${streakCount + 1} of ${GOAL_STREAK}`;
+}
+
+function setFeedback(type, html) {
+  gameFeedback.className = `game-feedback ${type === "neutral" ? "" : type}`.trim();
+  gameFeedback.innerHTML = `<span>${html}</span>`;
+}
+
+function renderActiveTile() {
+  if (!activeTile || gameWon) {
+    activeTileSlot.innerHTML = `
+      <div class="active-tile-card" style="--tile-color:#00916e;cursor:default;">
+        <div class="tile-art-box">
+          <svg viewBox="0 0 64 64" width="100%" height="100%">
+            <circle cx="32" cy="32" r="22" fill="#d8f3dc" stroke="#00916e" stroke-width="4"/>
+            <path d="M21,33 L29,41 L44,24" fill="none" stroke="#00916e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="tile-body">
+          <span class="tile-year-hidden" style="background:#00916e;color:#fff;">🏆 5-Tile Timeline Complete!</span>
+          <h3 class="tile-title">You sequenced 5 discoveries in chronological order!</h3>
+          <div class="tile-who">Click <strong>↻ New Round</strong> to draw a fresh set of accomplishments.</div>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  activeTileSlot.innerHTML = `
+    <div
+      class="active-tile-card"
+      id="draggableActiveTile"
+      role="button"
+      tabindex="0"
+      aria-label="Active discovery tile: ${activeTile.title}. Drag or click an insertion slot below to place it."
+      style="--tile-color:${activeTile.color}"
+    >
+      <div class="tile-art-box">${activeTile.icon}</div>
+      <div class="tile-body">
+        <span class="tile-year-hidden">❓ Year Hidden — Slide Onto Timeline</span>
+        <h3 class="tile-title">${activeTile.title}</h3>
+        <div class="tile-who">${activeTile.who}</div>
+        ${clueShown ? `<div class="tile-clue-chip">💡 Clue: ${activeTile.clue}</div>` : ""}
+      </div>
+    </div>
+  `;
+
+  bindActiveTilePointerDrag();
+}
+
+function renderGameTrack() {
+  let html = "";
+
+  for (let slotIdx = 0; slotIdx <= placedTiles.length; slotIdx++) {
+    if (!gameWon && activeTile) {
+      let slotHint = "Insert Here";
+      if (placedTiles.length === 1) {
+        slotHint = slotIdx === 0 ? `Before ${placedTiles[0].year}` : `After ${placedTiles[0].year}`;
+      } else if (slotIdx === 0) {
+        slotHint = `Before ${placedTiles[0].year}`;
+      } else if (slotIdx === placedTiles.length) {
+        slotHint = `After ${placedTiles[placedTiles.length - 1].year}`;
+      } else {
+        slotHint = `${placedTiles[slotIdx - 1].year} ↔ ${placedTiles[slotIdx].year}`;
+      }
+
+      html += `
+        <button
+          type="button"
+          class="insert-slot"
+          data-slot-idx="${slotIdx}"
+          aria-label="Insert ${activeTile.label} ${slotHint}"
+        >
+          <span class="slot-plus">+</span>
+          <span>${slotHint}</span>
+        </button>
+      `;
+    }
+
+    if (slotIdx < placedTiles.length) {
+      const t = placedTiles[slotIdx];
+      html += `
+        <div class="placed-tile ${t.isAnchor ? "anchor-tile" : ""}" style="--tile-color:${t.color}">
+          <span class="placed-badge ${t.isAnchor ? "anchor" : ""}">${t.isAnchor ? "Anchor" : "✓"}</span>
+          <span class="placed-year-pill">${t.year}</span>
+          <div class="placed-icon">${t.icon}</div>
+          <div class="placed-label">${t.label}</div>
+          <div class="placed-who">${t.who}</div>
+        </div>
+      `;
+    }
+  }
+
+  gameTrack.innerHTML = html;
+
+  gameTrack.querySelectorAll(".insert-slot").forEach((slotBtn) => {
+    slotBtn.addEventListener("click", () => {
+      const idx = Number(slotBtn.dataset.slotIdx);
+      attemptPlaceAtSlot(idx);
+    });
+  });
+}
+
+function attemptPlaceAtSlot(slotIdx) {
+  cleanupDragGhosts();
+  if (!activeTile || gameWon) return;
+
+  const leftNeighbor = slotIdx > 0 ? placedTiles[slotIdx - 1] : null;
+  const rightNeighbor = slotIdx < placedTiles.length ? placedTiles[slotIdx] : null;
+
+  const afterLeft = !leftNeighbor || activeTile.sortYear >= leftNeighbor.sortYear;
+  const beforeRight = !rightNeighbor || activeTile.sortYear <= rightNeighbor.sortYear;
+
+  if (afterLeft && beforeRight) {
+    const justPlaced = { ...activeTile, isAnchor: false };
+    placedTiles.splice(slotIdx, 0, justPlaced);
+    streakCount += 1;
+    clueShown = false;
+
+    if (streakCount >= GOAL_STREAK) {
+      gameWon = true;
+      activeTile = null;
+      updateGameHud();
+      setFeedback(
+        "win",
+        `🎉 <strong>5 in a Row!</strong> You slid <strong>${justPlaced.label} (${justPlaced.year})</strong> into place and completed the timeline!`
+      );
+      renderActiveTile();
+      renderGameTrack();
+      launchGameConfetti();
+      return;
+    }
+
+    if (gameDeck.length === 0) {
+      gameDeck = shuffleArray(GAME_POOL.filter((item) => !placedTiles.some((p) => p.id === item.id)));
+    }
+    activeTile = gameDeck.pop();
+    updateGameHud();
+    setFeedback(
+      "ok",
+      `✅ Spot on! <strong>${justPlaced.label}</strong> happened in <strong>${justPlaced.year}</strong>. Now slide <strong>${activeTile.label}</strong> into the right spot (${streakCount}/${GOAL_STREAK})!`
+    );
+    renderActiveTile();
+    renderGameTrack();
+  } else {
+    let reason = "";
+    if (!afterLeft && leftNeighbor) {
+      reason = `<strong>${activeTile.label}</strong> actually happened <em>earlier</em> than <strong>${leftNeighbor.label} (${leftNeighbor.year})</strong>—try sliding it further left!`;
+    } else if (!beforeRight && rightNeighbor) {
+      reason = `<strong>${activeTile.label}</strong> actually happened <em>later</em> than <strong>${rightNeighbor.label} (${rightNeighbor.year})</strong>—try sliding it further right!`;
+    }
+    setFeedback("miss", `🧭 Not quite in that slot: ${reason}`);
+  }
+}
+
+/* Unified Pointer Dragging + Tap-to-Select with Guaranteed Ghost Cleanup */
+function bindActiveTilePointerDrag() {
+  const card = document.getElementById("draggableActiveTile");
+  if (!card) return;
+
+  cleanupDragGhosts();
+
+  let startX = 0;
+  let startY = 0;
+  let dragging = false;
+  let pointerActive = false;
+  let activePointerId = null;
+  let ghostEl = null;
+  let hoveredSlot = null;
+
+  const finishInteraction = (commitDrop) => {
+    pointerActive = false;
+    if (activePointerId !== null && card.hasPointerCapture && card.hasPointerCapture(activePointerId)) {
+      try { card.releasePointerCapture(activePointerId); } catch (_) {}
+    }
+    activePointerId = null;
+    card.classList.remove("is-dragging");
+
+    if (ghostEl) {
+      ghostEl.remove();
+      ghostEl = null;
+    }
+    cleanupDragGhosts();
+
+    const targetSlot = hoveredSlot;
+    const wasDragging = dragging;
+    hoveredSlot = null;
+    dragging = false;
+
+    if (wasDragging && commitDrop && targetSlot) {
+      const idx = Number(targetSlot.dataset.slotIdx);
+      attemptPlaceAtSlot(idx);
+    } else if (!wasDragging && commitDrop) {
+      card.classList.toggle("is-armed");
+      gameTrackScroller.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  };
+
+  card.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    cleanupDragGhosts();
+    startX = e.clientX;
+    startY = e.clientY;
+    dragging = false;
+    pointerActive = true;
+    activePointerId = e.pointerId;
+    try { card.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+
+  card.addEventListener("pointermove", (e) => {
+    if (!pointerActive || e.pointerId !== activePointerId) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+
+    if (!dragging && Math.hypot(dx, dy) > 6) {
+      dragging = true;
+      card.classList.remove("is-armed");
+      card.classList.add("is-dragging");
+      cleanupDragGhosts();
+      ghostEl = document.createElement("div");
+      ghostEl.className = "drag-ghost";
+      ghostEl.textContent = `🃏 ${activeTile.label}`;
+      document.body.appendChild(ghostEl);
+    }
+
+    if (dragging && ghostEl) {
+      ghostEl.style.left = `${e.clientX}px`;
+      ghostEl.style.top = `${e.clientY}px`;
+
+      const slots = Array.from(gameTrack.querySelectorAll(".insert-slot"));
+      let closest = null;
+      let minDist = 125;
+      slots.forEach((s) => {
+        s.classList.remove("drag-over");
+        const r = s.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
+        if (dist < minDist) {
+          minDist = dist;
+          closest = s;
+        }
+      });
+      hoveredSlot = closest;
+      if (hoveredSlot) hoveredSlot.classList.add("drag-over");
+    }
+  });
+
+  card.addEventListener("pointerup", (e) => {
+    if (e.pointerId !== activePointerId) return;
+    finishInteraction(true);
+  });
+  card.addEventListener("pointercancel", (e) => {
+    if (e.pointerId !== activePointerId) return;
+    finishInteraction(false);
+  });
+  card.addEventListener("lostpointercapture", () => {
+    if (pointerActive) finishInteraction(false);
+  });
+}
+
+document.getElementById("gameHintBtn").addEventListener("click", () => {
+  if (!activeTile || gameWon) return;
+  clueShown = true;
+  renderActiveTile();
+});
+
+document.getElementById("gameNewBtn").addEventListener("click", () => {
+  initChronoGame();
+});
+
+/* Lightweight Non-Blocking Confetti Celebration on 5-Tile Win */
+function launchGameConfetti() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const rect = gameConfettiCanvas.parentElement.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  gameConfettiCanvas.width = rect.width * dpr;
+  gameConfettiCanvas.height = rect.height * dpr;
+  const ctx = gameConfettiCanvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+
+  const colors = ["#ff595e", "#ffca3a", "#8ac926", "#1982c4", "#8338ec", "#f77f00"];
+  const pieces = Array.from({ length: 65 }, () => ({
+    x: rect.width * (0.2 + Math.random() * 0.6),
+    y: rect.height * 0.35,
+    vx: (Math.random() - 0.5) * 9,
+    vy: -4 - Math.random() * 7,
+    size: 5 + Math.random() * 5,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    rot: Math.random() * Math.PI * 2,
+    vrot: (Math.random() - 0.5) * 0.25
+  }));
+
+  let frame = 0;
+  function tick() {
+    frame++;
+    ctx.clearRect(0, 0, rect.width, rect.height);
+    pieces.forEach((p) => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.24;
+      p.rot += p.vrot;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+      ctx.restore();
+    });
+    if (frame < 95) {
+      requestAnimationFrame(tick);
+    } else {
+      ctx.clearRect(0, 0, rect.width, rect.height);
+    }
+  }
+  requestAnimationFrame(tick);
+}
+
+renderMap();
+centerTimelineSpine(false);
+initChronoGame();
+</script>
+</body>
+</html>
