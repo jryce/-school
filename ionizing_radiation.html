@@ -1,0 +1,2926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAD-I-NATOR 5000: Ionizing vs. Non-Ionizing Radiation Lab</title>
+<style>
+  :root {
+    --bg-app: #f1f5f9;
+    --bg-panel: #ffffff;
+    --bg-card: #f8fafc;
+    --bg-inset: #e2e8f0;
+    --text-main: #0f172a;
+    --text-muted: #475569;
+    --text-subtle: #64748b;
+    --border: #cbd5e1;
+    --border-strong: #94a3b8;
+    --accent: #2563eb;
+    --accent-strong: #1d4ed8;
+    --accent-bg: #eff6ff;
+    --accent-border: #bfdbfe;
+
+    --nonion: #059669;
+    --nonion-strong: #047857;
+    --nonion-bg: #ecfdf5;
+    --nonion-border: #a7f3d0;
+
+    --ion: #e11d48;
+    --ion-strong: #be123c;
+    --ion-bg: #fff1f2;
+    --ion-border: #fecdd3;
+
+    --warn: #d97706;
+    --warn-bg: #fffbeb;
+    --warn-border: #fde68a;
+
+    --canvas-bg: #070d19;
+    --shadow-sm: 0 2px 4px rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.1);
+
+    --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-eq: "Outfit", ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+  }
+
+  [data-theme="dark"] {
+    --bg-app: #080d18;
+    --bg-panel: #11192c;
+    --bg-card: #17223b;
+    --bg-inset: #0c1322;
+    --text-main: #f8fafc;
+    --text-muted: #cbd5e1;
+    --text-subtle: #94a3b8;
+    --border: #26334d;
+    --border-strong: #475569;
+    --accent: #3b82f6;
+    --accent-strong: #60a5fa;
+    --accent-bg: rgba(59, 130, 246, 0.16);
+    --accent-border: rgba(59, 130, 246, 0.4);
+
+    --nonion: #10b981;
+    --nonion-strong: #34d399;
+    --nonion-bg: rgba(16, 185, 129, 0.14);
+    --nonion-border: rgba(16, 185, 129, 0.38);
+
+    --ion: #f43f5e;
+    --ion-strong: #fb7185;
+    --ion-bg: rgba(244, 63, 94, 0.16);
+    --ion-border: rgba(244, 63, 94, 0.42);
+
+    --warn: #f59e0b;
+    --warn-bg: rgba(245, 158, 11, 0.15);
+    --warn-border: rgba(245, 158, 11, 0.38);
+
+    --canvas-bg: #050912;
+    --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: var(--font-ui);
+    background: var(--bg-app);
+    color: var(--text-main);
+    min-height: 100dvh;
+    line-height: 1.42;
+    -webkit-font-smoothing: antialiased;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+
+  .app-shell {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0.48rem 0.85rem 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.48rem;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  /* Click-to-Launch Title Overlay */
+  .title-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(7, 13, 25, 0.76);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    cursor: pointer;
+    transition: opacity 0.28s ease, visibility 0.28s ease;
+  }
+
+  .title-overlay.dismissed {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .title-card {
+    max-width: 575px;
+    width: 100%;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-strong);
+    border-radius: 18px;
+    padding: 1.2rem 1.4rem;
+    box-shadow: 0 24px 54px rgba(0, 0, 0, 0.45);
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    text-align: center;
+    cursor: pointer;
+    transform: translateY(0);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .title-overlay:hover .title-card {
+    transform: translateY(-2px);
+  }
+
+  .title-eyebrow {
+    display: inline-flex;
+    align-self: center;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #b45309;
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+  }
+
+  .title-card h2 {
+    font-size: 1.42rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: var(--text-main);
+  }
+
+  .title-visual-strip {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 0.6rem;
+    background: #070d19;
+    border: 1px solid #26334d;
+    border-radius: 12px;
+    padding: 0.72rem 0.85rem;
+    color: #f8fafc;
+  }
+
+  .preview-pill {
+    display: flex;
+    flex-direction: column;
+    gap: 0.14rem;
+    padding: 0.45rem 0.55rem;
+    border-radius: 9px;
+    font-size: 0.74rem;
+  }
+
+  .preview-pill.nonion {
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    color: #6ee7b7;
+  }
+
+  .preview-pill.ion {
+    background: rgba(244, 63, 94, 0.16);
+    border: 1px solid rgba(244, 63, 94, 0.5);
+    color: #fda4af;
+  }
+
+  .preview-pill strong {
+    font-size: 0.82rem;
+    color: #ffffff;
+  }
+
+  .preview-divider {
+    font-family: var(--font-eq);
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: #fb7185;
+    padding: 0.25rem 0.45rem;
+    border-radius: 6px;
+    background: rgba(244, 63, 94, 0.18);
+    border: 1px dashed rgba(244, 63, 94, 0.6);
+  }
+
+  .title-sub {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+  }
+
+  .launch-cta {
+    min-height: 46px;
+    padding: 0.55rem 1.2rem;
+    border-radius: 11px;
+    border: none;
+    background: var(--accent);
+    color: #ffffff;
+    font-family: var(--font-ui);
+    font-size: 0.92rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+    transition: background 0.15s ease, transform 0.12s ease;
+  }
+
+  .launch-cta:hover {
+    background: var(--accent-strong);
+  }
+
+  /* Top Utility Bar */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.42rem;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.32rem 0.68rem;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.48rem;
+  }
+
+  .status-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--nonion);
+    box-shadow: 0 0 10px var(--nonion);
+    transition: background 0.25s, box-shadow 0.25s;
+  }
+
+  body[data-regime="ionizing"] .status-dot {
+    background: var(--ion);
+    box-shadow: 0 0 12px var(--ion);
+  }
+
+  .brand h1 {
+    font-size: 0.95rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  .machine-tag {
+    font-family: var(--font-eq);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    padding: 0.12rem 0.44rem;
+    border-radius: 6px;
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #f59e0b;
+  }
+
+  /* Primary Source Mode Switcher */
+  .source-switcher {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.24rem;
+    background: var(--bg-inset);
+    padding: 0.18rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+
+  .mode-tab {
+    min-height: 44px;
+    padding: 0.22rem 0.72rem;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-ui);
+    font-size: 0.79rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .mode-tab:hover {
+    color: var(--text-main);
+  }
+
+  .mode-tab.active {
+    background: var(--bg-panel);
+    color: var(--accent-strong);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .mode-tab.active[data-source="nuclear"] {
+    color: var(--ion-strong);
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.28rem;
+  }
+
+  .btn-pill {
+    min-height: 44px;
+    padding: 0.22rem 0.58rem;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-family: var(--font-ui);
+    font-size: 0.77rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.26rem;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .btn-pill:hover {
+    border-color: var(--border-strong);
+    background: var(--bg-inset);
+  }
+
+  .btn-pill:focus-visible,
+  .mode-tab:focus-visible,
+  .target-btn:focus-visible,
+  .nuc-btn:focus-visible,
+  .route-btn:focus-visible,
+  .fab-btn:focus-visible,
+  .tick-btn:focus-visible,
+  input[type="range"]:focus-visible {
+    outline: 2.5px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Hero Side-to-Side Stage */
+  .hero-stage {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 0.48rem;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: clamp(235px, 34dvh, 290px);
+    border-radius: 11px;
+    overflow: hidden;
+    background: var(--canvas-bg);
+    border: 1px solid var(--border-strong);
+    touch-action: none;
+  }
+
+  #simCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .canvas-hud-top {
+    position: absolute;
+    top: 0.42rem;
+    left: 0.42rem;
+    right: 0.42rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.35rem;
+    pointer-events: none;
+    flex-wrap: wrap;
+    z-index: 4;
+  }
+
+  .hud-right-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    flex-wrap: wrap;
+  }
+
+  .hud-badge {
+    pointer-events: auto;
+    font-family: var(--font-eq);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    padding: 0.2rem 0.6rem;
+    border-radius: 8px;
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(15, 23, 42, 0.88);
+    color: #f8fafc;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+    transition: opacity 0.35s ease, transform 0.25s ease;
+  }
+
+  .hud-badge.nonion {
+    border-color: rgba(16, 185, 129, 0.68);
+    color: #6ee7b7;
+  }
+
+  .hud-badge.ion {
+    border-color: rgba(244, 63, 94, 0.74);
+    color: #fda4af;
+  }
+
+  .hud-badge.restore-toast {
+    border-color: rgba(56, 189, 248, 0.75);
+    background: rgba(14, 116, 144, 0.92);
+    color: #e0f2fe;
+    opacity: 0;
+    transform: translateY(-4px);
+    pointer-events: none;
+  }
+
+  .hud-badge.restore-toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Floating Canvas Action Cluster */
+  .canvas-fab-cluster {
+    position: absolute;
+    bottom: 0.42rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 0.32rem;
+    z-index: 4;
+  }
+
+  .fab-btn {
+    min-width: 44px;
+    min-height: 40px;
+    padding: 0 0.68rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(15, 23, 42, 0.9);
+    color: #f8fafc;
+    font-family: var(--font-ui);
+    font-size: 0.73rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.24rem;
+    backdrop-filter: blur(6px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    transition: transform 0.12s ease, background 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .fab-btn:hover {
+    background: rgba(30, 41, 59, 0.96);
+  }
+
+  .fab-btn.active-mode {
+    background: rgba(37, 99, 235, 0.92);
+    border-color: #93c5fd;
+  }
+
+  .fab-btn:active {
+    transform: scale(0.95);
+  }
+
+  /* Compact 4-Column Live Readout Bar */
+  .telemetry-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.38rem;
+  }
+
+  @media (max-width: 820px) {
+    .telemetry-row {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .telemetry-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .metric-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 0.32rem 0.52rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.04rem;
+  }
+
+  .micro-label {
+    font-size: 0.65rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-subtle);
+  }
+
+  .metric-val {
+    font-family: var(--font-eq);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: var(--text-main);
+    min-width: 7ch;
+  }
+
+  .metric-sub {
+    font-size: 0.69rem;
+    color: var(--text-muted);
+  }
+
+  /* Bottom Control Dock */
+  .control-dock {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 0.54rem 0.7rem;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  /* Full-Width EMS Continuous Log Slider + Scale Ruler */
+  .ems-dock-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+  }
+
+  .slider-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .band-pill-group {
+    display: flex;
+    align-items: center;
+    gap: 0.38rem;
+    flex-wrap: wrap;
+  }
+
+  .band-badge {
+    font-size: 0.79rem;
+    font-weight: 800;
+    padding: 0.14rem 0.52rem;
+    border-radius: 7px;
+    background: var(--nonion-bg);
+    color: var(--nonion-strong);
+    border: 1px solid var(--nonion-border);
+  }
+
+  body[data-regime="ionizing"] .band-badge {
+    background: var(--ion-bg);
+    color: var(--ion-strong);
+    border-color: var(--ion-border);
+  }
+
+  .realworld-popup {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+    padding: 0.15rem 0.54rem;
+    border-radius: 999px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-strong);
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--text-main);
+    transition: transform 0.15s ease;
+  }
+
+  .realworld-popup.pop {
+    transform: scale(1.04);
+  }
+
+  /* Custom Range Slider Over Spectrum Gradient (Widened Visible Rainbow Window: 38% to 54%) */
+  .slider-track-container {
+    position: relative;
+    padding: 0.34rem 0 0.18rem;
+  }
+
+  .spectrum-bg-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 16px;
+    border-radius: 999px;
+    background: linear-gradient(
+      90deg,
+      #1e293b 0%,
+      #334155 36.5%,
+      #ef4444 38%,
+      #f97316 41%,
+      #eab308 44%,
+      #22c55e 47%,
+      #3b82f6 50.5%,
+      #8b5cf6 54%,
+      #334155 55.5%,
+      #0f172a 100%
+    );
+    border: 1px solid var(--border-strong);
+    pointer-events: none;
+  }
+
+  /* 10 eV Threshold Divider Line right above Visible Light at 58.5% */
+  .threshold-line {
+    position: absolute;
+    top: -6px;
+    bottom: -6px;
+    left: 58.5%;
+    width: 3px;
+    background: #f43f5e;
+    box-shadow: 0 0 0 1.5px #ffffff;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .threshold-chip {
+    position: absolute;
+    top: -19px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #be123c;
+    color: #ffffff;
+    font-size: 0.61rem;
+    font-weight: 800;
+    padding: 0.04rem 0.36rem;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  input[type="range"].ems-slider {
+    position: relative;
+    z-index: 3;
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 28px;
+    background: transparent;
+    cursor: pointer;
+    margin: 0;
+  }
+
+  input[type="range"].ems-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 3.5px solid var(--accent);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    transition: border-color 0.2s, transform 0.12s;
+  }
+
+  body[data-regime="ionizing"] input[type="range"].ems-slider::-webkit-slider-thumb {
+    border-color: var(--ion);
+  }
+
+  input[type="range"].ems-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.1);
+  }
+
+  input[type="range"].ems-slider::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 3.5px solid var(--accent);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  }
+
+  /* Logarithmic Scale Ruler Beneath the Slider */
+  .log-scale-ruler {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.18rem;
+    padding-top: 0.08rem;
+    border-top: 1px dashed var(--border);
+  }
+
+  .tick-btn {
+    min-height: 44px;
+    padding: 0.16rem 0.12rem;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-ui);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.03rem;
+    text-align: center;
+    transition: all 0.14s ease;
+  }
+
+  .tick-btn:hover {
+    background: var(--bg-card);
+    border-color: var(--border);
+    color: var(--text-main);
+  }
+
+  .tick-btn.active {
+    background: var(--accent-bg);
+    border-color: var(--accent-border);
+    color: var(--accent-strong);
+  }
+
+  .tick-btn.active[data-ion="true"] {
+    background: var(--ion-bg);
+    border-color: var(--ion-border);
+    color: var(--ion-strong);
+  }
+
+  .tick-band {
+    font-size: 0.71rem;
+    font-weight: 800;
+  }
+
+  .tick-wl {
+    font-family: var(--font-eq);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.64rem;
+    color: var(--text-subtle);
+  }
+
+  .tick-freq {
+    font-family: var(--font-eq);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.61rem;
+    color: var(--text-subtle);
+  }
+
+  /* Nuclear Radiation Panel */
+  .nuclear-dock-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .nuc-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.45rem;
+  }
+
+  @media (max-width: 600px) {
+    .nuc-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .nuc-btn {
+    min-height: 52px;
+    padding: 0.42rem 0.7rem;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-family: var(--font-ui);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    text-align: left;
+    transition: all 0.15s ease;
+  }
+
+  .nuc-btn:hover {
+    border-color: var(--border-strong);
+  }
+
+  .nuc-btn.active {
+    background: var(--ion-bg);
+    border-color: var(--ion);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .nuc-title {
+    font-size: 0.83rem;
+    font-weight: 800;
+    color: var(--ion-strong);
+  }
+
+  .nuc-desc {
+    font-size: 0.71rem;
+    color: var(--text-muted);
+  }
+
+  .nuc-badge {
+    font-family: var(--font-eq);
+    font-size: 0.75rem;
+    font-weight: 800;
+    padding: 0.18rem 0.48rem;
+    border-radius: 6px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  /* Bottom Split: Compact 2x2 Target Grid on Left + Expanded Flavor Text Card on Right */
+  .bottom-split {
+    display: grid;
+    grid-template-columns: 0.68fr 1.32fr;
+    gap: 0.56rem;
+    align-items: stretch;
+  }
+
+  @media (max-width: 820px) {
+    .bottom-split {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .target-selector-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.44rem 0.52rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.32rem;
+  }
+
+  .target-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+
+  /* External vs Internal Exposure Route Toggle (Visible for Skin & DNA) */
+  .route-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.14rem;
+    background: var(--bg-inset);
+    padding: 0.12rem;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+  }
+
+  .route-btn {
+    min-height: 32px;
+    padding: 0.1rem 0.42rem;
+    border-radius: 5px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-ui);
+    font-size: 0.66rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .route-btn.active {
+    background: var(--bg-panel);
+    color: var(--text-main);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .route-btn.active[data-route="internal"] {
+    background: var(--ion-bg);
+    color: var(--ion-strong);
+    border-color: var(--ion);
+  }
+
+  /* 2x2 Stacked Target Grid */
+  .target-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.28rem;
+  }
+
+  .target-btn {
+    min-height: 46px;
+    padding: 0.24rem 0.34rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-panel);
+    color: var(--text-muted);
+    font-family: var(--font-ui);
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.05rem;
+    text-align: center;
+    transition: all 0.14s ease;
+  }
+
+  .target-btn:hover {
+    border-color: var(--border-strong);
+    color: var(--text-main);
+  }
+
+  .target-btn.active {
+    background: var(--accent-bg);
+    border-color: var(--accent);
+    color: var(--accent-strong);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .target-sub {
+    font-size: 0.61rem;
+    font-weight: 600;
+    color: var(--text-subtle);
+  }
+
+  /* Expanded Flavor Text & Context Card */
+  .insight-card {
+    border-radius: 10px;
+    padding: 0.56rem 0.78rem;
+    border: 1px solid var(--nonion-border);
+    background: var(--nonion-bg);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.24rem;
+    transition: all 0.25s ease;
+  }
+
+  body[data-regime="ionizing"] .insight-card {
+    border-color: var(--ion-border);
+    background: var(--ion-bg);
+  }
+
+  .insight-title {
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: var(--nonion-strong);
+  }
+
+  body[data-regime="ionizing"] .insight-title {
+    color: var(--ion-strong);
+  }
+
+  .insight-body {
+    font-size: 0.775rem;
+    color: var(--text-main);
+    line-height: 1.45;
+  }
+
+  .vocab-note {
+    margin-top: 0.16rem;
+    padding-top: 0.24rem;
+    border-top: 1px dashed rgba(100, 116, 139, 0.38);
+    font-size: 0.73rem;
+    color: var(--text-muted);
+    line-height: 1.42;
+  }
+
+  .vocab-note strong {
+    color: var(--text-main);
+  }
+
+  .egg-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.34rem 0.65rem;
+    border-radius: 10px;
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    color: var(--text-main);
+    font-size: 0.74rem;
+    font-weight: 600;
+  }
+
+  .egg-banner.show {
+    display: flex;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body data-theme="light" data-regime="non-ionizing">
+
+<!-- Click-to-Remove Title Slide -->
+<div class="title-overlay" id="titleOverlay" role="dialog" aria-modal="true" aria-labelledby="splashTitle">
+  <div class="title-card">
+    <span class="title-eyebrow">⚙️ RAD-I-NATOR 5000 &bull; Interactive Lab</span>
+    <h2 id="splashTitle">Ionizing vs. Non-Ionizing Radiation</h2>
+
+    <div class="title-visual-strip" aria-hidden="true">
+      <div class="preview-pill nonion">
+        <span>Long Waves &bull; &lt; 10 eV</span>
+        <strong>✓ Non-Ionizing</strong>
+        <span>Wiggles, spins &amp; warms atoms</span>
+      </div>
+      <div class="preview-divider">10 eV<br>Line</div>
+      <div class="preview-pill ion">
+        <span>Short Waves / Fast Particles</span>
+        <strong>⚡ Ionizing</strong>
+        <span>Knocks e&minus; off &bull; Breaks DNA</span>
+      </div>
+    </div>
+
+    <p class="title-sub">
+      Dial the <strong>RAD-I-NATOR 5000</strong> across light waves or fire <strong>Nuclear Particles (&alpha;, &beta;&minus;)</strong> at atoms, water, skin, and DNA—comparing <strong>Outside Skin</strong> protection vs. <strong>Inside Body</strong> exposure.
+    </p>
+
+    <button class="launch-cta" id="launchBtn" type="button">
+      Click Anywhere to Power Up &rarr;
+    </button>
+  </div>
+</div>
+
+<div class="app-shell">
+  <!-- Top Utility Bar -->
+  <header class="top-bar">
+    <div class="brand">
+      <span class="status-dot" aria-hidden="true"></span>
+      <h1>Ionizing vs. Non-Ionizing Radiation</h1>
+      <span class="machine-tag">RAD-I-NATOR 5000</span>
+    </div>
+
+    <!-- Primary Emitter Switcher -->
+    <div class="source-switcher" role="tablist" aria-label="Radiation source type">
+      <button class="mode-tab active" data-source="em" role="tab" aria-selected="true" type="button">
+        〰️ EM Spectrum (Waves)
+      </button>
+      <button class="mode-tab" data-source="nuclear" role="tab" aria-selected="false" type="button">
+        ☢️ Nuclear Radiation (&alpha;, &beta;&minus;)
+      </button>
+    </div>
+
+    <div class="top-actions">
+      <button class="btn-pill" id="soundToggleBtn" type="button" aria-pressed="false">
+        🔇 Sound
+      </button>
+      <button class="btn-pill" id="resetBtn" type="button">
+        ↻ Reset
+      </button>
+      <button class="btn-pill" id="themeToggleBtn" type="button">
+        🌙 Dark
+      </button>
+    </div>
+  </header>
+
+  <!-- Discovery Banner -->
+  <div class="egg-banner" id="eggBanner" role="status">
+    <span id="eggText">Discovery unlocked!</span>
+    <button class="btn-pill" id="eggCloseBtn" type="button" style="min-height:32px;padding:0.12rem 0.5rem;">Got it</button>
+  </div>
+
+  <!-- Side-to-Side Hero Stage -->
+  <section class="hero-stage" aria-label="RAD-I-NATOR 5000 beam chamber">
+    <div class="canvas-wrap" id="canvasWrap">
+      <canvas id="simCanvas"></canvas>
+
+      <div class="canvas-hud-top">
+        <div class="hud-badge nonion" id="regimeBadge">
+          ✓ NON-IONIZING (&lt; 10 eV)
+        </div>
+        <div class="hud-right-group">
+          <div class="hud-badge restore-toast" id="autoRestoreToast" aria-live="polite">
+            🩹 Target auto-restored
+          </div>
+          <div class="hud-badge" id="targetStateBadge">
+            Atom: Neutral
+          </div>
+        </div>
+      </div>
+
+      <div class="canvas-fab-cluster">
+        <button class="fab-btn active-mode" id="streamToggleBtn" type="button" title="Toggle continuous beam or single-wave inspection">
+          〰️ Continuous
+        </button>
+        <button class="fab-btn" id="pulseBtn" type="button" title="Fire one single wave or particle">
+          ⚡ Fire 1 Pulse
+        </button>
+        <button class="fab-btn" id="repairBtn" type="button" title="Restore target back to undamaged state">
+          🩹 Restore
+        </button>
+      </div>
+    </div>
+
+    <!-- 4-Column Telemetry Strip -->
+    <div class="telemetry-row">
+      <div class="metric-box">
+        <span class="micro-label">Packet / Particle Energy</span>
+        <span class="metric-val" id="energyVal">2.25 eV</span>
+        <span class="metric-sub" id="energySub">Below 10.0 eV threshold</span>
+      </div>
+      <div class="metric-box">
+        <span class="micro-label">Wave Size (&lambda;)</span>
+        <span class="metric-val" id="wlVal">550 nm</span>
+        <span class="metric-sub" id="wlSub">Nanometers (visible green)</span>
+      </div>
+      <div class="metric-box">
+        <span class="micro-label">Wave Rate / Particle</span>
+        <span class="metric-val" id="freqVal">5.5&times;10&sup1;&sup4; Hz</span>
+        <span class="metric-sub" id="freqSub">Visible Light</span>
+      </div>
+      <div class="metric-box">
+        <span class="micro-label">What Happens to Target</span>
+        <span class="metric-val" id="effectVal">Electron Wiggle</span>
+        <span class="metric-sub" id="effectSub">Electrons stay attached</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bottom Control Dock -->
+  <section class="control-dock" aria-label="Radiation and target controls">
+    <!-- Mode 1: EM Spectrum Logarithmic Slider + Scale Ruler -->
+    <div class="ems-dock-block" id="emsDockBlock">
+      <div class="slider-header">
+        <div class="band-pill-group">
+          <span class="micro-label">EM Spectrum Dial (Powers of 10):</span>
+          <span class="band-badge" id="bandBadge">Visible Light</span>
+        </div>
+        <div class="realworld-popup" id="realWorldPopup" aria-live="polite">
+          🟢 Green Laser Pointer (~550 nm)
+        </div>
+      </div>
+
+      <div class="slider-track-container">
+        <div class="spectrum-bg-bar">
+          <div class="threshold-line">
+            <span class="threshold-chip">10 eV Ionizing Threshold</span>
+          </div>
+        </div>
+        <input
+          type="range"
+          id="emsSlider"
+          class="ems-slider"
+          min="0"
+          max="100"
+          step="0.5"
+          value="47"
+          aria-label="Electromagnetic spectrum frequency and wavelength slider"
+        >
+      </div>
+
+      <!-- Logarithmic Scale Ruler Beneath the Slider -->
+      <div class="log-scale-ruler" role="group" aria-label="Spectrum scale landmarks">
+        <button class="tick-btn" data-pos="6" data-ion="false" type="button">
+          <span class="tick-band">Radio</span>
+          <span class="tick-wl">&lambda; ~ 10&sup2; m</span>
+          <span class="tick-freq">10&sup6; Hz</span>
+        </button>
+        <button class="tick-btn" data-pos="20" data-ion="false" type="button">
+          <span class="tick-band">Microwave</span>
+          <span class="tick-wl">&lambda; ~ 10&minus;&sup2; m</span>
+          <span class="tick-freq">10&sup1;&sup0; Hz</span>
+        </button>
+        <button class="tick-btn" data-pos="31" data-ion="false" type="button">
+          <span class="tick-band">Infrared</span>
+          <span class="tick-wl">&lambda; ~ 10&minus;&sup5; m</span>
+          <span class="tick-freq">10&sup1;&sup3; Hz</span>
+        </button>
+        <button class="tick-btn active" data-pos="47" data-ion="false" type="button">
+          <span class="tick-band">Visible</span>
+          <span class="tick-wl">700–400 nm</span>
+          <span class="tick-freq">10&sup1;&sup4; Hz</span>
+        </button>
+        <button class="tick-btn" data-pos="63" data-ion="true" type="button">
+          <span class="tick-band">UV</span>
+          <span class="tick-wl">&lambda; ~ 10&minus;&sup8; m</span>
+          <span class="tick-freq">10&sup1;&sup6; Hz</span>
+        </button>
+        <button class="tick-btn" data-pos="79" data-ion="true" type="button">
+          <span class="tick-band">X-Ray</span>
+          <span class="tick-wl">&lambda; ~ 10&minus;&sup1;&sup0; m</span>
+          <span class="tick-freq">10&sup1;&sup8; Hz</span>
+        </button>
+        <button class="tick-btn" data-pos="94" data-ion="true" type="button">
+          <span class="tick-band">Gamma</span>
+          <span class="tick-wl">&lambda; ~ 10&minus;&sup1;&sup2; m</span>
+          <span class="tick-freq">10&sup2;&sup0; Hz</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mode 2: Nuclear Radiation Selector (Alpha vs Beta) -->
+    <div class="nuclear-dock-block hidden" id="nuclearDockBlock">
+      <div class="slider-header">
+        <span class="micro-label">Unstable Nucleus Emission (Fast Charged Particles — Always Ionizing)</span>
+        <div class="realworld-popup" id="nucRealWorldPopup">
+          🚨 Smoke Detector (Americium-241)
+        </div>
+      </div>
+      <div class="nuc-grid" role="group" aria-label="Nuclear particle type">
+        <button class="nuc-btn active" data-nuc="alpha" type="button">
+          <div>
+            <div class="nuc-title">&alpha; Alpha Particle (2p + 2n)</div>
+            <div class="nuc-desc">Heavy +2 helium core; stopped outside by dead skin, severe inside living lungs/gut</div>
+          </div>
+          <span class="nuc-badge">5.4 MeV</span>
+        </button>
+        <button class="nuc-btn" data-nuc="beta" type="button">
+          <div>
+            <div class="nuc-title">&beta;&minus; Beta Particle (High-Speed e&minus;)</div>
+            <div class="nuc-desc">Tiny &minus;1 electron; sneaks past dead outer skin into living skin &amp; tissue</div>
+          </div>
+          <span class="nuc-badge">600 keV</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Split: 2x2 Stacked Target Selector on Left + Expanded Flavor Text Card on Right -->
+    <div class="bottom-split">
+      <div class="target-selector-box">
+        <div class="target-header-row">
+          <span class="micro-label">Target Sample</span>
+          <!-- Exposure Route Toggle (Active when Epidermal Skin or Cellular DNA is selected) -->
+          <div class="route-toggle hidden" id="routeToggle" role="group" aria-label="Exposure route">
+            <button class="route-btn active" data-route="external" type="button" title="Beam hits outer dead skin shield first">
+              🛡️ Outside Skin
+            </button>
+            <button class="route-btn" data-route="internal" type="button" title="Inhaled or swallowed source directly inside living tissue">
+              🫁 Inside Body
+            </button>
+          </div>
+        </div>
+
+        <div class="target-grid" role="group" aria-label="Ionizable target selector">
+          <button class="target-btn active" data-target="atom" type="button">
+            <span>⚛️ Neutral Atom</span>
+            <span class="target-sub">&rarr; Positive Ion</span>
+          </button>
+          <button class="target-btn" data-target="water" type="button">
+            <span>💧 Water (H<sub>2</sub>O)</span>
+            <span class="target-sub">&rarr; Free Radicals</span>
+          </button>
+          <button class="target-btn" data-target="skin" type="button">
+            <span>🧴 Epidermal Skin</span>
+            <span class="target-sub">&rarr; Burn / Cancer</span>
+          </button>
+          <button class="target-btn" data-target="dna" type="button">
+            <span>🧬 Cellular DNA</span>
+            <span class="target-sub">&rarr; Mutation / Death</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="insight-card" id="insightCard">
+        <div class="insight-title" id="insightTitle">
+          ✓ Non-Ionizing — Visible Light (2.25 eV)
+        </div>
+        <div class="insight-body" id="insightBody">
+          Visible light (~700 nm red to ~400 nm violet) is the only narrow slice of light waves human eyes can see. Each wave packet carries ~1.8–3.1 eV—enough to make outer electrons wiggle slightly, but far too weak to knock an electron loose from an atom.
+        </div>
+        <div class="vocab-note" id="vocabNote">
+          <strong>Did You Know?</strong> Why can our eyes only see 400–700 nm? Earth’s atmosphere lets this exact window pass cleanly to the ground, and the Sun shines brightest right in the yellow-green band!
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  // --- Application State (Pure In-Memory, Canvas LMS Safe) ---
+  const state = {
+    sourceMode: 'em',       // 'em' | 'nuclear'
+    sliderPos: 47,          // 0..100 mapped across the EM spectrum
+    nucType: 'alpha',       // 'alpha' | 'beta'
+    targetType: 'atom',     // 'atom' | 'water' | 'skin' | 'dna'
+    exposureRoute: 'external', // 'external' (outside dead skin barrier) | 'internal' (inhaled/ingested inside body)
+    streamMode: true,
+    soundOn: false,
+    theme: 'light',
+    damageCount: 0,
+    waterSplitTimer: 0,     // Smoothly separates OH• and H• radicals upon radiolysis
+    rotationEnergy: 0,      // Microwave dipole tumbling
+    vibrationEnergy: 0,     // Infrared O-H bond stretching & scissoring
+    cloudJiggle: 0,         // Visible/Near-UV gentle electron oscillation
+    thermalHeat: 0,         // Frictional / vibrational warming
+    recoilFlash: 0,         // Emitter piston recoil animation
+    projectiles: [],
+    freeElectrons: [],
+    sparks: [],
+    spawnTimer: 0,
+    laneIndex: 0,
+    time: 0,
+    visitedBands: new Set(['Visible Light']),
+    easterEggs: {
+      allBands: false,
+      alphaOutsideVsInside: false,
+      microwaveWater: false,
+      irStretch: false
+    }
+  };
+
+  // --- Piecewise-Logarithmic EM Spectrum Mapping ---
+  function posToFrequency(pos) {
+    if (pos <= 38) {
+      const t = pos / 38;
+      return Math.pow(10, 7.5 + t * (14.633 - 7.5));
+    } else if (pos <= 54) {
+      const t = (pos - 38) / 16;
+      const wlNm = 700 - t * 300;
+      return 2.99792458e8 / (wlNm * 1e-9);
+    } else {
+      const t = (pos - 54) / 46;
+      return Math.pow(10, 14.875 + t * (21.5 - 14.875));
+    }
+  }
+
+  function formatSci(val, unit) {
+    if (val === 0) return '0 ' + unit;
+    const exp = Math.floor(Math.log10(Math.abs(val)));
+    const mant = val / Math.pow(10, exp);
+    if (exp >= -2 && exp <= 3) {
+      return `${val.toPrecision(3)} ${unit}`;
+    }
+    const supMap = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+    const expStr = String(exp).split('').map(c => supMap[c] || c).join('');
+    return `${mant.toFixed(1)}×10${expStr} ${unit}`;
+  }
+
+  function formatWavelength(meters) {
+    if (meters >= 1) return { main: `${meters.toFixed(1)} m`, sub: 'Meters (room-sized)' };
+    if (meters >= 0.01) return { main: `${(meters * 100).toFixed(1)} cm`, sub: 'Centimeters (hand-sized)' };
+    if (meters >= 1e-3) return { main: `${(meters * 1e3).toFixed(1)} mm`, sub: 'Millimeters (grain-sized)' };
+    if (meters >= 1e-6) return { main: `${(meters * 1e6).toFixed(1)} µm`, sub: 'Micrometers (cell-sized)' };
+    if (meters >= 1e-9) return { main: `${Math.round(meters * 1e9)} nm`, sub: 'Nanometers (molecule-sized)' };
+    if (meters >= 1e-12) return { main: `${(meters * 1e12).toFixed(1)} pm`, sub: 'Picometers (atom-sized)' };
+    return { main: `${(meters * 1e15).toFixed(2)} fm`, sub: 'Femtometers (nucleus-sized)' };
+  }
+
+  function formatEnergy(ev) {
+    if (ev >= 1e6) return `${(ev / 1e6).toFixed(2)} MeV`;
+    if (ev >= 1e3) return `${(ev / 1e3).toFixed(1)} keV`;
+    if (ev >= 0.01) return `${ev.toFixed(2)} eV`;
+    return formatSci(ev, 'eV');
+  }
+
+  function getCurrentPhysics() {
+    if (state.sourceMode === 'em') {
+      const freq = posToFrequency(state.sliderPos);
+      const wavelengthM = 2.99792458e8 / freq;
+      const ev = 4.135667696e-15 * freq;
+      const ionizing = ev >= 10.0;
+
+      let visualWl = 13;
+      if (state.sliderPos <= 38) {
+        const t = state.sliderPos / 38;
+        visualWl = 44 * Math.pow(16.8 / 44, t);
+      } else if (state.sliderPos <= 54) {
+        const t = (state.sliderPos - 38) / 16;
+        visualWl = 16.8 - t * 7.4;
+      } else {
+        const t = (state.sliderPos - 54) / 46;
+        visualWl = 9.4 * Math.pow(2.6 / 9.4, t);
+      }
+      const visualAmp = Math.max(5.5, 11.5 - (state.sliderPos / 100) * 5.5);
+
+      let band = 'Radio Waves';
+      let realWorld = '📻 FM Radio / Broadcast';
+      let mech = 'weak-rot';
+      let visible = false;
+      let color = null;
+      let vocab = '<strong>Did You Know?</strong> <em>Wavelength (&lambda;)</em> is the distance from one wave peak to the next. Radio waves stretch from meters to kilometers and carry less than a millionth of an eV—passing right through walls and your body without knocking electrons off atoms.';
+
+      if (freq < 3e9) {
+        band = 'Radio Waves';
+        realWorld = '📻 FM Radio / Wi-Fi';
+        mech = 'weak-rot';
+      } else if (freq < 3e11) {
+        band = 'Microwaves';
+        realWorld = '🍿 Microwave Oven (2.45 GHz)';
+        mech = 'rotation';
+        vocab = '<strong>Did You Know?</strong> <em>Thermal burns vs. radiation burns:</em> Each water molecule (H<sub>2</sub>O) acts like a tiny bar magnet with a &plus; and &minus; end. A microwave oven flips H<sub>2</sub>O back and forth 2.45 billion times a second, generating friction heat—so high-power microwaves can still cause ordinary <em>heat burns</em> by cooking tissue, even though each wave packet (~0.00001 eV) is a million times too weak to ionize atoms.';
+      } else if (freq < 4.28e14) {
+        band = 'Infrared (IR)';
+        realWorld = '🔥 Heat Lamp / TV Remote';
+        mech = 'vibration';
+        vocab = '<strong>Did You Know?</strong> <em>Why infrared feels warm:</em> Chemical bonds between atoms act like tiny springs. Infrared waves match the natural bounce speed of O–H bonds, making water molecules stretch and bend like scissors. That extra jiggling motion is what you feel on your skin as radiant heat!';
+      } else if (freq <= 7.51e14) {
+        band = 'Visible Light';
+        visible = true;
+        mech = 'cloud';
+        const nm = Math.round(wavelengthM * 1e9);
+        if (nm > 620) { color = '#ef4444'; realWorld = `🔴 Red Light (~${nm} nm)`; }
+        else if (nm > 590) { color = '#f97316'; realWorld = `🟠 Orange Light (~${nm} nm)`; }
+        else if (nm > 570) { color = '#eab308'; realWorld = `🟡 Yellow Light (~${nm} nm)`; }
+        else if (nm > 495) { color = '#22c55e'; realWorld = `🟢 Green Light (~${nm} nm)`; }
+        else if (nm > 450) { color = '#3b82f6'; realWorld = `🔵 Blue Light (~${nm} nm)`; }
+        else { color = '#a855f7'; realWorld = `🟣 Violet Light (~${nm} nm)`; }
+        vocab = '<strong>Did You Know?</strong> Why are human eyes tuned to 400–700 nm? Because water vapor and ozone in Earth’s atmosphere let this exact window reach the ground cleanly, and the Sun shines brightest right in the yellow-green range!';
+      } else if (freq < 3e16) {
+        band = ionizing ? 'Ionizing UV (UVC / Extreme UV)' : 'Near UV (UVA / UVB)';
+        realWorld = ionizing ? '🏥 Germicidal UV Sterilizer' : '☀️ Sunlight / Tanning UV';
+        mech = ionizing ? 'ionize' : 'cloud';
+        vocab = ionizing
+          ? '<strong>Did You Know?</strong> <em>UVC (&lt; 124 nm, &ge; 10 eV)</em> crosses the 10 eV ionizing threshold—it directly snaps chemical bonds in bacteria and viruses, which is why hospitals use UVC lamps to sterilize tools (and why Earth’s ozone layer blocking solar UVC is vital!).'
+          : '<strong>Did You Know?</strong> <em>The blurry boundary near 10 eV:</em> UVA and UVB (~3.1–9.9 eV) sit just below the 10 eV threshold needed to eject an electron completely, yet they excite electrons enough to chemically weld neighboring DNA letters (thymine dimers) together—which is why sunburns and skin cancer happen even without true ionization.';
+      } else if (freq < 3e19) {
+        band = 'X-Rays';
+        realWorld = '🦷 Dental & Medical X-Ray';
+        mech = 'ionize';
+        vocab = '<strong>Did You Know?</strong> <em>Penetration, shielding &amp; dose:</em> Soft tissues (light atoms like H, C, N, O) let X-rays pass through, while dense calcium in bone—or a dentist’s <strong>lead apron</strong>—absorbs them. A single dental X-ray delivers a tiny, controlled dose that your cells’ repair enzymes patch easily, whereas unshielded high-dose exposure overwhelms repair.';
+      } else {
+        band = 'Gamma Rays (&gamma;)';
+        realWorld = '🍌 Whole Banana (Potassium-40)';
+        mech = 'ionize';
+        vocab = '<strong>Did You Know?</strong> <em>What is radioactive inside a banana?</em> Not every atom! A whole banana holds about 450 mg of potassium, and only <strong>0.012%</strong> of those atoms are the unstable isotope <strong>Potassium-40 (K-40)</strong>—trillions of K-40 atoms per banana, with roughly <strong>15 individual atoms</strong> decaying per second to emit a &beta;&minus; particle or a 1.46 MeV &gamma; ray. Your body’s DNA repair enzymes fix far more natural damage every minute.';
+      }
+
+      const wlFmt = formatWavelength(wavelengthM);
+      return {
+        ionizing,
+        ev,
+        energyLabel: formatEnergy(ev),
+        wlMain: wlFmt.main,
+        wlSub: wlFmt.sub,
+        freqMain: formatSci(freq, 'Hz'),
+        freqSub: band,
+        band,
+        realWorld,
+        visible,
+        mech,
+        color,
+        visualWl,
+        visualAmp,
+        vocab
+      };
+    }
+
+    // Nuclear Radiation Mode (Alpha & Beta)
+    if (state.nucType === 'alpha') {
+      return {
+        ionizing: true,
+        ev: 5.4e6,
+        energyLabel: '5.40 MeV',
+        wlMain: 'Matter Particle',
+        wlSub: '2 protons + 2 neutrons (+2)',
+        freqMain: 'α Alpha Particle',
+        freqSub: 'Heavy Helium Core',
+        band: 'Alpha Particle (α)',
+        realWorld: '🚨 Smoke Detector (Americium-241)',
+        visible: true,
+        mech: 'ionize',
+        color: '#fb7185',
+        visualWl: 10,
+        visualAmp: 8,
+        vocab: '<strong>Did You Know?</strong> <em>The Shielding Ladder:</em> Because an &alpha; particle is massive and doubly charged (+2), a single sheet of paper or your dead outer skin stops it cold (unlike &beta;&minus; particles, which need a few millimeters of aluminum/plastic, or &gamma;/X-rays, which require thick lead or concrete). Inside a smoke detector, Americium-241’s &alpha; beam stays safely sealed—unless inhaled, like Radon-222 gas in basements.'
+      };
+    }
+    return {
+      ionizing: true,
+      ev: 6.0e5,
+      energyLabel: '600 keV',
+      wlMain: 'Matter Particle',
+      wlSub: 'High-speed electron (−1)',
+      freqMain: 'β⁻ Beta Particle',
+      freqSub: 'Fast Nuclear Electron',
+      band: 'Beta Particle (β⁻)',
+      realWorld: '☢️ Carbon-14 / Medical Tracer',
+      visible: true,
+      mech: 'ionize',
+      color: '#38bdf8',
+      visualWl: 8,
+      visualAmp: 8,
+      vocab: '<strong>Did You Know?</strong> <em>Shielding &amp; Medical Use:</em> Roughly 7,300 times lighter than an &alpha; particle, a &beta;&minus; particle slips past dead outer skin into living tissue, but is stopped by a few millimeters of aluminum, glass, or acrylic plastic (never dense lead alone, which can trigger secondary X-rays!). Doctors use targeted &beta;&minus; emitters like Iodine-131 to destroy overactive thyroid cells from the inside.'
+    };
+  }
+
+  // --- Procedural Web Audio ---
+  let audioCtx = null;
+  function playTone(type) {
+    if (!state.soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const now = audioCtx.currentTime;
+
+      if (type === 'ionize') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(660, now);
+        osc.frequency.exponentialRampToValueAtTime(160, now + 0.13);
+        gain.gain.setValueAtTime(0.055, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      } else if (type === 'block') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(210, now);
+        osc.frequency.exponentialRampToValueAtTime(95, now + 0.08);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      } else if (type === 'egg') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.09);
+        osc.frequency.setValueAtTime(783.99, now + 0.18);
+        gain.gain.setValueAtTime(0.065, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+      } else {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(310, now);
+        osc.frequency.exponentialRampToValueAtTime(370, now + 0.05);
+        gain.gain.setValueAtTime(0.016, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+      }
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.35);
+    } catch (e) {}
+  }
+
+  // --- DOM Elements ---
+  const titleOverlay = document.getElementById('titleOverlay');
+  const canvas = document.getElementById('simCanvas');
+  const ctx = canvas.getContext('2d');
+  const canvasWrap = document.getElementById('canvasWrap');
+
+  const regimeBadge = document.getElementById('regimeBadge');
+  const targetStateBadge = document.getElementById('targetStateBadge');
+  const autoRestoreToast = document.getElementById('autoRestoreToast');
+  const energyVal = document.getElementById('energyVal');
+  const energySub = document.getElementById('energySub');
+  const wlVal = document.getElementById('wlVal');
+  const wlSub = document.getElementById('wlSub');
+  const freqVal = document.getElementById('freqVal');
+  const freqSub = document.getElementById('freqSub');
+  const effectVal = document.getElementById('effectVal');
+  const effectSub = document.getElementById('effectSub');
+
+  const emsDockBlock = document.getElementById('emsDockBlock');
+  const nuclearDockBlock = document.getElementById('nuclearDockBlock');
+  const emsSlider = document.getElementById('emsSlider');
+  const bandBadge = document.getElementById('bandBadge');
+  const realWorldPopup = document.getElementById('realWorldPopup');
+  const nucRealWorldPopup = document.getElementById('nucRealWorldPopup');
+  const routeToggle = document.getElementById('routeToggle');
+
+  const insightTitle = document.getElementById('insightTitle');
+  const insightBody = document.getElementById('insightBody');
+  const vocabNote = document.getElementById('vocabNote');
+  const eggBanner = document.getElementById('eggBanner');
+  const eggText = document.getElementById('eggText');
+  const streamToggleBtn = document.getElementById('streamToggleBtn');
+
+  // --- Title Slide Dismiss ---
+  function dismissTitleOverlay() {
+    titleOverlay.classList.add('dismissed');
+  }
+  titleOverlay.addEventListener('click', dismissTitleOverlay);
+  document.getElementById('launchBtn').addEventListener('click', dismissTitleOverlay);
+
+  // --- Discovery Banner Helper ---
+  function triggerEgg(key, msg) {
+    if (state.easterEggs[key]) return;
+    state.easterEggs[key] = true;
+    eggText.textContent = msg;
+    eggBanner.classList.add('show');
+    playTone('egg');
+  }
+
+  document.getElementById('eggCloseBtn').addEventListener('click', () => {
+    eggBanner.classList.remove('show');
+  });
+
+  // --- Auto-Restore Target with Subtle Toast Notification ---
+  let restoreToastTimer = null;
+  function showAutoRestoreToast() {
+    autoRestoreToast.classList.add('show');
+    clearTimeout(restoreToastTimer);
+    restoreToastTimer = setTimeout(() => {
+      autoRestoreToast.classList.remove('show');
+    }, 1800);
+  }
+
+  function resetTargetState(notifyAuto = false) {
+    const hadDamageOrHeat = state.damageCount > 0 || state.thermalHeat > 0.12 || state.rotationEnergy > 0.12 || state.vibrationEnergy > 0.12;
+    state.damageCount = 0;
+    state.waterSplitTimer = 0;
+    state.rotationEnergy = 0;
+    state.vibrationEnergy = 0;
+    state.cloudJiggle = 0;
+    state.thermalHeat = 0;
+    state.freeElectrons = [];
+    state.sparks = [];
+    if (notifyAuto && hadDamageOrHeat) {
+      showAutoRestoreToast();
+    }
+  }
+
+  // --- Source Mode Switching (EM Spectrum vs Nuclear Radiation) ---
+  document.querySelectorAll('.mode-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const src = tab.dataset.source;
+      if (state.sourceMode === src) return;
+      state.sourceMode = src;
+      document.querySelectorAll('.mode-tab').forEach(t => {
+        const active = t.dataset.source === src;
+        t.classList.toggle('active', active);
+        t.setAttribute('aria-selected', String(active));
+      });
+
+      if (src === 'em') {
+        emsDockBlock.classList.remove('hidden');
+        nuclearDockBlock.classList.add('hidden');
+      } else {
+        emsDockBlock.classList.add('hidden');
+        nuclearDockBlock.classList.remove('hidden');
+      }
+
+      state.projectiles = [];
+      resetTargetState(true);
+      syncUI();
+      if (!state.streamMode) spawnProjectile(true, 0);
+    });
+  });
+
+  // --- Continuous Log Slider + Scale Ruler Landmarks (Auto-Restores Target on Radiation Change) ---
+  function setSliderPos(pos, isNewSetting = true) {
+    const newPos = Math.max(0, Math.min(100, Number(pos)));
+    const changed = Math.abs(newPos - state.sliderPos) > 0.01;
+    state.sliderPos = newPos;
+    emsSlider.value = String(state.sliderPos);
+
+    if (isNewSetting && changed) {
+      state.projectiles = [];
+      resetTargetState(true);
+    }
+
+    const phys = getCurrentPhysics();
+    state.visitedBands.add(phys.band);
+    syncUI();
+    if (!state.streamMode && state.projectiles.length === 0) {
+      spawnProjectile(true, 0);
+    }
+  }
+
+  emsSlider.addEventListener('input', (e) => {
+    setSliderPos(e.target.value, true);
+  });
+
+  document.querySelectorAll('.tick-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      setSliderPos(btn.dataset.pos, true);
+    });
+  });
+
+  // --- Nuclear Particle Selector (Auto-Restores Target on Particle Change) ---
+  document.querySelectorAll('.nuc-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const nextNuc = btn.dataset.nuc;
+      if (state.nucType === nextNuc) return;
+      state.nucType = nextNuc;
+      document.querySelectorAll('.nuc-btn').forEach(b => b.classList.toggle('active', b.dataset.nuc === state.nucType));
+      state.projectiles = [];
+      resetTargetState(true);
+      syncUI();
+      if (!state.streamMode) spawnProjectile(true, 0);
+    });
+  });
+
+  // --- Exposure Route Toggle (Outside Skin vs Inside Body) ---
+  document.querySelectorAll('.route-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const nextRoute = btn.dataset.route;
+      if (state.exposureRoute === nextRoute) return;
+      state.exposureRoute = nextRoute;
+      document.querySelectorAll('.route-btn').forEach(b => b.classList.toggle('active', b.dataset.route === state.exposureRoute));
+      state.projectiles = [];
+      resetTargetState(true);
+      syncUI();
+      if (!state.streamMode) spawnProjectile(true, 0);
+    });
+  });
+
+  // --- Target Sample Selector ---
+  document.querySelectorAll('.target-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tgt = btn.dataset.target;
+      if (state.targetType !== tgt) {
+        state.targetType = tgt;
+        document.querySelectorAll('.target-btn').forEach(b => b.classList.toggle('active', b.dataset.target === tgt));
+        state.projectiles = [];
+        resetTargetState(false);
+        syncUI();
+      }
+    });
+  });
+
+  // --- Top Bar & Canvas Action Buttons ---
+  const soundToggleBtn = document.getElementById('soundToggleBtn');
+  soundToggleBtn.addEventListener('click', () => {
+    state.soundOn = !state.soundOn;
+    soundToggleBtn.textContent = state.soundOn ? '🔊 Sound' : '🔇 Sound';
+    soundToggleBtn.setAttribute('aria-pressed', String(state.soundOn));
+    if (state.soundOn) playTone('bounce');
+  });
+
+  const themeToggleBtn = document.getElementById('themeToggleBtn');
+  themeToggleBtn.addEventListener('click', () => {
+    state.theme = state.theme === 'light' ? 'dark' : 'light';
+    document.body.setAttribute('data-theme', state.theme);
+    themeToggleBtn.textContent = state.theme === 'light' ? '🌙 Dark' : '☀️ Light';
+  });
+
+  streamToggleBtn.addEventListener('click', () => {
+    state.streamMode = !state.streamMode;
+    streamToggleBtn.textContent = state.streamMode ? '〰️ Continuous' : '⏸ Single-Wave';
+    streamToggleBtn.classList.toggle('active-mode', state.streamMode);
+    if (!state.streamMode) {
+      state.projectiles = [];
+      spawnProjectile(true, 0);
+    }
+  });
+
+  document.getElementById('pulseBtn').addEventListener('click', () => {
+    if (state.streamMode) {
+      state.streamMode = false;
+      streamToggleBtn.textContent = '⏸ Single-Wave';
+      streamToggleBtn.classList.remove('active-mode');
+      state.projectiles = [];
+    }
+    spawnProjectile(true, 0);
+  });
+
+  document.getElementById('repairBtn').addEventListener('click', () => {
+    resetTargetState(false);
+    syncUI();
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    state.sourceMode = 'em';
+    state.sliderPos = 47;
+    emsSlider.value = '47';
+    state.nucType = 'alpha';
+    state.targetType = 'atom';
+    state.exposureRoute = 'external';
+    state.streamMode = true;
+    streamToggleBtn.textContent = '〰️ Continuous';
+    streamToggleBtn.classList.add('active-mode');
+    state.projectiles = [];
+    resetTargetState(false);
+
+    document.querySelectorAll('.mode-tab').forEach(t => {
+      const active = t.dataset.source === 'em';
+      t.classList.toggle('active', active);
+      t.setAttribute('aria-selected', String(active));
+    });
+    emsDockBlock.classList.remove('hidden');
+    nuclearDockBlock.classList.add('hidden');
+    document.querySelectorAll('.nuc-btn').forEach(b => b.classList.toggle('active', b.dataset.nuc === 'alpha'));
+    document.querySelectorAll('.target-btn').forEach(b => b.classList.toggle('active', b.dataset.target === 'atom'));
+    document.querySelectorAll('.route-btn').forEach(b => b.classList.toggle('active', b.dataset.route === 'external'));
+    syncUI();
+  });
+
+  // --- Master UI Sync ---
+  let lastPopupText = '';
+  function syncUI() {
+    const phys = getCurrentPhysics();
+    document.body.setAttribute('data-regime', phys.ionizing ? 'ionizing' : 'non-ionizing');
+
+    // Show Outside Skin vs Inside Body toggle for Epidermal Skin & Cellular DNA
+    if (state.targetType === 'skin' || state.targetType === 'dna') {
+      routeToggle.classList.remove('hidden');
+    } else {
+      routeToggle.classList.add('hidden');
+    }
+
+    // Discovery Milestones
+    if (state.sourceMode === 'em' && state.visitedBands.size >= 6) {
+      triggerEgg('allBands', '🌈 Full Spectrum Explorer! Only Visible Light (~700–400 nm) has true color to human eyes—Radio, Microwave, IR, UV, X-Ray, and Gamma are completely invisible.');
+    }
+    if (state.sourceMode === 'em' && state.targetType === 'water' && phys.mech === 'rotation' && state.thermalHeat > 0.35) {
+      triggerEgg('microwaveWater', '🍿 Rotational Heating in Water: Polar H₂O molecules flip back and forth billions of times per second in a microwave field, generating friction heat without breaking O–H bonds!');
+    }
+    if (state.sourceMode === 'em' && state.targetType === 'water' && phys.mech === 'vibration' && state.vibrationEnergy > 0.35) {
+      triggerEgg('irStretch', '🔥 Vibrational Stretching & Scissoring: Infrared photons match the natural spring frequency of O–H bonds, making water molecules stretch and bend like scissors!');
+    }
+    if (state.sourceMode === 'nuclear' && state.nucType === 'alpha' && (state.targetType === 'skin' || state.targetType === 'dna') && state.exposureRoute === 'internal' && state.damageCount >= 1) {
+      triggerEgg('alphaOutsideVsInside', '☢️ Internal vs. External Alpha Hazard: Outside the body, dead outer skin blocks α particles completely. Inside the body (inhaled Radon or swallowed emitters), α dumps all 5.4 MeV directly into living cells!');
+    }
+
+    // Highlight nearest tick button on log scale ruler
+    if (state.sourceMode === 'em') {
+      let closestBtn = null;
+      let minDiff = Infinity;
+      document.querySelectorAll('.tick-btn').forEach(btn => {
+        const diff = Math.abs(Number(btn.dataset.pos) - state.sliderPos);
+        if (diff < minDiff) {
+          minDiff = diff;
+          closestBtn = btn;
+        }
+      });
+      document.querySelectorAll('.tick-btn').forEach(btn => {
+        btn.classList.toggle('active', btn === closestBtn);
+      });
+    }
+
+    // Top Canvas HUD Badges
+    if (phys.ionizing) {
+      regimeBadge.className = 'hud-badge ion';
+      regimeBadge.textContent = '⚡ IONIZING (≥ 10 eV)';
+    } else {
+      regimeBadge.className = 'hud-badge nonion';
+      regimeBadge.textContent = '✓ NON-IONIZING (< 10 eV)';
+    }
+
+    const stateBadges = {
+      atom: state.damageCount > 0 ? `Atom: +${state.damageCount} Positive Ion` : 'Atom: Neutral (0 charge)',
+      water: state.damageCount > 0 ? 'Water: Split → OH• + H• Radicals' : 'Water: Intact Water (H₂O)',
+      skin: state.damageCount > 0
+        ? `Epidermis: ${state.damageCount}/6 Living Cells Damaged`
+        : (state.exposureRoute === 'external' ? 'Epidermis: Dead Skin Shield Active' : 'Epidermis: Unshielded Living Cells'),
+      dna: state.damageCount >= 4
+        ? 'DNA: Critical Breaks → Cell Death'
+        : (state.damageCount > 0 ? `DNA: ${state.damageCount}/6 Strand Breaks` : 'DNA: Intact Double Helix')
+    };
+    targetStateBadge.textContent = stateBadges[state.targetType];
+
+    // Band Badge & Real-World Popup
+    bandBadge.textContent = phys.band;
+    if (state.sourceMode === 'em') {
+      if (phys.realWorld !== lastPopupText) {
+        lastPopupText = phys.realWorld;
+        realWorldPopup.textContent = phys.realWorld;
+        realWorldPopup.classList.remove('pop');
+        void realWorldPopup.offsetWidth;
+        realWorldPopup.classList.add('pop');
+      }
+    } else {
+      nucRealWorldPopup.textContent = phys.realWorld;
+    }
+
+    // 4-Column Telemetry Readouts
+    energyVal.textContent = phys.energyLabel;
+    energySub.textContent = phys.ionizing
+      ? 'Exceeds 10.0 eV ionization line'
+      : 'Below 10.0 eV ionization line';
+
+    wlVal.textContent = phys.wlMain;
+    wlSub.textContent = phys.wlSub;
+
+    freqVal.textContent = phys.freqMain;
+    freqSub.textContent = phys.freqSub;
+
+    const blockedByOuterSkin = (state.targetType === 'skin' || state.targetType === 'dna')
+      && state.exposureRoute === 'external'
+      && state.sourceMode === 'nuclear'
+      && state.nucType === 'alpha';
+
+    if (blockedByOuterSkin) {
+      effectVal.textContent = 'Stopped by Dead Skin';
+      effectSub.textContent = 'Switch to "Inside Body" to see α risk';
+    } else if (phys.ionizing) {
+      const mapEffect = {
+        atom: ['Electron Knocked Off!', 'Neutral atom becomes + ion'],
+        water: ['Water Split (Radiolysis)!', 'Creates reactive OH• + H• radicals'],
+        skin: ['Acute Skin Injury!', 'Radiation burn / blisters / cancer risk'],
+        dna: state.damageCount >= 4
+          ? ['Acute Cell Death!', 'Too many breaks to patch up']
+          : ['DNA Strand Snap!', 'Misrepair causes mutations']
+      };
+      effectVal.textContent = mapEffect[state.targetType][0];
+      effectSub.textContent = mapEffect[state.targetType][1];
+    } else {
+      if (phys.mech === 'rotation' || phys.mech === 'weak-rot') {
+        effectVal.textContent = 'Molecule Flipping';
+        effectSub.textContent = state.targetType === 'water'
+          ? 'Polar H₂O flips & warms by friction'
+          : 'Select Water (H₂O) to see flipping!';
+      } else if (phys.mech === 'vibration') {
+        effectVal.textContent = 'Bond Stretch & Bend';
+        effectSub.textContent = state.targetType === 'water'
+          ? 'O–H bonds stretch & scissor (heat)'
+          : 'Select Water (H₂O) to see stretching!';
+      } else {
+        effectVal.textContent = 'Electron Wiggle';
+        effectSub.textContent = 'Wiggles gently; stays attached';
+      }
+    }
+
+    // Live Physics & Biological Context Explainer (Plain-Language, Intro-Chem Friendly, Unique Outside vs. Inside Tales)
+    const isExternal = state.exposureRoute === 'external';
+
+    if (blockedByOuterSkin) {
+      insightTitle.textContent = '🛡️ Outside Skin — Heavy Alpha Particles Bounce Off Your Dead Armor';
+      if (state.targetType === 'skin') {
+        insightBody.textContent = 'Your outermost skin is a 20-to-30-layer shield of dead, flattened cells packed with tough keratin protein. Because an alpha particle (2 protons + 2 neutrons) is huge and carries a +2 charge, it crashes into those dead cells and loses all its energy in less than 0.04 mm—never reaching the living, dividing skin cells underneath. Switch to "Inside Body" to see what happens when that dead armor is bypassed!';
+      } else {
+        insightBody.textContent = 'Your cell nuclei—and the DNA tucked safely inside them—sit well beneath a tough outer barrier of dead skin cells. Heavy +2 alpha particles cannot penetrate even a sheet of paper or that dead outer skin layer, so external alpha sources leave your DNA completely untouched. Switch to "Inside Body" to see what happens if alpha-emitting dust or Radon gas is breathed in!';
+      }
+    } else if (phys.ionizing) {
+      insightTitle.textContent = `⚡ Ionizing — ${phys.band} (${phys.energyLabel})`;
+      if (state.targetType === 'atom') {
+        insightBody.textContent = 'Negatively charged electrons stay bound to an atom because the positively charged nucleus pulls them inward. At or above ~10 eV, a single wave packet or fast nuclear particle hits hard enough to overcome that attraction and knock an electron completely free—turning a neutral atom into a chemically reactive positive ion (+).';
+      } else if (state.targetType === 'water') {
+        insightBody.textContent = 'Because living cells are ~70% water, most biological radiation damage happens indirectly through water! First, ionizing radiation knocks an electron off H₂O to form an unstable H₂O⁺ ion; within a trillionth of a second, that ion splits into a fiercely reactive hydroxyl radical (OH•) and a hydrogen radical (H•) that steal electrons from nearby lipids, proteins, and DNA.';
+      } else if (state.targetType === 'skin') {
+        if (state.sourceMode === 'nuclear' && state.nucType === 'alpha' && !isExternal) {
+          insightBody.textContent = '🫁 INSIDE BODY (e.g., breathed-in Radon-222 gas): Without a shield of dead outer skin, heavy +2 alpha particles plow straight into moist, living airway cells. They dump all 5.4 MeV across just 2–3 cells—causing ~20× more biological damage per unit energy than X-rays, killing lining cells (acute airway irritation) and scarring lung tissue.';
+        } else if (isExternal) {
+          insightBody.textContent = '🛡️ OUTSIDE SKIN (Dead Armor Pierced): Unlike heavy alpha particles, penetrating ionizing beams (UVC, X-rays, gamma rays, or fast beta electrons) punch right through your dead outer skin into the living, dividing basal cells below. Small, spaced-out doses let repair enzymes keep pace, whereas an acute high dose kills cells faster than they can replace themselves—causing redness, peeling, and radiation burns, while surviving misrepaired cells risk skin cancer later.';
+        } else {
+          insightBody.textContent = '🫁 INSIDE BODY (Swallowed or Inhaled Emitter): When a beta-, X-ray, or gamma source enters the body (such as radioactive Iodine-131 or ingested medical tracers), there is no dead skin shield in the way. Radiation hits living, rapidly dividing tissue directly—and an acute high dose kills fast-dividing cells, triggering acute radiation sickness (nausea, mucosal sores, and tissue inflammation).';
+        }
+      } else {
+        // Cellular DNA
+        if (state.sourceMode === 'nuclear' && state.nucType === 'alpha' && !isExternal) {
+          insightBody.textContent = '🫁 INSIDE BODY (Direct Nuclear Wrecking Ball): Once inside living lung or bone tissue, a heavy +2 alpha particle acts like a subatomic bowling ball—blasting straight through a cell nucleus and shattering both sides of the DNA ladder at once (clustered double-strand breaks) that repair enzymes rarely fix cleanly.';
+        } else if (isExternal) {
+          insightBody.textContent = '🛡️ OUTSIDE SKIN (Deep Penetration to Living Nuclei): Although dead outer skin stops alpha particles, penetrating X-rays, gamma rays, and fast beta particles pass right through into living cell nuclei below. There they snap DNA strands directly or generate OH• water radicals that attack DNA rungs—cells can fix isolated single-strand nicks in hours, but clustered double-strand breaks from high doses overwhelm repair and trigger cell death or mutations.';
+        } else {
+          insightBody.textContent = '🫁 INSIDE BODY (Close-Range Attack on Dividing Cells): With zero dead skin barrier between an internal emitter and your cells, ionizing tracks and OH• water radicals strike cell nuclei from millimeters or micrometers away. Fast-dividing cells (bone marrow, gut lining, hair follicles) suffer acute DNA shattering first—causing immediate blood-cell drops and acute radiation injury.';
+        }
+      }
+    } else {
+      insightTitle.textContent = `✓ Non-Ionizing — ${phys.band} (${phys.energyLabel})`;
+      if (phys.mech === 'rotation' || phys.mech === 'weak-rot') {
+        insightBody.textContent = state.targetType === 'water'
+          ? 'Water (H₂O) is a bent, lopsided molecule: the oxygen side pulls shared electrons closer (partial − charge), leaving the two hydrogen ends with a partial + charge. Microwave waves push and pull on those opposite ends, flipping water molecules back and forth billions of times per second to create gentle friction heat without breaking a single bond.'
+          : 'Radio waves and Microwaves have long wavelengths (meters down to millimeters) and carry less than 0.001 eV per wave packet—over 10,000 times too weak to knock an electron off an atom. Switch Target Sample to Water (H₂O) to watch polar water molecules flip and warm up!';
+      } else if (phys.mech === 'vibration') {
+        insightBody.textContent = state.targetType === 'water'
+          ? 'Chemical bonds between atoms behave like tiny springs. Infrared waves match the natural bounce rate of O–H bonds, making water molecules stretch outward and scissor back and forth—turning light energy into harmless warmth without ionizing any atoms.'
+          : 'Infrared radiation is what your skin senses as warmth from a campfire or heat lamp. Its waves make molecules jiggle and stretch faster, raising temperature without knocking electrons loose or snapping DNA strands.';
+      } else {
+        insightBody.textContent = 'Visible light (~700 nm red to ~400 nm violet) is the only narrow slice of light waves human eyes can see. Each wave packet carries ~1.8–3.1 eV—enough to make outer electrons wiggle slightly, but far too weak to knock an electron loose from an atom.';
+      }
+    }
+
+    vocabNote.innerHTML = phys.vocab;
+  }
+
+  // --- Canvas Sizing via ResizeObserver ---
+  let width = 800;
+  let height = 260;
+  function resizeCanvas() {
+    const rect = canvasWrap.getBoundingClientRect();
+    if (rect.width === 0) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = Math.max(300, rect.width);
+    height = Math.max(210, rect.height);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  new ResizeObserver(resizeCanvas).observe(canvasWrap);
+
+  // --- Simulation Entities ---
+  const NOZZLE_EXIT_X = 136;
+
+  function spawnProjectile(force = false, offsetOverride = null) {
+    if (!force && state.projectiles.length > 22) return;
+    const phys = getCurrentPhysics();
+    const centerY = height * 0.48;
+    const laneOffsets = [-30, 12, -14, 28, 0, -22, 20];
+    const yOffset = offsetOverride !== null
+      ? offsetOverride
+      : (state.streamMode ? laneOffsets[state.laneIndex % laneOffsets.length] : 0);
+    state.laneIndex++;
+
+    const speed = state.sourceMode === 'nuclear'
+      ? (state.nucType === 'alpha' ? 235 : 400)
+      : 355;
+
+    state.recoilFlash = 1.0;
+
+    state.projectiles.push({
+      x: NOZZLE_EXIT_X,
+      y: centerY + yOffset,
+      vx: speed,
+      vy: 0,
+      sourceMode: state.sourceMode,
+      nucType: state.nucType,
+      ionizing: phys.ionizing,
+      visible: phys.visible,
+      mech: phys.mech,
+      color: phys.color,
+      visualWl: phys.visualWl,
+      visualAmp: phys.visualAmp,
+      phase: 0,
+      alive: true,
+      interacted: false
+    });
+  }
+
+  function addSparks(x, y, color, count = 9) {
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + Math.random() * 0.5;
+      const spd = 45 + Math.random() * 115;
+      state.sparks.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        life: 0.45,
+        maxLife: 0.45,
+        color
+      });
+    }
+  }
+
+  function ejectElectron(x, y) {
+    state.damageCount = Math.min(6, state.damageCount + 1);
+    const angle = -0.6 + (Math.random() - 0.5) * 1.1;
+    const speed = 155 + Math.random() * 85;
+    state.freeElectrons.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life: 1.4
+    });
+    addSparks(x, y, '#38bdf8', 10);
+    playTone('ionize');
+    syncUI();
+  }
+
+  // --- Main Animation Loop ---
+  let lastTs = performance.now();
+  function loop(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    state.time += dt;
+
+    state.rotationEnergy = Math.max(0, state.rotationEnergy - dt * 0.52);
+    state.vibrationEnergy = Math.max(0, state.vibrationEnergy - dt * 0.52);
+    state.cloudJiggle = Math.max(0, state.cloudJiggle - dt * 0.72);
+    state.thermalHeat = Math.max(0, state.thermalHeat - dt * 0.32);
+    state.recoilFlash = Math.max(0, state.recoilFlash - dt * 5.0);
+
+    if (state.targetType === 'water' && state.damageCount > 0) {
+      state.waterSplitTimer = Math.min(1, state.waterSplitTimer + dt * 2.8);
+    } else {
+      state.waterSplitTimer = 0;
+    }
+
+    if (state.streamMode) {
+      state.spawnTimer += dt * 3.1;
+      if (state.spawnTimer >= 1) {
+        state.spawnTimer -= 1;
+        spawnProjectile(false);
+      }
+    }
+
+    const emitterX = 58;
+    const targetX = width * 0.80;
+    const centerY = height * 0.48;
+
+    for (const p of state.projectiles) {
+      if (!p.alive) continue;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.phase += dt * 18;
+
+      // External Dead Skin Barrier stops Alpha particles right at the surface!
+      const hasOuterSkinBarrier = (state.targetType === 'skin' || state.targetType === 'dna') && state.exposureRoute === 'external';
+      if (!p.interacted && hasOuterSkinBarrier && p.sourceMode === 'nuclear' && p.nucType === 'alpha') {
+        const skinSurfaceX = targetX - 54;
+        if (Math.abs(p.x - skinSurfaceX) < 10) {
+          p.alive = false;
+          addSparks(skinSurfaceX, p.y, '#fde68a', 8);
+          playTone('block');
+          continue;
+        }
+      }
+
+      const hitX = (state.targetType === 'skin' || state.targetType === 'dna') ? targetX - 24 : targetX;
+      const inVerticalZone = (state.targetType === 'skin' || state.targetType === 'dna')
+        ? true
+        : Math.abs(p.y - centerY) < 52;
+
+      if (!p.interacted && inVerticalZone && Math.abs(p.x - hitX) < 18) {
+        p.interacted = true;
+
+        if (p.ionizing) {
+          p.alive = false;
+          ejectElectron(p.x, p.y);
+        } else {
+          if (p.mech === 'rotation') {
+            state.rotationEnergy = Math.min(1, state.rotationEnergy + 0.34);
+            state.thermalHeat = Math.min(1, state.thermalHeat + 0.24);
+            if (state.targetType === 'water') {
+              p.alive = false;
+              addSparks(p.x, p.y, '#fb923c', 5);
+            }
+          } else if (p.mech === 'weak-rot') {
+            state.rotationEnergy = Math.min(0.42, state.rotationEnergy + 0.14);
+            state.thermalHeat = Math.min(0.28, state.thermalHeat + 0.08);
+          } else if (p.mech === 'vibration') {
+            state.vibrationEnergy = Math.min(1, state.vibrationEnergy + 0.34);
+            state.thermalHeat = Math.min(1, state.thermalHeat + 0.22);
+            if (state.targetType === 'water' || state.targetType === 'skin') {
+              p.alive = false;
+              addSparks(p.x, p.y, '#fbbf24', 5);
+            }
+          } else {
+            state.cloudJiggle = Math.min(1, state.cloudJiggle + 0.34);
+          }
+          playTone('bounce');
+        }
+      }
+
+      if (p.x > width + 30 || p.x < -30 || p.y < -30 || p.y > height + 30) {
+        p.alive = false;
+      }
+    }
+    state.projectiles = state.projectiles.filter(p => p.alive);
+
+    for (const e of state.freeElectrons) {
+      e.x += e.vx * dt;
+      e.y += e.vy * dt;
+      e.life -= dt;
+    }
+    state.freeElectrons = state.freeElectrons.filter(e => e.life > 0);
+
+    for (const s of state.sparks) {
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      s.life -= dt;
+    }
+    state.sparks = state.sparks.filter(s => s.life > 0);
+
+    drawScene(emitterX, targetX, centerY);
+    requestAnimationFrame(loop);
+  }
+
+  // --- Helper: Draw Interlocking Mechanical Gear ---
+  function drawGear(cx, cy, outerR, innerR, teeth, angle, fill, stroke) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+    ctx.beginPath();
+    const step = (Math.PI * 2) / teeth;
+    for (let i = 0; i < teeth; i++) {
+      const a0 = i * step;
+      const a1 = a0 + step * 0.22;
+      const a2 = a0 + step * 0.52;
+      const a3 = a0 + step * 0.74;
+      if (i === 0) ctx.moveTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
+      else ctx.lineTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
+      ctx.lineTo(Math.cos(a1) * outerR, Math.sin(a1) * outerR);
+      ctx.lineTo(Math.cos(a2) * outerR, Math.sin(a2) * outerR);
+      ctx.lineTo(Math.cos(a3) * innerR, Math.sin(a3) * innerR);
+    }
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, innerR * 0.42, 0, Math.PI * 2);
+    ctx.fillStyle = '#0f172a';
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // --- Canvas Scene Rendering ---
+  function drawScene(emitterX, targetX, centerY) {
+    ctx.clearRect(0, 0, width, height);
+
+    const bgGrad = ctx.createRadialGradient(width * 0.55, centerY, 20, width * 0.55, centerY, width * 0.78);
+    bgGrad.addColorStop(0, '#0f1b33');
+    bgGrad.addColorStop(1, '#050912');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, width, height);
+
+    // Subtle Grid
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.07)';
+    ctx.lineWidth = 1;
+    const step = 30;
+    for (let x = 0; x < width; x += step) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, height);
+      ctx.stroke();
+    }
+    for (let y = 0; y < height; y += step) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(width, y);
+      ctx.stroke();
+    }
+
+    // Wide Collimated Beam Band matching the Wide Lens Aperture
+    const beamGrad = ctx.createLinearGradient(NOZZLE_EXIT_X, 0, targetX, 0);
+    beamGrad.addColorStop(0, 'rgba(148, 163, 184, 0.13)');
+    beamGrad.addColorStop(1, 'rgba(148, 163, 184, 0.02)');
+    ctx.fillStyle = beamGrad;
+    ctx.fillRect(NOZZLE_EXIT_X, centerY - 40, targetX - NOZZLE_EXIT_X, 80);
+
+    // 1. Target Sample (Right Side)
+    if (state.targetType === 'atom') {
+      drawAtomTarget(targetX, centerY);
+    } else if (state.targetType === 'water') {
+      drawWaterTarget(targetX, centerY);
+    } else if (state.targetType === 'skin') {
+      drawEpidermalSkinTarget(targetX, centerY);
+    } else {
+      drawCellularDnaTarget(targetX, centerY);
+    }
+
+    // 2. Incoming Radiation Waves / Particles
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(NOZZLE_EXIT_X - 4, 0, width - NOZZLE_EXIT_X + 34, height);
+    ctx.clip();
+
+    for (const p of state.projectiles) {
+      ctx.save();
+      if (p.interacted && !p.ionizing) {
+        ctx.globalAlpha = 0.52;
+      }
+      if (p.sourceMode === 'em') {
+        const len = 108;
+        ctx.translate(p.x, p.y);
+
+        if (p.visible && p.color) {
+          ctx.shadowColor = p.color;
+          ctx.shadowBlur = 9;
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = 3.0;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          for (let dx = -len; dx <= 0; dx += 0.9) {
+            const env = Math.sin(((dx + len) / len) * Math.PI);
+            const wy = Math.sin((dx / p.visualWl) * Math.PI * 2 + p.phase) * p.visualAmp * env;
+            if (dx === -len) ctx.moveTo(dx, wy);
+            else ctx.lineTo(dx, wy);
+          }
+          ctx.stroke();
+        } else {
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = 'rgba(248, 250, 252, 0.92)';
+          ctx.lineWidth = 3.8;
+          ctx.beginPath();
+          for (let dx = -len; dx <= 0; dx += 0.9) {
+            const env = Math.sin(((dx + len) / len) * Math.PI);
+            const wy = Math.sin((dx / p.visualWl) * Math.PI * 2 + p.phase) * p.visualAmp * env;
+            if (dx === -len) ctx.moveTo(dx, wy);
+            else ctx.lineTo(dx, wy);
+          }
+          ctx.stroke();
+
+          ctx.strokeStyle = '#0a1120';
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        }
+      } else if (p.nucType === 'alpha') {
+        ctx.shadowColor = '#fb7185';
+        ctx.shadowBlur = 8;
+        const offsets = [[-4.5, -4.5, '#f43f5e'], [4.5, 4.5, '#f43f5e'], [4.5, -4.5, '#cbd5e1'], [-4.5, 4.5, '#cbd5e1']];
+        for (const [ox, oy, c] of offsets) {
+          ctx.fillStyle = c;
+          ctx.beginPath();
+          ctx.arc(p.x + ox, p.y + oy, 4.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 8;
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(p.x - 18, p.y);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // 3. Tactile Retro-Futuristic Emitter Machine: "RAD-I-NATOR 5000"
+    drawRadinatorMachine(emitterX, centerY);
+
+    // 4. Ejected Free Electrons
+    for (const e of state.freeElectrons) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, e.life / 1.4);
+      ctx.shadowColor = '#38bdf8';
+      ctx.shadowBlur = 8;
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(e.x, e.y, 4.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 10px system-ui, sans-serif';
+      ctx.fillText('e⁻', e.x + 7, e.y - 4);
+      ctx.restore();
+    }
+
+    // 5. Collision Sparks
+    for (const s of state.sparks) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, s.life / s.maxLife);
+      ctx.fillStyle = s.color;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawRadinatorMachine(cx, cy) {
+    const phys = getCurrentPhysics();
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    const gearSpeed = state.sourceMode === 'nuclear' ? 3.2 : (0.6 + (state.sliderPos / 100) * 3.8);
+    const rot = state.time * gearSpeed;
+
+    drawGear(24, -64, 15, 11, 8, rot, '#d97706', '#fde68a');
+    drawGear(42, -52, 10, 7, 6, -rot * 1.33 + 0.3, '#94a3b8', '#e2e8f0');
+    drawGear(26, 64, 14, 10, 8, -rot * 0.9, '#b45309', '#fcd34d');
+
+    ctx.fillStyle = '#1e293b';
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(-14, -74, 14, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath();
+    ctx.arc(-14, -74, 10.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    const needleFrac = state.sourceMode === 'nuclear' ? 0.95 : (state.sliderPos / 100);
+    const needleAng = (-0.78 + needleFrac * 1.15) * Math.PI;
+    ctx.strokeStyle = phys.ionizing ? '#e11d48' : '#059669';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-14, -74);
+    ctx.lineTo(-14 + Math.cos(needleAng) * 8.5, -74 + Math.sin(needleAng) * 8.5);
+    ctx.stroke();
+
+    const recoilOffset = -state.recoilFlash * 5.0;
+    ctx.fillStyle = '#64748b';
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(30 + recoilOffset, -36, 22, 72, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    const barrelGrad = ctx.createLinearGradient(0, -42, 0, 42);
+    barrelGrad.addColorStop(0, '#b45309');
+    barrelGrad.addColorStop(0.25, '#f59e0b');
+    barrelGrad.addColorStop(0.5, '#fef3c7');
+    barrelGrad.addColorStop(0.75, '#f59e0b');
+    barrelGrad.addColorStop(1, '#b45309');
+    ctx.fillStyle = barrelGrad;
+    ctx.strokeStyle = '#78350f';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.roundRect(46, -42, 28, 84, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(120, 53, 15, 0.5)';
+    ctx.lineWidth = 1.4;
+    for (const rx of [54, 62]) {
+      ctx.beginPath();
+      ctx.moveTo(rx, -40);
+      ctx.lineTo(rx, 40);
+      ctx.stroke();
+    }
+
+    const tipColor = phys.visible && phys.color
+      ? phys.color
+      : (phys.ionizing ? '#fb7185' : '#38bdf8');
+    ctx.fillStyle = tipColor;
+    ctx.shadowColor = tipColor;
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.roundRect(72, -46, 7, 92, 3.5);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    const chassisGrad = ctx.createLinearGradient(-48, -62, 38, 62);
+    chassisGrad.addColorStop(0, '#475569');
+    chassisGrad.addColorStop(0.5, '#1e293b');
+    chassisGrad.addColorStop(1, '#0f172a');
+    ctx.fillStyle = chassisGrad;
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-48, -62, 86, 124, 12);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#cbd5e1';
+    for (const [rx, ry] of [[-41, -55], [31, -55], [-41, 55], [31, 55]]) {
+      ctx.beginPath();
+      ctx.arc(rx, ry, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath();
+    ctx.roundRect(-40, -52, 70, 14, 3);
+    ctx.fill();
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '900 7.3px "Outfit", system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('RAD-I-NATOR 5000', -5, -42.5);
+
+    ctx.fillStyle = '#020617';
+    ctx.strokeStyle = phys.ionizing ? '#fb7185' : '#38bdf8';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(-40, -32, 70, 56, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '700 7.5px system-ui, sans-serif';
+    ctx.fillText(state.sourceMode === 'em' ? 'WAVE SIZE (λ)' : 'DECAY PARTICLE', -5, -17);
+
+    ctx.fillStyle = phys.visible && phys.color ? phys.color : '#f8fafc';
+    ctx.font = '800 11px "Outfit", system-ui, sans-serif';
+    ctx.fillText(state.sourceMode === 'em' ? phys.wlMain : (state.nucType === 'alpha' ? 'α (2p+2n)' : 'β⁻ (e⁻)'), -5, 0);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '600 8.5px system-ui, sans-serif';
+    ctx.fillText(phys.energyLabel, -5, 15);
+
+    ctx.fillStyle = '#0f172a';
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath();
+      ctx.roundRect(-34 + i * 15, 34, 9, 8, 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  function drawCanvasPill(text, x, y, isAlert = false) {
+    ctx.save();
+    ctx.font = '800 10px system-ui, sans-serif';
+    const textW = ctx.measureText(text).width;
+    const padX = 8;
+    const boxW = textW + padX * 2;
+    const boxH = 19;
+    const clampedX = Math.max(boxW / 2 + 6, Math.min(width - boxW / 2 - 6, x));
+
+    ctx.fillStyle = isAlert ? 'rgba(190, 18, 60, 0.92)' : 'rgba(15, 23, 42, 0.88)';
+    ctx.strokeStyle = isAlert ? '#fda4af' : 'rgba(148, 163, 184, 0.45)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.roundRect(clampedX - boxW / 2, y - boxH / 2, boxW, boxH, 999);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = isAlert ? '#ffe4e6' : '#f8fafc';
+    ctx.textAlign = 'center';
+    ctx.fillText(text, clampedX, y + 3.5);
+    ctx.restore();
+  }
+
+  function drawHeatAura(cx, cy) {
+    if (state.thermalHeat > 0.05) {
+      const heatGrad = ctx.createRadialGradient(cx, cy, 8, cx, cy, 68);
+      heatGrad.addColorStop(0, `rgba(251, 146, 60, ${state.thermalHeat * 0.5})`);
+      heatGrad.addColorStop(1, 'rgba(251, 146, 60, 0)');
+      ctx.fillStyle = heatGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 68, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawAtomTarget(cx, cy) {
+    ctx.save();
+    drawHeatAura(cx, cy);
+
+    const thermalShiftX = state.thermalHeat * 2.0 * Math.sin(state.time * 34);
+    const cloudShiftX = state.cloudJiggle * 4.2 * Math.sin(state.time * 44);
+    const nucX = cx + thermalShiftX;
+    const shellX = nucX + cloudShiftX;
+
+    const radii = [25, 44];
+    ctx.strokeStyle = state.cloudJiggle > 0.1 ? 'rgba(56, 189, 248, 0.65)' : 'rgba(148, 163, 184, 0.38)';
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([4, 4]);
+    for (const r of radii) {
+      ctx.beginPath();
+      ctx.arc(shellX, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    const nucOffsets = [[-3.5, -2.5, '#f43f5e'], [3.5, 2.5, '#f43f5e'], [0, -4, '#cbd5e1'], [-2.5, 3.5, '#cbd5e1'], [4, -1.5, '#f43f5e']];
+    for (const [ox, oy, c] of nucOffsets) {
+      ctx.fillStyle = c;
+      ctx.beginPath();
+      ctx.arc(nucX + ox, cy + oy, 4.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    for (let i = 0; i < 2; i++) {
+      const a = state.time * 2.6 + i * Math.PI;
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(shellX + Math.cos(a) * 25, cy + Math.sin(a) * 25, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const outerCount = Math.max(1, 4 - Math.min(3, state.damageCount));
+    for (let i = 0; i < outerCount; i++) {
+      const a = -state.time * 1.8 + (i * Math.PI * 2) / outerCount;
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(shellX + Math.cos(a) * 44, cy + Math.sin(a) * 44, 4.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    drawCanvasPill(
+      state.damageCount > 0 ? `POSITIVE ION (+${state.damageCount})` : 'NEUTRAL ATOM',
+      cx,
+      cy + 62,
+      state.damageCount > 0
+    );
+    ctx.restore();
+  }
+
+  function drawWaterTarget(cx, cy) {
+    ctx.save();
+    drawHeatAura(cx, cy);
+
+    const split = state.damageCount > 0;
+    const sep = state.waterSplitTimer;
+    const rotAngle = state.rotationEnergy * 0.85 * Math.sin(state.time * 14);
+    const stretch = state.vibrationEnergy * 8.0 * Math.sin(state.time * 28);
+    const scissorAngle = state.vibrationEnergy * 0.24 * Math.cos(state.time * 24);
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rotAngle);
+
+    const ox = -10 - sep * 14;
+    const oy = -2 - sep * 10;
+    const bondLen = 36 + stretch;
+    const halfAngle = 0.91 + scissorAngle;
+    const a1 = -halfAngle;
+    const a2 = halfAngle;
+
+    const h1x = ox + Math.cos(a1) * bondLen;
+    const h1y = oy + Math.sin(a1) * bondLen;
+
+    const h2x = ox + Math.cos(a2) * bondLen + sep * 34;
+    const h2y = oy + Math.sin(a2) * bondLen + sep * 22;
+
+    ctx.strokeStyle = state.vibrationEnergy > 0.15 ? '#fbbf24' : '#94a3b8';
+    ctx.lineWidth = 5.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(ox, oy);
+    ctx.lineTo(h1x, h1y);
+    ctx.stroke();
+
+    if (!split) {
+      ctx.beginPath();
+      ctx.moveTo(ox, oy);
+      ctx.lineTo(h2x, h2y);
+      ctx.stroke();
+    } else {
+      const midOhX = (ox + h1x) / 2;
+      const midOhY = (oy + h1y) / 2;
+      ctx.save();
+      ctx.translate(midOhX, midOhY);
+      ctx.rotate(a1);
+      ctx.strokeStyle = 'rgba(251, 113, 133, 0.65)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.roundRect(-27, -23, 66, 46, 22);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    const oGrad = ctx.createRadialGradient(ox - 5, oy - 5, 3, ox, oy, 19);
+    oGrad.addColorStop(0, '#fb7185');
+    oGrad.addColorStop(1, '#be123c');
+    ctx.fillStyle = oGrad;
+    ctx.beginPath();
+    ctx.arc(ox, oy, 18.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 10.5px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(split ? 'OH•' : 'O δ⁻', ox, oy + 4);
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.beginPath();
+    ctx.arc(h1x, h1y, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '800 9.5px system-ui, sans-serif';
+    ctx.fillText('H', h1x, h1y + 3.5);
+
+    ctx.fillStyle = split ? '#fbbf24' : '#e2e8f0';
+    if (split) {
+      ctx.shadowColor = '#fbbf24';
+      ctx.shadowBlur = 10;
+    }
+    ctx.beginPath();
+    ctx.arc(h2x, h2y, 11.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '800 10px system-ui, sans-serif';
+    ctx.fillText(split ? 'H•' : 'H⁺', h2x, h2y + 3.5);
+
+    ctx.restore();
+
+    drawCanvasPill(
+      split ? 'WATER SPLIT: OH• + H•' : 'WATER MOLECULE (H₂O)',
+      cx,
+      cy + 62,
+      split
+    );
+    ctx.restore();
+  }
+
+  function drawEpidermalSkinTarget(cx, cy) {
+    ctx.save();
+    drawHeatAura(cx, cy);
+
+    const microVib = state.thermalHeat * 1.6 * Math.sin(state.time * 32);
+    const isExternal = state.exposureRoute === 'external';
+    const left = cx - 54 + microVib;
+    const top = 34;
+    const h = height - 42;
+
+    if (isExternal) {
+      ctx.fillStyle = '#fde68a';
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(left, top, 20, h, [8, 0, 0, 8]);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(left + 10, top + h / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillStyle = '#78350f';
+      ctx.font = '800 8.5px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('DEAD OUTER SKIN', 0, 3);
+      ctx.restore();
+    }
+
+    const epiLeft = isExternal ? left + 20 : left;
+    const epiW = isExternal ? 88 : 108;
+    ctx.fillStyle = 'rgba(253, 186, 116, 0.2)';
+    ctx.strokeStyle = '#fdba74';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.roundRect(epiLeft, top, epiW, h, isExternal ? [0, 10, 10, 0] : 10);
+    ctx.fill();
+    ctx.stroke();
+
+    const cols = 2;
+    const rows = 3;
+    const cellW = (epiW - 12) / cols;
+    const cellH = (h - 14) / rows;
+    let cellIdx = 0;
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const bx = epiLeft + 6 + c * cellW + cellW / 2;
+        const by = top + 7 + r * cellH + cellH / 2;
+        const damaged = cellIdx < state.damageCount;
+
+        ctx.fillStyle = damaged ? 'rgba(244, 63, 94, 0.5)' : 'rgba(251, 146, 60, 0.34)';
+        ctx.strokeStyle = damaged ? '#fb7185' : '#fdba74';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.roundRect(bx - cellW / 2 + 2, by - cellH / 2 + 2, cellW - 4, cellH - 4, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = damaged ? '#ffe4e6' : '#fef3c7';
+        ctx.beginPath();
+        ctx.arc(bx, by, damaged ? 4.8 : 3.8, 0, Math.PI * 2);
+        ctx.fill();
+        cellIdx++;
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function drawCellularDnaTarget(cx, cy) {
+    ctx.save();
+    drawHeatAura(cx, cy);
+
+    const microVib = state.thermalHeat * 1.5 * Math.sin(state.time * 32);
+    const isExternal = state.exposureRoute === 'external';
+    const left = cx - 54 + microVib;
+    const top = 34;
+    const h = height - 42;
+
+    if (isExternal) {
+      ctx.fillStyle = '#fde68a';
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(left, top, 18, h, [8, 0, 0, 8]);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(left + 9, top + h / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillStyle = '#78350f';
+      ctx.font = '800 8px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('DEAD OUTER SKIN', 0, 3);
+      ctx.restore();
+    }
+
+    const nucCx = isExternal ? cx + 12 + microVib : cx + microVib;
+    const nucRx = 44;
+    const nucRy = h * 0.47;
+
+    ctx.fillStyle = state.damageCount >= 4
+      ? 'rgba(190, 18, 60, 0.28)'
+      : (state.damageCount > 0 ? 'rgba(225, 29, 72, 0.16)' : 'rgba(30, 41, 59, 0.55)');
+    ctx.strokeStyle = state.damageCount > 0 ? '#fb7185' : '#64748b';
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.ellipse(nucCx, cy, nucRx, nucRy, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    const dnaTop = cy - nucRy * 0.78;
+    const dnaH = nucRy * 1.56;
+    const rungBreath = state.vibrationEnergy * 2.2 * Math.sin(state.time * 26);
+    const amp = 18 + rungBreath;
+    const twistRate = Math.PI * 2.35;
+    const spin = state.time * 1.65;
+
+    const rungs = 9;
+    const rungColors = [
+      ['#34d399', '#fbbf24'],
+      ['#38bdf8', '#f472b6'],
+      ['#fbbf24', '#34d399'],
+      ['#f472b6', '#38bdf8']
+    ];
+
+    for (let i = 0; i < rungs; i++) {
+      const t = (i + 0.35) / rungs;
+      const y = dnaTop + t * dnaH;
+      const phase = t * twistRate + spin;
+      const x1 = nucCx + Math.sin(phase) * amp;
+      const x2 = nucCx - Math.sin(phase) * amp;
+
+      const damageSlot = Math.floor((i / rungs) * 6);
+      const isBroken = damageSlot < state.damageCount;
+      const [cLeft, cRight] = rungColors[i % rungColors.length];
+
+      if (isBroken) {
+        ctx.strokeStyle = '#fb7185';
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x1, y);
+        ctx.lineTo((x1 + nucCx) / 2 - 2.5, y - 3.2);
+        ctx.moveTo(x2, y);
+        ctx.lineTo((x2 + nucCx) / 2 + 2.5, y + 3.2);
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = cLeft;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(x1, y);
+        ctx.lineTo(nucCx, y);
+        ctx.stroke();
+
+        ctx.strokeStyle = cRight;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(nucCx, y);
+        ctx.lineTo(x2, y);
+        ctx.stroke();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(nucCx - 1, y - 2, 2, 4);
+      }
+    }
+
+    const samples = 48;
+    for (let s = 0; s < samples; s++) {
+      const t0 = s / samples;
+      const t1 = (s + 1) / samples;
+      const y0 = dnaTop + t0 * dnaH;
+      const y1 = dnaTop + t1 * dnaH;
+      const p0 = t0 * twistRate + spin;
+      const p1 = t1 * twistRate + spin;
+
+      const damageSlot = Math.floor(t0 * 6);
+      const segBroken = damageSlot < state.damageCount;
+
+      const ax0 = nucCx + Math.sin(p0) * amp;
+      const ax1 = nucCx + Math.sin(p1) * amp;
+      const aFront = Math.cos(p0) >= 0;
+
+      const bx0 = nucCx - Math.sin(p0) * amp;
+      const bx1 = nucCx - Math.sin(p1) * amp;
+
+      const drawStrandSeg = (xStart, xEnd, isFront, mainCol, backCol) => {
+        ctx.beginPath();
+        ctx.moveTo(xStart, y0);
+        ctx.lineTo(xEnd, y1);
+        ctx.lineCap = 'round';
+        ctx.lineWidth = isFront ? 4.4 : 2.6;
+        ctx.strokeStyle = segBroken ? (isFront ? '#f43f5e' : '#9f1239') : (isFront ? mainCol : backCol);
+        ctx.stroke();
+      };
+
+      if (aFront) {
+        drawStrandSeg(bx0, bx1, false, '#a78bfa', '#5b21b6');
+        drawStrandSeg(ax0, ax1, true, '#38bdf8', '#0369a1');
+      } else {
+        drawStrandSeg(ax0, ax1, false, '#38bdf8', '#0369a1');
+        drawStrandSeg(bx0, bx1, true, '#a78bfa', '#5b21b6');
+      }
+    }
+
+    ctx.restore();
+  }
+
+  // Initialize & Start
+  syncUI();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
