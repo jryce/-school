@@ -1,0 +1,2590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Invisible World: Electromagnetic Spectrum Lens</title>
+<style>
+  :root {
+    --bg-app: #070b14;
+    --bg-panel: #0f172a;
+    --bg-card: #1e293b;
+    --bg-subtle: #162033;
+    --text-main: #f8fafc;
+    --text-muted: #cbd5e1;
+    --text-dim: #94a3b8;
+    --border: rgba(148, 163, 184, 0.22);
+    --border-strong: rgba(148, 163, 184, 0.42);
+    --accent: #38bdf8;
+    --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-eq: "Outfit", ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+    --radius: 14px;
+  }
+
+  [data-theme="light"] {
+    --bg-app: #eef2f7;
+    --bg-panel: #ffffff;
+    --bg-card: #f8fafc;
+    --bg-subtle: #e2e8f0;
+    --text-main: #0f172a;
+    --text-muted: #334155;
+    --text-dim: #64748b;
+    --border: #cbd5e1;
+    --border-strong: #94a3b8;
+    --accent: #2563eb;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    min-height: 100dvh;
+    background: var(--bg-app);
+    color: var(--text-main);
+    font-family: var(--font-ui);
+    line-height: 1.4;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  .app-shell {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0.5rem 0.75rem 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  /* Slim Top Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.4rem 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-width: 0;
+  }
+
+  .status-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--band-color, #38bdf8);
+    box-shadow: 0 0 10px var(--band-color, #38bdf8);
+    flex-shrink: 0;
+  }
+
+  .app-title {
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  .progress-pill {
+    font-family: var(--font-eq);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .progress-pill.all-done {
+    border-color: #34d399;
+    color: #34d399;
+    background: rgba(16, 185, 129, 0.12);
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+  }
+
+  .btn-pill {
+    min-height: 36px;
+    min-width: 44px;
+    padding: 0.3rem 0.68rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    position: relative;
+  }
+  .btn-pill::after {
+    content: "";
+    position: absolute;
+    inset: -4px 0;
+  }
+  .btn-pill:hover {
+    border-color: var(--border-strong);
+  }
+  .btn-pill:active {
+    transform: scale(0.97);
+  }
+  .btn-pill.active {
+    border-color: var(--band-color, var(--accent));
+    background: color-mix(in srgb, var(--band-color, #38bdf8) 18%, var(--bg-card));
+    color: var(--text-main);
+  }
+  .btn-pill.hunt-ready {
+    border-color: #f59e0b;
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.25);
+  }
+  .btn-pill:focus-visible,
+  .band-btn:focus-visible,
+  input[type="range"]:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Full-Width Hero Stage */
+  .hero-stage {
+    position: relative;
+    width: 100%;
+    height: clamp(425px, 67dvh, 625px);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: #040711;
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    user-select: none;
+  }
+
+  canvas#sceneCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+
+  /* Primary Visual Hierarchy Header */
+  .hud-lens-header {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    pointer-events: none;
+    z-index: 4;
+    max-width: min(490px, 64vw);
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.92);
+  }
+
+  .hud-kicker {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--band-color, #60a5fa);
+    background: rgba(6, 10, 20, 0.78);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    margin-bottom: 0.28rem;
+  }
+
+  .hud-title {
+    margin: 0;
+    font-family: var(--font-eq);
+    font-size: clamp(1.35rem, 2.5vw, 2.05rem);
+    font-weight: 900;
+    line-height: 1.08;
+    color: #ffffff;
+    letter-spacing: -0.02em;
+  }
+
+  .hud-subtitle {
+    margin: 0.22rem 0 0;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: rgba(241, 245, 249, 0.92);
+  }
+
+  /* Top-Right Wave Scale Pill */
+  .hud-wave-pill {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    pointer-events: none;
+    z-index: 4;
+    background: rgba(6, 10, 20, 0.78);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 12px;
+    padding: 0.4rem 0.65rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: #f8fafc;
+  }
+
+  .hud-wave-meta {
+    text-align: right;
+  }
+
+  .hud-wave-label {
+    display: block;
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #94a3b8;
+  }
+
+  .hud-wave-val {
+    font-family: var(--font-eq);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.86rem;
+    font-weight: 800;
+    color: #ffffff;
+  }
+
+  svg#miniWave {
+    width: 68px;
+    height: 24px;
+    display: block;
+  }
+
+  /* Scavenger Hunt Floating Banner */
+  .hunt-banner {
+    position: absolute;
+    top: 76px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    z-index: 7;
+    width: min(560px, calc(100% - 28px));
+    background: rgba(11, 17, 32, 0.94);
+    backdrop-filter: blur(12px);
+    border: 1.5px solid #f59e0b;
+    border-radius: 14px;
+    padding: 0.58rem 0.85rem;
+    color: #f8fafc;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), 0 0 24px rgba(245, 158, 11, 0.25);
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+  }
+  .hunt-banner.visible {
+    display: flex;
+    transform: translateX(-50%) translateY(0);
+  }
+  .hunt-banner.solved {
+    border-color: #34d399;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), 0 0 24px rgba(52, 211, 153, 0.3);
+  }
+
+  .hunt-info {
+    min-width: 0;
+    flex: 1;
+  }
+  .hunt-eyebrow {
+    font-family: var(--font-eq);
+    font-size: 0.66rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #fbbf24;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .hunt-banner.solved .hunt-eyebrow {
+    color: #34d399;
+  }
+  .hunt-clue {
+    margin: 0.16rem 0 0;
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.32;
+    color: #f8fafc;
+  }
+  .hunt-feedback {
+    margin: 0.18rem 0 0;
+    font-size: 0.72rem;
+    color: #fda4af;
+  }
+  .hunt-banner.solved .hunt-feedback {
+    color: #6ee7b7;
+  }
+
+  .hunt-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-shrink: 0;
+  }
+
+  .hunt-mini-btn {
+    min-height: 32px;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(30, 41, 59, 0.9);
+    color: #f8fafc;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .hunt-mini-btn:hover {
+    border-color: #ffffff;
+  }
+  .hunt-mini-btn.primary {
+    background: linear-gradient(135deg, #059669, #10b981);
+    border-color: #6ee7b7;
+    color: #ffffff;
+  }
+
+  /* Click-Anywhere-to-Dismiss Anchored In-Scene Pop-Out Card */
+  .scene-popout {
+    position: absolute;
+    z-index: 6;
+    width: min(335px, calc(100% - 24px));
+    background: rgba(10, 16, 30, 0.95);
+    backdrop-filter: blur(12px);
+    border: 1.5px solid var(--band-color, #38bdf8);
+    border-radius: 14px;
+    padding: 0.68rem 0.82rem;
+    color: #f8fafc;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.68), 0 0 24px color-mix(in srgb, var(--band-color, #38bdf8) 28%, transparent);
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+    pointer-events: none;
+    cursor: pointer;
+    transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), left 0.25s ease, top 0.25s ease;
+  }
+
+  .scene-popout.visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+
+  .scene-popout:hover {
+    border-color: #ffffff;
+  }
+
+  .popout-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    margin-bottom: 0.28rem;
+  }
+
+  .popout-role-badge {
+    font-family: var(--font-eq);
+    font-size: 0.64rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0.14rem 0.5rem;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .popout-role-badge.emitter {
+    background: rgba(251, 191, 36, 0.16);
+    border: 1px solid rgba(251, 191, 36, 0.55);
+    color: #fde047;
+  }
+  .popout-role-badge.interactor {
+    background: rgba(56, 189, 248, 0.16);
+    border: 1px solid rgba(56, 189, 248, 0.55);
+    color: #7dd3fc;
+  }
+
+  .popout-tag {
+    font-family: var(--font-eq);
+    font-size: 0.64rem;
+    font-weight: 700;
+    color: #94a3b8;
+  }
+
+  .popout-title {
+    margin: 0;
+    font-size: 0.96rem;
+    font-weight: 800;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .popout-desc {
+    margin: 0.26rem 0 0;
+    font-size: 0.79rem;
+    line-height: 1.4;
+    color: #cbd5e1;
+  }
+
+  .popout-dismiss-hint {
+    margin-top: 0.36rem;
+    font-size: 0.65rem;
+    color: #94a3b8;
+    text-align: right;
+  }
+
+  /* Bottom Legend & Scene Discovery Pill */
+  .hud-bottom-bar {
+    position: absolute;
+    bottom: 12px;
+    left: 14px;
+    right: 14px;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    pointer-events: none;
+    flex-wrap: wrap;
+  }
+
+  .hud-legend-pill {
+    background: rgba(11, 17, 32, 0.84);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #f8fafc;
+    font-size: 0.73rem;
+    padding: 0.3rem 0.68rem;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .legend-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.34rem;
+    font-weight: 600;
+  }
+
+  .dot-emitter {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #fbbf24;
+    border: 1.5px solid #090d16;
+    box-shadow: 0 0 8px #fbbf24;
+  }
+
+  .diamond-interactor {
+    width: 10px;
+    height: 10px;
+    transform: rotate(45deg);
+    border: 2px solid #090d16;
+    background: #38bdf8;
+    box-shadow: 0 0 8px #38bdf8;
+  }
+
+  .scene-found-pill {
+    background: rgba(11, 17, 32, 0.84);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #e2e8f0;
+    font-family: var(--font-eq);
+    font-size: 0.73rem;
+    font-weight: 700;
+    padding: 0.3rem 0.68rem;
+    border-radius: 999px;
+  }
+
+  /* Dismissible Intro Big-Idea Overlay Bubble */
+  .intro-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    background: rgba(4, 7, 17, 0.64);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    cursor: pointer;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+  }
+  .intro-overlay.dismissed {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .intro-bubble {
+    max-width: 495px;
+    background: rgba(15, 23, 42, 0.96);
+    border: 1.5px solid rgba(96, 165, 250, 0.55);
+    border-radius: 18px;
+    padding: 1.25rem 1.35rem;
+    color: #f8fafc;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 40px rgba(56, 189, 248, 0.2);
+    text-align: center;
+    transform: translateY(0) scale(1);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .intro-overlay.dismissed .intro-bubble {
+    transform: translateY(12px) scale(0.95);
+  }
+
+  .intro-eyebrow {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    margin-bottom: 0.55rem;
+  }
+
+  .intro-title {
+    margin: 0 0 0.45rem;
+    font-family: var(--font-eq);
+    font-size: 1.45rem;
+    font-weight: 900;
+    line-height: 1.15;
+    color: #ffffff;
+  }
+
+  .intro-body {
+    margin: 0 0 0.95rem;
+    font-size: 0.9rem;
+    line-height: 1.48;
+    color: #cbd5e1;
+  }
+  .intro-body strong {
+    color: #ffffff;
+  }
+
+  .intro-spectrum-bar {
+    height: 8px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.12);
+    position: relative;
+    margin: 0 auto 0.35rem;
+    overflow: hidden;
+  }
+  .intro-sliver {
+    position: absolute;
+    left: 48%;
+    width: 4%;
+    top: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, #ef4444, #eab308, #22c55e, #3b82f6, #a855f7);
+    box-shadow: 0 0 10px #ffffff;
+  }
+  .intro-bar-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.66rem;
+    color: #94a3b8;
+    margin-bottom: 1rem;
+  }
+
+  .btn-start {
+    min-height: 44px;
+    padding: 0.55rem 1.4rem;
+    border-radius: 999px;
+    border: none;
+    background: linear-gradient(135deg, #2563eb, #38bdf8);
+    color: #ffffff;
+    font-family: var(--font-eq);
+    font-size: 0.95rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn-start:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(56, 189, 248, 0.55);
+  }
+
+  /* Compact Bottom Spectrum Tuner Dock */
+  .tuner-dock {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.55rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .tuner-scale-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-dim);
+  }
+
+  .band-strip {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.35rem;
+  }
+  @media (max-width: 640px) {
+    .band-strip {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .band-btn {
+    min-height: 46px;
+    padding: 0.32rem 0.3rem;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-main);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.12rem;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    position: relative;
+  }
+  .band-btn:hover {
+    transform: translateY(-1px);
+    border-color: var(--btn-accent, var(--accent));
+  }
+  .band-btn.active {
+    border-color: var(--btn-accent, var(--accent));
+    background: var(--bg-subtle);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--btn-accent, #38bdf8) 32%, transparent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .band-btn.unvisited {
+      animation: subtleFloat 2.6s ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+  }
+  @keyframes subtleFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-2.5px); }
+  }
+
+  .band-swatch {
+    width: 26px;
+    height: 4px;
+    border-radius: 99px;
+    background: var(--btn-accent, #64748b);
+  }
+
+  .band-name {
+    font-size: 0.76rem;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+
+  .band-sub {
+    font-size: 0.63rem;
+    color: var(--text-dim);
+    line-height: 1;
+  }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .slider-row input[type="range"] {
+    flex: 1;
+    height: 8px;
+    border-radius: 99px;
+    appearance: none;
+    -webkit-appearance: none;
+    background: linear-gradient(
+      90deg,
+      #94a3b8 0%,
+      #f59e0b 18%,
+      #ef4444 36%,
+      #ef4444 47%,
+      #eab308 50%,
+      #22c55e 52%,
+      #3b82f6 54%,
+      #8b5cf6 56%,
+      #a855f7 68%,
+      #06b6d4 84%,
+      #10b981 100%
+    );
+    cursor: pointer;
+  }
+
+  .slider-row input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 3px solid var(--band-color, #38bdf8);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    cursor: grab;
+  }
+  .slider-row input[type="range"]::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 3px solid var(--band-color, #38bdf8);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    cursor: grab;
+  }
+
+  @media (max-width: 540px) {
+    .hero-stage {
+      height: 385px;
+    }
+    .hud-wave-pill,
+    .hud-subtitle {
+      display: none;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Slim Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="status-dot"></span>
+      <h1 class="app-title">The Invisible World</h1>
+      <span class="progress-pill" id="exploredPill">1 / 7 Spectrums Explored</span>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn-pill" id="btnHunt" aria-pressed="false" title="Bonus Review: Hunt down specific emitters and interactors across the 7 spectrums">
+        <span>🧭 Scavenger Hunt (0/7)</span>
+      </button>
+      <button type="button" class="btn-pill" id="btnAllWaves" aria-pressed="false" title="Reveal all invisible Doppler ripples bathing the town at once">
+        <span>🌊 All Waves</span>
+      </button>
+      <button type="button" class="btn-pill" id="btnSound" aria-pressed="false" title="Toggle synthesized wave frequency audio">
+        <span>🔇 Sound</span>
+      </button>
+      <button type="button" class="btn-pill" id="btnReset" title="Reset to Visible Light">
+        <span>↻ Reset</span>
+      </button>
+      <button type="button" class="btn-pill" id="btnTheme" title="Toggle Dark or Light UI">
+        <span>☀️ Light UI</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Full-Width Visual Hero Stage -->
+  <main class="hero-stage" id="heroStage">
+    <canvas id="sceneCanvas" aria-label="Interactive town scene with house, park, and office building showing different electromagnetic spectrum bands"></canvas>
+
+    <!-- Primary Visual Hierarchy Header -->
+    <div class="hud-lens-header">
+      <span class="hud-kicker" id="hudKicker">HUMAN EYES • 0.0035% OF SPECTRUM</span>
+      <h2 class="hud-title" id="hudTitle">Visible Light</h2>
+      <p class="hud-subtitle" id="hudSubtitle">Almost everything you see is sunlight bouncing off surfaces that absorb some colors and reflect others.</p>
+    </div>
+
+    <!-- Top-Right Wave Scale Pill -->
+    <div class="hud-wave-pill">
+      <div class="hud-wave-meta">
+        <span class="hud-wave-label" id="hudScaleLabel">Scale: Bacteria</span>
+        <span class="hud-wave-val" id="hudWavelength">400 – 700 nm</span>
+      </div>
+      <svg id="miniWave" viewBox="0 0 68 24" aria-hidden="true">
+        <path id="miniWavePath" d="" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <!-- Scavenger Hunt Challenge Banner -->
+    <section class="hunt-banner" id="huntBanner" aria-live="polite">
+      <div class="hunt-info">
+        <div class="hunt-eyebrow" id="huntEyebrow">🧭 Bonus Scavenger Hunt • Challenge 1 of 7</div>
+        <p class="hunt-clue" id="huntClue">Find the surface pigment that absorbs red & blue sunlight while reflecting green to our eyes.</p>
+        <p class="hunt-feedback" id="huntFeedback"></p>
+      </div>
+      <div class="hunt-actions">
+        <button type="button" class="hunt-mini-btn" id="btnHuntHint">💡 Hint</button>
+        <button type="button" class="hunt-mini-btn primary" id="btnHuntNext" style="display:none;">Next Clue →</button>
+        <button type="button" class="hunt-mini-btn" id="btnHuntClose" title="Exit Scavenger Hunt">✕</button>
+      </div>
+    </section>
+
+    <!-- Click-Anywhere-to-Dismiss Anchored In-Scene Pop-Out Card -->
+    <aside class="scene-popout" id="scenePopout" role="button" tabindex="0" aria-label="Info card. Click anywhere on this card to dismiss.">
+      <div class="popout-top">
+        <span class="popout-role-badge emitter" id="popRoleBadge">⚡ Emitter</span>
+        <span class="popout-tag" id="popTag">400 – 700 NM</span>
+      </div>
+      <h3 class="popout-title" id="popTitle">☀️ Sunlight</h3>
+      <p class="popout-desc" id="popDesc">Solar fusion radiates broadband visible light across the town.</p>
+      <div class="popout-dismiss-hint">Click anywhere on card to dismiss</div>
+    </aside>
+
+    <!-- Bottom Legend & Scene Discovery Pill -->
+    <div class="hud-bottom-bar">
+      <div class="hud-legend-pill">
+        <span class="legend-chip"><span class="dot-emitter"></span> Emitters (Ripples)</span>
+        <span class="legend-chip"><span class="diamond-interactor"></span> Special Interactors</span>
+      </div>
+      <div class="scene-found-pill" id="sceneFoundPill">Discoveries: 0 / 5 in Visible Light</div>
+    </div>
+
+    <!-- Dismissible Intro Big-Idea Overlay Bubble -->
+    <div class="intro-overlay" id="introOverlay" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+      <div class="intro-bubble">
+        <span class="intro-eyebrow">The Big Idea</span>
+        <h2 class="intro-title" id="introTitle">You Are Bathed in Invisible Light</h2>
+        <p class="intro-body">
+          Human eyes detect less than <strong>0.0035%</strong> of the electromagnetic spectrum. Meanwhile, <strong>the Sun</strong> and local devices shower our town in a huge variety of invisible wavelengths—from radio and thermal infrared to UV and X-rays.
+        </p>
+        <div class="intro-spectrum-bar" aria-hidden="true">
+          <div class="intro-sliver"></div>
+        </div>
+        <div class="intro-bar-labels">
+          <span>← Radio &amp; Heat (Longer)</span>
+          <span style="color:#f8fafc; font-weight:700;">👁️ Visible Sliver</span>
+          <span>UV, X-Ray &amp; Gamma →</span>
+        </div>
+        <button type="button" class="btn-start" id="btnStart">Explore the Town →</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Compact Bottom Spectrum Tuner Dock -->
+  <section class="tuner-dock" aria-label="Electromagnetic spectrum selector">
+    <div class="tuner-scale-row">
+      <span>← Longer Wavelength • Lower Energy</span>
+      <span style="color: var(--accent);">👁️ Visible = 1 Tiny Sliver</span>
+      <span>Shorter Wavelength • Higher Energy →</span>
+    </div>
+
+    <div class="band-strip" role="tablist" aria-label="Electromagnetic spectrum bands">
+      <button type="button" class="band-btn unvisited" data-idx="0" style="--btn-accent:#94a3b8; --delay:0s;">
+        <span class="band-swatch"></span>
+        <span class="band-name">Radio</span>
+        <span class="band-sub">Sun • Towers</span>
+      </button>
+      <button type="button" class="band-btn unvisited" data-idx="1" style="--btn-accent:#f59e0b; --delay:0.2s;">
+        <span class="band-swatch"></span>
+        <span class="band-name">Microwave</span>
+        <span class="band-sub">5G • Polar H₂O</span>
+      </button>
+      <button type="button" class="band-btn unvisited" data-idx="2" style="--btn-accent:#ef4444; --delay:0.4s;">
+        <span class="band-swatch"></span>
+        <span class="band-name">Infrared</span>
+        <span class="band-sub">Sun • Heat Pump</span>
+      </button>
+      <button type="button" class="band-btn" data-idx="3" style="--btn-accent:#38bdf8; --delay:0.6s;">
+        <span class="band-swatch" style="background:linear-gradient(90deg,#ef4444,#eab308,#22c55e,#3b82f6,#a855f7);"></span>
+        <span class="band-name">👁️ Visible</span>
+        <span class="band-sub">Sun • Reflect</span>
+      </button>
+      <button type="button" class="band-btn unvisited" data-idx="4" style="--btn-accent:#c084fc; --delay:0.8s;">
+        <span class="band-swatch"></span>
+        <span class="band-name">Ultraviolet</span>
+        <span class="band-sub">Sun • UV-C</span>
+      </button>
+      <button type="button" class="band-btn unvisited" data-idx="5" style="--btn-accent:#22d3ee; --delay:1.0s;">
+        <span class="band-swatch"></span>
+        <span class="band-name">X-Ray</span>
+        <span class="band-sub">Clinic • Lead</span>
+      </button>
+      <button type="button" class="band-btn unvisited" data-idx="6" style="--btn-accent:#34d399; --delay:1.2s;">
+        <span class="band-swatch"></span>
+        <span class="band-name">Gamma</span>
+        <span class="band-sub">PET • Crystals</span>
+      </button>
+    </div>
+
+    <div class="slider-row">
+      <input type="range" id="spectrumSlider" min="0" max="6" step="1" value="3" aria-label="Slide across the electromagnetic spectrum from Radio to Gamma" />
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const BANDS = [
+    {
+      id: "radio",
+      name: "Radio Waves",
+      kicker: "LONG-WAVE SIDE • SOLAR & BROADCAST EMITTERS",
+      subtitle: "The Sun, broadcast towers, and Wi-Fi routers all radiate long radio ripples across Earth.",
+      wavelength: "1 m – 10 km",
+      scale: "Scale: Buildings",
+      color: "#94a3b8",
+      freqHz: 150,
+      cycles: 2.0,
+      items: [
+        {
+          id: "tower",
+          role: "emitter",
+          icon: "📡",
+          title: "FM & TV Broadcast Tower",
+          tag: "100 MHz • 3 m Wave Emitter",
+          desc: "EMITTER: Accelerating electrons in the tall antenna mast radiate expanding 3-meter radio ripples across the entire valley.",
+          x: 0.10, y: 0.25
+        },
+        {
+          id: "solar_radio",
+          role: "emitter",
+          icon: "☀️",
+          title: "Solar Radio Emissions (Multi-Band Sun)",
+          tag: "Broadband Solar Emitter",
+          desc: "EMITTER: The Sun doesn't just shine visible light! Swirling plasma in the solar atmosphere continuously radiates radio waves detected by radio telescopes.",
+          x: 0.21, y: 0.17
+        },
+        {
+          id: "router",
+          role: "emitter",
+          icon: "📶",
+          title: "Home Wi-Fi Router",
+          tag: "2.4 GHz Radio Emitter",
+          desc: "EMITTER: Pulses spherical radio ripples that pass effortlessly through wooden walls and floors to reach every room.",
+          x: 0.39, y: 0.64
+        },
+        {
+          id: "faraday_server",
+          role: "interactor",
+          icon: "🛡️",
+          title: "Office Faraday Shielded Server Room",
+          tag: "Special Interactor • Reflects & Blocks",
+          desc: "INTERACTOR: Copper mesh walls in the office server room reflect radio waves—creating a 'dead zone' that blocks outside eavesdropping.",
+          x: 0.80, y: 0.56
+        },
+        {
+          id: "car_antenna",
+          role: "interactor",
+          icon: "📻",
+          title: "Car Roof Antenna & Key Fob",
+          tag: "Special Interactor • Resonant Tuner",
+          desc: "INTERACTOR: Passing radio ripples push electrons up and down the metal car antenna at the exact FM station frequency.",
+          x: 0.62, y: 0.77
+        }
+      ]
+    },
+    {
+      id: "microwave",
+      name: "Microwaves",
+      kicker: "DATA & HEATING • EMITTERS & POLAR WATER",
+      subtitle: "5G roof arrays, solar microwave emission, and kitchen ovens radiate centimeter waves.",
+      wavelength: "1 mm – 30 cm",
+      scale: "Scale: Butterflies",
+      color: "#f59e0b",
+      freqHz: 210,
+      cycles: 3.5,
+      items: [
+        {
+          id: "office_5g",
+          role: "emitter",
+          icon: "🗼",
+          title: "Office Rooftop 5G & Satellite Dish",
+          tag: "3.5 – 28 GHz Emitter",
+          desc: "EMITTER: High-frequency rooftop transceivers radiate rapid microwave ripples linking office networks and orbiting satellites.",
+          x: 0.80, y: 0.23
+        },
+        {
+          id: "solar_microwave",
+          role: "emitter",
+          icon: "☀️",
+          title: "Solar Microwave Radiation (1–30 GHz)",
+          tag: "Broadband Solar Emitter",
+          desc: "EMITTER: Hot magnetic loops in the Sun's chromosphere emit microwaves that pass straight through Earth's clouds to ground dishes.",
+          x: 0.21, y: 0.17
+        },
+        {
+          id: "oven",
+          role: "emitter",
+          icon: "🍲",
+          title: "Kitchen Microwave Magnetron",
+          tag: "2.45 GHz • 12 cm Emitter",
+          desc: "EMITTER: A vacuum magnetron floods the oven cavity with 12 cm microwaves—while the metal door grid reflects them safely inside.",
+          x: 0.29, y: 0.64
+        },
+        {
+          id: "water_soup",
+          role: "interactor",
+          icon: "💧",
+          title: "Polar Water Molecules in Steaming Soup",
+          tag: "Special Interactor • Dielectric Heating",
+          desc: "INTERACTOR: Inside the microwave oven, polar H₂O molecules flip 2.45 billion times per second to align with the oscillating wave, creating friction heat in food!",
+          x: 0.34, y: 0.64
+        },
+        {
+          id: "rain_clouds",
+          role: "interactor",
+          icon: "🌦️",
+          title: "Raindrops & Weather Radar Scatter",
+          tag: "Special Interactor • Mie Scattering",
+          desc: "INTERACTOR: Liquid raindrops scatter short radar microwaves back to weather stations while letting longer GPS signals pass through.",
+          x: 0.44, y: 0.17
+        }
+      ]
+    },
+    {
+      id: "infrared",
+      name: "Infrared (Thermal)",
+      kicker: "THERMAL WORLD • SOLAR WARMTH, HEAT PUMPS & BODY HEAT",
+      subtitle: "Nearly half of the Sun's energy arrives as infrared heat, alongside warm bodies and geothermal pumps.",
+      wavelength: "750 nm – 1 mm",
+      scale: "Scale: Pinhead",
+      color: "#ef4444",
+      freqHz: 290,
+      cycles: 5.5,
+      items: [
+        {
+          id: "solar_ir",
+          role: "emitter",
+          icon: "☀️",
+          title: "Solar Infrared Radiation (~49% of Sunlight)",
+          tag: "750 – 2,500 nm Solar Heat",
+          desc: "EMITTER: Almost half of the Sun's total energy reaching Earth is invisible infrared radiation—the direct warmth you feel on your face in sunshine!",
+          x: 0.21, y: 0.17
+        },
+        {
+          id: "person_dog",
+          role: "emitter",
+          icon: "🔥",
+          title: "Warm Human & Dog (37 °C)",
+          tag: "~9,500 nm Thermal Emitter",
+          desc: "EMITTER: Warm skin and fur continuously radiate thermal infrared ripples—making living creatures shine brightly in total darkness.",
+          x: 0.53, y: 0.65
+        },
+        {
+          id: "geothermal_hvac",
+          role: "emitter",
+          icon: "♨️",
+          title: "Geothermal Heat Pump & Rooftop HVAC",
+          tag: "Ground-Source Thermal Exchange",
+          desc: "EMITTER & PUMP: Deep underground loops tap steady 13 °C earth warmth; the rooftop HVAC compressor moves thermal IR energy into or out of the building.",
+          x: 0.85, y: 0.86
+        },
+        {
+          id: "office_glass",
+          role: "interactor",
+          icon: "🪟",
+          title: "Low-E Office Windows (Opaque to IR!)",
+          tag: "Special Interactor • Thermal Trap",
+          desc: "INTERACTOR: Clear glass lets visible sunlight in, yet blocks and reflects long-wave thermal IR—trapping heat inside (the greenhouse effect).",
+          x: 0.77, y: 0.57
+        },
+        {
+          id: "remote",
+          role: "emitter",
+          icon: "🎛️",
+          title: "Living Room TV Remote LED",
+          tag: "940 nm Near-IR Emitter",
+          desc: "EMITTER: Flashes invisible near-infrared pulses at the TV sensor—invisible to eyes, though a smartphone camera sensor can detect it!",
+          x: 0.41, y: 0.66
+        }
+      ]
+    },
+    {
+      id: "visible",
+      name: "Visible Light",
+      kicker: "HUMAN EYES • 0.0035% OF SPECTRUM",
+      subtitle: "Almost everything you see is sunlight bouncing off surfaces that absorb some colors and reflect others.",
+      wavelength: "400 – 700 nm",
+      scale: "Scale: Bacteria",
+      color: "#38bdf8",
+      freqHz: 420,
+      cycles: 8.5,
+      items: [
+        {
+          id: "sun",
+          role: "emitter",
+          icon: "☀️",
+          title: "The Sun (Multi-Spectrum Star • Visible Peak)",
+          tag: "400 – 700 nm Peak Emitter",
+          desc: "EMITTER: The Sun emits across nearly the entire EM spectrum (radio, IR, visible, UV, and X-rays), peaking in visible light—the exact band our eyes evolved to see.",
+          x: 0.21, y: 0.17
+        },
+        {
+          id: "office_leds",
+          role: "emitter",
+          icon: "💡",
+          title: "Office Ceiling LED Troffer Lights",
+          tag: "Artificial Visible Emitters",
+          desc: "EMITTER: Ceiling-mounted LED panels convert electricity into balanced red, green, and blue wavelengths to illuminate workspaces indoors.",
+          x: 0.81, y: 0.46
+        },
+        {
+          id: "red_car_paint",
+          role: "interactor",
+          icon: "🚗",
+          title: "Red Car Paint (Selective Absorption)",
+          tag: "Special Interactor • Reflects Red",
+          desc: "INTERACTOR: Cars don't glow on their own! Red pigment molecules absorb blue, green, and yellow sunlight—reflecting only red wavelengths to your eyes.",
+          x: 0.62, y: 0.77
+        },
+        {
+          id: "chlorophyll",
+          role: "interactor",
+          icon: "🌿",
+          title: "Tree Leaves & Grass (Chlorophyll)",
+          tag: "Special Interactor • Reflects Green",
+          desc: "INTERACTOR: Chlorophyll absorbs red and blue sunlight to power photosynthesis, reflecting green wavelengths back to our eyes.",
+          x: 0.17, y: 0.66
+        },
+        {
+          id: "fountain_prism",
+          role: "interactor",
+          icon: "🌈",
+          title: "Park Fountain Mist (Refraction Prism)",
+          tag: "Special Interactor • Dispersion",
+          desc: "INTERACTOR: Tiny water droplets bend violet waves slightly more than red waves, splitting white sunlight into a miniature rainbow.",
+          x: 0.61, y: 0.69
+        }
+      ]
+    },
+    {
+      id: "ultraviolet",
+      name: "Ultraviolet (UV)",
+      kicker: "HIGH-ENERGY SIDE • SOLAR UV & FLUORESCENCE",
+      subtitle: "Beyond violet: solar UV-A/UV-B rays, sanitizing office UV-C lamps, and hidden bee targets.",
+      wavelength: "10 – 400 nm",
+      scale: "Scale: Viruses",
+      color: "#c084fc",
+      freqHz: 560,
+      cycles: 12,
+      items: [
+        {
+          id: "uv_sun",
+          role: "emitter",
+          icon: "☀️",
+          title: "Solar UV-A & UV-B Radiation (~8% of Sunlight)",
+          tag: "100 – 400 nm Solar Emitter",
+          desc: "EMITTER: Alongside visible and infrared light, our Sun radiates ultraviolet photons energetic enough to trigger vitamin D synthesis—or sunburn—in skin.",
+          x: 0.21, y: 0.17
+        },
+        {
+          id: "uv_sanitizer",
+          role: "emitter",
+          icon: "🧪",
+          title: "Office Air-Duct UV-C Sterilizer",
+          tag: "254 nm Germicidal Emitter",
+          desc: "EMITTER: Mercury-vapor/LED UV-C lamps inside office HVAC ducts radiate high-energy ripples that scramble airborne virus DNA.",
+          x: 0.80, y: 0.34
+        },
+        {
+          id: "flowers",
+          role: "interactor",
+          icon: "🌼",
+          title: "Flower 'Bee Bullseyes'",
+          tag: "Special Interactor • UV Pigments",
+          desc: "INTERACTOR: Petals absorb UV in the center and reflect it at the tips, creating glowing landing strips invisible to human eyes.",
+          x: 0.23, y: 0.78
+        },
+        {
+          id: "fluoro_office",
+          role: "interactor",
+          icon: "✨",
+          title: "White Office Paper & Security Badges",
+          tag: "Special Interactor • Fluorescence",
+          desc: "INTERACTOR: Optical brighteners in office paper and ID badges absorb invisible UV photons and re-emit vivid blue-white visible light.",
+          x: 0.80, y: 0.56
+        }
+      ]
+    },
+    {
+      id: "xray",
+      name: "X-Rays",
+      kicker: "PENETRATING ENERGY • SOLAR CORONA & CLINIC X-RAYS",
+      subtitle: "Million-degree solar corona X-rays above, and 1st-floor clinic X-ray imaging below.",
+      wavelength: "0.01 – 10 nm",
+      scale: "Scale: Atoms",
+      color: "#22d3ee",
+      freqHz: 740,
+      cycles: 17,
+      items: [
+        {
+          id: "dental_xray",
+          role: "emitter",
+          icon: "⚡",
+          title: "1st-Floor Dental & Medical X-Ray Tube",
+          tag: "60 keV Bremsstrahlung Emitter",
+          desc: "EMITTER: High-speed electrons slam into a tungsten target inside the clinic machine, radiating sharp bursts of X-ray ripples.",
+          x: 0.77, y: 0.68
+        },
+        {
+          id: "solar_xray",
+          role: "emitter",
+          icon: "☀️",
+          title: "Solar Corona X-Rays (2,000,000 °C Plasma)",
+          tag: "Solar Flare & Corona Emitter",
+          desc: "EMITTER: The Sun's superheated outer corona radiates X-rays—thankfully absorbed high in Earth's upper atmosphere before reaching the ground!",
+          x: 0.21, y: 0.17
+        },
+        {
+          id: "lead_shield",
+          role: "interactor",
+          icon: "🧱",
+          title: "Lead-Lined Clinic Wall Barrier",
+          tag: "Special Interactor • High-Z Absorber",
+          desc: "INTERACTOR: Dense lead sheets inside the clinic's east wall have 82 tightly packed electrons per atom, absorbing X-rays so none escape outside.",
+          x: 0.88, y: 0.68
+        },
+        {
+          id: "skeleton",
+          role: "interactor",
+          icon: "🦴",
+          title: "Human & Dog Calcium Skeletons",
+          tag: "Special Interactor • Bone Shadow",
+          desc: "INTERACTOR: Low-density skin lets X-rays zip through, whereas dense calcium in bones absorbs them to cast crisp skeletal shadows.",
+          x: 0.53, y: 0.65
+        },
+        {
+          id: "house_pipes",
+          role: "interactor",
+          icon: "🔧",
+          title: "Copper Pipes & Steel Nails in Wood",
+          tag: "Special Interactor • Metal Contrast",
+          desc: "INTERACTOR: Light wood framing turns ghostly transparent while dense copper plumbing and steel appliances stand out clearly.",
+          x: 0.35, y: 0.56
+        }
+      ]
+    },
+    {
+      id: "gamma",
+      name: "Gamma Rays",
+      kicker: "EXTREME ENERGY • NUCLEAR EMITTERS & SCINTILLATORS",
+      subtitle: "Cosmic air showers, medical PET tracers, and glowing scintillator crystal rings.",
+      wavelength: "< 0.01 nm",
+      scale: "Scale: Atomic Nuclei",
+      color: "#34d399",
+      freqHz: 940,
+      cycles: 23,
+      items: [
+        {
+          id: "pet_scanner",
+          role: "emitter",
+          icon: "☢️",
+          title: "Medical PET Tracer Isotope (511 keV)",
+          tag: "Nuclear Decay Emitter",
+          desc: "EMITTER: Tiny short-lived medical isotopes inside the diagnostic suite emit precise 511 keV gamma photons directly from atomic nuclei.",
+          x: 0.77, y: 0.68
+        },
+        {
+          id: "banana_soil",
+          role: "emitter",
+          icon: "🍌",
+          title: "Kitchen Bananas & Granite Counter",
+          tag: "Potassium-40 Natural Emitter",
+          desc: "EMITTER: Natural potassium-40 atoms in bananas and granite undergo occasional radioactive decay, emitting harmless trace gamma rays.",
+          x: 0.34, y: 0.65
+        },
+        {
+          id: "scintillator",
+          role: "interactor",
+          icon: "💎",
+          title: "Circular PET Scintillator Crystal Ring",
+          tag: "Special Interactor • Gamma-to-Light",
+          desc: "INTERACTOR: A ring of faceted lutetium crystals surrounds the scanner gantry, catching 511 keV gamma hits and converting each one into a flash of visible light.",
+          x: 0.86, y: 0.64
+        },
+        {
+          id: "atmosphere_shield",
+          role: "interactor",
+          icon: "🛡️",
+          title: "Upper Atmosphere Cosmic Shield",
+          tag: "Special Interactor • Pair Production",
+          desc: "INTERACTOR: Deep-space gamma rays from supernovae and solar flares collide with upper-atmosphere nuclei, shielding life on the ground.",
+          x: 0.48, y: 0.14
+        }
+      ]
+    }
+  ];
+
+  // Bonus Scavenger Hunt Challenges (7 clues across the 7 spectrums)
+  const HUNT_CHALLENGES = [
+    {
+      bandId: "visible",
+      itemId: "red_car_paint",
+      clue: "1/7: Find an object in Visible Light that doesn't glow on its own, but absorbs blue and green sunlight while reflecting red.",
+      hint: "Switch to 👁️ Visible Light and inspect the parked vehicle near the park."
+    },
+    {
+      bandId: "radio",
+      itemId: "faraday_server",
+      clue: "2/7: Find the copper-lined room in the office building that reflects radio waves to create a signal 'dead zone'.",
+      hint: "Tune to Radio Waves and click the diamond beacon on the middle floor of the office building."
+    },
+    {
+      bandId: "microwave",
+      itemId: "water_soup",
+      clue: "3/7: Find where polar H₂O molecules flip 2.45 billion times per second inside an appliance to generate friction heat.",
+      hint: "Tune to Microwaves and inspect the food inside the family kitchen."
+    },
+    {
+      bandId: "infrared",
+      itemId: "solar_ir",
+      clue: "4/7: Find the giant celestial emitter that sends nearly half of its total energy to Earth as invisible infrared heat.",
+      hint: "Tune to Infrared (Thermal) and click the Sun in the upper left sky."
+    },
+    {
+      bandId: "ultraviolet",
+      itemId: "fluoro_office",
+      clue: "5/7: Find an office material that absorbs invisible UV photons and re-emits visible blue-white fluorescence.",
+      hint: "Tune to Ultraviolet (UV) and click the glowing diamond beacon on the 2nd floor of the office."
+    },
+    {
+      bandId: "xray",
+      itemId: "lead_shield",
+      clue: "6/7: Find the dense, 82-electron metal wall barrier in the 1st-floor clinic that stops X-ray ripples from escaping outside.",
+      hint: "Tune to X-Rays and click the diamond beacon on the east wall of the 1st-floor clinic."
+    },
+    {
+      bandId: "gamma",
+      itemId: "scintillator",
+      clue: "7/7: Find the circular ring of faceted crystals on the PET scanner gantry that converts gamma hits into flashes of light.",
+      hint: "Tune to Gamma Rays and click the diamond detector ring inside the 1st-floor diagnostic suite."
+    }
+  ];
+
+  const state = {
+    bandIdx: 3,
+    selectedItemId: null,
+    allWavesMode: false,
+    soundOn: false,
+    theme: "dark",
+    visitedBands: new Set([3]),
+    discoveredItems: new Set(),
+    huntActive: false,
+    huntIdx: 0,
+    huntSolved: new Set(),
+    time: 0,
+    hitboxes: []
+  };
+
+  // DOM Elements
+  const canvas = document.getElementById("sceneCanvas");
+  const ctx = canvas.getContext("2d");
+  const heroStage = document.getElementById("heroStage");
+  const slider = document.getElementById("spectrumSlider");
+  const bandBtns = Array.from(document.querySelectorAll(".band-btn"));
+  const popout = document.getElementById("scenePopout");
+  const miniWavePath = document.getElementById("miniWavePath");
+  const huntBanner = document.getElementById("huntBanner");
+
+  let audioCtx = null;
+  let lastBeepTime = 0;
+
+  function playBandTone(freq, type = "sine") {
+    if (!state.soundOn) return;
+    const now = performance.now();
+    if (now - lastBeepTime < 90) return;
+    lastBeepTime = now;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.16);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.17);
+    } catch (e) {}
+  }
+
+  function updateMiniWave(band) {
+    const w = 68;
+    const h = 24;
+    const mid = h / 2;
+    const amp = 8;
+    let d = `M 0 ${mid}`;
+    const steps = 64;
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps;
+      const x = t * w;
+      const y = mid - Math.sin(t * Math.PI * 2 * band.cycles) * amp;
+      d += ` L ${x.toFixed(1)} ${y.toFixed(1)}`;
+    }
+    miniWavePath.setAttribute("d", d);
+    miniWavePath.setAttribute("stroke", band.color);
+  }
+
+  function updateDiscoveryCounter() {
+    const band = BANDS[state.bandIdx];
+    const foundInBand = band.items.filter((it) => state.discoveredItems.has(`${band.id}:${it.id}`)).length;
+    const pill = document.getElementById("sceneFoundPill");
+    if (foundInBand === band.items.length) {
+      pill.textContent = `★ All ${band.items.length} / ${band.items.length} Discovered in ${band.name}!`;
+      pill.style.borderColor = "#34d399";
+      pill.style.color = "#34d399";
+    } else {
+      pill.textContent = `Discoveries: ${foundInBand} / ${band.items.length} in ${band.name}`;
+      pill.style.borderColor = "rgba(255, 255, 255, 0.18)";
+      pill.style.color = "#e2e8f0";
+    }
+
+    const huntBtn = document.getElementById("btnHunt");
+    huntBtn.querySelector("span").textContent = `🧭 Scavenger Hunt (${state.huntSolved.size}/${HUNT_CHALLENGES.length})`;
+    if (state.visitedBands.size >= 4 || state.discoveredItems.size >= 8) {
+      huntBtn.classList.add("hunt-ready");
+    }
+  }
+
+  function renderHuntBanner() {
+    if (!state.huntActive) {
+      huntBanner.classList.remove("visible");
+      return;
+    }
+    huntBanner.classList.add("visible");
+    const chObj = HUNT_CHALLENGES[state.huntIdx];
+    const isSolved = state.huntSolved.has(state.huntIdx);
+    huntBanner.classList.toggle("solved", isSolved);
+
+    if (state.huntSolved.size === HUNT_CHALLENGES.length && isSolved) {
+      document.getElementById("huntEyebrow").textContent = "🏆 Scavenger Hunt Complete! (7 / 7)";
+      document.getElementById("huntClue").textContent = "Master Explorer! You tracked down emitters and special interactors across every band of the electromagnetic spectrum.";
+      document.getElementById("huntFeedback").textContent = "Feel free to keep exploring any spectrum or replay clues.";
+      document.getElementById("btnHuntNext").style.display = "none";
+      document.getElementById("btnHuntHint").style.display = "none";
+      return;
+    }
+
+    document.getElementById("btnHuntHint").style.display = "inline-block";
+    document.getElementById("huntEyebrow").textContent = isSolved
+      ? `✅ Clue ${state.huntIdx + 1} of ${HUNT_CHALLENGES.length} Found!`
+      : `🧭 Bonus Scavenger Hunt • Clue ${state.huntIdx + 1} of ${HUNT_CHALLENGES.length}`;
+    document.getElementById("huntClue").textContent = chObj.clue;
+    document.getElementById("btnHuntNext").style.display = isSolved ? "inline-block" : "none";
+    if (!isSolved) {
+      document.getElementById("huntFeedback").textContent = "";
+    }
+  }
+
+  function dismissPopout() {
+    state.selectedItemId = null;
+    popout.classList.remove("visible");
+  }
+
+  function positionPopout(item, fromUserClick = false) {
+    if (!item) {
+      dismissPopout();
+      return;
+    }
+    const band = BANDS[state.bandIdx];
+    state.discoveredItems.add(`${band.id}:${item.id}`);
+
+    // Check Scavenger Hunt Match
+    if (state.huntActive && fromUserClick) {
+      const target = HUNT_CHALLENGES[state.huntIdx];
+      if (band.id === target.bandId && item.id === target.itemId) {
+        state.huntSolved.add(state.huntIdx);
+        document.getElementById("huntFeedback").textContent = `Spot on! ${item.title} is the exact match.`;
+        playBandTone(660, "triangle");
+      } else if (!state.huntSolved.has(state.huntIdx)) {
+        const targetBandName = BANDS.find((b) => b.id === target.bandId).name;
+        document.getElementById("huntFeedback").textContent =
+          band.id !== target.bandId
+            ? `Not quite—that's in ${band.name}. Try tuning to ${targetBandName}!`
+            : `Right spectrum (${band.name}), different object—check another beacon in this scene!`;
+      }
+      renderHuntBanner();
+    }
+
+    updateDiscoveryCounter();
+
+    const badge = document.getElementById("popRoleBadge");
+    if (item.role === "emitter") {
+      badge.className = "popout-role-badge emitter";
+      badge.textContent = "⚡ Emitter";
+    } else {
+      badge.className = "popout-role-badge interactor";
+      badge.textContent = "💠 Special Interactor";
+    }
+
+    document.getElementById("popTag").textContent = item.tag;
+    document.getElementById("popTitle").textContent = `${item.icon} ${item.title}`;
+    document.getElementById("popDesc").textContent = item.desc;
+
+    const ix = cw * item.x;
+    const iy = ch * item.y;
+    const cardW = Math.min(335, cw - 24);
+    const cardH = 152;
+
+    let left = ix + 28;
+    if (left + cardW > cw - 12) {
+      left = ix - cardW - 28;
+    }
+    left = Math.max(12, Math.min(cw - cardW - 12, left));
+
+    const minTop = state.huntActive ? 148 : 76;
+    let top = iy - cardH * 0.45;
+    top = Math.max(minTop, Math.min(ch - cardH - 52, top));
+
+    popout.style.left = `${Math.round(left)}px`;
+    popout.style.top = `${Math.round(top)}px`;
+    popout.style.borderColor = item.role === "emitter" ? "#fbbf24" : band.color;
+    popout.classList.add("visible");
+  }
+
+  function selectBand(idx, silent = false, autoOpenFirst = true) {
+    state.bandIdx = Math.max(0, Math.min(BANDS.length - 1, idx));
+    const band = BANDS[state.bandIdx];
+    state.visitedBands.add(state.bandIdx);
+    slider.value = state.bandIdx;
+
+    document.documentElement.style.setProperty("--band-color", band.color);
+
+    bandBtns.forEach((btn, i) => {
+      btn.classList.toggle("active", i === state.bandIdx);
+      if (state.visitedBands.has(i)) btn.classList.remove("unvisited");
+    });
+
+    const pill = document.getElementById("exploredPill");
+    const count = state.visitedBands.size;
+    pill.textContent = count === 7 ? "✓ All 7 Spectrums Explored!" : `${count} / 7 Spectrums Explored`;
+    pill.classList.toggle("all-done", count === 7);
+
+    document.getElementById("hudKicker").textContent = state.allWavesMode
+      ? "ALL SPECTRUMS OVERLAY • EVERYTHING AT ONCE"
+      : band.kicker;
+    document.getElementById("hudTitle").textContent = state.allWavesMode
+      ? "Every EM Wave Simultaneously"
+      : band.name;
+    document.getElementById("hudSubtitle").textContent = state.allWavesMode
+      ? "All emitters—including our multi-spectrum Sun—radiating Doppler ripples across the town at once."
+      : band.subtitle;
+    document.getElementById("hudScaleLabel").textContent = band.scale;
+    document.getElementById("hudWavelength").textContent = band.wavelength;
+
+    updateMiniWave(band);
+
+    if (autoOpenFirst && !state.huntActive) {
+      state.selectedItemId = band.items[0].id;
+      positionPopout(band.items[0], false);
+    } else {
+      dismissPopout();
+      updateDiscoveryCounter();
+    }
+
+    if (!silent) playBandTone(band.freqHz);
+  }
+
+  // Click anywhere on Intro Overlay to dismiss
+  const introOverlay = document.getElementById("introOverlay");
+  introOverlay.addEventListener("click", () => {
+    introOverlay.classList.add("dismissed");
+    const band = BANDS[state.bandIdx];
+    state.selectedItemId = band.items[0].id;
+    positionPopout(band.items[0], false);
+    playBandTone(band.freqHz);
+  });
+
+  // Click anywhere on Pop-Out Card to dismiss
+  popout.addEventListener("click", (e) => {
+    e.stopPropagation();
+    dismissPopout();
+  });
+  popout.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " " || e.key === "Escape") {
+      e.preventDefault();
+      dismissPopout();
+    }
+  });
+
+  // Scavenger Hunt Controls
+  document.getElementById("btnHunt").addEventListener("click", (e) => {
+    introOverlay.classList.add("dismissed");
+    state.huntActive = !state.huntActive;
+    const btn = e.currentTarget;
+    btn.classList.toggle("active", state.huntActive);
+    btn.setAttribute("aria-pressed", String(state.huntActive));
+    if (state.huntActive) {
+      dismissPopout();
+      renderHuntBanner();
+      playBandTone(540, "triangle");
+    } else {
+      huntBanner.classList.remove("visible");
+    }
+  });
+
+  document.getElementById("btnHuntHint").addEventListener("click", () => {
+    const chObj = HUNT_CHALLENGES[state.huntIdx];
+    document.getElementById("huntFeedback").textContent = `Hint: ${chObj.hint}`;
+  });
+
+  document.getElementById("btnHuntNext").addEventListener("click", () => {
+    if (state.huntIdx < HUNT_CHALLENGES.length - 1) {
+      state.huntIdx++;
+      dismissPopout();
+      renderHuntBanner();
+      playBandTone(580, "triangle");
+    }
+  });
+
+  document.getElementById("btnHuntClose").addEventListener("click", () => {
+    state.huntActive = false;
+    const btn = document.getElementById("btnHunt");
+    btn.classList.remove("active");
+    btn.setAttribute("aria-pressed", "false");
+    huntBanner.classList.remove("visible");
+  });
+
+  // Band & Slider Controls
+  bandBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      introOverlay.classList.add("dismissed");
+      selectBand(Number(btn.dataset.idx), false, true);
+    });
+  });
+
+  slider.addEventListener("input", (e) => {
+    introOverlay.classList.add("dismissed");
+    selectBand(Number(e.target.value), false, true);
+  });
+
+  document.getElementById("btnAllWaves").addEventListener("click", (e) => {
+    introOverlay.classList.add("dismissed");
+    state.allWavesMode = !state.allWavesMode;
+    const btn = e.currentTarget;
+    btn.classList.toggle("active", state.allWavesMode);
+    btn.setAttribute("aria-pressed", String(state.allWavesMode));
+    const band = BANDS[state.bandIdx];
+    document.getElementById("hudKicker").textContent = state.allWavesMode
+      ? "ALL SPECTRUMS OVERLAY • EVERYTHING AT ONCE"
+      : band.kicker;
+    document.getElementById("hudTitle").textContent = state.allWavesMode
+      ? "Every EM Wave Simultaneously"
+      : band.name;
+    document.getElementById("hudSubtitle").textContent = state.allWavesMode
+      ? "All emitters—including our multi-spectrum Sun—radiating Doppler ripples across the town at once."
+      : band.subtitle;
+    playBandTone(520);
+  });
+
+  document.getElementById("btnSound").addEventListener("click", (e) => {
+    state.soundOn = !state.soundOn;
+    const btn = e.currentTarget;
+    btn.classList.toggle("active", state.soundOn);
+    btn.setAttribute("aria-pressed", String(state.soundOn));
+    btn.querySelector("span").textContent = state.soundOn ? "🔊 Sound" : "🔇 Sound";
+    if (state.soundOn) playBandTone(BANDS[state.bandIdx].freqHz);
+  });
+
+  document.getElementById("btnTheme").addEventListener("click", (e) => {
+    state.theme = state.theme === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", state.theme === "light" ? "light" : "");
+    e.currentTarget.querySelector("span").textContent = state.theme === "light" ? "🌙 Dark UI" : "☀️ Light UI";
+  });
+
+  document.getElementById("btnReset").addEventListener("click", () => {
+    state.allWavesMode = false;
+    document.getElementById("btnAllWaves").classList.remove("active");
+    document.getElementById("btnAllWaves").setAttribute("aria-pressed", "false");
+    selectBand(3, false, true);
+  });
+
+  // Canvas Hitbox Clicking
+  canvas.addEventListener("pointerdown", (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+
+    let closest = null;
+    let bestDist = 48;
+    for (const hb of state.hitboxes) {
+      const d = Math.hypot(px - hb.x, py - hb.y);
+      if (d < bestDist) {
+        bestDist = d;
+        closest = hb;
+      }
+    }
+    const band = BANDS[state.bandIdx];
+    if (closest) {
+      state.selectedItemId = closest.id;
+      const itemObj = band.items.find((it) => it.id === closest.id);
+      positionPopout(itemObj, true);
+      playBandTone(band.freqHz * (itemObj.role === "emitter" ? 1.22 : 0.92));
+    } else {
+      dismissPopout();
+    }
+  });
+
+  canvas.addEventListener("pointermove", (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+    const hover = state.hitboxes.some((hb) => Math.hypot(px - hb.x, py - hb.y) < 44);
+    canvas.style.cursor = hover ? "pointer" : "default";
+  });
+
+  // ResizeObserver for crisp DPR scaling
+  let cw = 960;
+  let ch = 530;
+  function resizeCanvas() {
+    const rect = heroStage.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cw = Math.max(300, rect.width);
+    ch = Math.max(280, rect.height);
+    canvas.width = Math.round(cw * dpr);
+    canvas.height = Math.round(ch * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    if (state.selectedItemId) {
+      const itemObj = BANDS[state.bandIdx].items.find((it) => it.id === state.selectedItemId);
+      if (itemObj) positionPopout(itemObj, false);
+    }
+  }
+  const ro = new ResizeObserver(resizeCanvas);
+  ro.observe(heroStage);
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+
+  // Ambient Stars
+  const STARS = Array.from({ length: 48 }, (_, i) => ({
+    rx: ((i * 73) % 100) / 100,
+    ry: ((i * 41) % 56) / 100,
+    size: (i % 3) * 0.6 + 0.8,
+    phase: i * 0.9
+  }));
+
+  function drawDopplerEmitter(x, y, maxR, ringCount, speed, color, lineWidth = 2.3, dashed = false, arcStart = 0, arcEnd = Math.PI * 2) {
+    ctx.save();
+    if (dashed) ctx.setLineDash([7, 7]);
+    for (let i = 0; i < ringCount; i++) {
+      const prog = ((state.time * speed + i / ringCount) % 1);
+      const r = 6 + prog * maxR;
+      const alpha = Math.pow(1 - prog, 1.15) * 0.88;
+      ctx.beginPath();
+      ctx.arc(x, y, r, arcStart, arcEnd);
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = lineWidth;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawCloud(cx, cy, scale, alpha) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(scale, scale);
+    ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+    ctx.beginPath();
+    ctx.arc(0, 0, 18, 0, Math.PI * 2);
+    ctx.arc(16, -4, 22, 0, Math.PI * 2);
+    ctx.arc(36, 0, 17, 0, Math.PI * 2);
+    ctx.arc(18, 6, 18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawTree(tx, ty, scale, bandId) {
+    const isVis = bandId === "visible";
+    const isIR = bandId === "infrared";
+    const isUV = bandId === "ultraviolet";
+    ctx.save();
+    ctx.translate(tx, ty);
+    ctx.scale(scale, scale);
+
+    ctx.fillStyle = isVis ? "#78350f" : isIR ? "#1e1b4b" : "#1e293b";
+    ctx.fillRect(-5, 0, 10, 34);
+
+    const c1 = isVis ? "#15803d" : isIR ? "#1e1654" : isUV ? "#311068" : "#0f172a";
+    const c2 = isVis ? "#22c55e" : isIR ? "#291d70" : isUV ? "#4c1d95" : "#1e293b";
+    ctx.fillStyle = c1;
+    ctx.beginPath();
+    ctx.arc(-12, -6, 18, 0, Math.PI * 2);
+    ctx.arc(12, -6, 18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = c2;
+    ctx.beginPath();
+    ctx.arc(0, -18, 22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function renderScene(bandId, t) {
+    const isVis = bandId === "visible";
+    const isIR = bandId === "infrared";
+    const isUV = bandId === "ultraviolet";
+    const isXray = bandId === "xray";
+    const isGamma = bandId === "gamma";
+    const isRadio = bandId === "radio";
+    const isMicro = bandId === "microwave";
+
+    // 1. Atmospheric Sky Gradient
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, ch * 0.76);
+    if (isVis) {
+      skyGrad.addColorStop(0, "#0284c7");
+      skyGrad.addColorStop(0.55, "#38bdf8");
+      skyGrad.addColorStop(1, "#bae6fd");
+    } else if (isIR) {
+      skyGrad.addColorStop(0, "#050217");
+      skyGrad.addColorStop(1, "#14093a");
+    } else if (isUV) {
+      skyGrad.addColorStop(0, "#120733");
+      skyGrad.addColorStop(1, "#3b1373");
+    } else if (isXray) {
+      skyGrad.addColorStop(0, "#020912");
+      skyGrad.addColorStop(1, "#072136");
+    } else if (isGamma) {
+      skyGrad.addColorStop(0, "#020806");
+      skyGrad.addColorStop(1, "#061f16");
+    } else {
+      skyGrad.addColorStop(0, "#050914");
+      skyGrad.addColorStop(1, "#0f172a");
+    }
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, cw, ch);
+
+    // Upper Atmosphere Cosmic Shield Arc (Gamma Interactor)
+    if (isGamma || state.allWavesMode) {
+      ctx.save();
+      const atmGrad = ctx.createLinearGradient(0, 0, 0, ch * 0.22);
+      atmGrad.addColorStop(0, "rgba(52, 211, 153, 0.26)");
+      atmGrad.addColorStop(1, "rgba(52, 211, 153, 0)");
+      ctx.fillStyle = atmGrad;
+      ctx.fillRect(0, 0, cw, ch * 0.22);
+      ctx.restore();
+    }
+
+    // Twinkling Stars in non-visible lenses
+    if (!isVis) {
+      STARS.forEach((st) => {
+        const tw = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * 2.2 + st.phase));
+        ctx.fillStyle = `rgba(226, 232, 240, ${tw})`;
+        ctx.beginPath();
+        ctx.arc(st.rx * cw, st.ry * ch, st.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    // Drifting Clouds & Raindrops (Microwave Interactor)
+    const drift1 = ((t * 5) % (cw + 180)) - 90;
+    const cloudX = cw * 0.44 + Math.sin(t * 0.35) * 14;
+    const cloudY = ch * 0.17;
+    drawCloud(drift1, ch * 0.23, 0.85, isVis ? 0.65 : 0.08);
+    drawCloud(cloudX, cloudY, 1.05, isVis ? 0.82 : isMicro ? 0.34 : 0.12);
+
+    if (isMicro || state.allWavesMode) {
+      ctx.save();
+      for (let r = 0; r < 8; r++) {
+        const rx = cloudX - 6 + ((r * 11) % 44);
+        const ry = cloudY + 12 + ((t * 38 + r * 9) % 24);
+        ctx.fillStyle = "rgba(251, 191, 36, 0.85)";
+        ctx.beginPath();
+        ctx.arc(rx, ry, 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Gentle Soaring Birds in Visible Light
+    if (isVis) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(15, 23, 42, 0.55)";
+      ctx.lineWidth = 1.6;
+      for (let b = 0; b < 3; b++) {
+        const bx = ((t * 22 + b * 48) % (cw + 120)) - 60;
+        const by = ch * (0.14 + b * 0.03) + Math.sin(t * 4 + b) * 3;
+        const flap = Math.sin(t * 7 + b * 1.4) * 4;
+        ctx.beginPath();
+        ctx.moveTo(bx - 6, by + flap);
+        ctx.quadraticCurveTo(bx - 2, by - 3, bx, by);
+        ctx.quadraticCurveTo(bx + 2, by - 3, bx + 6, by + flap);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 2. Distant City Skyline Silhouette + Rolling Hills
+    ctx.fillStyle = isVis ? "rgba(14, 116, 144, 0.22)" : "rgba(15, 23, 42, 0.65)";
+    const bldgs = [0.47, 0.50, 0.53, 0.56, 0.60, 0.63];
+    bldgs.forEach((bx, idx) => {
+      const bh = ch * (0.10 + (idx % 3) * 0.04);
+      ctx.fillRect(cw * bx, ch * 0.64 - bh, cw * 0.025, bh);
+    });
+
+    ctx.beginPath();
+    ctx.moveTo(0, ch * 0.72);
+    ctx.quadraticCurveTo(cw * 0.22, ch * 0.54, cw * 0.48, ch * 0.67);
+    ctx.quadraticCurveTo(cw * 0.76, ch * 0.55, cw, ch * 0.66);
+    ctx.lineTo(cw, ch);
+    ctx.lineTo(0, ch);
+    ctx.closePath();
+    ctx.fillStyle = isVis ? "#16a34a" : isIR ? "#190e45" : isUV ? "#240f4a" : "#0a1120";
+    ctx.fill();
+
+    // Foreground Meadow & Park Lawn
+    const grassGrad = ctx.createLinearGradient(0, ch * 0.69, 0, ch);
+    if (isVis) {
+      grassGrad.addColorStop(0, "#22c55e");
+      grassGrad.addColorStop(0.5, "#16a34a");
+      grassGrad.addColorStop(1, "#15803d");
+    } else if (isIR) {
+      grassGrad.addColorStop(0, "#130a36");
+      grassGrad.addColorStop(1, "#1e104d");
+    } else if (isUV) {
+      grassGrad.addColorStop(0, "#1c0d3d");
+      grassGrad.addColorStop(1, "#2a1259");
+    } else {
+      grassGrad.addColorStop(0, "#0b1322");
+      grassGrad.addColorStop(1, "#0f172a");
+    }
+    ctx.fillStyle = grassGrad;
+    ctx.fillRect(0, ch * 0.69, cw, ch * 0.31);
+
+    // Town Road & Subsurface Cross-Section Strip
+    ctx.fillStyle = isVis ? "#cbd5e1" : isIR ? "#26165c" : "#162033";
+    ctx.fillRect(0, ch * 0.83, cw, ch * 0.07);
+    ctx.fillStyle = isIR ? "#1c1242" : isVis ? "#57534e" : "#0a0f1c";
+    ctx.fillRect(0, ch * 0.90, cw, ch * 0.10);
+
+    // Decorative Park Trees
+    drawTree(cw * 0.04, ch * 0.66, 0.95, bandId);
+    drawTree(cw * 0.17, ch * 0.65, 1.12, bandId);
+    drawTree(cw * 0.96, ch * 0.65, 1.05, bandId);
+
+    // 3. The Sun — Multi-Spectrum Star (Active Emitter in Radio, Microwave, IR, Visible, UV, X-Ray, and All Waves!)
+    const sunX = cw * 0.21;
+    const sunY = ch * 0.17;
+    const sunStyles = {
+      radio:      { core: "#e2e8f0", halo: "rgba(148, 163, 184, 0.36)", r: 62 },
+      microwave:  { core: "#fde68a", halo: "rgba(245, 158, 11, 0.38)",  r: 64 },
+      infrared:   { core: "#fecaca", halo: "rgba(239, 68, 68, 0.48)",   r: 76 },
+      visible:    { core: "#fde047", halo: "rgba(253, 224, 71, 0.45)",  r: 70 },
+      ultraviolet:{ core: "#e879f9", halo: "rgba(192, 132, 252, 0.50)", r: 82 },
+      xray:       { core: "#a5f3fc", halo: "rgba(34, 211, 238, 0.42)",  r: 72 },
+      gamma:      { core: "#475569", halo: "rgba(52, 211, 153, 0.12)",  r: 42 }
+    };
+    const ss = sunStyles[bandId] || sunStyles.visible;
+    const sg = ctx.createRadialGradient(sunX, sunY, 6, sunX, sunY, ss.r);
+    sg.addColorStop(0, ss.core);
+    sg.addColorStop(0.45, ss.halo);
+    sg.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = sg;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, ss.r, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = ss.core;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, isGamma && !state.allWavesMode ? 14 : 20, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 4. Broadcast Tower (Far Left — Radio Emitter)
+    const towX = cw * 0.10;
+    const towTopY = ch * 0.25;
+    const towBotY = ch * 0.71;
+    ctx.strokeStyle = isRadio ? "#e2e8f0" : "#475569";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(towX, towTopY);
+    ctx.lineTo(towX - 14, towBotY);
+    ctx.moveTo(towX, towTopY);
+    ctx.lineTo(towX + 14, towBotY);
+    ctx.moveTo(towX - 7, (towTopY + towBotY) * 0.45);
+    ctx.lineTo(towX + 7, (towTopY + towBotY) * 0.45);
+    ctx.moveTo(towX - 10, (towTopY + towBotY) * 0.72);
+    ctx.lineTo(towX + 10, (towTopY + towBotY) * 0.72);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(towX, towTopY, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = isRadio ? "#38bdf8" : "#ef4444";
+    ctx.fill();
+
+    // 5. Family Home (Center-Left)
+    const hx = cw * 0.24;
+    const hy = ch * 0.44;
+    const hw = cw * 0.20;
+    const hh = ch * 0.28;
+
+    // Chimney
+    ctx.fillStyle = isVis ? "#b91c1c" : isIR ? "#f97316" : "#1e293b";
+    ctx.fillRect(hx + hw * 0.72, hy - hh * 0.42, 12, hh * 0.32);
+
+    // House Walls
+    ctx.fillStyle = isVis ? "#fffbeb" : isXray ? "rgba(6, 182, 212, 0.12)" : isIR ? "#1e164a" : "#131c2e";
+    ctx.strokeStyle = isXray ? "#22d3ee" : isVis ? "#cbd5e1" : "#334155";
+    ctx.lineWidth = 2;
+    ctx.fillRect(hx, hy, hw, hh);
+    ctx.strokeRect(hx, hy, hw, hh);
+
+    // Pitched Roof
+    ctx.beginPath();
+    ctx.moveTo(hx - 10, hy);
+    ctx.lineTo(hx + hw * 0.5, hy - hh * 0.46);
+    ctx.lineTo(hx + hw + 10, hy);
+    ctx.closePath();
+    ctx.fillStyle = isVis ? "#dc2626" : isXray ? "rgba(6, 182, 212, 0.2)" : isIR ? "#2b1d6e" : "#1e293b";
+    ctx.fill();
+    ctx.stroke();
+
+    // Cutaway Living Room / Kitchen
+    const roomX = hx + hw * 0.09;
+    const roomY = hy + hh * 0.34;
+    const roomW = hw * 0.82;
+    const roomH = hh * 0.61;
+    ctx.fillStyle = isVis ? "#fef3c7" : isXray ? "rgba(8, 51, 68, 0.42)" : "#0b1222";
+    ctx.fillRect(roomX, roomY, roomW, roomH);
+
+    // Copper Plumbing Pipes (X-Ray Interactor)
+    if (isXray) {
+      ctx.save();
+      ctx.strokeStyle = "#67e8f9";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(hx + 7, hy + 10);
+      ctx.lineTo(hx + 7, hy + hh - 5);
+      ctx.lineTo(hx + hw - 7, hy + hh - 5);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Kitchen Microwave Oven + Polar Water Bowl Inside!
+    const mwX = roomX + roomW * 0.22;
+    const mwY = roomY + roomH * 0.54;
+    ctx.fillStyle = isMicro ? "#f59e0b" : isXray ? "#22d3ee" : "#64748b";
+    ctx.beginPath();
+    ctx.roundRect(mwX - 13, mwY - 9, 26, 18, 3);
+    ctx.fill();
+    if (isMicro) {
+      ctx.fillStyle = "#fef08a";
+      ctx.fillRect(mwX - 10, mwY - 6, 15, 12);
+      const flip = Math.sin(t * 16);
+      ctx.strokeStyle = "#ef4444";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(mwX - 5, mwY);
+      ctx.lineTo(mwX - 5 + flip * 4, mwY - 3);
+      ctx.moveTo(mwX + 1, mwY + 2);
+      ctx.lineTo(mwX + 1 - flip * 4, mwY - 1);
+      ctx.stroke();
+    }
+
+    // Kitchen Banana Bowl (Gamma Emitter)
+    const banX = roomX + roomW * 0.54;
+    const banY = mwY + 2;
+    ctx.strokeStyle = isGamma ? "#34d399" : isVis ? "#facc15" : "#64748b";
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.arc(banX, banY - 4, 6.5, 0.25, Math.PI - 0.25);
+    ctx.stroke();
+
+    // Home Wi-Fi Router (Radio Emitter)
+    const rtrX = roomX + roomW * 0.82;
+    const rtrY = roomY + roomH * 0.58;
+    ctx.fillStyle = isRadio ? "#38bdf8" : "#64748b";
+    ctx.fillRect(rtrX - 8, rtrY - 3, 16, 6);
+    ctx.fillRect(rtrX - 4, rtrY - 9, 2, 6);
+    ctx.fillRect(rtrX + 3, rtrY - 9, 2, 6);
+
+    // 6. Park Scene (Center): Person, Dog, Fountain, Parked Red Car
+    const px = cw * 0.53;
+    const py = ch * 0.65;
+
+    if (isXray) {
+      ctx.save();
+      ctx.strokeStyle = "#a5f3fc";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(px, py - 25, 6.5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(px, py - 18);
+      ctx.lineTo(px, py + 3);
+      for (let r = -13; r <= -4; r += 4.2) {
+        ctx.moveTo(px - 6.5, py + r);
+        ctx.lineTo(px + 6.5, py + r);
+      }
+      ctx.moveTo(px - 10, py - 4);
+      ctx.lineTo(px, py - 14);
+      ctx.lineTo(px + 10, py - 5);
+      ctx.moveTo(px - 4.5, py + 19);
+      ctx.lineTo(px, py + 3);
+      ctx.lineTo(px + 4.5, py + 19);
+      ctx.stroke();
+      ctx.restore();
+    } else {
+      if (isIR) {
+        const irGlow = ctx.createRadialGradient(px, py - 6, 4, px, py - 6, 40);
+        irGlow.addColorStop(0, "rgba(254, 240, 138, 0.98)");
+        irGlow.addColorStop(0.38, "rgba(249, 115, 22, 0.86)");
+        irGlow.addColorStop(0.72, "rgba(220, 38, 38, 0.42)");
+        irGlow.addColorStop(1, "rgba(124, 58, 237, 0)");
+        ctx.fillStyle = irGlow;
+        ctx.beginPath();
+        ctx.arc(px, py - 6, 40, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = isIR ? "#fef08a" : isVis ? "#fbbf24" : "#64748b";
+      ctx.beginPath();
+      ctx.arc(px, py - 25, 7, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = isIR ? "#f97316" : isVis ? "#2563eb" : "#475569";
+      ctx.beginPath();
+      ctx.roundRect(px - 7.5, py - 16, 15, 20, 5);
+      ctx.fill();
+
+      ctx.strokeStyle = isIR ? "#ef4444" : isVis ? "#1e293b" : "#475569";
+      ctx.lineWidth = 4.2;
+      ctx.beginPath();
+      ctx.moveTo(px - 3.5, py + 4);
+      ctx.lineTo(px - 4.5, py + 19);
+      ctx.moveTo(px + 3.5, py + 4);
+      ctx.lineTo(px + 4.5, py + 19);
+      ctx.stroke();
+    }
+
+    // Companion Dog
+    const dx = px + 22;
+    const dy = py + 11;
+    if (isXray) {
+      ctx.strokeStyle = "#a5f3fc";
+      ctx.lineWidth = 2.1;
+      ctx.beginPath();
+      ctx.moveTo(dx - 8, dy);
+      ctx.lineTo(dx + 8, dy - 2);
+      ctx.moveTo(dx - 5, dy);
+      ctx.lineTo(dx - 5, dy + 8);
+      ctx.moveTo(dx + 5, dy - 2);
+      ctx.lineTo(dx + 5, dy + 8);
+      ctx.stroke();
+    } else {
+      if (isIR) {
+        const dg = ctx.createRadialGradient(dx, dy, 2, dx, dy, 22);
+        dg.addColorStop(0, "rgba(254, 240, 138, 0.92)");
+        dg.addColorStop(0.6, "rgba(239, 68, 68, 0.56)");
+        dg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = dg;
+        ctx.beginPath();
+        ctx.arc(dx, dy, 22, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = isIR ? "#fb923c" : isVis ? "#b45309" : "#475569";
+      ctx.beginPath();
+      ctx.roundRect(dx - 9, dy - 4.5, 18, 9, 4);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(dx + 9, dy - 5.5, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Park Fountain (Visible Prism Interactor)
+    const fntX = cw * 0.61;
+    const fntY = ch * 0.69;
+    ctx.fillStyle = isVis ? "#94a3b8" : "#334155";
+    ctx.beginPath();
+    ctx.ellipse(fntX, fntY + 6, 15, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (isVis) {
+      ctx.strokeStyle = "rgba(186, 230, 253, 0.85)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(fntX, fntY + 4);
+      ctx.quadraticCurveTo(fntX - 7, fntY - 12, fntX - 11, fntY + 3);
+      ctx.moveTo(fntX, fntY + 4);
+      ctx.quadraticCurveTo(fntX + 7, fntY - 12, fntX + 11, fntY + 3);
+      ctx.stroke();
+
+      const rbColors = ["#ef4444", "#eab308", "#22c55e", "#3b82f6"];
+      rbColors.forEach((rc, idx) => {
+        ctx.strokeStyle = rc;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.arc(fntX + 6, fntY - 2, 8 + idx * 1.6, Math.PI * 1.1, Math.PI * 1.85);
+        ctx.stroke();
+      });
+    }
+
+    // Parked Red Car (Visible Selective Reflection & Radio Antenna Interactor)
+    const carX = cw * 0.62;
+    const carY = ch * 0.77;
+    ctx.fillStyle = isVis ? "#ef4444" : isXray ? "rgba(6, 182, 212, 0.22)" : isIR ? "#4c1d95" : "#334155";
+    ctx.beginPath();
+    ctx.roundRect(carX - 30, carY - 9, 60, 17, 5);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.roundRect(carX - 15, carY - 19, 32, 12, 5);
+    ctx.fill();
+    ctx.fillStyle = isVis ? "#bae6fd" : "#0f172a";
+    ctx.beginPath();
+    ctx.roundRect(carX - 12, carY - 17, 25, 8, 2.5);
+    ctx.fill();
+    ctx.fillStyle = "#0f172a";
+    ctx.beginPath();
+    ctx.arc(carX - 17, carY + 8, 6.5, 0, Math.PI * 2);
+    ctx.arc(carX + 17, carY + 8, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 7. Multi-Story Tech & Medical Office Building + Geothermal Heat Pump Loop (Right)
+    const ox = cw * 0.71;
+    const oy = ch * 0.27;
+    const ow = cw * 0.22;
+    const oh = ch * 0.46;
+
+    // Rooftop 5G Tower
+    ctx.strokeStyle = isMicro ? "#fbbf24" : "#64748b";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(ox + ow * 0.40, oy);
+    ctx.lineTo(ox + ow * 0.40, oy - 24);
+    ctx.stroke();
+    ctx.fillStyle = isMicro ? "#f59e0b" : "#94a3b8";
+    ctx.fillRect(ox + ow * 0.40 - 6, oy - 24, 12, 7);
+
+    // Rooftop HVAC Heat Pump Unit + Vertical Riser Pipe Connecting to Underground Geothermal Loop
+    const hvacX = ox + ow * 0.76;
+    ctx.fillStyle = isIR ? "#fb923c" : "#475569";
+    ctx.fillRect(hvacX - 12, oy - 13, 24, 13);
+
+    const geoLoopX = ox + ow * 0.78;
+    const geoTopY = oy;
+    const geoDeepY = ch * 0.96;
+    ctx.save();
+    ctx.strokeStyle = isIR ? "#f97316" : isVis ? "#0284c7" : "#334155";
+    ctx.lineWidth = isIR ? 3.2 : 2.2;
+    ctx.beginPath();
+    ctx.moveTo(geoLoopX - 4, geoTopY);
+    ctx.lineTo(geoLoopX - 4, geoDeepY - 8);
+    ctx.arc(geoLoopX, geoDeepY - 8, 4, Math.PI, 0, true);
+    ctx.lineTo(geoLoopX + 4, geoTopY);
+    ctx.stroke();
+
+    if (isIR || state.allWavesMode) {
+      const pulseProg = (t * 0.65) % 1;
+      const pyPulse = geoDeepY - pulseProg * (geoDeepY - geoTopY);
+      ctx.fillStyle = "#fef08a";
+      ctx.beginPath();
+      ctx.arc(geoLoopX + 4, pyPulse, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Office Building Shell
+    ctx.fillStyle = isVis ? "#1e293b" : isXray ? "rgba(6, 182, 212, 0.10)" : "#0d1526";
+    ctx.strokeStyle = isXray ? "#22d3ee" : isIR ? "#f97316" : "#475569";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(ox, oy, ow, oh, [6, 6, 0, 0]);
+    ctx.fill();
+    ctx.stroke();
+
+    // 3 Cutaway Floors inside the Office Building
+    const floorH = oh / 3;
+    for (let fl = 0; fl < 3; fl++) {
+      const fy = oy + fl * floorH;
+      if (fl > 0) {
+        ctx.strokeStyle = isXray ? "rgba(34, 211, 238, 0.45)" : "rgba(148, 163, 184, 0.28)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(ox + 4, fy);
+        ctx.lineTo(ox + ow - 4, fy);
+        ctx.stroke();
+      }
+
+      // Floor 0 (Top): HVAC Ducts & UV-C Sterilizer Lamp
+      if (fl === 0) {
+        ctx.fillStyle = isVis ? "rgba(56, 189, 248, 0.22)" : isUV ? "rgba(192, 132, 252, 0.25)" : "rgba(15, 23, 42, 0.6)";
+        ctx.fillRect(ox + 8, fy + 6, ow - 16, floorH - 10);
+        ctx.fillStyle = isUV ? "#e879f9" : "#64748b";
+        ctx.fillRect(ox + ow * 0.25, fy + 10, ow * 0.5, 5);
+      }
+
+      // Floor 1 (Middle): Ceiling LED Lights, Server Racks / Faraday Cage, Low-E Windows, Fluorescent Paper
+      if (fl === 1) {
+        ctx.fillStyle = isVis ? "rgba(254, 243, 199, 0.22)" : isIR ? "rgba(239, 68, 68, 0.16)" : "rgba(15, 23, 42, 0.65)";
+        ctx.fillRect(ox + 8, fy + 6, ow - 16, floorH - 10);
+
+        ctx.fillStyle = isVis ? "#fef08a" : "#64748b";
+        ctx.fillRect(ox + ow * 0.22, fy + 4, ow * 0.22, 4);
+        ctx.fillRect(ox + ow * 0.56, fy + 4, ow * 0.22, 4);
+        if (isVis) {
+          const ledCone = ctx.createLinearGradient(0, fy + 8, 0, fy + floorH - 4);
+          ledCone.addColorStop(0, "rgba(254, 240, 138, 0.42)");
+          ledCone.addColorStop(1, "rgba(254, 240, 138, 0)");
+          ctx.fillStyle = ledCone;
+          ctx.fillRect(ox + ow * 0.18, fy + 8, ow * 0.64, floorH - 12);
+        }
+
+        ctx.strokeStyle = isRadio ? "#38bdf8" : "#64748b";
+        ctx.setLineDash(isRadio ? [3, 2] : []);
+        ctx.strokeRect(ox + 12, fy + 14, ow * 0.34, floorH - 22);
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = isUV ? "#38bdf8" : isVis ? "#f8fafc" : "#64748b";
+        ctx.fillRect(ox + ow * 0.56, fy + floorH * 0.52, 16, 9);
+
+        if (isIR) {
+          ctx.strokeStyle = "#fb7185";
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(ox + 6, fy + 4, ow - 12, floorH - 8);
+        }
+      }
+
+      // Floor 2 (Bottom): 1st-Floor Clinic — Visually distinct Lead Wall (X-Ray) vs Circular PET Scintillator Ring (Gamma)!
+      if (fl === 2) {
+        ctx.fillStyle = isVis ? "rgba(224, 242, 254, 0.24)" : isXray ? "rgba(34, 211, 238, 0.14)" : isGamma ? "rgba(52, 211, 153, 0.12)" : "rgba(15, 23, 42, 0.65)";
+        ctx.fillRect(ox + 8, fy + 6, ow - 16, floorH - 8);
+
+        if (isGamma) {
+          // Diagnostic Isotope Source + Circular Faceted PET Scintillator Detector Ring!
+          const petX = ox + ow * 0.68;
+          const petY = fy + floorH * 0.52;
+          // Isotope emitter dot on left
+          ctx.fillStyle = "#34d399";
+          ctx.beginPath();
+          ctx.arc(ox + ow * 0.28, fy + floorH * 0.56, 6.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Circular Ring of Faceted Scintillator Crystals
+          ctx.save();
+          ctx.strokeStyle = "#10b981";
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.arc(petX, petY, 15, 0, Math.PI * 2);
+          ctx.stroke();
+
+          for (let c = 0; c < 8; c++) {
+            const ang = (c / 8) * Math.PI * 2 + t * 0.5;
+            const cx = petX + Math.cos(ang) * 15;
+            const cy = petY + Math.sin(ang) * 15;
+            ctx.fillStyle = c % 2 === 0 ? "#fef08a" : "#6ee7b7";
+            ctx.beginPath();
+            ctx.arc(cx, cy, 2.3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        } else {
+          // Dental/Medical X-Ray Tube Head (Left) + Thick Vertical Lead-Lined Wall Barrier on East Wall (Right)
+          ctx.fillStyle = isXray ? "#22d3ee" : "#94a3b8";
+          ctx.beginPath();
+          ctx.arc(ox + ow * 0.28, fy + floorH * 0.56, 8.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Thick Lead-Lined East Wall Shielding Panel
+          ctx.fillStyle = isXray ? "#38bdf8" : "#475569";
+          ctx.fillRect(ox + ow * 0.77, fy + 6, 8, floorH - 10);
+          if (isXray) {
+            ctx.strokeStyle = "#bae6fd";
+            ctx.lineWidth = 1.4;
+            ctx.strokeRect(ox + ow * 0.77, fy + 6, 8, floorH - 10);
+          }
+        }
+      }
+    }
+
+    // 8. Garden Flowers & Fluttering Butterfly (Bottom Left)
+    const flX = cw * 0.23;
+    const flY = ch * 0.78;
+    for (let f = -1; f <= 1; f++) {
+      const fx = flX + f * 17;
+      const fy = flY + (f % 2) * 4;
+      ctx.strokeStyle = isVis ? "#15803d" : "#334155";
+      ctx.lineWidth = 2.3;
+      ctx.beginPath();
+      ctx.moveTo(fx, fy);
+      ctx.lineTo(fx, fy + 14);
+      ctx.stroke();
+
+      ctx.fillStyle = isUV ? "#e879f9" : isVis ? "#facc15" : "#475569";
+      ctx.beginPath();
+      ctx.arc(fx, fy, isUV ? 7.5 : 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      if (isUV) {
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.arc(fx, fy, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    if (isVis || isUV) {
+      const bfx = flX + Math.sin(t * 2.1) * 24;
+      const bfy = flY - 22 + Math.cos(t * 3.3) * 7;
+      const wing = 3 + Math.abs(Math.sin(t * 11)) * 4;
+      ctx.fillStyle = isUV ? "#38bdf8" : "#f97316";
+      ctx.beginPath();
+      ctx.ellipse(bfx - 2, bfy, wing, 3, -0.3, 0, Math.PI * 2);
+      ctx.ellipse(bfx + 2, bfy, wing, 3, 0.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 9. Expanding Doppler Ripples from Emitters Across Every Band (Including the Multi-Spectrum Sun!)
+    if (isRadio || state.allWavesMode) {
+      drawDopplerEmitter(towX, towTopY, cw * 0.78, 6, 0.26, "#38bdf8", 2.4, false);
+      drawDopplerEmitter(sunX, sunY, cw * 0.36, 4, 0.22, "#94a3b8", 1.9, true);
+      drawDopplerEmitter(rtrX, rtrY, cw * 0.22, 4, 0.52, "#818cf8", 2.0, true);
+    }
+
+    if (isMicro || state.allWavesMode) {
+      drawDopplerEmitter(ox + ow * 0.40, oy - 21, cw * 0.46, 5, 0.42, "#fbbf24", 2.3, false);
+      drawDopplerEmitter(sunX, sunY, cw * 0.36, 4, 0.28, "#f59e0b", 1.9, true);
+      drawDopplerEmitter(mwX, mwY, 30, 3, 0.95, "#f97316", 2.0, false);
+    }
+
+    if (isIR || state.allWavesMode) {
+      drawDopplerEmitter(sunX, sunY, cw * 0.44, 5, 0.26, "#ef4444", 2.1, false);
+      drawDopplerEmitter(px, py - 8, 64, 4, 0.55, "#fb7185", 2.2, false);
+      drawDopplerEmitter(hvacX, oy - 6, 52, 4, 0.60, "#f97316", 2.0, false);
+      drawDopplerEmitter(geoLoopX, geoDeepY - 6, 46, 3, 0.52, "#fb923c", 2.0, true, Math.PI, Math.PI * 2);
+      drawDopplerEmitter(hx + hw * 0.72, hy + hh * 0.55, 36, 3, 0.85, "#ef4444", 1.8, true);
+    }
+
+    if (isVis || state.allWavesMode) {
+      drawDopplerEmitter(sunX, sunY, cw * 0.42, 5, 0.24, "#fde047", 2.0, false);
+      drawDopplerEmitter(ox + ow * 0.5, oy + floorH + 6, 44, 3, 0.5, "#fef08a", 1.7, true, 0, Math.PI);
+    }
+
+    if (isUV || state.allWavesMode) {
+      drawDopplerEmitter(sunX, sunY, cw * 0.48, 5, 0.30, "#c084fc", 2.1, false);
+      drawDopplerEmitter(ox + ow * 0.5, oy + 12, 44, 4, 0.72, "#e879f9", 2.0, false);
+    }
+
+    if (isXray || state.allWavesMode) {
+      drawDopplerEmitter(sunX, sunY, cw * 0.30, 4, 0.34, "#22d3ee", 1.9, true);
+      drawDopplerEmitter(ox + ow * 0.28, oy + floorH * 2.56, cw * 0.34, 5, 0.58, "#22d3ee", 2.2, false, Math.PI * 0.55, Math.PI * 1.45);
+    }
+
+    if (isGamma || state.allWavesMode) {
+      drawDopplerEmitter(ox + ow * 0.28, oy + floorH * 2.56, 46, 4, 0.82, "#34d399", 2.1, false);
+      drawDopplerEmitter(banX, banY, 34, 3, 0.75, "#10b981", 1.9, true);
+      drawDopplerEmitter(cw * 0.48, ch * 0.08, 65, 4, 0.55, "#6ee7b7", 1.8, true, 0, Math.PI);
+    }
+  }
+
+  function render() {
+    state.time += 0.016;
+    const activeBand = BANDS[state.bandIdx];
+
+    ctx.clearRect(0, 0, cw, ch);
+    renderScene(activeBand.id, state.time);
+
+    // High-Contrast Interactive Beacons
+    state.hitboxes = [];
+    activeBand.items.forEach((item) => {
+      const ix = cw * item.x;
+      const iy = ch * item.y;
+      const isSel = item.id === state.selectedItemId;
+      const isFound = state.discoveredItems.has(`${activeBand.id}:${item.id}`);
+      state.hitboxes.push({ id: item.id, x: ix, y: iy });
+
+      const pulse = 1 + Math.sin(state.time * 4.2) * 0.14;
+      const rad = (isSel ? 17.5 : 13.5) * pulse;
+      const isEmitter = item.role === "emitter";
+      const beaconColor = isEmitter ? "#fbbf24" : "#38bdf8";
+
+      ctx.save();
+      const darkBack = ctx.createRadialGradient(ix, iy, 3, ix, iy, rad * 1.55);
+      darkBack.addColorStop(0, "rgba(6, 10, 22, 0.84)");
+      darkBack.addColorStop(0.68, "rgba(6, 10, 22, 0.58)");
+      darkBack.addColorStop(1, "rgba(6, 10, 22, 0)");
+      ctx.fillStyle = darkBack;
+      ctx.beginPath();
+      ctx.arc(ix, iy, rad * 1.55, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (isEmitter) {
+        ctx.beginPath();
+        ctx.arc(ix, iy, rad, 0, Math.PI * 2);
+        ctx.strokeStyle = "#060a16";
+        ctx.lineWidth = isSel ? 5 : 4;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(ix, iy, rad, 0, Math.PI * 2);
+        ctx.strokeStyle = isSel ? "#ffffff" : beaconColor;
+        ctx.lineWidth = isSel ? 2.8 : 2.2;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(ix, iy, 5, 0, Math.PI * 2);
+        ctx.fillStyle = isSel ? "#ffffff" : beaconColor;
+        ctx.fill();
+      } else {
+        ctx.save();
+        ctx.translate(ix, iy);
+        ctx.rotate(Math.PI / 4);
+        const side = rad * 1.36;
+
+        ctx.strokeStyle = "#060a16";
+        ctx.lineWidth = isSel ? 5 : 4;
+        ctx.strokeRect(-side / 2, -side / 2, side, side);
+
+        ctx.strokeStyle = isSel ? "#ffffff" : beaconColor;
+        ctx.lineWidth = isSel ? 2.8 : 2.2;
+        ctx.strokeRect(-side / 2, -side / 2, side, side);
+
+        ctx.fillStyle = isSel ? "#ffffff" : beaconColor;
+        ctx.fillRect(-4, -4, 8, 8);
+        ctx.restore();
+      }
+      ctx.restore();
+
+      if (isFound && !isSel) {
+        ctx.save();
+        ctx.fillStyle = "#10b981";
+        ctx.strokeStyle = "#060a16";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(ix + 12, iy - 12, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(ix + 9.6, iy - 12);
+        ctx.lineTo(ix + 11.3, iy - 10.3);
+        ctx.lineTo(ix + 14.5, iy - 13.7);
+        ctx.stroke();
+        ctx.restore();
+      }
+    });
+
+    requestAnimationFrame(render);
+  }
+
+  selectBand(3, true, false);
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>
