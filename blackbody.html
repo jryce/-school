@@ -1,0 +1,2817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Blackbody Radiation &amp; Temperature Lab v6</title>
+<style>
+  :root {
+    --bg-app: #090d16;
+    --bg-panel: #111827;
+    --bg-card: #182235;
+    --bg-card-hover: #1e2a42;
+    --border: #28354e;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --text-dim: #64748b;
+    --accent: #38bdf8;
+    --accent-strong: #0ea5e9;
+    --accent-bg: rgba(56, 189, 248, 0.14);
+    --accent-border: rgba(56, 189, 248, 0.45);
+    --warm: #fb923c;
+    --warm-bg: rgba(251, 146, 60, 0.15);
+    --ok: #34d399;
+    --ok-bg: rgba(52, 211, 153, 0.15);
+    --ok-border: rgba(52, 211, 153, 0.45);
+    --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-eq: "Outfit", ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+  }
+
+  [data-theme="light"] {
+    --bg-app: #f1f5f9;
+    --bg-panel: #ffffff;
+    --bg-card: #f8fafc;
+    --bg-card-hover: #eef2f6;
+    --border: #cbd5e1;
+    --text-main: #0f172a;
+    --text-muted: #475569;
+    --text-dim: #64748b;
+    --accent: #0284c7;
+    --accent-strong: #0369a1;
+    --accent-bg: rgba(2, 132, 199, 0.1);
+    --accent-border: rgba(2, 132, 199, 0.38);
+    --warm: #ea580c;
+    --warm-bg: rgba(234, 88, 12, 0.1);
+    --ok: #059669;
+    --ok-bg: rgba(5, 150, 105, 0.1);
+    --ok-border: rgba(5, 150, 105, 0.35);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: var(--font-ui);
+    background: var(--bg-app);
+    color: var(--text-main);
+    min-height: 100dvh;
+    line-height: 1.42;
+    -webkit-font-smoothing: antialiased;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+
+  .app-shell {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0.6rem 0.85rem 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  /* Top Bar */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.42rem 0.75rem;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-size: 0.98rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+
+  .mode-tabs {
+    display: inline-flex;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .tab-btn {
+    min-height: 36px;
+    padding: 0.28rem 0.65rem;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-ui);
+    font-size: 0.79rem;
+    font-weight: 700;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    position: relative;
+  }
+
+  .tab-btn::after {
+    content: "";
+    position: absolute;
+    inset: -4px 0;
+  }
+
+  .tab-btn.active {
+    background: var(--accent);
+    color: #06101d;
+  }
+
+  [data-theme="light"] .tab-btn.active {
+    color: #ffffff;
+  }
+
+  .discovery-pill {
+    font-family: var(--font-eq);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 0.28rem 0.6rem;
+    border-radius: 999px;
+    background: var(--ok-bg);
+    color: var(--ok);
+    border: 1px solid var(--ok-border);
+  }
+
+  .icon-btn {
+    min-height: 36px;
+    min-width: 36px;
+    padding: 0.26rem 0.6rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .icon-btn:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--accent-border);
+  }
+
+  .icon-btn:focus-visible, .tab-btn:focus-visible, .preset-btn:focus-visible, .star-btn:focus-visible, .emitter-btn:focus-visible, .vision-toggle:focus-visible, .quiz-opt-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Page Banner / Subheader Strip */
+  .page-banner {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 0.48rem 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .banner-text {
+    font-size: 0.83rem;
+    color: var(--text-main);
+    flex: 1;
+    min-width: 240px;
+  }
+
+  .banner-text strong {
+    color: var(--accent);
+  }
+
+  .banner-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+
+  /* Emitter Selector Strip (used on Panel 2) */
+  .selector-strip {
+    display: none;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+
+  .selector-strip.active {
+    display: grid;
+  }
+
+  @media (max-width: 820px) {
+    .selector-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .emitter-btn {
+    min-height: 46px;
+    background: var(--bg-panel);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 0.42rem 0.6rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    cursor: pointer;
+    text-align: left;
+    color: var(--text-main);
+    font-family: var(--font-ui);
+    transition: all 0.15s ease;
+  }
+
+  .emitter-btn:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--accent-border);
+  }
+
+  .emitter-btn.active {
+    background: var(--accent-bg);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  .emitter-title {
+    font-size: 0.8rem;
+    font-weight: 800;
+    display: block;
+  }
+
+  .emitter-sub {
+    font-family: var(--font-eq);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+  }
+
+  .match-badge {
+    font-family: var(--font-eq);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 0.16rem 0.42rem;
+    border-radius: 6px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  /* Panel 3: Star Selection Cards */
+  .detective-panel {
+    display: none;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.6rem 0.75rem;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .detective-panel.active {
+    display: flex;
+  }
+
+  .star-cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  @media (max-width: 860px) {
+    .star-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 480px) {
+    .star-cards {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .star-btn {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 0.48rem 0.6rem;
+    text-align: left;
+    color: var(--text-main);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 0.24rem;
+    transition: all 0.16s ease;
+  }
+
+  .star-btn:hover {
+    border-color: var(--accent);
+    background: var(--bg-card-hover);
+  }
+
+  .star-btn.selected {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  .star-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 800;
+    font-size: 0.83rem;
+  }
+
+  .star-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  /* Main Stage Grid */
+  .main-stage {
+    display: grid;
+    grid-template-columns: 1.15fr 1.3fr;
+    gap: 0.65rem;
+    align-items: stretch;
+  }
+
+  .main-stage.with-sidebar {
+    grid-template-columns: 1fr 1.25fr 0.82fr;
+  }
+
+  @media (max-width: 960px) {
+    .main-stage.with-sidebar {
+      grid-template-columns: 1fr 1fr;
+    }
+    .atmosphere-sidebar {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 820px) {
+    .main-stage,
+    .main-stage.with-sidebar {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .panel-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 0.65rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.48rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Atmospheric Science Sidebar (Panel 3) */
+  .atmosphere-sidebar {
+    display: none;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 0.7rem 0.78rem;
+    flex-direction: column;
+    gap: 0.55rem;
+    justify-content: space-between;
+  }
+
+  .atmosphere-sidebar.active {
+    display: flex;
+  }
+
+  .atmo-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 0.5rem 0.6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.22rem;
+  }
+
+  .atmo-title {
+    font-size: 0.77rem;
+    font-weight: 800;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .atmo-body {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    line-height: 1.38;
+  }
+
+  .atmo-swatch-row {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.2rem;
+    font-size: 0.71rem;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  .mini-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+  }
+
+  .header-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+  }
+
+  .micro-label {
+    font-size: 0.71rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.055em;
+    color: var(--text-muted);
+  }
+
+  .vision-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+    min-height: 32px;
+    padding: 0.2rem 0.52rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-size: 0.73rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .vision-toggle.active-pill {
+    background: var(--accent-bg);
+    border-color: var(--accent-border);
+    color: var(--accent);
+  }
+
+  .vision-toggle.ir-active {
+    background: rgba(244, 63, 94, 0.16);
+    border-color: rgba(244, 63, 94, 0.5);
+    color: #fda4af;
+  }
+
+  [data-theme="light"] .vision-toggle.ir-active {
+    color: #be123c;
+  }
+
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: clamp(290px, 44dvh, 370px);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #060912;
+    border: 1px solid var(--border);
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+
+  .canvas-badge {
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    right: 8px;
+    background: rgba(9, 13, 22, 0.88);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #f8fafc;
+    padding: 0.34rem 0.58rem;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    pointer-events: none;
+  }
+
+  .glow-swatch {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,0.65);
+    flex-shrink: 0;
+  }
+
+  /* Click-Anywhere Star Profile Pop-Out Card */
+  .star-profile-card {
+    position: absolute;
+    top: 40px;
+    left: 12px;
+    right: 12px;
+    background: rgba(11, 17, 30, 0.96);
+    backdrop-filter: blur(8px);
+    border: 1.5px solid var(--accent-border);
+    border-radius: 11px;
+    padding: 0.65rem 0.75rem;
+    color: #f8fafc;
+    z-index: 15;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 0.32rem;
+  }
+
+  .star-profile-card.hidden {
+    display: none;
+  }
+
+  .profile-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .profile-title {
+    font-size: 0.86rem;
+    font-weight: 800;
+    color: #38bdf8;
+  }
+
+  .profile-dismiss {
+    font-size: 0.68rem;
+    color: #94a3b8;
+    background: rgba(255, 255, 255, 0.08);
+    padding: 0.14rem 0.42rem;
+    border-radius: 5px;
+    white-space: nowrap;
+  }
+
+  .profile-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.35rem;
+    margin-top: 0.15rem;
+  }
+
+  .profile-stat {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 7px;
+    padding: 0.25rem 0.4rem;
+  }
+
+  .profile-stat span {
+    display: block;
+    font-size: 0.64rem;
+    color: #94a3b8;
+    text-transform: uppercase;
+  }
+
+  .profile-stat strong {
+    font-family: var(--font-eq);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.75rem;
+    color: #f8fafc;
+  }
+
+  /* Control Dock */
+  .control-dock {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 0.62rem 0.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.48rem;
+  }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+  }
+
+  .slider-row.hidden {
+    display: none;
+  }
+
+  .temp-readout-box {
+    display: flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    min-width: 195px;
+  }
+
+  .temp-hero {
+    font-family: var(--font-eq);
+    font-variant-numeric: tabular-nums;
+    font-size: 1.55rem;
+    font-weight: 900;
+    color: var(--accent);
+    min-width: 6.2ch;
+    text-align: right;
+  }
+
+  .temp-alt {
+    font-family: var(--font-eq);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .slider-container {
+    flex: 1;
+    min-width: 210px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #3b0764 0%, #991b1b 24%, #ea580c 46%, #facc15 68%, #fef9c3 84%, #93c5fd 100%);
+    outline: none;
+    cursor: pointer;
+    font-size: 16px;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 3px solid #0f172a;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    cursor: grab;
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 3px solid #0f172a;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    cursor: grab;
+  }
+
+  .preset-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .presets-group {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+  }
+
+  .preset-btn {
+    min-height: 34px;
+    padding: 0.22rem 0.55rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-family: var(--font-ui);
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .preset-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+  }
+
+  .readout-pills {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+
+  .metric-pill {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.24rem 0.54rem;
+    font-size: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+  }
+
+  .metric-val {
+    font-family: var(--font-eq);
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    color: var(--text-main);
+  }
+
+  /* Dismissible Entry Ticket Overlay with 2-Question Check-In */
+  .entry-ticket-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 15, 0.78);
+    backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.85rem;
+    z-index: 50;
+    overflow-y: auto;
+  }
+
+  .entry-ticket-overlay.hidden {
+    display: none;
+  }
+
+  .entry-ticket-card {
+    background: var(--bg-panel);
+    border: 1.5px solid var(--accent-border);
+    border-radius: 16px;
+    max-width: 610px;
+    width: 100%;
+    max-height: 92dvh;
+    overflow-y: auto;
+    padding: 1.15rem 1.25rem;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.58);
+    display: flex;
+    flex-direction: column;
+    gap: 0.72rem;
+    text-align: left;
+  }
+
+  .ticket-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .ticket-tag {
+    font-size: 0.71rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    background: var(--accent-bg);
+    color: var(--accent);
+    border: 1px solid var(--accent-border);
+  }
+
+  .ticket-close-x {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    border-radius: 8px;
+    padding: 0.22rem 0.55rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .ticket-close-x:hover {
+    color: var(--text-main);
+    border-color: var(--accent-border);
+  }
+
+  .ticket-title {
+    font-size: 1.06rem;
+    font-weight: 800;
+    color: var(--text-main);
+  }
+
+  .ticket-body {
+    font-size: 0.86rem;
+    line-height: 1.44;
+    color: var(--text-main);
+  }
+
+  .ticket-body strong {
+    color: var(--accent);
+  }
+
+  .ticket-bullets {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.55rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .ticket-bullets strong {
+    color: var(--text-main);
+  }
+
+  .mini-scale-bar {
+    height: 11px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #311042 0%, #991b1b 25%, #f97316 50%, #fef08a 75%, #93c5fd 100%);
+    margin: 0.15rem 0;
+  }
+
+  .mini-scale-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  /* 2-Question Check-In Block */
+  .checkin-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    border-top: 1px solid var(--border);
+    padding-top: 0.65rem;
+  }
+
+  .checkin-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.74rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+  }
+
+  .quiz-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.55rem 0.7rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .quiz-q {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  .quiz-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+    gap: 0.38rem;
+  }
+
+  .quiz-opt-btn {
+    min-height: 36px;
+    padding: 0.34rem 0.55rem;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: var(--bg-panel);
+    color: var(--text-main);
+    font-family: var(--font-ui);
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .quiz-opt-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+  }
+
+  .quiz-opt-btn.correct {
+    background: var(--ok-bg);
+    border-color: var(--ok);
+    color: var(--ok);
+    font-weight: 800;
+  }
+
+  .quiz-opt-btn.wrong {
+    background: rgba(244, 63, 94, 0.14);
+    border-color: rgba(244, 63, 94, 0.55);
+    color: #fda4af;
+  }
+
+  [data-theme="light"] .quiz-opt-btn.wrong {
+    color: #be123c;
+  }
+
+  .quiz-feedback {
+    font-size: 0.76rem;
+    line-height: 1.35;
+    font-weight: 600;
+    display: none;
+  }
+
+  .quiz-feedback.visible {
+    display: block;
+  }
+
+  .quiz-feedback.ok {
+    color: var(--ok);
+  }
+
+  .quiz-feedback.retry {
+    color: var(--warm);
+  }
+
+  .start-btn {
+    min-height: 42px;
+    border-radius: 10px;
+    border: none;
+    background: var(--accent);
+    color: #06101d;
+    font-family: var(--font-ui);
+    font-size: 0.88rem;
+    font-weight: 800;
+    cursor: pointer;
+    margin-top: 0.15rem;
+  }
+
+  [data-theme="light"] .start-btn {
+    color: #ffffff;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Dismissible Entry Ticket Overlay with 2-Question Check-In -->
+<div class="entry-ticket-overlay" id="entryTicketOverlay" role="dialog" aria-modal="true" aria-labelledby="ticketTitle">
+  <div class="entry-ticket-card" id="entryTicketCard">
+    <div class="ticket-header-row">
+      <span class="ticket-tag" id="ticketTag">Entry Ticket • Part 1 of 3</span>
+      <button class="ticket-close-x" id="skipTicketBtn" type="button" title="Close Entry Ticket">✕ Close</button>
+    </div>
+    <h2 class="ticket-title" id="ticketTitle">Universal Thermal Glow</h2>
+    <p class="ticket-body" id="ticketBody"></p>
+    <div id="ticketVisual"></div>
+
+    <div class="checkin-section">
+      <div class="checkin-heading">
+        <span>Quick 2-Question Check-In</span>
+        <span id="checkinProgress">0 / 2 Answered</span>
+      </div>
+      <div id="checkinQuestions"></div>
+    </div>
+
+    <button class="start-btn" id="dismissTicketBtn" type="button">Start Exploring →</button>
+  </div>
+</div>
+
+<div class="app-shell">
+  <!-- Top Bar -->
+  <header class="top-bar">
+    <div class="brand">
+      <span class="status-dot"></span>
+      <span class="brand-title">Blackbody Radiation Lab</span>
+    </div>
+    <div class="top-actions">
+      <div class="mode-tabs" role="tablist" aria-label="Lab Panels">
+        <button class="tab-btn active" id="tab1" role="tab" aria-selected="true" type="button">1. Side-by-Side Objects</button>
+        <button class="tab-btn" id="tab2" role="tab" aria-selected="false" type="button">2. Ideal vs. Real Blackbodies</button>
+        <button class="tab-btn" id="tab3" role="tab" aria-selected="false" type="button">3. Star Temp &amp; Color</button>
+      </div>
+      <span class="discovery-pill" id="discoveryPill" aria-live="polite">Panels: 1 / 3</span>
+      <button class="icon-btn" id="resetBtn" type="button" title="Reset Simulation">↻ Reset</button>
+      <button class="icon-btn" id="themeBtn" type="button" title="Toggle Theme">☀️ Light</button>
+    </div>
+  </header>
+
+  <!-- Context Banner -->
+  <section class="page-banner" id="pageBanner">
+    <span class="banner-text" id="bannerText"><strong>Universal Glow Rule:</strong> Starting at room temperature (<strong>300 K</strong>), heat all 5 materials up to <strong>3,500 K</strong>—even as wood chars and rock, iron, and nichrome melt, <strong>everything at the same temperature glows the exact same color!</strong></span>
+    <div class="banner-actions">
+      <button class="vision-toggle" id="reopenTicketBtn" type="button" title="Re-open this slide's Entry Ticket & 2-Question Check-In">📋 Entry Ticket (2 Qs)</button>
+      <button class="vision-toggle" id="humanRefBtn" type="button" aria-pressed="false" title="Compare with a 310 K human outside the furnace">🧍 Why Not Humans? (310 K)</button>
+    </div>
+  </section>
+
+  <!-- Panel 2 Selector Strip: Ideal Blackbody vs Real-World Approximations -->
+  <section class="selector-strip" id="emitterStrip" aria-label="Choose Blackbody Comparison">
+    <button class="emitter-btn active" data-emitter="cavity" type="button">
+      <div>
+        <span class="emitter-title">1. Cavity Pinhole Oven</span>
+        <span class="emitter-sub">Closest Lab Blackbody</span>
+      </div>
+      <span class="match-badge">~99.9%</span>
+    </button>
+    <button class="emitter-btn" data-emitter="nanotube" type="button">
+      <div>
+        <span class="emitter-title">2. Carbon Nanotubes</span>
+        <span class="emitter-sub">Vantablack Coating</span>
+      </div>
+      <span class="match-badge">99.96%</span>
+    </button>
+    <button class="emitter-btn" data-emitter="sun" type="button">
+      <div>
+        <span class="emitter-title">3. Our Sun (5,778 K)</span>
+        <span class="emitter-sub">Cosmic Blackbody</span>
+      </div>
+      <span class="match-badge">~96%</span>
+    </button>
+    <button class="emitter-btn" data-emitter="metal" type="button">
+      <div>
+        <span class="emitter-title">4. Polished Steel</span>
+        <span class="emitter-sub">Reflective Metal</span>
+      </div>
+      <span class="match-badge">~25%</span>
+    </button>
+  </section>
+
+  <!-- Panel 3: Pick One of the Four Stars -->
+  <section class="detective-panel" id="detectivePanel" aria-label="Choose a Star">
+    <div class="panel-header">
+      <span class="micro-label">Panel 3 • Select a Star Below (or Click the Star Orb) to Compare Temperature, Color &amp; Spectrum</span>
+      <span class="micro-label" id="starExploredLabel">Stars Explored: 1 / 4</span>
+    </div>
+    <div class="star-cards">
+      <button class="star-btn selected" data-star="proxima" type="button">
+        <div class="star-header">
+          <span>Proxima Centauri (3,040 K)</span>
+          <span class="star-dot" style="background:#ff6b4a; box-shadow:0 0 8px #ff6b4a;"></span>
+        </div>
+        <span style="font-size:0.74rem; color:var(--text-muted);">Cool red dwarf—peaks in near-IR (~953 nm), glowing red-orange.</span>
+      </button>
+      <button class="star-btn" data-star="sun" type="button">
+        <div class="star-header">
+          <span>Our Sun / Sol (5,778 K)</span>
+          <span class="star-dot" style="background:#fff6de; box-shadow:0 0 8px #fff6de;"></span>
+        </div>
+        <span style="font-size:0.74rem; color:var(--text-muted);">Peaks in the visible rainbow (~501 nm)—true color in space is pure white!</span>
+      </button>
+      <button class="star-btn" data-star="sirius" type="button">
+        <div class="star-header">
+          <span>Sirius A (9,940 K)</span>
+          <span class="star-dot" style="background:#dbeafe; box-shadow:0 0 8px #dbeafe;"></span>
+        </div>
+        <span style="font-size:0.74rem; color:var(--text-muted);">Brightest star in Earth's night sky—peaks in UV (~291 nm), white-blue.</span>
+      </button>
+      <button class="star-btn" data-star="rigel" type="button">
+        <div class="star-header">
+          <span>Rigel (12,100 K)</span>
+          <span class="star-dot" style="background:#93c5fd; box-shadow:0 0 8px #93c5fd;"></span>
+        </div>
+        <span style="font-size:0.74rem; color:var(--text-muted);">Blue supergiant in Orion—peak shifts deep into UV (~239 nm).</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Main Visual Stage -->
+  <main class="main-stage" id="mainStage">
+    <!-- Left Card: Visual Apparatus / Comparison -->
+    <section class="panel-card" aria-label="Visual Appearance">
+      <div class="panel-header">
+        <span class="micro-label" id="sceneTitle">Shared Furnace Lineup (5 Different Materials)</span>
+        <button class="vision-toggle" id="irToggleBtn" type="button" aria-pressed="false">👁️ Human Eyes</button>
+      </div>
+      <div class="canvas-wrap" id="sceneWrap">
+        <canvas id="sceneCanvas" aria-label="Visual comparison of heated objects"></canvas>
+
+        <!-- Click-Anywhere Star Profile Pop-Out (Panel 3) -->
+        <div class="star-profile-card hidden" id="starProfileCard" role="region" aria-label="Star Profile">
+          <div class="profile-top">
+            <span class="profile-title" id="profileTitle">Our Sun (Sol) • Spectral Class G2V</span>
+            <span class="profile-dismiss">Click anywhere to close</span>
+          </div>
+          <p id="profileDesc" style="font-size:0.76rem; color:#e2e8f0; line-height:1.38;"></p>
+          <div class="profile-grid">
+            <div class="profile-stat">
+              <span>Surface Temp</span>
+              <strong id="profileTemp">5,778 K</strong>
+            </div>
+            <div class="profile-stat">
+              <span>Spectrum Peak</span>
+              <strong id="profilePeak">501 nm (Visible)</strong>
+            </div>
+            <div class="profile-stat">
+              <span>Power vs. Sun</span>
+              <strong id="profileLum">1.0× Solar</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="canvas-badge">
+          <span style="display:flex; align-items:center; gap:0.45rem;">
+            <span class="glow-swatch" id="glowSwatch"></span>
+            <span id="eyeSummary">Human eyes see: <strong>Dark (300 K room temp — try IR Cam or raise heat!)</strong></span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Center/Right Card: Live Blackbody Spectrum Curve -->
+    <section class="panel-card" aria-label="Light Wavelength Graph">
+      <div class="panel-header">
+        <span class="micro-label" id="graphTitle">Shared Blackbody Curve</span>
+        <div class="header-controls">
+          <button class="vision-toggle" id="yScaleToggleBtn" type="button" aria-pressed="false" title="Toggle between Auto-Zoom Y-Axis (fits current curve) and Fixed Max Y-Axis (compares true brightness)">↕️ Y-Axis: Auto-Zoom (Fit Curve)</button>
+        </div>
+      </div>
+      <div class="canvas-wrap" id="graphWrap">
+        <canvas id="graphCanvas" aria-label="Blackbody radiation intensity versus wavelength graph"></canvas>
+      </div>
+    </section>
+
+    <!-- Right Sidebar (Panel 3 Only): Why Our Sun Doesn't Always Look White -->
+    <aside class="atmosphere-sidebar" id="atmosphereSidebar" aria-label="Why the Sun Looks Yellow or Red From Earth">
+      <div class="micro-label" style="color:var(--accent);">🌍 Atmospheric Optics Note</div>
+      <div class="atmo-card">
+        <div class="atmo-title">☀️ Why Isn't Our Sun Always White?</div>
+        <p class="atmo-body">In space, our <strong>5,778 K</strong> Sun emits all rainbow wavelengths strongly—so its true color is <strong>pure white</strong> (just like white printer paper in sunlight).</p>
+        <div class="atmo-swatch-row">
+          <span class="mini-dot" style="background:#ffffff; border:1px solid #94a3b8;"></span>
+          <span>Space / High Noon: Crisp White</span>
+        </div>
+      </div>
+      <div class="atmo-card">
+        <div class="atmo-title">🌤️ Midday Yellowish Tint</div>
+        <p class="atmo-body">Air molecules scatter short <strong>blue/violet wavelengths</strong> across the sky (Rayleigh scattering). Removing a bit of blue shifts the remaining direct sunlight slightly toward <strong>yellow-white</strong>.</p>
+        <div class="atmo-swatch-row">
+          <span class="mini-dot" style="background:#fef08a;"></span>
+          <span>Blue Scattered → Blue Sky + Warm Sun</span>
+        </div>
+      </div>
+      <div class="atmo-card">
+        <div class="atmo-title">🌅 Orange &amp; Red Sunsets</div>
+        <p class="atmo-body">Near the horizon, sunlight passes through up to <strong>38× more atmosphere</strong>. Almost all blue and green light scatters away, leaving only long <strong>orange and red</strong> wavelengths to reach your eyes.</p>
+        <div class="atmo-swatch-row">
+          <span class="mini-dot" style="background:#f97316;"></span>
+          <span>Long Air Path → Deep Orange / Red</span>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Bottom Control Dock -->
+  <section class="control-dock" aria-label="Temperature Controls">
+    <div class="slider-row" id="sliderRow">
+      <div class="temp-readout-box">
+        <span class="temp-hero" id="tempK">300 K</span>
+        <span class="temp-alt" id="tempCF">(27 °C / 80 °F)</span>
+      </div>
+      <div class="slider-container">
+        <input type="range" id="tempSlider" min="300" max="3500" step="10" value="300" aria-label="Temperature in Kelvin" />
+      </div>
+    </div>
+
+    <div class="preset-row">
+      <div class="presets-group" id="presetGroup"></div>
+      <div class="readout-pills">
+        <div class="metric-pill" title="Selected object or star temperature">
+          <span>Temp:</span>
+          <span class="metric-val" id="pillTempVal">300 K</span>
+        </div>
+        <div class="metric-pill" title="Wavelength where light emission is strongest">
+          <span>Peak Light:</span>
+          <span class="metric-val" id="peakVal">9,659 nm (Infrared)</span>
+        </div>
+        <div class="metric-pill" title="Total energy radiated relative to a 310 K human body">
+          <span>Glow Power:</span>
+          <span class="metric-val" id="powerVal">0.88× human body</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  // Exact SI constants
+  const H_PLANCK = 6.62607015e-34;
+  const C_LIGHT = 2.99792458e8;
+  const K_BOLTZ = 1.380649e-23;
+  const WIEN_B = 2.897771955e6; // nm * K
+
+  const ENTRY_TICKETS = {
+    1: {
+      tag: "Entry Ticket • Part 1 of 3",
+      title: "Universal Thermal Glow (Starting at Room Temp)",
+      body: "Put a <strong>campfire log, rock, iron rod, toaster coil, and tungsten filament</strong> inside the same furnace. Starting from <strong>300 K room temperature</strong>, raise the heat up to <strong>3,500 K</strong>: even after wood chars to embers and rock, iron, and nichrome melt into puddles, <strong>every material at the same temperature glows the exact same color!</strong>",
+      html: `<div>
+        <div class="mini-scale-bar"></div>
+        <div class="mini-scale-labels">
+          <span>300 K (Infrared)</span>
+          <span>950 K (Red)</span>
+          <span>1,800 K (Yellow)</span>
+          <span>3,500 K (White-Hot)</span>
+        </div>
+      </div>`,
+      questions: [
+        {
+          q: "1. At room temperature (300 K), why don't you see a wood log or iron rod glowing in a dark room?",
+          options: [
+            "They emit zero electromagnetic waves until 750 K",
+            "Their thermal glow peaks in invisible infrared (~9,660 nm)",
+            "Only metals can emit thermal radiation"
+          ],
+          correctIdx: 1,
+          okMsg: "Spot on! Every object above 0 K emits thermal radiation, but at 300 K it's all invisible infrared.",
+          retryMsg: "Not quite—every object above absolute zero radiates! Check where the peak sits at 300 K."
+        },
+        {
+          q: "2. If melted iron and solid tungsten sit side-by-side at 2,000 K, how do their glow colors compare?",
+          options: [
+            "Iron glows redder because it is a liquid",
+            "Tungsten glows bluer because it has a higher melting point",
+            "Both glow the exact same bright orange-yellow color"
+          ],
+          correctIdx: 2,
+          okMsg: "Exactly! Thermal glow color depends on temperature, not material or phase.",
+          retryMsg: "Remember the Universal Glow Rule: same temperature = same blackbody spectrum and color!"
+        }
+      ],
+      btn: "Start at Room Temp (300 K) →"
+    },
+    2: {
+      tag: "Entry Ticket • Part 2 of 3",
+      title: "Why Real Objects Are Imperfect Blackbodies",
+      body: "The everyday objects in Part 1 were <strong>imperfect blackbodies</strong>—real surfaces reflect part of the light hitting them instead of absorbing 100%, which lowers how brightly they glow.",
+      html: `<div class="ticket-bullets">
+        <div><strong>1. Ideal Blackbody (100%):</strong> Absorbs 100% of incoming light (zero reflection) and emits the maximum possible thermal glow at every wavelength.</div>
+        <div><strong>2. Closest Physical Emitters:</strong> A <strong>hollow cavity pinhole oven (~99.9%)</strong> traps light via internal bounces, and <strong>carbon nanotubes (99.96%)</strong> trap light in microscopic forests.</div>
+      </div>`,
+      questions: [
+        {
+          q: "1. What makes a theoretical blackbody “ideal”?",
+          options: [
+            "It reflects 100% of incoming light like a mirror",
+            "It absorbs 100% of incoming light with zero reflection",
+            "It only glows when painted black"
+          ],
+          correctIdx: 1,
+          okMsg: "Correct! Perfect absorption (emissivity = 1.00) produces the maximum possible thermal emission.",
+          retryMsg: "Think about what happens to light hitting an ideal blackbody—none of it reflects away!"
+        },
+        {
+          q: "2. At 1,200 K, why does polished steel emit only ~25% as much light as a cavity pinhole oven?",
+          options: [
+            "Polished steel reflects ~75% of light instead of absorbing it",
+            "Steel is always cooler than the air around it",
+            "Cavity ovens burn chemical fuel inside"
+          ],
+          correctIdx: 0,
+          okMsg: "Nailed it! High reflectivity (low emissivity ~0.25) means much weaker thermal glow at the same temperature.",
+          retryMsg: "Compare their emissivities: the pinhole oven traps ~99.9% of light, while shiny steel reflects ~75%."
+        }
+      ],
+      btn: "Compare Ideal vs. Real Blackbodies →"
+    },
+    3: {
+      tag: "Entry Ticket • Part 3 of 3",
+      title: "Stars as Cosmic Blackbodies",
+      body: "Hot, dense stellar photospheres behave like giant glowing blackbodies—meaning a star's <strong>surface temperature alone</strong> sets its peak wavelength and true color in space!",
+      html: `<div class="ticket-bullets">
+        <div><strong>Cool Stars (~3,000 K):</strong> Peak in infrared → <strong>red-orange</strong> (Proxima Centauri).</div>
+        <div><strong>Medium Stars (~5,800 K):</strong> Peak in the middle of the visible rainbow → <strong>pure white in space</strong> (Our Sun).</div>
+        <div><strong>Hot Stars (10,000+ K):</strong> Peak in ultraviolet → <strong>blue-white</strong> (Sirius A &amp; Rigel).</div>
+      </div>`,
+      questions: [
+        {
+          q: "1. Which star has the highest surface temperature?",
+          options: [
+            "Proxima Centauri (red-orange glow)",
+            "Our Sun (pure white in space)",
+            "Rigel (blazing blue-white glow)"
+          ],
+          correctIdx: 2,
+          okMsg: "Correct! Blue-white stars like Rigel (~12,100 K) are far hotter than red or white stars.",
+          retryMsg: "As temperature climbs, the peak shifts toward shorter, bluer/UV wavelengths!"
+        },
+        {
+          q: "2. What is our 5,778 K Sun's true color when viewed from space above Earth's atmosphere?",
+          options: [
+            "Pure white (all rainbow colors emitted strongly)",
+            "Deep orange-yellow",
+            "Bright green"
+          ],
+          correctIdx: 0,
+          okMsg: "Right! Peaking near 501 nm blends red, green, and blue light into pure white.",
+          retryMsg: "Check the Sun's spectrum: it peaks right in the middle of the visible rainbow, blending all colors!"
+        }
+      ],
+      btn: "Explore the 4 Stars →"
+    }
+  };
+
+  const EMITTERS = {
+    cavity: {
+      id: "cavity",
+      name: "Cavity Pinhole Oven",
+      shortName: "Cavity Oven",
+      emissivity: 0.999,
+      defaultT: 1200,
+      minT: 300,
+      maxT: 3000,
+      step: 25,
+      waveMin: 150,
+      waveMax: 4800,
+      summary: "Trapped light bounces inside a hollow oven until ~99.9% is absorbed—overlapping the ideal blackbody curve almost identically!",
+      presets: [
+        { label: "Room Oven (300 K)", t: 300 },
+        { label: "Cherry Red (950 K)", t: 950 },
+        { label: "Bright Orange (1,300 K)", t: 1300 },
+        { label: "Calibration White (2,600 K)", t: 2600 }
+      ]
+    },
+    nanotube: {
+      id: "nanotube",
+      name: "Carbon Nanotubes",
+      shortName: "Nanotubes",
+      emissivity: 0.9996,
+      defaultT: 900,
+      minT: 300,
+      maxT: 1800,
+      step: 20,
+      waveMin: 200,
+      waveMax: 5200,
+      summary: "Vertical carbon nanotube forests trap 99.96% of incoming light—pitch-black when cold and practically indistinguishable from ideal when heated.",
+      presets: [
+        { label: "Cold Pitch-Black (300 K)", t: 300 },
+        { label: "Warm IR (600 K)", t: 600 },
+        { label: "Red Glow (1,000 K)", t: 1000 },
+        { label: "Orange Glow (1,400 K)", t: 1400 }
+      ]
+    },
+    sun: {
+      id: "sun",
+      name: "Our Sun",
+      shortName: "Our Sun",
+      emissivity: 0.96,
+      defaultT: 5778,
+      minT: 3000,
+      maxT: 8000,
+      step: 50,
+      waveMin: 120,
+      waveMax: 2200,
+      summary: "Hot dense solar plasma matches the ideal blackbody curve closely—with sharp Fraunhofer dips where outer gases absorb specific colors!",
+      presets: [
+        { label: "Cooler Red Star (3,800 K)", t: 3800 },
+        { label: "Our Sun (5,778 K)", t: 5778 },
+        { label: "Hotter F-Star (7,200 K)", t: 7200 }
+      ]
+    },
+    metal: {
+      id: "metal",
+      name: "Polished Steel",
+      shortName: "Polished Steel",
+      emissivity: 0.25,
+      defaultT: 1200,
+      minT: 300,
+      maxT: 1700,
+      step: 20,
+      waveMin: 200,
+      waveMax: 5200,
+      summary: "Shiny steel reflects ~75% of light instead of absorbing it, so at the exact same temperature it emits only ~25% as much glow as an ideal blackbody!",
+      presets: [
+        { label: "Shiny Cold (300 K)", t: 300 },
+        { label: "Dull Red (950 K)", t: 950 },
+        { label: "Forge Heat (1,400 K)", t: 1400 }
+      ]
+    }
+  };
+
+  const STARS = {
+    proxima: {
+      name: "Proxima Centauri",
+      spectral: "Spectral Class M5.5Ve • Red Dwarf",
+      targetT: 3040,
+      lumText: "0.0017× Solar",
+      desc: "The closest star to our Sun (4.24 light-years away). Its cool 3,040 K surface radiates mostly in the near-infrared (~953 nm), giving it a deep red-orange glow."
+    },
+    sun: {
+      name: "Our Sun (Sol)",
+      spectral: "Spectral Class G2V • Yellow-White Dwarf",
+      targetT: 5778,
+      lumText: "1.0× Solar",
+      desc: "Our Sun's 5,778 K photosphere peaks right in the middle of the visible spectrum (~501 nm), blending all rainbow wavelengths into pure white light in space."
+    },
+    sirius: {
+      name: "Sirius A (Dog Star)",
+      spectral: "Spectral Class A1V • Main-Sequence Star",
+      targetT: 9940,
+      lumText: "25.4× Solar",
+      desc: "The brightest star in Earth's night sky. At 9,940 K, its emission peak shifts into the ultraviolet (~291 nm), pouring out intense blue-white visible light."
+    },
+    rigel: {
+      name: "Rigel (Orion)",
+      spectral: "Spectral Class B8Ia • Blue Supergiant",
+      targetT: 12100,
+      lumText: "120,000× Solar",
+      desc: "Orion's blazing blue supergiant foot. At 12,100 K, Rigel's blackbody curve surges deep into the ultraviolet (~239 nm), radiating over 100,000 times more power than the Sun."
+    }
+  };
+
+  const PANEL1_PRESETS = [
+    { label: "Room Temp (300 K)", t: 300 },
+    { label: "Log Chars / Red Glow (950 K)", t: 950 },
+    { label: "Rock & Nichrome Melt (1,650 K)", t: 1650 },
+    { label: "Iron Melts (1,850 K)", t: 1850 },
+    { label: "White-Hot Tungsten (3,200 K)", t: 3200 }
+  ];
+
+  const state = {
+    panel: 1,
+    temp: 300,
+    irVision: false,
+    lockYScale: false,
+    showHumanNote: false,
+    showStarProfile: false,
+    emitterId: "cavity",
+    selectedStar: "sun",
+    exploredStars: new Set(["sun"]),
+    visitedPanels: new Set([1]),
+    seenTickets: new Set(),
+    solvedQuizByPanel: { 1: new Set(), 2: new Set(), 3: new Set() },
+    theme: "dark",
+    isDraggingGraph: false,
+    pulsePhase: 0
+  };
+
+  // DOM References
+  const entryTicketOverlay = document.getElementById("entryTicketOverlay");
+  const entryTicketCard = document.getElementById("entryTicketCard");
+  const ticketTag = document.getElementById("ticketTag");
+  const ticketTitle = document.getElementById("ticketTitle");
+  const ticketBody = document.getElementById("ticketBody");
+  const ticketVisual = document.getElementById("ticketVisual");
+  const checkinProgress = document.getElementById("checkinProgress");
+  const checkinQuestions = document.getElementById("checkinQuestions");
+  const skipTicketBtn = document.getElementById("skipTicketBtn");
+  const dismissTicketBtn = document.getElementById("dismissTicketBtn");
+  const reopenTicketBtn = document.getElementById("reopenTicketBtn");
+
+  const tab1 = document.getElementById("tab1");
+  const tab2 = document.getElementById("tab2");
+  const tab3 = document.getElementById("tab3");
+  const discoveryPill = document.getElementById("discoveryPill");
+  const resetBtn = document.getElementById("resetBtn");
+  const themeBtn = document.getElementById("themeBtn");
+  const bannerText = document.getElementById("bannerText");
+  const humanRefBtn = document.getElementById("humanRefBtn");
+  const emitterStrip = document.getElementById("emitterStrip");
+  const emitterBtns = Array.from(document.querySelectorAll(".emitter-btn"));
+  const detectivePanel = document.getElementById("detectivePanel");
+  const starBtns = Array.from(document.querySelectorAll(".star-btn"));
+  const starExploredLabel = document.getElementById("starExploredLabel");
+
+  const mainStage = document.getElementById("mainStage");
+  const atmosphereSidebar = document.getElementById("atmosphereSidebar");
+  const starProfileCard = document.getElementById("starProfileCard");
+  const profileTitle = document.getElementById("profileTitle");
+  const profileDesc = document.getElementById("profileDesc");
+  const profileTemp = document.getElementById("profileTemp");
+  const profilePeak = document.getElementById("profilePeak");
+  const profileLum = document.getElementById("profileLum");
+
+  const sceneTitle = document.getElementById("sceneTitle");
+  const graphTitle = document.getElementById("graphTitle");
+  const irToggleBtn = document.getElementById("irToggleBtn");
+  const yScaleToggleBtn = document.getElementById("yScaleToggleBtn");
+  const glowSwatch = document.getElementById("glowSwatch");
+  const eyeSummary = document.getElementById("eyeSummary");
+  const sliderRow = document.getElementById("sliderRow");
+  const tempSlider = document.getElementById("tempSlider");
+  const tempK = document.getElementById("tempK");
+  const tempCF = document.getElementById("tempCF");
+  const presetGroup = document.getElementById("presetGroup");
+  const pillTempVal = document.getElementById("pillTempVal");
+  const peakVal = document.getElementById("peakVal");
+  const powerVal = document.getElementById("powerVal");
+  const sceneWrap = document.getElementById("sceneWrap");
+  const graphWrap = document.getElementById("graphWrap");
+  const sceneCanvas = document.getElementById("sceneCanvas");
+  const graphCanvas = document.getElementById("graphCanvas");
+  const sceneCtx = sceneCanvas.getContext("2d");
+  const graphCtx = graphCanvas.getContext("2d");
+
+  function planckRadiance(lambdaNm, T) {
+    const lam = lambdaNm * 1e-9;
+    const exponent = (H_PLANCK * C_LIGHT) / (lam * K_BOLTZ * T);
+    if (exponent > 700) return 0;
+    const denom = Math.pow(lam, 5) * (Math.exp(exponent) - 1);
+    return (2 * H_PLANCK * C_LIGHT * C_LIGHT) / denom;
+  }
+
+  function solarAbsorptionFactor(lambdaNm) {
+    const dips = [
+      { c: 393, w: 12, d: 0.36 },
+      { c: 430, w: 10, d: 0.22 },
+      { c: 486, w: 9,  d: 0.24 },
+      { c: 518, w: 10, d: 0.16 },
+      { c: 589, w: 8,  d: 0.18 },
+      { c: 656, w: 9,  d: 0.25 },
+      { c: 760, w: 14, d: 0.28 }
+    ];
+    let factor = 1.0;
+    for (let i = 0; i < dips.length; i++) {
+      const dip = dips[i];
+      const z = (lambdaNm - dip.c) / dip.w;
+      factor -= dip.d * Math.exp(-0.5 * z * z);
+    }
+    return Math.max(0.45, factor);
+  }
+
+  function blackbodyRGB(T) {
+    if (T < 750) {
+      return { r: 30, g: 26, b: 36, alpha: 0, label: "No visible glow (Infrared only)" };
+    }
+    if (T < 1050) {
+      const f = (T - 750) / 300;
+      return {
+        r: Math.round(95 + 145 * f),
+        g: Math.round(14 + 28 * f),
+        b: Math.round(14 + 10 * f),
+        alpha: 0.28 + 0.72 * f,
+        label: "Dull Cherry Red"
+      };
+    }
+    const temp = T / 100;
+    let r, g, b;
+    if (temp <= 66) {
+      r = 255;
+      g = 99.4708025861 * Math.log(temp) - 161.1195681661;
+      b = temp <= 19 ? 0 : 138.5177312231 * Math.log(temp - 10) - 305.0447927307;
+    } else {
+      r = 329.698727446 * Math.pow(temp - 60, -0.1332047592);
+      g = 288.1221695283 * Math.pow(temp - 60, -0.0755148492);
+      b = 255;
+    }
+    r = Math.max(0, Math.min(255, Math.round(r)));
+    g = Math.max(0, Math.min(255, Math.round(g)));
+    b = Math.max(0, Math.min(255, Math.round(b)));
+
+    let label = "Warm Orange-Red";
+    if (T >= 1450 && T < 2300) label = "Bright Orange-Yellow";
+    else if (T >= 2300 && T < 3400) label = "Incandescent Warm White";
+    else if (T >= 3400 && T < 5000) label = "Pale Yellow-White";
+    else if (T >= 5000 && T < 6800) label = "Pure White (All Rainbow Colors)";
+    else if (T >= 6800 && T < 9500) label = "Cool White-Blue";
+    else if (T >= 9500) label = "Intense Blue-White";
+
+    return { r, g, b, alpha: 1, label };
+  }
+
+  function wavelengthToRGB(nm) {
+    let r = 0, g = 0, b = 0, factor = 0;
+    if (nm >= 380 && nm < 440) { r = -(nm - 440) / 60; b = 1; }
+    else if (nm >= 440 && nm < 490) { g = (nm - 440) / 50; b = 1; }
+    else if (nm >= 490 && nm < 510) { g = 1; b = -(nm - 510) / 20; }
+    else if (nm >= 510 && nm < 580) { r = (nm - 510) / 70; g = 1; }
+    else if (nm >= 580 && nm < 645) { r = 1; g = -(nm - 645) / 65; }
+    else if (nm >= 645 && nm <= 750) { r = 1; }
+
+    if (nm >= 380 && nm < 420) factor = 0.3 + 0.7 * (nm - 380) / 40;
+    else if (nm >= 420 && nm <= 700) factor = 1.0;
+    else if (nm > 700 && nm <= 750) factor = 0.3 + 0.7 * (750 - nm) / 50;
+
+    return `rgba(${Math.round(r * factor * 255)}, ${Math.round(g * factor * 255)}, ${Math.round(b * factor * 255)}, 0.85)`;
+  }
+
+  function formatNumber(n) {
+    return Math.round(n).toLocaleString("en-US");
+  }
+
+  function formatRadiance(val) {
+    const kw = val * 1e-12;
+    if (kw >= 100) return `${formatNumber(kw)}`;
+    if (kw >= 1) return kw.toFixed(1);
+    if (kw >= 0.01) return kw.toFixed(2);
+    return kw.toExponential(1);
+  }
+
+  function getActiveRange() {
+    if (state.panel === 1) {
+      return { minT: 300, maxT: 3500, step: 10, waveMin: 200, waveMax: 5200 };
+    }
+    if (state.panel === 2) {
+      const em = EMITTERS[state.emitterId];
+      return { minT: em.minT, maxT: em.maxT, step: em.step, waveMin: em.waveMin, waveMax: em.waveMax };
+    }
+    return { minT: 2500, maxT: 15000, step: 50, waveMin: 100, waveMax: 2200 };
+  }
+
+  function renderCheckinQuestions(panelNum) {
+    const t = ENTRY_TICKETS[panelNum];
+    const solvedSet = state.solvedQuizByPanel[panelNum];
+    checkinProgress.textContent = `${solvedSet.size} / ${t.questions.length} Answered`;
+    checkinQuestions.innerHTML = "";
+
+    t.questions.forEach((item, qIdx) => {
+      const box = document.createElement("div");
+      box.className = "quiz-box";
+
+      const qText = document.createElement("div");
+      qText.className = "quiz-q";
+      qText.textContent = item.q;
+      box.appendChild(qText);
+
+      const optsRow = document.createElement("div");
+      optsRow.className = "quiz-options";
+
+      const fb = document.createElement("div");
+      fb.className = "quiz-feedback";
+
+      item.options.forEach((optLabel, oIdx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "quiz-opt-btn";
+        btn.textContent = optLabel;
+
+        if (solvedSet.has(qIdx) && oIdx === item.correctIdx) {
+          btn.classList.add("correct");
+          fb.textContent = `✓ ${item.okMsg}`;
+          fb.className = "quiz-feedback visible ok";
+        }
+
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          Array.from(optsRow.children).forEach(b => b.classList.remove("wrong"));
+          if (oIdx === item.correctIdx) {
+            btn.classList.add("correct");
+            solvedSet.add(qIdx);
+            checkinProgress.textContent = `${solvedSet.size} / ${t.questions.length} Answered`;
+            fb.textContent = `✓ ${item.okMsg}`;
+            fb.className = "quiz-feedback visible ok";
+          } else {
+            btn.classList.add("wrong");
+            fb.textContent = `↻ ${item.retryMsg}`;
+            fb.className = "quiz-feedback visible retry";
+          }
+        });
+
+        optsRow.appendChild(btn);
+      });
+
+      box.appendChild(optsRow);
+      box.appendChild(fb);
+      checkinQuestions.appendChild(box);
+    });
+  }
+
+  function showEntryTicket(panelNum, force) {
+    if (!force && state.seenTickets.has(panelNum)) return;
+    state.seenTickets.add(panelNum);
+    const t = ENTRY_TICKETS[panelNum];
+    ticketTag.textContent = t.tag;
+    ticketTitle.textContent = t.title;
+    ticketBody.innerHTML = t.body;
+    ticketVisual.innerHTML = t.html;
+    dismissTicketBtn.textContent = t.btn;
+    renderCheckinQuestions(panelNum);
+    entryTicketOverlay.classList.remove("hidden");
+  }
+
+  function dismissEntryTicket() {
+    entryTicketOverlay.classList.add("hidden");
+  }
+
+  function renderPresets(list) {
+    presetGroup.innerHTML = "";
+    list.forEach(p => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "preset-btn";
+      b.textContent = p.label;
+      b.addEventListener("click", () => setTemperature(p.t));
+      presetGroup.appendChild(b);
+    });
+  }
+
+  function switchPanel(panelNum, showTicket = true) {
+    state.panel = panelNum;
+    state.visitedPanels.add(panelNum);
+    state.showStarProfile = false;
+    starProfileCard.classList.add("hidden");
+    discoveryPill.textContent = `Panels: ${state.visitedPanels.size} / 3`;
+
+    [tab1, tab2, tab3].forEach((btn, idx) => {
+      const active = (idx + 1) === panelNum;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", String(active));
+    });
+
+    emitterStrip.classList.toggle("active", panelNum === 2);
+    detectivePanel.classList.toggle("active", panelNum === 3);
+    mainStage.classList.toggle("with-sidebar", panelNum === 3);
+    atmosphereSidebar.classList.toggle("active", panelNum === 3);
+    humanRefBtn.style.display = panelNum === 1 ? "inline-flex" : "none";
+
+    sliderRow.classList.toggle("hidden", panelNum === 3);
+
+    const range = getActiveRange();
+    tempSlider.min = range.minT;
+    tempSlider.max = range.maxT;
+    tempSlider.step = range.step;
+
+    if (panelNum === 1) {
+      bannerText.innerHTML = `<strong>Universal Glow Rule:</strong> Starting at room temp (<strong>300 K</strong>), heat all 5 materials up to <strong>3,500 K</strong>—even as wood chars and rock, iron, and nichrome melt, <strong>everything at the same temperature glows the exact same color!</strong>`;
+      sceneTitle.textContent = "Shared Furnace Lineup (5 Different Materials)";
+      graphTitle.textContent = "Shared Blackbody Curve (Drag Curve or Slider)";
+      state.temp = 300;
+      renderPresets(PANEL1_PRESETS);
+    } else if (panelNum === 2) {
+      const em = EMITTERS[state.emitterId];
+      bannerText.innerHTML = `<strong>Ideal vs. Real Emitters:</strong> Compare a theoretical 100% blackbody (dashed cyan line) against real-world approximations at the exact same temperature:`;
+      sceneTitle.textContent = `Ideal Blackbody vs. ${em.name}`;
+      graphTitle.textContent = "Ideal Curve (Dashed) vs. Real Emitter (Solid)";
+      state.temp = em.defaultT;
+      renderPresets(em.presets);
+    } else {
+      bannerText.innerHTML = `<strong>Cosmic Blackbodies:</strong> Pick any of the <strong>4 stars</strong> below (or click the star orb to inspect its full profile) to compare how temperature sets a star's spectrum and true space color.`;
+      sceneTitle.textContent = "Star Appearance in Space (Click Star for Profile)";
+      graphTitle.textContent = "Star Blackbody Spectrum & Peak Wavelength";
+      presetGroup.innerHTML = `<span style="font-size:0.76rem; color:var(--text-muted); font-weight:600;">Active Star: <strong style="color:var(--accent);">${STARS[state.selectedStar].name}</strong></span>`;
+      selectStar(state.selectedStar);
+    }
+
+    tempSlider.value = state.temp;
+    updateUI();
+    resizeCanvases();
+    if (showTicket) {
+      showEntryTicket(panelNum, false);
+    }
+  }
+
+  function selectEmitter(emitterId) {
+    state.emitterId = emitterId;
+    const em = EMITTERS[emitterId];
+    emitterBtns.forEach(b => b.classList.toggle("active", b.dataset.emitter === emitterId));
+
+    const range = getActiveRange();
+    tempSlider.min = range.minT;
+    tempSlider.max = range.maxT;
+    tempSlider.step = range.step;
+    state.temp = em.defaultT;
+    tempSlider.value = state.temp;
+
+    sceneTitle.textContent = `Ideal Blackbody vs. ${em.name}`;
+    renderPresets(em.presets);
+    updateUI();
+  }
+
+  function selectStar(starKey) {
+    state.selectedStar = starKey;
+    state.exploredStars.add(starKey);
+    starExploredLabel.textContent = `Stars Explored: ${state.exploredStars.size} / 4`;
+    const info = STARS[starKey];
+    state.temp = info.targetT;
+    starBtns.forEach(b => b.classList.toggle("selected", b.dataset.star === starKey));
+    if (state.panel === 3) {
+      presetGroup.innerHTML = `<span style="font-size:0.76rem; color:var(--text-muted); font-weight:600;">Active Star: <strong style="color:var(--accent);">${info.name}</strong> (${info.spectral})</span>`;
+    }
+    if (state.showStarProfile) {
+      openStarProfile(starKey);
+    }
+    updateUI();
+  }
+
+  function setTemperature(newT) {
+    const range = getActiveRange();
+    const clamped = Math.max(range.minT, Math.min(range.maxT, Number(newT)));
+    state.temp = clamped;
+    tempSlider.value = clamped;
+    updateUI();
+  }
+
+  function updateUI() {
+    const T = state.temp;
+    const celsius = Math.round(T - 273.15);
+    const fahrenheit = Math.round((T - 273.15) * 9 / 5 + 32);
+
+    tempK.textContent = `${formatNumber(T)} K`;
+    tempCF.textContent = `(${formatNumber(celsius)} °C / ${formatNumber(fahrenheit)} °F)`;
+    pillTempVal.textContent = `${formatNumber(T)} K`;
+
+    const peakNm = WIEN_B / T;
+    let band = "Visible Light";
+    if (peakNm < 380) band = "Ultraviolet (UV)";
+    else if (peakNm > 750) band = "Infrared (IR)";
+    peakVal.textContent = `${formatNumber(peakNm)} nm (${band})`;
+
+    const ratio = Math.pow(T / 310, 4);
+    if (ratio < 10) {
+      powerVal.textContent = `${ratio.toFixed(2)}× human body`;
+    } else if (ratio < 10000) {
+      powerVal.textContent = `${formatNumber(ratio)}× human body`;
+    } else {
+      powerVal.textContent = `${(ratio / 1e6).toFixed(2)}M× human body`;
+    }
+
+    irToggleBtn.classList.toggle("ir-active", state.irVision);
+    irToggleBtn.setAttribute("aria-pressed", String(state.irVision));
+    irToggleBtn.textContent = state.irVision ? "🌡️ IR Thermal Cam" : "👁️ Human Eyes";
+
+    yScaleToggleBtn.classList.toggle("active-pill", state.lockYScale);
+    yScaleToggleBtn.setAttribute("aria-pressed", String(state.lockYScale));
+    yScaleToggleBtn.textContent = state.lockYScale ? "🔒 Y-Axis: Fixed Max (Compare Brightness)" : "↕️ Y-Axis: Auto-Zoom (Fit Curve)";
+
+    humanRefBtn.setAttribute("aria-pressed", String(state.showHumanNote));
+    humanRefBtn.textContent = state.showHumanNote ? "🧍 Hide 310 K Human Note" : "🧍 Why Not Humans? (310 K)";
+
+    const bb = blackbodyRGB(T);
+    if (state.irVision) {
+      glowSwatch.style.background = T < 450 ? "#f97316" : "#fef08a";
+      eyeSummary.innerHTML = `IR Camera sees: <strong>Bright infrared heat glow across all objects</strong>`;
+    } else if (state.panel === 1) {
+      glowSwatch.style.background = `rgb(${bb.r}, ${bb.g}, ${bb.b})`;
+      let phaseNote = "All 5 solid & matching!";
+      if (T >= 1811) phaseNote = "Wood charred; rock, nichrome & iron melted—all 5 still glow the exact same color!";
+      else if (T >= 1673) phaseNote = "Wood charred; rock & nichrome melted into puddles—still matching!";
+      else if (T >= 1450) phaseNote = "Wood charred to embers; rock melted into glowing lava—still matching!";
+      else if (T >= 900) phaseNote = "Wood charred to glowing embers—all 5 still match!";
+      eyeSummary.innerHTML = bb.alpha > 0
+        ? `<strong>${bb.label}:</strong> ${phaseNote}`
+        : `Human eyes see: <strong>Dark (300 K room temp — try IR Cam or raise heat!)</strong>`;
+    } else if (state.panel === 2) {
+      const em = EMITTERS[state.emitterId];
+      glowSwatch.style.background = `rgb(${bb.r}, ${bb.g}, ${bb.b})`;
+      eyeSummary.innerHTML = `<strong>${em.name}:</strong> ${em.summary}`;
+    } else {
+      const star = STARS[state.selectedStar];
+      glowSwatch.style.background = `rgb(${bb.r}, ${bb.g}, ${bb.b})`;
+      eyeSummary.innerHTML = `<strong>${star.name} (${formatNumber(T)} K):</strong> ${bb.label} in space`;
+    }
+
+    renderScene();
+    renderGraph();
+  }
+
+  function resizeCanvases() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    [sceneWrap, graphWrap].forEach((wrap, idx) => {
+      const rect = wrap.getBoundingClientRect();
+      const canvas = idx === 0 ? sceneCanvas : graphCanvas;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    });
+    renderScene();
+    renderGraph();
+  }
+
+  function renderScene() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = sceneCanvas.width / dpr;
+    const h = sceneCanvas.height / dpr;
+    const ctx = sceneCtx;
+    ctx.save();
+    ctx.scale(dpr, dpr);
+
+    const T = state.temp;
+    const bb = blackbodyRGB(T);
+
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    if (state.irVision) {
+      bg.addColorStop(0, "#090418");
+      bg.addColorStop(1, "#160829");
+    } else if (state.panel === 3) {
+      bg.addColorStop(0, "#02040a");
+      bg.addColorStop(1, "#091024");
+    } else {
+      bg.addColorStop(0, "#0b111e");
+      bg.addColorStop(1, "#131c2e");
+    }
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    if (state.panel === 1) {
+      renderPanel1Lineup(ctx, w, h, T, bb, state.irVision);
+    } else if (state.panel === 2) {
+      renderPanel2Comparison(ctx, w, h, T, bb, state.irVision);
+    } else {
+      renderPanel3Star(ctx, w, h, T, bb, state.irVision);
+    }
+
+    ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+    ctx.beginPath();
+    ctx.roundRect(10, 10, state.irVision ? 152 : 138, 23, 6);
+    ctx.fill();
+    ctx.fillStyle = state.irVision ? "#fda4af" : "#bae6fd";
+    ctx.font = "700 10.5px system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(state.irVision ? "SENSOR: INFRARED (IR)" : "SENSOR: HUMAN EYES", 17, 25);
+
+    ctx.restore();
+  }
+
+  function renderPanel1Lineup(ctx, w, h, T, bb, ir) {
+    const padX = 16;
+    const stageTop = 42;
+    const stageBottom = h - 46;
+    const stageH = stageBottom - stageTop;
+
+    ctx.strokeStyle = ir ? "rgba(251, 113, 133, 0.35)" : (bb.alpha > 0 ? `rgba(${bb.r}, ${bb.g}, ${bb.b}, ${0.34 * bb.alpha})` : "rgba(148, 163, 184, 0.2)");
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(padX, stageTop, w - padX * 2, stageH, 12);
+    ctx.stroke();
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "700 10.5px system-ui, sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(`SHARED CHAMBER: ${formatNumber(T)} K`, w - padX - 10, 25);
+
+    const shelfY = stageBottom - 34;
+    ctx.fillStyle = "#1e293b";
+    ctx.fillRect(padX + 6, shelfY, w - (padX + 6) * 2, 5);
+
+    const items = [
+      { key: "log", label: "Wood Log", failT: 900, solidSub: "Carbon", failSub: "Charred Ash" },
+      { key: "rock", label: "Rock", failT: 1450, solidSub: "Silicate", failSub: "Molten Lava" },
+      { key: "rod", label: "Iron Rod", failT: 1811, solidSub: "Solid Iron", failSub: "Liquid Iron" },
+      { key: "toaster", label: "Toaster Coil", failT: 1673, solidSub: "Nichrome", failSub: "Melted Pool" },
+      { key: "bulb", label: "Filament", failT: 3695, solidSub: "Tungsten", failSub: "Tungsten" }
+    ];
+
+    const slotW = (w - padX * 2) / items.length;
+    const objCenterY = shelfY - stageH * 0.34;
+
+    const waveSpeed = Math.min(3.2, 0.55 + T / 1800);
+    const waveCol = ir
+      ? "rgba(251, 113, 133, 0.24)"
+      : (bb.alpha > 0 ? `rgba(${bb.r}, ${bb.g}, ${bb.b}, ${0.22 * bb.alpha})` : "rgba(148, 163, 184, 0.12)");
+
+    for (let r = 0; r < 2; r++) {
+      const prog = (state.pulsePhase * waveSpeed + r * 0.5) % 1;
+      const wy = objCenterY - prog * 42;
+      ctx.strokeStyle = waveCol;
+      ctx.lineWidth = 1.6 * (1 - prog);
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(padX + 18, wy);
+      ctx.lineTo(w - padX - 18, wy);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    items.forEach((item, idx) => {
+      const cx = padX + slotW * (idx + 0.5);
+      const scale = Math.min(1, slotW / 96);
+      const failed = T >= item.failT;
+
+      const haloR = Math.min(slotW * 0.58, 54);
+      const halo = ctx.createRadialGradient(cx, objCenterY + (failed ? 10 : 0), 4, cx, objCenterY + (failed ? 10 : 0), haloR);
+      if (ir) {
+        halo.addColorStop(0, "rgba(253, 224, 71, 0.55)");
+        halo.addColorStop(1, "rgba(249, 115, 22, 0)");
+      } else if (bb.alpha > 0) {
+        halo.addColorStop(0, `rgba(${bb.r}, ${bb.g}, ${bb.b}, ${0.65 * bb.alpha})`);
+        halo.addColorStop(1, `rgba(${bb.r}, ${bb.g}, ${bb.b}, 0)`);
+      } else {
+        halo.addColorStop(0, "rgba(148, 163, 184, 0.06)");
+        halo.addColorStop(1, "rgba(148, 163, 184, 0)");
+      }
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(cx, objCenterY + (failed ? 10 : 0), haloR, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.translate(cx, objCenterY);
+      ctx.scale(scale, scale);
+      drawCompactObject(ctx, item.key, T, bb, ir, failed);
+      ctx.restore();
+
+      ctx.fillStyle = "#f1f5f9";
+      ctx.font = "700 10.5px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(item.label, cx, shelfY + 14);
+
+      ctx.fillStyle = failed ? "#fbbf24" : "#94a3b8";
+      ctx.font = "700 9.2px system-ui, sans-serif";
+      ctx.fillText(failed ? item.failSub : item.solidSub, cx, shelfY + 25);
+
+      ctx.fillStyle = "#64748b";
+      ctx.font = "600 8.5px system-ui, sans-serif";
+      ctx.fillText(item.key === "log" ? "Chars 900 K" : `Melts ${formatNumber(item.failT)} K`, cx, shelfY + 35);
+    });
+
+    if (state.showHumanNote) {
+      const boxW = Math.min(w - 36, 430);
+      const bx = (w - boxW) / 2;
+      const by = stageTop + 8;
+      ctx.fillStyle = "rgba(15, 23, 42, 0.94)";
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, boxW, 44, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#e0f2fe";
+      ctx.font = "700 11px system-ui, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("🧍 Humans stay at ~310 K (37 °C) — safely outside the furnace!", bx + 10, by + 18);
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "600 10px system-ui, sans-serif";
+      ctx.fillText("At 310 K, our peak is 9,350 nm (invisible infrared)—same physics, just much cooler.", bx + 10, by + 34);
+    }
+  }
+
+  function drawCompactObject(ctx, key, T, bb, ir, failed) {
+    const glowCol = ir ? "#fef08a" : `rgb(${bb.r}, ${bb.g}, ${bb.b})`;
+    const isGlowing = ir || bb.alpha > 0;
+
+    if (isGlowing) {
+      ctx.shadowColor = ir ? "#f97316" : `rgba(${bb.r}, ${bb.g}, ${bb.b}, ${bb.alpha})`;
+      ctx.shadowBlur = ir ? 16 : 22 * bb.alpha;
+    }
+
+    if (key === "log") {
+      if (!failed) {
+        ctx.beginPath();
+        ctx.roundRect(-34, -14, 68, 28, 12);
+        ctx.fillStyle = ir ? "#f97316" : (isGlowing ? `rgba(${bb.r}, ${bb.g}, ${bb.b}, ${0.35 + 0.65 * bb.alpha})` : "#451a03");
+        ctx.strokeStyle = isGlowing ? glowCol : "#78350f";
+        ctx.lineWidth = 2;
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(-34, 24);
+        ctx.quadraticCurveTo(-18, 4, 0, 7);
+        ctx.quadraticCurveTo(18, 4, 34, 24);
+        ctx.closePath();
+        ctx.fillStyle = ir ? "#fb923c" : glowCol;
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.globalAlpha = 0.35;
+        ctx.beginPath();
+        ctx.arc(-10, 17, 4, 0, Math.PI * 2);
+        ctx.arc(8, 16, 5, 0, Math.PI * 2);
+        ctx.arc(0, 11, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    } else if (key === "rock") {
+      if (!failed) {
+        ctx.beginPath();
+        ctx.moveTo(-30, 14);
+        ctx.lineTo(-34, -4);
+        ctx.lineTo(-14, -24);
+        ctx.lineTo(14, -22);
+        ctx.lineTo(32, -2);
+        ctx.lineTo(24, 16);
+        ctx.closePath();
+        ctx.fillStyle = ir ? "#fb923c" : (isGlowing ? `rgba(${bb.r}, ${bb.g}, ${bb.b}, ${0.3 + 0.7 * bb.alpha})` : "#3f3f46");
+        ctx.strokeStyle = isGlowing ? glowCol : "#71717a";
+        ctx.lineWidth = 2;
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.ellipse(0, 20, 36, 7, 0, 0, Math.PI * 2);
+        ctx.fillStyle = ir ? "#fde047" : glowCol;
+        ctx.fill();
+      }
+    } else if (key === "rod") {
+      if (!failed) {
+        ctx.beginPath();
+        ctx.roundRect(-36, -7, 72, 14, 7);
+        ctx.fillStyle = ir ? "#fde047" : (isGlowing ? glowCol : "#64748b");
+        ctx.strokeStyle = isGlowing ? glowCol : "#94a3b8";
+        ctx.lineWidth = 1.5;
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.ellipse(0, 21, 38, 6, 0, 0, Math.PI * 2);
+        ctx.fillStyle = ir ? "#fde047" : glowCol;
+        ctx.fill();
+      }
+    } else if (key === "toaster") {
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-32, -24, 64, 48);
+
+      if (!failed) {
+        ctx.beginPath();
+        for (let i = 0; i <= 6; i++) {
+          const x = -24 + (48 * i) / 6;
+          const y = i % 2 === 0 ? -13 : 13;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.strokeStyle = isGlowing ? glowCol : "#64748b";
+        ctx.lineWidth = 4.5;
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.ellipse(0, 19, 26, 4.5, 0, 0, Math.PI * 2);
+        ctx.fillStyle = ir ? "#fde047" : glowCol;
+        ctx.fill();
+      }
+    } else if (key === "bulb") {
+      ctx.shadowBlur = 0;
+      ctx.beginPath();
+      ctx.arc(0, -6, 24, Math.PI * 0.78, Math.PI * 0.22, false);
+      ctx.lineTo(9, 22);
+      ctx.lineTo(-9, 22);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(148, 163, 184, 0.08)";
+      ctx.strokeStyle = "rgba(203, 213, 225, 0.45)";
+      ctx.lineWidth = 1.5;
+      ctx.fill();
+      ctx.stroke();
+
+      if (isGlowing) {
+        ctx.shadowColor = ir ? "#f97316" : `rgba(${bb.r}, ${bb.g}, ${bb.b}, ${bb.alpha})`;
+        ctx.shadowBlur = ir ? 16 : 22 * bb.alpha;
+      }
+      ctx.beginPath();
+      for (let i = 0; i <= 8; i++) {
+        const fx = -10 + (20 * i) / 8;
+        const fy = -5 + (i % 2 === 0 ? -5 : 5);
+        if (i === 0) ctx.moveTo(fx, fy);
+        else ctx.lineTo(fx, fy);
+      }
+      ctx.strokeStyle = isGlowing ? glowCol : "#64748b";
+      ctx.lineWidth = 3.2;
+      ctx.stroke();
+    }
+  }
+
+  function renderPanel2Comparison(ctx, w, h, T, bb, ir) {
+    const em = EMITTERS[state.emitterId];
+    const leftX = w * 0.28;
+    const rightX = w * 0.72;
+    const cy = h * 0.46;
+
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.18)";
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(w * 0.5, 42);
+    ctx.lineTo(w * 0.5, h - 48);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    drawBlackbodySphereOrBox(ctx, leftX, cy, T, bb, ir, 1.0, "ideal");
+    ctx.fillStyle = "#f1f5f9";
+    ctx.font = "800 11.5px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Theoretical Perfect Blackbody", leftX, cy + 68);
+    ctx.fillStyle = "#38bdf8";
+    ctx.font = "700 10.5px system-ui, sans-serif";
+    ctx.fillText("Absorbs 100% • Emissivity = 1.00", leftX, cy + 83);
+
+    drawBlackbodySphereOrBox(ctx, rightX, cy, T, bb, ir, em.emissivity, em.id);
+    ctx.fillStyle = "#f1f5f9";
+    ctx.font = "800 11.5px system-ui, sans-serif";
+    ctx.fillText(em.name, rightX, cy + 68);
+    ctx.fillStyle = "#fb923c";
+    ctx.font = "700 10.5px system-ui, sans-serif";
+    ctx.fillText(`Emissivity = ${em.emissivity} (${(em.emissivity * 100).toFixed(em.emissivity > 0.99 ? 2 : 0)}% of ideal)`, rightX, cy + 83);
+  }
+
+  function drawBlackbodySphereOrBox(ctx, cx, cy, T, bb, ir, emissivity, kind) {
+    const r = 44;
+    const effAlpha = bb.alpha * Math.pow(emissivity, 0.55);
+
+    const halo = ctx.createRadialGradient(cx, cy, 8, cx, cy, 78);
+    if (ir) {
+      halo.addColorStop(0, `rgba(253, 224, 71, ${0.55 * emissivity})`);
+      halo.addColorStop(1, "rgba(249, 115, 22, 0)");
+    } else if (effAlpha > 0) {
+      halo.addColorStop(0, `rgba(${bb.r}, ${bb.g}, ${bb.b}, ${0.72 * effAlpha})`);
+      halo.addColorStop(1, `rgba(${bb.r}, ${bb.g}, ${bb.b}, 0)`);
+    } else {
+      halo.addColorStop(0, "rgba(148, 163, 184, 0.06)");
+      halo.addColorStop(1, "rgba(148, 163, 184, 0)");
+    }
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 78, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    if (kind === "cavity") {
+      ctx.fillStyle = "#1e293b";
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(cx - 46, cy - 42, 92, 84, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 16, 0, Math.PI * 2);
+      ctx.fillStyle = ir ? "#fef08a" : (effAlpha > 0 ? `rgb(${bb.r}, ${bb.g}, ${bb.b})` : "#02040a");
+      ctx.fill();
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    } else if (kind === "metal") {
+      const grad = ctx.createLinearGradient(cx - 42, cy - 42, cx + 42, cy + 42);
+      if (ir) {
+        grad.addColorStop(0, "#312e81");
+        grad.addColorStop(0.5, "#9333ea");
+        grad.addColorStop(1, "#312e81");
+      } else if (effAlpha > 0) {
+        grad.addColorStop(0, "#94a3b8");
+        grad.addColorStop(0.45, `rgba(${bb.r}, ${bb.g}, ${bb.b}, ${effAlpha})`);
+        grad.addColorStop(1, "#cbd5e1");
+      } else {
+        grad.addColorStop(0, "#64748b");
+        grad.addColorStop(0.45, "#f8fafc");
+        grad.addColorStop(1, "#475569");
+      }
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      if (ir) {
+        ctx.fillStyle = "#fde047";
+      } else if (effAlpha > 0) {
+        const g = ctx.createRadialGradient(cx - 10, cy - 10, 4, cx, cy, r);
+        g.addColorStop(0, kind === "sun" ? "#ffffff" : `rgb(${bb.r}, ${bb.g}, ${bb.b})`);
+        g.addColorStop(1, `rgba(${bb.r}, ${bb.g}, ${bb.b}, ${Math.max(0.25, effAlpha)})`);
+        ctx.fillStyle = g;
+      } else {
+        ctx.fillStyle = "#03050a";
+      }
+      ctx.fill();
+      ctx.strokeStyle = kind === "ideal" ? "#38bdf8" : "rgba(255,255,255,0.35)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function renderPanel3Star(ctx, w, h, T, bb, ir) {
+    ctx.fillStyle = "rgba(255,255,255,0.55)";
+    for (let i = 0; i < 40; i++) {
+      const sx = ((i * 73) % 97) / 97 * w;
+      const sy = ((i * 41) % 89) / 89 * (h - 45);
+      const sr = (i % 3 === 0) ? 1.5 : 0.9;
+      ctx.beginPath();
+      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const cx = w * 0.5;
+    const cy = h * 0.44;
+    const r = 54;
+
+    const halo = ctx.createRadialGradient(cx, cy, 14, cx, cy, 125);
+    halo.addColorStop(0, ir ? "rgba(253,224,71,0.65)" : `rgba(${bb.r}, ${bb.g}, ${bb.b}, 0.72)`);
+    halo.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 125, 0, Math.PI * 2);
+    ctx.fill();
+
+    const grad = ctx.createRadialGradient(cx - 14, cy - 14, 6, cx, cy, r);
+    if (ir) {
+      grad.addColorStop(0, "#ffffff");
+      grad.addColorStop(0.55, "#fb923c");
+      grad.addColorStop(1, "#991b1b");
+    } else {
+      grad.addColorStop(0, "#ffffff");
+      grad.addColorStop(0.45, `rgb(${bb.r}, ${bb.g}, ${bb.b})`);
+      grad.addColorStop(1, `rgb(${Math.round(bb.r * 0.65)}, ${Math.round(bb.g * 0.65)}, ${Math.round(bb.b * 0.72)})`);
+    }
+
+    ctx.fillStyle = grad;
+    ctx.shadowColor = ir ? "#f97316" : `rgb(${bb.r}, ${bb.g}, ${bb.b})`;
+    ctx.shadowBlur = 32;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + 9, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = "#bae6fd";
+    ctx.font = "700 10px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(`Click Star to Inspect ${STARS[state.selectedStar].name} Profile`, cx, cy + r + 23);
+  }
+
+  function drawCurveInlineTag(ctx, x, y, text, borderCol, textCol, isLight) {
+    ctx.save();
+    ctx.font = "700 10px system-ui, sans-serif";
+    const tw = ctx.measureText(text).width + 12;
+    const th = 18;
+    ctx.fillStyle = isLight ? "rgba(255,255,255,0.94)" : "rgba(11, 17, 30, 0.94)";
+    ctx.strokeStyle = borderCol;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.roundRect(x, y, tw, th, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = textCol;
+    ctx.textAlign = "left";
+    ctx.fillText(text, x + 6, y + 12.5);
+    ctx.restore();
+  }
+
+  function renderGraph() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = graphCanvas.width / dpr;
+    const h = graphCanvas.height / dpr;
+    const ctx = graphCtx;
+    ctx.save();
+    ctx.scale(dpr, dpr);
+
+    const isLight = state.theme === "light";
+    ctx.fillStyle = isLight ? "#f8fafc" : "#070b14";
+    ctx.fillRect(0, 0, w, h);
+
+    const pad = { left: 56, right: 18, top: 30, bottom: 40 };
+    const plotW = Math.max(40, w - pad.left - pad.right);
+    const plotH = Math.max(40, h - pad.top - pad.bottom);
+
+    const range = getActiveRange();
+    const wMin = range.waveMin;
+    const wMax = range.waveMax;
+    const xFromNm = (nm) => pad.left + ((nm - wMin) / (wMax - wMin)) * plotW;
+
+    const visStart = Math.max(wMin, 380);
+    const visEnd = Math.min(wMax, 750);
+    if (visEnd > visStart) {
+      const x1 = xFromNm(visStart);
+      const x2 = xFromNm(visEnd);
+      for (let px = x1; px < x2; px += 2) {
+        const nm = wMin + ((px - pad.left) / plotW) * (wMax - wMin);
+        ctx.fillStyle = wavelengthToRGB(nm);
+        ctx.globalAlpha = isLight ? 0.28 : 0.24;
+        ctx.fillRect(px, pad.top, 2.5, plotH);
+      }
+      ctx.globalAlpha = 1;
+
+      ctx.font = "700 9.5px system-ui, sans-serif";
+      const uvW = x1 - pad.left;
+      const visW = x2 - x1;
+      const irW = (pad.left + plotW) - x2;
+
+      if (uvW >= 24) {
+        ctx.fillStyle = isLight ? "#6d28d9" : "#c4b5fd";
+        ctx.textAlign = "center";
+        ctx.fillText("UV", pad.left + uvW / 2, pad.top - 10);
+      }
+      if (visW >= 36) {
+        ctx.fillStyle = isLight ? "#0369a1" : "#7dd3fc";
+        ctx.textAlign = "center";
+        ctx.fillText(visW < 54 ? "VIS" : "VISIBLE", x1 + visW / 2, pad.top - 10);
+      }
+      if (irW >= 70) {
+        ctx.fillStyle = isLight ? "#be123c" : "#fda4af";
+        ctx.textAlign = "center";
+        ctx.fillText(irW < 115 ? "INFRARED" : "INFRARED (HEAT)", x2 + irW / 2, pad.top - 10);
+      }
+    }
+
+    const refT = state.lockYScale ? range.maxT : Math.max(state.temp, range.maxT * 0.45);
+    const peakRef = planckRadiance(WIEN_B / refT, refT);
+    const peakCurr = planckRadiance(WIEN_B / state.temp, state.temp);
+    const scaleMax = state.lockYScale ? peakRef * 1.08 : Math.max(peakCurr * 1.24, peakRef * 0.12);
+
+    ctx.strokeStyle = isLight ? "rgba(15, 23, 42, 0.1)" : "rgba(148, 163, 184, 0.14)";
+    ctx.lineWidth = 1;
+    ctx.font = "600 9.5px system-ui, sans-serif";
+    ctx.textAlign = "right";
+    for (let i = 0; i <= 4; i++) {
+      const gy = pad.top + (plotH * i) / 4;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, gy);
+      ctx.lineTo(pad.left + plotW, gy);
+      ctx.stroke();
+
+      const valAtTick = scaleMax * (1 - i / 4);
+      ctx.fillStyle = isLight ? "#475569" : "#94a3b8";
+      ctx.fillText(i === 4 ? "0" : formatRadiance(valAtTick), pad.left - 6, gy + 3);
+    }
+
+    if (state.panel === 2) {
+      const em = EMITTERS[state.emitterId];
+      drawPlanckCurve(ctx, state.temp, wMin, wMax, pad, plotW, plotH, scaleMax, {
+        dashed: true,
+        color: isLight ? "#0284c7" : "#38bdf8",
+        emissivity: 1.0,
+        solarDips: false
+      });
+      drawPlanckCurve(ctx, state.temp, wMin, wMax, pad, plotW, plotH, scaleMax, {
+        dashed: false,
+        emissivity: em.emissivity,
+        solarDips: em.id === "sun",
+        fill: true
+      });
+    } else {
+      drawPlanckCurve(ctx, state.temp, wMin, wMax, pad, plotW, plotH, scaleMax, {
+        dashed: false,
+        emissivity: 1.0,
+        solarDips: false,
+        fill: true
+      });
+    }
+
+    const peakNm = WIEN_B / state.temp;
+    const emFactor = state.panel === 2 ? EMITTERS[state.emitterId].emissivity : 1.0;
+
+    if (peakNm >= wMin && peakNm <= wMax) {
+      const px = xFromNm(peakNm);
+      const py = pad.top + plotH - Math.min(1, (peakCurr * emFactor) / scaleMax) * plotH;
+
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = isLight ? "#0f172a" : "#f8fafc";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(px, pad.top + plotH);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = "#38bdf8";
+      ctx.strokeStyle = "#060a16";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      const label = state.panel === 2
+        ? `Peak: ${formatNumber(peakNm)} nm`
+        : `${formatNumber(state.temp)} K • Peak ${formatNumber(peakNm)} nm`;
+      ctx.font = "700 10.5px system-ui, sans-serif";
+      const tw = ctx.measureText(label).width + 12;
+      const bx = Math.max(pad.left + 4, Math.min(pad.left + plotW - tw - 4, px - tw / 2));
+      const by = Math.max(pad.top + 3, py - 24);
+
+      ctx.fillStyle = "rgba(15, 23, 42, 0.94)";
+      ctx.beginPath();
+      ctx.roundRect(bx, by, tw, 18, 5);
+      ctx.fill();
+      ctx.fillStyle = "#f8fafc";
+      ctx.textAlign = "left";
+      ctx.fillText(label, bx + 6, by + 13);
+
+      if (state.panel === 2) {
+        const em = EMITTERS[state.emitterId];
+        const slopeNm = Math.min(wMax - 120, Math.max(peakNm * 1.45, wMin + (wMax - wMin) * 0.48));
+        const sx = Math.min(pad.left + plotW - 152, xFromNm(slopeNm));
+        const idealSlopeY = pad.top + plotH - Math.min(0.86, planckRadiance(slopeNm, state.temp) / scaleMax) * plotH;
+        const realSlopeY = pad.top + plotH - Math.min(0.86, (planckRadiance(slopeNm, state.temp) * em.emissivity) / scaleMax) * plotH;
+
+        const topTagY = Math.max(pad.top + 26, Math.min(pad.top + plotH - 46, idealSlopeY - 18));
+        const botTagY = Math.max(topTagY + 22, Math.min(pad.top + plotH - 22, realSlopeY + 4));
+
+        drawCurveInlineTag(
+          ctx,
+          sx,
+          topTagY,
+          `--- Ideal: ${formatNumber(state.temp)} K`,
+          "#38bdf8",
+          isLight ? "#0369a1" : "#7dd3fc",
+          isLight
+        );
+
+        drawCurveInlineTag(
+          ctx,
+          sx,
+          botTagY,
+          `— ${em.shortName}: ${formatNumber(state.temp)} K`,
+          "#fb923c",
+          isLight ? "#c2410c" : "#fdba74",
+          isLight
+        );
+      }
+    } else if (state.panel === 2) {
+      const em = EMITTERS[state.emitterId];
+      const sx = pad.left + plotW - 158;
+      drawCurveInlineTag(ctx, sx, pad.top + 10, `--- Ideal: ${formatNumber(state.temp)} K`, "#38bdf8", isLight ? "#0369a1" : "#7dd3fc", isLight);
+      drawCurveInlineTag(ctx, sx, pad.top + 32, `— ${em.shortName}: ${formatNumber(state.temp)} K`, "#fb923c", isLight ? "#c2410c" : "#fdba74", isLight);
+    }
+
+    ctx.strokeStyle = isLight ? "#475569" : "#64748b";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(pad.left, pad.top);
+    ctx.lineTo(pad.left, pad.top + plotH);
+    ctx.lineTo(pad.left + plotW, pad.top + plotH);
+    ctx.stroke();
+
+    ctx.fillStyle = isLight ? "#334155" : "#94a3b8";
+    ctx.font = "600 10px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    for (let i = 0; i <= 5; i++) {
+      const nm = wMin + ((wMax - wMin) * i) / 5;
+      const tx = pad.left + (plotW * i) / 5;
+      ctx.fillText(`${formatNumber(nm)}`, tx, pad.top + plotH + 14);
+    }
+
+    ctx.font = "700 11px system-ui, sans-serif";
+    ctx.fillText("Wavelength (nanometers, nm)", pad.left + plotW / 2, h - 8);
+
+    ctx.save();
+    ctx.translate(13, pad.top + plotH / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = "center";
+    ctx.fillText("Intensity (kW / m²·nm)", 0, 0);
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  function drawPlanckCurve(ctx, T, wMin, wMax, pad, plotW, plotH, scaleMax, opts) {
+    const samples = 180;
+    const bb = blackbodyRGB(T);
+    const em = opts.emissivity || 1.0;
+    ctx.save();
+    ctx.beginPath();
+
+    for (let i = 0; i <= samples; i++) {
+      const nm = wMin + ((wMax - wMin) * i) / samples;
+      let val = planckRadiance(nm, T) * em;
+      if (opts.solarDips) {
+        val *= solarAbsorptionFactor(nm);
+      }
+      const norm = Math.min(1.02, val / scaleMax);
+      const x = pad.left + (plotW * i) / samples;
+      const y = pad.top + plotH - norm * plotH;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+
+    if (opts.dashed) {
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = opts.color;
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+    } else {
+      const strokeCol = bb.alpha > 0 ? `rgb(${bb.r}, ${bb.g}, ${bb.b})` : "#fb7185";
+      ctx.strokeStyle = strokeCol;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      if (opts.fill) {
+        ctx.lineTo(pad.left + plotW, pad.top + plotH);
+        ctx.lineTo(pad.left, pad.top + plotH);
+        ctx.closePath();
+        ctx.fillStyle = bb.alpha > 0
+          ? `rgba(${bb.r}, ${bb.g}, ${bb.b}, 0.16)`
+          : "rgba(244, 63, 94, 0.14)";
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  function scrubGraphPointer(e) {
+    if (state.panel === 3) return;
+    const rect = graphCanvas.getBoundingClientRect();
+    const padLeft = 56;
+    const padRight = 18;
+    const plotW = Math.max(40, rect.width - padLeft - padRight);
+    const relX = Math.max(0, Math.min(plotW, e.clientX - rect.left - padLeft));
+    const range = getActiveRange();
+    const targetNm = range.waveMin + (relX / plotW) * (range.waveMax - range.waveMin);
+    const impliedT = WIEN_B / Math.max(100, targetNm);
+    setTemperature(Math.round(impliedT / range.step) * range.step);
+  }
+
+  graphCanvas.addEventListener("pointerdown", (e) => {
+    if (state.panel === 3) return;
+    state.isDraggingGraph = true;
+    graphCanvas.setPointerCapture(e.pointerId);
+    scrubGraphPointer(e);
+  });
+
+  graphCanvas.addEventListener("pointermove", (e) => {
+    if (!state.isDraggingGraph || state.panel === 3) return;
+    scrubGraphPointer(e);
+  });
+
+  function endGraphDrag(e) {
+    if (!state.isDraggingGraph) return;
+    state.isDraggingGraph = false;
+    if (e && e.pointerId && graphCanvas.hasPointerCapture(e.pointerId)) {
+      graphCanvas.releasePointerCapture(e.pointerId);
+    }
+  }
+  graphCanvas.addEventListener("pointerup", endGraphDrag);
+  graphCanvas.addEventListener("pointercancel", endGraphDrag);
+  window.addEventListener("blur", () => { state.isDraggingGraph = false; });
+
+  // Entry Ticket Overlay Events (only dismiss when clicking backdrop, Close, or Start button — never inside card!)
+  entryTicketOverlay.addEventListener("click", (e) => {
+    if (e.target === entryTicketOverlay) dismissEntryTicket();
+  });
+  entryTicketCard.addEventListener("click", (e) => e.stopPropagation());
+  skipTicketBtn.addEventListener("click", dismissEntryTicket);
+  dismissTicketBtn.addEventListener("click", dismissEntryTicket);
+  reopenTicketBtn.addEventListener("click", () => showEntryTicket(state.panel, true));
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      dismissEntryTicket();
+      closeStarProfile();
+    }
+  });
+
+  tab1.addEventListener("click", () => switchPanel(1, true));
+  tab2.addEventListener("click", () => switchPanel(2, true));
+  tab3.addEventListener("click", () => switchPanel(3, true));
+
+  emitterBtns.forEach(btn => {
+    btn.addEventListener("click", () => selectEmitter(btn.dataset.emitter));
+  });
+
+  humanRefBtn.addEventListener("click", () => {
+    state.showHumanNote = !state.showHumanNote;
+    updateUI();
+  });
+
+  tempSlider.addEventListener("input", (e) => {
+    setTemperature(e.target.value);
+  });
+
+  irToggleBtn.addEventListener("click", () => {
+    state.irVision = !state.irVision;
+    updateUI();
+  });
+
+  yScaleToggleBtn.addEventListener("click", () => {
+    state.lockYScale = !state.lockYScale;
+    renderGraph();
+    updateUI();
+  });
+
+  themeBtn.addEventListener("click", () => {
+    state.theme = state.theme === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", state.theme);
+    themeBtn.textContent = state.theme === "dark" ? "☀️ Light" : "🌙 Dark";
+    renderGraph();
+  });
+
+  resetBtn.addEventListener("click", () => {
+    state.exploredStars = new Set(["sun"]);
+    state.selectedStar = "sun";
+    state.showHumanNote = false;
+    state.irVision = false;
+    state.lockYScale = false;
+    state.seenTickets.clear();
+    state.solvedQuizByPanel = { 1: new Set(), 2: new Set(), 3: new Set() };
+    closeStarProfile();
+    starExploredLabel.textContent = "Stars Explored: 1 / 4";
+    switchPanel(1, true);
+  });
+
+  function openStarProfile(starKey) {
+    const info = STARS[starKey];
+    const peak = Math.round(WIEN_B / info.targetT);
+    const band = peak < 380 ? "Ultraviolet" : (peak > 750 ? "Infrared" : "Visible");
+    profileTitle.textContent = `${info.name} • ${info.spectral}`;
+    profileDesc.textContent = info.desc;
+    profileTemp.textContent = `${formatNumber(info.targetT)} K`;
+    profilePeak.textContent = `${formatNumber(peak)} nm (${band})`;
+    profileLum.textContent = info.lumText;
+    state.showStarProfile = true;
+    starProfileCard.classList.remove("hidden");
+  }
+
+  function closeStarProfile() {
+    state.showStarProfile = false;
+    starProfileCard.classList.add("hidden");
+  }
+
+  starProfileCard.addEventListener("click", closeStarProfile);
+
+  sceneCanvas.addEventListener("click", () => {
+    if (state.panel === 3) {
+      if (state.showStarProfile) closeStarProfile();
+      else openStarProfile(state.selectedStar);
+    }
+  });
+
+  starBtns.forEach(btn => {
+    btn.addEventListener("click", () => selectStar(btn.dataset.star));
+  });
+
+  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  function animate() {
+    if (!prefersReduced.matches) {
+      state.pulsePhase = (state.pulsePhase + 0.008) % 1;
+      renderScene();
+    }
+    requestAnimationFrame(animate);
+  }
+
+  const ro = new ResizeObserver(resizeCanvases);
+  ro.observe(sceneWrap);
+  ro.observe(graphWrap);
+  window.addEventListener("orientationchange", resizeCanvases);
+
+  switchPanel(1, true);
+  resizeCanvases();
+  requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>
