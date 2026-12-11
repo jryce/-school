@@ -1,0 +1,3376 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Einstein &amp; The Photoelectric Effect — Interactive Lab</title>
+<style>
+  :root {
+    --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-eq: "Outfit", ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+    --bg-app: #090d18;
+    --bg-panel: #111729;
+    --bg-card: #182038;
+    --bg-card-hover: #1f2a48;
+    --border: #2a375c;
+    --border-subtle: rgba(148, 163, 184, 0.16);
+    --text-main: #f4f7ff;
+    --text-muted: #a3b3d6;
+    --accent: #38bdf8;
+    --accent-strong: #0284c7;
+    --accent-glow: rgba(56, 189, 248, 0.22);
+    --danger: #fb7185;
+    --danger-bg: rgba(251, 113, 133, 0.14);
+    --danger-border: rgba(251, 113, 133, 0.45);
+    --success: #34d399;
+    --success-bg: rgba(52, 211, 153, 0.14);
+    --success-border: rgba(52, 211, 153, 0.45);
+    --warn: #fbbf24;
+    --warn-bg: rgba(251, 191, 36, 0.14);
+    --warn-border: rgba(251, 191, 36, 0.45);
+    --uv: #c084fc;
+    --shadow-elev: 0 18px 42px rgba(2, 6, 23, 0.52);
+  }
+
+  [data-theme="light"] {
+    --bg-app: #eef3fa;
+    --bg-panel: #ffffff;
+    --bg-card: #f6f9fe;
+    --bg-card-hover: #ebf2fc;
+    --border: #c5d2e6;
+    --border-subtle: rgba(15, 23, 42, 0.1);
+    --text-main: #0f172a;
+    --text-muted: #475569;
+    --accent: #0284c7;
+    --accent-strong: #0369a1;
+    --accent-glow: rgba(2, 132, 199, 0.15);
+    --danger: #e11d48;
+    --danger-bg: rgba(225, 29, 72, 0.08);
+    --danger-border: rgba(225, 29, 72, 0.35);
+    --success: #059669;
+    --success-bg: rgba(5, 150, 105, 0.09);
+    --success-border: rgba(5, 150, 105, 0.35);
+    --warn: #d97706;
+    --warn-bg: rgba(217, 119, 6, 0.1);
+    --warn-border: rgba(217, 119, 6, 0.35);
+    --uv: #7e22ce;
+    --shadow-elev: 0 14px 34px rgba(15, 23, 42, 0.1);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--bg-app);
+    color: var(--text-main);
+    font-family: var(--font-ui);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.45rem 0.65rem;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  [tabindex="0"]:focus-visible,
+  canvas:focus-visible {
+    outline: 2.5px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Dismissible Setup Title Chip Modal */
+  .setup-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 10, 22, 0.78);
+    backdrop-filter: blur(7px);
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    cursor: pointer;
+  }
+  .setup-overlay.hidden { display: none; }
+
+  .setup-card {
+    max-width: 560px;
+    width: 100%;
+    background: var(--bg-panel);
+    border: 2px solid var(--accent);
+    border-radius: 18px;
+    padding: 1.35rem 1.5rem;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    cursor: default;
+  }
+  .setup-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .setup-chip-badge {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    background: var(--accent);
+    color: #04101f;
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+  }
+  .setup-dismiss-hint {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .setup-card h1 {
+    margin: 0;
+    font-size: 1.26rem;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+  }
+  .setup-card p {
+    margin: 0;
+    font-size: 0.89rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+  .setup-card strong { color: var(--text-main); }
+
+  .primer-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.45rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.55rem 0.65rem;
+  }
+  .primer-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .primer-title {
+    font-size: 0.73rem;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .primer-desc {
+    font-size: 0.72rem;
+    line-height: 1.32;
+    color: var(--text-muted);
+  }
+
+  .setup-start-btn {
+    min-height: 44px;
+    padding: 0.6rem 1.25rem;
+    border-radius: 12px;
+    border: none;
+    background: var(--success);
+    color: #04131a;
+    font-family: var(--font-ui);
+    font-size: 0.92rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(52, 211, 153, 0.32);
+    transition: transform 0.15s ease;
+  }
+  .setup-start-btn:hover { transform: translateY(-1px); }
+
+  .app-shell {
+    width: 100%;
+    max-width: 1220px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  /* Top Utility & 3-Act Navigation Bar */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 0.34rem 0.65rem;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 800;
+    font-size: 0.94rem;
+    letter-spacing: -0.015em;
+  }
+
+  .status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--warn);
+    box-shadow: 0 0 10px var(--warn);
+    transition: background 0.3s, box-shadow 0.3s;
+    flex-shrink: 0;
+  }
+  .status-dot.solved {
+    background: var(--success);
+    box-shadow: 0 0 10px var(--success);
+  }
+
+  .act-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.38rem;
+  }
+
+  .act-btn {
+    min-height: 40px;
+    padding: 0.32rem 0.75rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-muted);
+    font-family: var(--font-ui);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    transition: all 0.18s ease;
+  }
+  .act-btn:hover { background: var(--bg-card-hover); color: var(--text-main); }
+  .act-btn.active {
+    background: var(--accent);
+    color: #05101f;
+    border-color: var(--accent);
+    box-shadow: 0 2px 12px var(--accent-glow);
+  }
+  .act-btn .badge {
+    font-size: 0.68rem;
+    padding: 0.08rem 0.42rem;
+    border-radius: 999px;
+    background: rgba(0,0,0,0.2);
+  }
+  .act-btn.active .badge { background: rgba(255,255,255,0.34); color: #040914; }
+
+  .util-group {
+    display: flex;
+    align-items: center;
+    gap: 0.38rem;
+  }
+
+  .icon-btn {
+    min-height: 40px;
+    min-width: 40px;
+    padding: 0.3rem 0.62rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .icon-btn:hover { background: var(--bg-card-hover); border-color: var(--accent); }
+  .icon-btn.problem-chip {
+    border-color: var(--accent);
+    background: var(--accent-glow);
+  }
+  .icon-btn.active-toggle {
+    border-color: var(--success);
+    background: var(--success-bg);
+    color: var(--success);
+  }
+
+  /* Main Stage Wrapper */
+  .stage-card {
+    position: relative;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-elev);
+  }
+
+  /* ACT 1: Photoelectric Lab */
+  .lab-view {
+    display: flex;
+    flex-direction: column;
+  }
+  .lab-view.hidden { display: none; }
+
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: clamp(305px, 44dvh, 405px);
+    background: #080c18;
+    border-bottom: 1px solid var(--border);
+  }
+  [data-theme="light"] .canvas-wrap {
+    background: #f8fbff;
+  }
+  canvas#labCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+  /* Floating Top-Right Canvas Helper Toggle (Beginner Visual Guide Overlay) */
+  .canvas-guide-pill {
+    position: absolute;
+    top: 8px;
+    left: 10px;
+    z-index: 6;
+    min-height: 34px;
+    padding: 0.24rem 0.62rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(15, 23, 42, 0.86);
+    color: #f8fafc;
+    font-family: var(--font-ui);
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    backdrop-filter: blur(4px);
+    transition: all 0.15s ease;
+  }
+  [data-theme="light"] .canvas-guide-pill {
+    background: rgba(255, 255, 255, 0.92);
+    color: #0f172a;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+  }
+  .canvas-guide-pill.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-glow);
+  }
+
+  /* Tightened Control Dock */
+  .controls-dock {
+    display: grid;
+    grid-template-columns: 1.28fr 1.02fr;
+    gap: 0.65rem;
+    padding: 0.55rem 0.75rem;
+    align-items: stretch;
+  }
+
+  .control-cluster {
+    display: flex;
+    flex-direction: column;
+    gap: 0.38rem;
+  }
+
+  .step-progress-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.26rem 0.55rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .step-pills {
+    display: flex;
+    gap: 0.3rem;
+  }
+  .step-pill {
+    min-height: 30px;
+    padding: 0.16rem 0.52rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-panel);
+    color: var(--text-muted);
+    font-family: var(--font-ui);
+    font-size: 0.7rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .step-pill.active {
+    background: var(--accent);
+    color: #04101f;
+    border-color: var(--accent);
+  }
+  .step-pill.unlocked {
+    border-color: var(--success-border);
+    color: var(--success);
+  }
+
+  .slider-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.14rem;
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 0.4rem 0.62rem;
+    transition: all 0.25s ease;
+  }
+  .slider-row.hidden-step {
+    display: none;
+  }
+
+  /* Progressive Color Feedback per Slider */
+  .slider-row.step-theme-1 {
+    --pulse-rgb: 56, 189, 248;
+    border-color: rgba(56, 189, 248, 0.55);
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.1), var(--bg-card));
+  }
+  .slider-row.step-theme-1 input[type="range"] { accent-color: #0284c7; }
+
+  .slider-row.step-theme-2 {
+    --pulse-rgb: 251, 191, 36;
+    border-color: rgba(251, 191, 36, 0.6);
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.11), var(--bg-card));
+  }
+  .slider-row.step-theme-2 input[type="range"] { accent-color: #d97706; }
+
+  .slider-row.step-theme-3 {
+    --pulse-rgb: 192, 132, 252;
+    border-color: rgba(192, 132, 252, 0.65);
+    background: linear-gradient(135deg, rgba(192, 132, 252, 0.12), var(--bg-card));
+  }
+  .slider-row.step-theme-3 input[type="range"] { accent-color: #9333ea; }
+
+  @keyframes activeBoxPulse {
+    0%, 100% {
+      box-shadow: 0 0 0 2px rgba(var(--pulse-rgb, 56, 189, 248), 0.32),
+                  0 0 12px rgba(var(--pulse-rgb, 56, 189, 248), 0.15);
+    }
+    50% {
+      box-shadow: 0 0 0 4px rgba(var(--pulse-rgb, 56, 189, 248), 0.55),
+                  0 0 20px rgba(var(--pulse-rgb, 56, 189, 248), 0.3);
+    }
+  }
+
+  .slider-row.highlight-step {
+    border-color: rgb(var(--pulse-rgb, 56, 189, 248));
+    animation: activeBoxPulse 2.4s ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slider-row.highlight-step {
+      animation: none;
+      box-shadow: 0 0 0 2.5px rgba(var(--pulse-rgb, 56, 189, 248), 0.45);
+    }
+  }
+
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    font-weight: 800;
+  }
+  .slider-hint {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    line-height: 1.3;
+  }
+  .readout-pill {
+    font-family: var(--font-eq);
+    font-variant-numeric: tabular-nums;
+    padding: 0.12rem 0.5rem;
+    border-radius: 7px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    font-size: 0.77rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    white-space: nowrap;
+  }
+  .swatch-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+    border: 1px solid rgba(128,128,128,0.5);
+  }
+
+  input[type="range"] {
+    width: 100%;
+    height: 24px;
+    font-size: 16px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    margin: 0.08rem 0 0;
+  }
+
+  /* 3-Metal Selector Cards (2 Active + 1 Deep-UV) */
+  .metal-cards-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.38rem;
+    margin-top: 0.12rem;
+  }
+  .preset-btn {
+    min-height: 44px;
+    padding: 0.3rem 0.5rem;
+    border-radius: 9px;
+    border: 1.5px solid var(--border);
+    background: var(--bg-panel);
+    color: var(--text-main);
+    font-family: var(--font-ui);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.08rem;
+    text-align: left;
+    transition: all 0.15s ease;
+  }
+  .preset-btn:hover { background: var(--bg-card-hover); }
+  .preset-btn.active {
+    border-color: var(--accent);
+    background: var(--accent-glow);
+  }
+  .preset-btn.tested-metal {
+    border-color: var(--success-border);
+    box-shadow: inset 0 0 0 1px var(--success-border);
+  }
+  .preset-btn.tested-metal .metal-top::after {
+    content: "✓";
+    color: var(--success);
+    font-size: 0.76rem;
+    font-weight: 900;
+    margin-left: 0.25rem;
+  }
+  .metal-top {
+    font-size: 0.79rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .metal-sub {
+    font-size: 0.69rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .preset-btn.active .metal-sub {
+    color: var(--text-main);
+  }
+  .metal-tag {
+    font-size: 0.61rem;
+    font-weight: 800;
+    padding: 0.05rem 0.34rem;
+    border-radius: 5px;
+    text-transform: uppercase;
+  }
+  .metal-tag.active-tag {
+    background: var(--success-bg);
+    color: var(--success);
+    border: 1px solid var(--success-border);
+  }
+  .metal-tag.locked-tag {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border: 1px solid var(--danger-border);
+  }
+
+  /* Discovery Coach Card on Right Side of Dock (Fixed Min-Height to Prevent Layout Jump) */
+  .mechanism-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .discovery-coach-card {
+    flex: 1;
+    min-height: 178px;
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 0.58rem 0.78rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.42rem;
+  }
+  .coach-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+  }
+  .coach-badge {
+    font-size: 0.69rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0.15rem 0.52rem;
+    border-radius: 6px;
+    background: var(--accent-glow);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+  }
+  .coach-body {
+    font-size: 0.82rem;
+    line-height: 1.44;
+    color: var(--text-main);
+    overflow-y: auto;
+  }
+  .coach-body p {
+    margin: 0 0 0.36rem;
+  }
+  .coach-body p:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Beginner Jargon Decoder Chips inside Coach Card */
+  .jargon-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.32rem;
+    align-items: center;
+  }
+  .jargon-chip {
+    min-height: 30px;
+    padding: 0.16rem 0.5rem;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--bg-panel);
+    color: var(--text-muted);
+    font-family: var(--font-ui);
+    font-size: 0.71rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .jargon-chip:hover,
+  .jargon-chip.open {
+    border-color: var(--accent);
+    color: var(--text-main);
+    background: var(--accent-glow);
+  }
+  .jargon-drawer {
+    font-size: 0.75rem;
+    line-height: 1.38;
+    color: var(--text-main);
+    background: var(--bg-panel);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    padding: 0.42rem 0.58rem;
+  }
+  .jargon-drawer.hidden { display: none; }
+
+  .coach-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+  .unlock-next-btn {
+    min-height: 40px;
+    padding: 0.36rem 0.85rem;
+    border-radius: 9px;
+    border: none;
+    background: var(--success);
+    color: #04131a;
+    font-family: var(--font-ui);
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    box-shadow: 0 4px 12px rgba(52, 211, 153, 0.28);
+    transition: transform 0.15s ease;
+  }
+  .unlock-next-btn:hover {
+    transform: translateY(-1px);
+  }
+
+  .pt-peek-btn {
+    min-height: 36px;
+    padding: 0.26rem 0.65rem;
+    border-radius: 8px;
+    border: 1px solid var(--warn-border);
+    background: var(--warn-bg);
+    color: var(--warn);
+    font-family: var(--font-ui);
+    font-size: 0.74rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .pt-peek-btn.hidden { display: none; }
+
+  /* ACT 2: Focused 1-Panel-at-a-Time Comic Viewer */
+  .comic-view {
+    padding: 0.65rem 0.85rem 0.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+  .comic-view.hidden { display: none; }
+
+  .comic-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.55rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.5rem 0.8rem;
+  }
+  .comic-header h2 {
+    margin: 0;
+    font-size: 0.98rem;
+  }
+  .comic-header p {
+    margin: 0.1rem 0 0;
+    font-size: 0.79rem;
+    color: var(--text-muted);
+  }
+
+  .single-comic-stage {
+    max-width: 800px;
+    width: 100%;
+    margin: 0 auto;
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.25);
+  }
+
+  .comic-caption-top {
+    background: var(--bg-panel);
+    border-bottom: 1.5px solid var(--border);
+    padding: 0.48rem 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+  }
+  .panel-num {
+    background: var(--accent);
+    color: #05101f;
+    padding: 0.12rem 0.54rem;
+    border-radius: 6px;
+    font-weight: 900;
+  }
+
+  .single-comic-canvas-box {
+    width: 100%;
+    height: clamp(225px, 34dvh, 285px);
+    position: relative;
+  }
+  .single-comic-canvas-box canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .comic-caption-bottom {
+    background: var(--bg-card);
+    border-top: 1.5px solid var(--border);
+    padding: 0.68rem 0.95rem;
+    font-size: 0.88rem;
+    line-height: 1.48;
+    color: var(--text-main);
+  }
+  .comic-caption-bottom strong { color: var(--accent); }
+
+  .comic-stepper-bar {
+    max-width: 800px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.45rem 0.85rem;
+  }
+
+  .step-nav-btn {
+    min-height: 40px;
+    padding: 0.36rem 0.9rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-panel);
+    color: var(--text-main);
+    font-family: var(--font-ui);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .step-nav-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--bg-card-hover);
+  }
+  .step-nav-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .step-dots {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .step-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    background: var(--bg-panel);
+    cursor: pointer;
+    padding: 0;
+  }
+  .step-dot.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    transform: scale(1.2);
+  }
+
+  .primary-action-btn {
+    min-height: 40px;
+    padding: 0.42rem 1rem;
+    border-radius: 11px;
+    border: none;
+    background: var(--success);
+    color: #04131a;
+    font-family: var(--font-ui);
+    font-size: 0.82rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    box-shadow: 0 4px 14px rgba(52, 211, 153, 0.3);
+    transition: transform 0.15s ease;
+  }
+  .primary-action-btn:hover { transform: scale(1.02); }
+
+  /* ACT 3: Summary & Ramifications View */
+  .summary-view {
+    padding: 0.8rem 0.95rem 0.95rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+  .summary-view.hidden { display: none; }
+
+  .summary-hero {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(52, 211, 153, 0.12));
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 0.7rem 0.95rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.7rem;
+  }
+  .summary-hero h2 {
+    margin: 0;
+    font-size: 1.04rem;
+  }
+  .summary-hero p {
+    margin: 0.18rem 0 0;
+    font-size: 0.81rem;
+    color: var(--text-muted);
+  }
+  .eq-pill-hero {
+    font-family: var(--font-eq);
+    font-weight: 900;
+    font-size: 0.94rem;
+    padding: 0.4rem 0.82rem;
+    border-radius: 10px;
+    background: var(--bg-card);
+    border: 1.5px solid var(--success);
+    color: var(--success);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.65rem;
+  }
+  .summary-card {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    border-radius: 13px;
+    padding: 0.75rem 0.88rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.42rem;
+    cursor: pointer;
+    position: relative;
+    transition: border-color 0.2s ease, transform 0.18s ease, background 0.2s ease;
+  }
+  .summary-card:hover {
+    border-color: var(--accent);
+    background: var(--bg-card-hover);
+    transform: translateY(-2px);
+  }
+  .summary-card.revealed {
+    border-color: var(--success-border);
+    background: linear-gradient(135deg, rgba(52, 211, 153, 0.09), var(--bg-card));
+  }
+  .summary-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.55rem;
+  }
+  .summary-head-left {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  .reveal-pill {
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 0.16rem 0.52rem;
+    border-radius: 999px;
+    background: var(--accent-glow);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    white-space: nowrap;
+  }
+  .summary-card.revealed .reveal-pill {
+    background: var(--success-bg);
+    color: var(--success);
+    border-color: var(--success-border);
+  }
+  .summary-reveal-body {
+    display: none;
+    margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.46;
+    color: var(--text-muted);
+    padding-top: 0.35rem;
+    border-top: 1px dashed var(--border);
+  }
+  .summary-card.revealed .summary-reveal-body {
+    display: block;
+    animation: fadeSlideIn 0.25s ease;
+  }
+  .summary-locked-hint {
+    margin: 0;
+    font-size: 0.78rem;
+    font-style: italic;
+    color: var(--text-muted);
+  }
+  .summary-card.revealed .summary-locked-hint {
+    display: none;
+  }
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .summary-icon-box {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .summary-card-tag {
+    font-size: 0.66rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    display: block;
+  }
+  .summary-card h3 {
+    margin: 0.08rem 0 0;
+    font-size: 0.93rem;
+    color: var(--text-main);
+    line-height: 1.24;
+  }
+  .summary-card strong { color: var(--text-main); }
+
+  @media (max-width: 900px) {
+    .controls-dock { grid-template-columns: 1fr; }
+    .metal-cards-row { grid-template-columns: 1fr; }
+    .summary-grid { grid-template-columns: 1fr; }
+    .primer-strip { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 480px) {
+    .act-btn { font-size: 0.74rem; padding: 0.28rem 0.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Streamlined Intro Setup Modal with 3-Item Beginner Orientation -->
+<div class="setup-overlay" id="setupOverlay" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+  <div class="setup-card" id="setupCard">
+    <div class="setup-top-row">
+      <span class="setup-chip-badge">Physics Mystery · 1905</span>
+      <span class="setup-dismiss-hint">Click anywhere outside or press Esc to start</span>
+    </div>
+    <h1 id="setupTitle">Why Did the Photoelectric Effect Break Classical Wave Physics?</h1>
+    <p>
+      In 1902, physicists shone light onto clean metal plates inside an empty glass tube and saw tiny negatively charged particles—<strong>electrons</strong>—pop loose. Classical wave theory predicted that bright light at <strong>any</strong> color would eventually shake electrons free, yet laboratory meters showed the exact opposite.
+    </p>
+    <div class="primer-strip" aria-label="Quick Beginner Guide">
+      <div class="primer-item">
+        <span class="primer-title">1. Electrons in Metal</span>
+        <span class="primer-desc">Atoms hold outer electrons loosely—like marbles resting in shallow bowls.</span>
+      </div>
+      <div class="primer-item">
+        <span class="primer-title">2. Vacuum &amp; Current (mA)</span>
+        <span class="primer-desc">Air is pumped out so freed electrons jump the gap and register on the meter.</span>
+      </div>
+      <div class="primer-item">
+        <span class="primer-title">3. Color = Wiggle Rate</span>
+        <span class="primer-desc">Red light wiggles slowly (low frequency); violet &amp; UV wiggle rapidly.</span>
+      </div>
+    </div>
+    <button class="setup-start-btn" id="startLabBtn">Enter the 1905 Photoelectric Lab →</button>
+  </div>
+</div>
+
+<div class="app-shell">
+  <!-- Top Utility Bar (3-Act Structure: Lab, Comic, Summary & Ramifications) -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="status-dot" id="statusDot"></span>
+      <span>Einstein &amp; The Photoelectric Effect</span>
+    </div>
+
+    <nav class="act-tabs" role="tablist" aria-label="Story Acts">
+      <button class="act-btn active" data-act="1" role="tab" aria-selected="true">
+        <span>1. Photoelectric Lab</span>
+        <span class="badge">Experiment</span>
+      </button>
+      <button class="act-btn" data-act="2" role="tab" aria-selected="false">
+        <span>2. Einstein's 1905 Comic</span>
+        <span class="badge">3 Panels</span>
+      </button>
+      <button class="act-btn" data-act="3" role="tab" aria-selected="false">
+        <span>3. Summary &amp; Ramifications</span>
+        <span class="badge">Impact</span>
+      </button>
+    </nav>
+
+    <div class="util-group">
+      <button class="icon-btn problem-chip" id="openSetupBtn" title="Review the 1905 Setup & Beginner Guide">💡 1905 Setup</button>
+      <button class="icon-btn" id="soundBtn" title="Toggle Sound Effects" aria-pressed="false">🔇 Sound</button>
+      <button class="icon-btn" id="themeBtn" title="Toggle Light/Dark Theme">☀️ Light</button>
+      <button class="icon-btn" id="resetBtn" title="Reset Simulation">↻ Reset</button>
+    </div>
+  </header>
+
+  <!-- Main Stage -->
+  <main class="stage-card">
+    <!-- ACT 1: Photoelectric Lab -->
+    <section class="lab-view" id="labView">
+      <div class="canvas-wrap" id="canvasWrap">
+        <button type="button" class="canvas-guide-pill" id="guideOverlayBtn" aria-pressed="false" title="Toggle plain-English labels on the apparatus">
+          🧭 Show Apparatus Guide
+        </button>
+        <canvas
+          id="labCanvas"
+          tabindex="0"
+          role="img"
+          aria-label="Interactive photoelectric vacuum tube apparatus and braking voltage vs. light frequency graph. Use Left and Right arrow keys to inspect frequencies along the graph."
+        ></canvas>
+      </div>
+
+      <div class="controls-dock">
+        <div class="control-cluster">
+          <!-- Progressive Lab Step Indicator -->
+          <div class="step-progress-bar">
+            <span id="stepLabelText">🔬 Lab Step 1 of 3: Light Color &amp; Frequency</span>
+            <div class="step-pills">
+              <button type="button" class="step-pill active" data-step="1">1. Color</button>
+              <button type="button" class="step-pill" data-step="2">2. Brightness</button>
+              <button type="button" class="step-pill" data-step="3">3. Braking Vₛ</button>
+            </div>
+          </div>
+
+          <!-- Step 1: Color / Frequency Slider -->
+          <div class="slider-row step-theme-1 highlight-step" id="rowEnergy">
+            <div class="slider-header">
+              <label for="energySlider">🌈 1. Light Color &amp; Wave Frequency (Faster Wiggles →)</label>
+              <span class="readout-pill" id="waveReadout" style="border-color:#38bdf8;">
+                <span class="swatch-dot" id="colorSwatch" style="background:#ef4444;"></span>
+                <span id="waveText">0.44 PHz · Red (681 nm)</span>
+              </span>
+            </div>
+            <div class="slider-hint">Higher frequency (PHz) = faster wave oscillations &amp; shorter spacing (nm). Slide right into UV to start current.</div>
+            <input type="range" id="energySlider" min="0.40" max="1.50" step="0.01" value="0.44" />
+          </div>
+
+          <!-- Step 2: Brightness / Intensity Slider -->
+          <div class="slider-row step-theme-2 hidden-step" id="rowBright">
+            <div class="slider-header">
+              <label for="brightSlider">☀️ 2. Beam Brightness (Light Intensity)</label>
+              <span class="readout-pill" id="brightReadout" style="border-color:#fbbf24; color:#fbbf24;">50%</span>
+            </div>
+            <div class="slider-hint">Dim (10%) vs. blinding (100%) beam—test both below and above each metal's cutoff color.</div>
+            <input type="range" id="brightSlider" min="10" max="100" step="5" value="50" />
+          </div>
+
+          <!-- Step 3: Stopping Voltage Slider -->
+          <div class="slider-row step-theme-3 hidden-step" id="rowVolt">
+            <div class="slider-header">
+              <label for="voltSlider">🔋 3. Braking Voltage (Vₛ — Opposing Electric Push)</label>
+              <span class="readout-pill" id="voltReadout" style="border-color:#c084fc; color:#c084fc;">0.00 V</span>
+            </div>
+            <div class="slider-hint">Charges the Collector negatively to push back on incoming electrons—higher Vₛ means electrons launched faster!</div>
+            <input type="range" id="voltSlider" min="0" max="4.2" step="0.05" value="0" />
+          </div>
+
+          <!-- 3-Metal Cathode Selector -->
+          <div class="slider-row" id="rowMetals">
+            <div class="slider-header">
+              <span>🧪 Metal Target Plate (Different Atomic Grip Strengths)</span>
+              <span class="readout-pill" id="metalProgressPill" style="font-size:0.72rem; color:var(--accent);">Tested: 1 / 3 Metals</span>
+            </div>
+            <div class="metal-cards-row" aria-label="Target Metal Cathode">
+              <button class="preset-btn active tested-metal" data-metal="Cs">
+                <span class="metal-top">
+                  <span>Cesium (Cs)</span>
+                  <span class="metal-tag active-tag">Visible</span>
+                </span>
+                <span class="metal-sub">Cutoff f₀ = 0.51 PHz (Yellow)</span>
+              </button>
+
+              <button class="preset-btn" data-metal="Zn">
+                <span class="metal-top">
+                  <span>Zinc (Zn)</span>
+                  <span class="metal-tag active-tag">UV Only</span>
+                </span>
+                <span class="metal-sub">Cutoff f₀ = 1.04 PHz (UV)</span>
+              </button>
+
+              <button class="preset-btn" data-metal="Pt">
+                <span class="metal-top">
+                  <span>Platinum (Pt)</span>
+                  <span class="metal-tag locked-tag">Deep UV</span>
+                </span>
+                <span class="metal-sub">Cutoff f₀ = 1.54 PHz (&gt; Lamp)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mechanism-box">
+          <div class="discovery-coach-card" id="coachCard">
+            <div class="coach-header">
+              <span class="coach-badge" id="coachBadge">Step 1 · Color &amp; Frequency</span>
+              <span style="font-size:0.74rem; color:var(--text-muted); font-weight:700;" id="coachStatusTag">Try sliding right →</span>
+            </div>
+            <div class="coach-body" id="coachBody"></div>
+
+            <!-- Beginner Jargon Decoder Chips -->
+            <div>
+              <div class="jargon-row" aria-label="Beginner Term Explanations">
+                <button type="button" class="jargon-chip" data-term="current">? What is Current (mA)</button>
+                <button type="button" class="jargon-chip" data-term="freq">? Why PHz ↑ means nm ↓</button>
+                <button type="button" class="jargon-chip" data-term="brake">? How Braking Vₛ works</button>
+              </div>
+              <div class="jargon-drawer hidden" id="jargonDrawer" style="margin-top:0.35rem;"></div>
+            </div>
+
+            <div class="coach-actions">
+              <button type="button" class="unlock-next-btn" id="unlockNextBtn">Next: Add Brightness Slider →</button>
+              <button type="button" class="pt-peek-btn hidden" id="ptPeekBtn">🔭 Test 1.60 PHz Deep-UV</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT 2: Focused 1-Panel-at-a-Time Comic Viewer -->
+    <section class="comic-view hidden" id="comicView">
+      <div class="comic-header">
+        <div>
+          <h2>📖 Bern Patent Office · Spring 1905 (Einstein's Breakthrough)</h2>
+          <p>Step through Einstein's reasoning one panel at a time to connect your lab observations to quantum light packets.</p>
+        </div>
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <button class="step-nav-btn" id="comicToLabBtn">← Back to Lab</button>
+          <button class="primary-action-btn" id="comicToSummaryBtn">Next: What We Learned →</button>
+        </div>
+      </div>
+
+      <article class="single-comic-stage">
+        <div class="comic-caption-top">
+          <span id="comicPanelTitle">Panel 1 · Why Bright Red Light Fails While Dim UV Succeeds</span>
+          <span class="panel-num" id="comicPanelNum">1 / 3</span>
+        </div>
+
+        <div class="single-comic-canvas-box" id="singleComicBox">
+          <canvas
+            id="singleComicCanvas"
+            role="img"
+            aria-label="Animated physics comic panel illustrating Einstein's 1905 photon explanation of the photoelectric effect."
+          ></canvas>
+        </div>
+
+        <div class="comic-caption-bottom" id="comicPanelCaption"></div>
+      </article>
+
+      <div class="comic-stepper-bar">
+        <button class="step-nav-btn" id="prevPanelBtn" disabled>← Previous Panel</button>
+        <div class="step-dots" id="stepDots">
+          <button type="button" class="step-dot active" data-panel="0" aria-label="Panel 1"></button>
+          <button type="button" class="step-dot" data-panel="1" aria-label="Panel 2"></button>
+          <button type="button" class="step-dot" data-panel="2" aria-label="Panel 3"></button>
+        </div>
+        <button class="step-nav-btn" id="nextPanelBtn">Next Panel →</button>
+      </div>
+    </section>
+
+    <!-- ACT 3: Summary & Ramifications Panel (Interactive Click-to-Reveal Discovery Cards) -->
+    <section class="summary-view hidden" id="summaryView">
+      <div class="summary-hero">
+        <div>
+          <h2>🎓 What We Learned &amp; Why Einstein's 1905 Paper Changed Everything</h2>
+          <p>Click each discovery block below to unlock the key takeaways, equation meaning, and modern technologies.</p>
+        </div>
+        <div class="eq-pill-hero" id="summaryRewardPill">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span id="summaryRewardText">0 / 4 Discoveries Unlocked</span>
+        </div>
+      </div>
+
+      <div class="summary-grid">
+        <article class="summary-card" data-card="0" tabindex="0" role="button" aria-expanded="false">
+          <div class="summary-card-head">
+            <div class="summary-head-left">
+              <div class="summary-icon-box" style="color:#fbbf24;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+              </div>
+              <div>
+                <span class="summary-card-tag">1 · Core Discovery</span>
+                <h3>Light Arrives in Discrete Energy Packets (Photons)</h3>
+              </div>
+            </div>
+            <span class="reveal-pill">Click to Reveal</span>
+          </div>
+          <p class="summary-locked-hint">How does light energy actually hit the metal surface?</p>
+          <p class="summary-reveal-body">
+            Light energy does not wash over metal like a continuous ocean wave—it arrives in individual packets called <strong>photons</strong> (energy = <strong>h·f</strong>). A single photon transfers all of its energy to one electron in an instant 1-on-1 collision, paying the metal's escape fee <strong>Φ</strong> (which corresponds to cutoff frequency <strong>f₀</strong>) first.
+          </p>
+        </article>
+
+        <article class="summary-card" data-card="1" tabindex="0" role="button" aria-expanded="false">
+          <div class="summary-card-head">
+            <div class="summary-head-left">
+              <div class="summary-icon-box" style="color:#38bdf8;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M4 20L18 6"/><circle cx="15" cy="9" r="2.5" fill="currentColor"/></svg>
+              </div>
+              <div>
+                <span class="summary-card-tag">2 · Intensity vs. Frequency</span>
+                <h3>Brightness Counts Photons; Color Sets Launch Speed</h3>
+              </div>
+            </div>
+            <span class="reveal-pill">Click to Reveal</span>
+          </div>
+          <p class="summary-locked-hint">What does a higher Braking Voltage (Vₛ) prove about escaping electrons?</p>
+          <p class="summary-reveal-body">
+            Turning up <strong>brightness</strong> sends more photons per second (raising current <em>only</em> above cutoff frequency <strong>f₀</strong>), while increasing <strong>frequency</strong> gives each photon more energy—launching electrons with greater leftover kinetic energy (<strong>K_max = h·f − Φ</strong>), requiring a higher <strong>braking voltage (Vₛ)</strong> to stop them!
+          </p>
+        </article>
+
+        <article class="summary-card" data-card="2" tabindex="0" role="button" aria-expanded="false">
+          <div class="summary-card-head">
+            <div class="summary-head-left">
+              <div class="summary-icon-box" style="color:#c084fc;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg>
+              </div>
+              <div>
+                <span class="summary-card-tag">3 · Scientific Ramification</span>
+                <h3>Birth of Wave–Particle Duality &amp; 1921 Nobel Prize</h3>
+              </div>
+            </div>
+            <span class="reveal-pill">Click to Reveal</span>
+          </div>
+          <p class="summary-locked-hint">Why did this paper win Einstein the 1921 Nobel Prize?</p>
+          <p class="summary-reveal-body">
+            For this 1905 paper—not relativity—Einstein won the <strong>1921 Nobel Prize in Physics</strong>. Showing that light travels as a wave yet delivers energy in localized particle packets sparked quantum mechanics and wave–particle duality.
+          </p>
+        </article>
+
+        <article class="summary-card" data-card="3" tabindex="0" role="button" aria-expanded="false">
+          <div class="summary-card-head">
+            <div class="summary-head-left">
+              <div class="summary-icon-box" style="color:#34d399;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 10h18M9 4v14M15 4v14M8 21h8M12 18v3"/></svg>
+              </div>
+              <div>
+                <span class="summary-card-tag">4 · Everyday Technology</span>
+                <h3>Solar Panels, Smartphone Cameras &amp; Light Sensors</h3>
+              </div>
+            </div>
+            <span class="reveal-pill">Click to Reveal</span>
+          </div>
+          <p class="summary-locked-hint">Where do we use the photoelectric effect in modern devices?</p>
+          <p class="summary-reveal-body">
+            Every <strong>photovoltaic solar cell</strong>, digital <strong>CMOS camera sensor</strong>, night-vision intensifier, and automatic door sensor uses the photoelectric effect—turning incoming photons directly into measurable electric currents.
+          </p>
+        </article>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+        <button class="step-nav-btn" id="summaryToComicBtn">← Review 1905 Comic</button>
+        <button class="primary-action-btn" id="summaryToLabBtn">Return to Photoelectric Lab →</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(() => {
+  const METALS = {
+    Cs: { name: 'Cesium',   symbol: 'Cs', phi: 2.10, color: '#fbbf24', activeInLab: true },
+    Zn: { name: 'Zinc',     symbol: 'Zn', phi: 4.30, color: '#94a3b8', activeInLab: true },
+    Pt: { name: 'Platinum', symbol: 'Pt', phi: 6.35, color: '#cbd5e1', activeInLab: false }
+  };
+
+  const H_EV_PHZ = 4.1357;
+  const C_NM_PHZ = 299.792458;
+
+  const JARGON_TEXT = {
+    current: '<strong>Current (mA — milliamps):</strong> Counts how many electrons cross the empty vacuum gap from the metal plate to the Collector each second. <strong>0.00 mA</strong> means zero electrons make it across.',
+    freq: '<strong>Why Frequency (PHz) ↑ means Wavelength (nm) ↓:</strong> Light always travels at the same speed. Imagine waves passing a dock: shorter spacing between crests (<strong>nm</strong>) means more crests hit per second (<strong>PHz</strong>)—and higher energy!',
+    brake: '<strong>How Braking Voltage (Vₛ) Works:</strong> Because electrons carry a negative charge (<strong>−</strong>), making the Collector plate negative pushes back against them like an uphill ramp. Faster electrons climb higher before turning around.'
+  };
+
+  const COMIC_PANELS = [
+    {
+      title: 'Panel 1 · Why Bright Red Light Fails While Dim UV Succeeds',
+      caption: '<strong>Brightness vs. Color:</strong> Top: Turning red light from dim to blinding brightness pours more total wave energy onto the plate, yet <strong>0 electrons escape</strong>. Bottom: Even as the UV lamp sweeps from faint to bright, UV photons knock electrons free <strong>instantaneously</strong>—with brightness controlling how many escape per second.'
+    },
+    {
+      title: 'Panel 2 · Einstein\'s 1905 Photon Assembly Line (1-on-1 Collisions)',
+      caption: '<strong>1 Photon → 1 Electron:</strong> Each light packet (photon) gives all its energy to one electron at a time. It must first pay the metal\'s atomic escape fee <strong>Φ</strong> (which set your cutoff frequency <strong>f₀</strong> in Act 1); any leftover energy launches that electron at <strong>higher speed</strong>!'
+    },
+    {
+      title: 'Panel 3 · Inside the Metal\'s Energy Well (Why Brightness Fails Below Cutoff)',
+      caption: '<strong>Escaping the Energy Well:</strong> Electrons sit trapped inside an atomic energy well of depth <strong>Φ</strong>. Low-energy red packets only lift an electron halfway before it falls back; a single high-energy UV packet lifts it cleanly over the rim with extra speed!'
+    }
+  ];
+
+  const state = {
+    act: 1,
+    labStep: 1,
+    comicPanel: 0,
+    freqPHz: 0.44,
+    brightness: 50,
+    stoppingV: 0.0,
+    metal: 'Cs',
+    ptDeepUvPeek: false,
+    showGuideOverlay: false,
+    openJargon: null,
+    sound: false,
+    theme: 'dark',
+    time: 0,
+    inspectF: 0.95,
+    tubeElectrons: [],
+    impactSparks: [],
+    waveSpawnAccum: 0,
+    testedMetals: new Set(['Cs']),
+    unlockedSteps: new Set([1]),
+    revealedCards: new Set(),
+    stepDiscoveries: { 1: false, 2: false, 3: false }
+  };
+
+  // DOM References
+  const setupOverlay = document.getElementById('setupOverlay');
+  const setupCard = document.getElementById('setupCard');
+  const statusDot = document.getElementById('statusDot');
+  const actBtns = document.querySelectorAll('.act-btn');
+
+  const labView = document.getElementById('labView');
+  const comicView = document.getElementById('comicView');
+  const summaryView = document.getElementById('summaryView');
+
+  const labCanvas = document.getElementById('labCanvas');
+  const ctx = labCanvas.getContext('2d');
+  const singleComicCanvas = document.getElementById('singleComicCanvas');
+  const scCtx = singleComicCanvas.getContext('2d');
+
+  const energySlider = document.getElementById('energySlider');
+  const waveText = document.getElementById('waveText');
+  const colorSwatch = document.getElementById('colorSwatch');
+  const brightSlider = document.getElementById('brightSlider');
+  const brightReadout = document.getElementById('brightReadout');
+  const voltSlider = document.getElementById('voltSlider');
+  const voltReadout = document.getElementById('voltReadout');
+  const metalBtns = document.querySelectorAll('.preset-btn');
+  const metalProgressPill = document.getElementById('metalProgressPill');
+
+  const rowEnergy = document.getElementById('rowEnergy');
+  const rowBright = document.getElementById('rowBright');
+  const rowVolt = document.getElementById('rowVolt');
+  const stepLabelText = document.getElementById('stepLabelText');
+  const stepPills = document.querySelectorAll('.step-pill');
+  const coachBadge = document.getElementById('coachBadge');
+  const coachStatusTag = document.getElementById('coachStatusTag');
+  const coachBody = document.getElementById('coachBody');
+  const unlockNextBtn = document.getElementById('unlockNextBtn');
+  const ptPeekBtn = document.getElementById('ptPeekBtn');
+  const guideOverlayBtn = document.getElementById('guideOverlayBtn');
+  const jargonChips = document.querySelectorAll('.jargon-chip');
+  const jargonDrawer = document.getElementById('jargonDrawer');
+
+  const comicPanelTitle = document.getElementById('comicPanelTitle');
+  const comicPanelNum = document.getElementById('comicPanelNum');
+  const comicPanelCaption = document.getElementById('comicPanelCaption');
+  const prevPanelBtn = document.getElementById('prevPanelBtn');
+  const nextPanelBtn = document.getElementById('nextPanelBtn');
+  const stepDots = document.querySelectorAll('.step-dot');
+
+  const summaryCards = document.querySelectorAll('.summary-card');
+  const summaryRewardText = document.getElementById('summaryRewardText');
+
+  const soundBtn = document.getElementById('soundBtn');
+  const themeBtn = document.getElementById('themeBtn');
+  const resetBtn = document.getElementById('resetBtn');
+
+  // Procedural Web Audio
+  let audioCtx = null;
+  function playTone(freq, type = 'sine', dur = 0.12, gainVal = 0.05) {
+    if (!state.sound) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  // Dismissible Setup Overlay (Button, Backdrop Click, or Escape Key)
+  function dismissSetup() {
+    if (!setupOverlay.classList.contains('hidden')) {
+      setupOverlay.classList.add('hidden');
+      playTone(540, 'triangle', 0.12);
+    }
+  }
+  document.getElementById('startLabBtn').addEventListener('click', dismissSetup);
+  setupOverlay.addEventListener('click', e => {
+    if (e.target === setupOverlay) dismissSetup();
+  });
+  setupCard.addEventListener('click', e => e.stopPropagation());
+  document.getElementById('openSetupBtn').addEventListener('click', () => {
+    setupOverlay.classList.remove('hidden');
+    playTone(460, 'sine', 0.1);
+  });
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !setupOverlay.classList.contains('hidden')) {
+      dismissSetup();
+    }
+  });
+
+  // Beginner Apparatus Guide Toggle
+  guideOverlayBtn.addEventListener('click', () => {
+    state.showGuideOverlay = !state.showGuideOverlay;
+    guideOverlayBtn.classList.toggle('active', state.showGuideOverlay);
+    guideOverlayBtn.setAttribute('aria-pressed', state.showGuideOverlay ? 'true' : 'false');
+    guideOverlayBtn.textContent = state.showGuideOverlay ? '🧭 Hide Apparatus Guide' : '🧭 Show Apparatus Guide';
+    playTone(520, 'sine', 0.1);
+  });
+
+  // Beginner Jargon Decoder Chips
+  jargonChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      const term = chip.dataset.term;
+      if (state.openJargon === term) {
+        state.openJargon = null;
+        jargonDrawer.classList.add('hidden');
+        jargonChips.forEach(c => c.classList.remove('open'));
+      } else {
+        state.openJargon = term;
+        jargonDrawer.innerHTML = JARGON_TEXT[term];
+        jargonDrawer.classList.remove('hidden');
+        jargonChips.forEach(c => c.classList.toggle('open', c.dataset.term === term));
+        playTone(500, 'sine', 0.09);
+      }
+    });
+  });
+
+  // Platinum 1.60 PHz Deep-UV Peek Toggle
+  ptPeekBtn.addEventListener('click', () => {
+    state.ptDeepUvPeek = !state.ptDeepUvPeek;
+    ptPeekBtn.textContent = state.ptDeepUvPeek ? '↩ Return to 1.50 PHz Lamp' : '🔭 Test 1.60 PHz Deep-UV';
+    playTone(state.ptDeepUvPeek ? 660 : 480, 'triangle', 0.14);
+    syncControls();
+  });
+
+  // Physics Calculations
+  function getEffectiveFreq() {
+    return (state.metal === 'Pt' && state.ptDeepUvPeek) ? 1.60 : state.freqPHz;
+  }
+
+  function getPhysics() {
+    const metal = METALS[state.metal];
+    const freqPHz = getEffectiveFreq();
+    const wavelength = Math.round(C_NM_PHZ / freqPHz);
+    const photonEnergy = H_EV_PHZ * freqPHz;
+    const f0 = metal.phi / H_EV_PHZ;
+    const lambda0 = Math.round(C_NM_PHZ / f0);
+    const kMax = Math.max(0, photonEnergy - metal.phi);
+    const ejected = photonEnergy > metal.phi;
+    let currentMA = 0;
+    if (ejected && state.stoppingV < kMax) {
+      const reachFactor = Math.min(1, (kMax - state.stoppingV) / Math.max(0.15, kMax));
+      currentMA = (state.brightness / 100) * 4.8 * reachFactor;
+    }
+    return { metal, freqPHz, wavelength, photonEnergy, f0, lambda0, kMax, ejected, currentMA };
+  }
+
+  function wavelengthToColor(nm) {
+    if (nm < 380) return { r: 192, g: 132, b: 252, name: 'Ultraviolet' };
+    if (nm < 450) return { r: 129, g: 140, b: 248, name: 'Violet' };
+    if (nm < 495) return { r: 56,  g: 189, b: 248, name: 'Blue' };
+    if (nm < 570) return { r: 52,  g: 211, b: 153, name: 'Green' };
+    if (nm < 590) return { r: 250, g: 204, b: 21,  name: 'Yellow' };
+    if (nm < 620) return { r: 251, g: 146, b: 60,  name: 'Orange' };
+    return { r: 248, g: 113, b: 113, name: 'Red' };
+  }
+
+  // Theme Palette Helper so Canvas Matches Light & Dark Modes Seamlessly
+  function getCanvasPalette() {
+    const light = state.theme === 'light';
+    return {
+      light,
+      bgTop: light ? '#f4f8fe' : '#0a0f1f',
+      bgBot: light ? '#e6eefb' : '#131b33',
+      grid: light ? 'rgba(15, 23, 42, 0.06)' : 'rgba(148, 163, 184, 0.06)',
+      cardBg: light ? 'rgba(255, 255, 255, 0.95)' : 'rgba(15, 23, 42, 0.92)',
+      cardBorder: light ? '#cbd5e1' : '#334155',
+      textMain: light ? '#0f172a' : '#f8fafc',
+      textSub: light ? '#334155' : '#cbd5e1',
+      textMuted: light ? '#475569' : '#94a3b8',
+      accentText: light ? '#0369a1' : '#38bdf8',
+      successText: light ? '#047857' : '#34d399',
+      dangerText: light ? '#be123c' : '#fb7185',
+      warnText: light ? '#b45309' : '#fbbf24',
+      uvText: light ? '#6b21a8' : '#e9d5ff',
+      tubeFill: light ? 'rgba(226, 236, 250, 0.72)' : 'rgba(15, 23, 42, 0.74)',
+      tubeStroke: light ? '#64748b' : 'rgba(148, 163, 184, 0.58)',
+      wire: light ? '#64748b' : '#475569',
+      bubblePosBg: light ? '#ecfdf5' : '#0f2722',
+      bubblePosStroke: light ? '#059669' : '#34d399',
+      bubblePosHead: light ? '#047857' : '#6ee7b7',
+      bubbleNegBg: light ? '#fff1f2' : '#251724',
+      bubbleNegStroke: light ? '#e11d48' : '#fb7185',
+      bubbleNegHead: light ? '#be123c' : '#fda4af'
+    };
+  }
+
+  // Responsive Canvas Sizing
+  function resizeCanvas(canvas) {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (rect.width > 0 && rect.height > 0) {
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const context = canvas.getContext('2d');
+      context.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+  }
+
+  function resizeAllCanvases() {
+    resizeCanvas(labCanvas);
+    resizeCanvas(singleComicCanvas);
+  }
+
+  const ro = new ResizeObserver(resizeAllCanvases);
+  ro.observe(document.getElementById('canvasWrap'));
+  ro.observe(document.getElementById('singleComicBox'));
+
+  // Switch Acts (3-Act Structure)
+  function setAct(actNum) {
+    state.act = Number(actNum);
+    actBtns.forEach(btn => {
+      const isMatch = Number(btn.dataset.act) === state.act;
+      btn.classList.toggle('active', isMatch);
+      btn.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+    });
+
+    labView.classList.add('hidden');
+    comicView.classList.add('hidden');
+    summaryView.classList.add('hidden');
+
+    if (state.act === 1) {
+      labView.classList.remove('hidden');
+      resizeCanvas(labCanvas);
+    } else if (state.act === 2) {
+      comicView.classList.remove('hidden');
+      setComicPanel(state.comicPanel);
+      resizeCanvas(singleComicCanvas);
+    } else {
+      summaryView.classList.remove('hidden');
+    }
+    updateNarrative();
+    playTone(440 + state.act * 80, 'sine', 0.1);
+  }
+
+  actBtns.forEach(btn => btn.addEventListener('click', () => setAct(btn.dataset.act)));
+  document.getElementById('comicToLabBtn').addEventListener('click', () => setAct(1));
+  document.getElementById('comicToSummaryBtn').addEventListener('click', () => setAct(3));
+  document.getElementById('summaryToComicBtn').addEventListener('click', () => setAct(2));
+  document.getElementById('summaryToLabBtn').addEventListener('click', () => setAct(1));
+
+  // Comic 1-Panel-at-a-Time Navigation
+  function setComicPanel(idx) {
+    state.comicPanel = Math.max(0, Math.min(2, Number(idx)));
+    const panel = COMIC_PANELS[state.comicPanel];
+    comicPanelTitle.textContent = panel.title;
+    comicPanelNum.textContent = `${state.comicPanel + 1} / 3`;
+    comicPanelCaption.innerHTML = panel.caption;
+    prevPanelBtn.disabled = state.comicPanel === 0;
+    nextPanelBtn.disabled = state.comicPanel === 2;
+    stepDots.forEach((d, i) => d.classList.toggle('active', i === state.comicPanel));
+  }
+
+  prevPanelBtn.addEventListener('click', () => {
+    setComicPanel(state.comicPanel - 1);
+    playTone(440, 'sine', 0.1);
+  });
+  nextPanelBtn.addEventListener('click', () => {
+    setComicPanel(state.comicPanel + 1);
+    playTone(520, 'sine', 0.1);
+  });
+  stepDots.forEach(dot => dot.addEventListener('click', () => setComicPanel(dot.dataset.panel)));
+
+  // Progressive Slider Step Controller (1 -> 2 -> 3)
+  function setLabStep(stepNum) {
+    const nextStep = Math.max(1, Math.min(3, Number(stepNum)));
+    const isStepChange = nextStep !== state.labStep;
+    state.labStep = nextStep;
+    state.unlockedSteps.add(nextStep);
+
+    if (isStepChange) {
+      state.testedMetals = new Set([state.metal]);
+    }
+
+    rowBright.classList.toggle('hidden-step', state.labStep < 2);
+    rowVolt.classList.toggle('hidden-step', state.labStep < 3);
+
+    rowEnergy.classList.toggle('highlight-step', state.labStep === 1);
+    rowBright.classList.toggle('highlight-step', state.labStep === 2);
+    rowVolt.classList.toggle('highlight-step', state.labStep === 3);
+
+    const stepTitles = {
+      1: '🔬 Lab Step 1 of 3: Light Color & Frequency',
+      2: '☀️ Lab Step 2 of 3: Beam Brightness (Intensity)',
+      3: '🔋 Lab Step 3 of 3: Braking Voltage (Speed & Energy)'
+    };
+    stepLabelText.textContent = stepTitles[state.labStep];
+
+    stepPills.forEach(pill => {
+      const s = Number(pill.dataset.step);
+      pill.classList.toggle('active', s === state.labStep);
+      pill.classList.toggle('unlocked', state.unlockedSteps.has(s));
+    });
+
+    syncControls();
+  }
+
+  stepPills.forEach(pill => {
+    pill.addEventListener('click', () => {
+      setLabStep(pill.dataset.step);
+      playTone(480, 'sine', 0.1);
+    });
+  });
+
+  unlockNextBtn.addEventListener('click', () => {
+    if (state.labStep < 3) {
+      setLabStep(state.labStep + 1);
+      playTone(620, 'triangle', 0.14);
+    } else {
+      setAct(2);
+    }
+  });
+
+  function updateProgressDot() {
+    const labComplete = state.labStep === 3 && state.testedMetals.size === 3;
+    const summaryComplete = state.revealedCards.size === 4;
+    statusDot.classList.toggle('solved', labComplete || summaryComplete);
+  }
+
+  // Sliders & Metal Selectors
+  function syncControls() {
+    const p = getPhysics();
+    const col = wavelengthToColor(p.wavelength);
+    colorSwatch.style.background = `rgb(${col.r},${col.g},${col.b})`;
+    waveText.textContent = state.metal === 'Pt' && state.ptDeepUvPeek
+      ? `1.60 PHz · Deep UV (187 nm)`
+      : `${p.freqPHz.toFixed(2)} PHz · ${col.name} (${p.wavelength} nm)`;
+    brightReadout.textContent = `${state.brightness}%`;
+    voltReadout.textContent = `${state.stoppingV.toFixed(2)} V`;
+
+    ptPeekBtn.classList.toggle('hidden', state.metal !== 'Pt');
+
+    const testedCount = state.testedMetals.size;
+    if (testedCount >= 3) {
+      metalProgressPill.textContent = '★ All 3 Metals Tested!';
+      metalProgressPill.style.color = 'var(--success)';
+      metalProgressPill.style.borderColor = 'var(--success-border)';
+      metalProgressPill.style.background = 'var(--success-bg)';
+    } else {
+      metalProgressPill.textContent = `Tested: ${testedCount} / 3 Metals`;
+      metalProgressPill.style.color = 'var(--accent)';
+      metalProgressPill.style.borderColor = 'var(--border)';
+      metalProgressPill.style.background = 'var(--bg-panel)';
+    }
+
+    metalBtns.forEach(b => {
+      const mKey = b.dataset.metal;
+      b.classList.toggle('active', mKey === state.metal);
+      b.classList.toggle('tested-metal', state.testedMetals.has(mKey));
+    });
+
+    if (p.ejected) state.stepDiscoveries[1] = true;
+    if (state.labStep >= 2 && (state.brightness >= 80 || state.brightness <= 20)) state.stepDiscoveries[2] = true;
+    if (state.labStep >= 3 && state.stoppingV > 0.1) state.stepDiscoveries[3] = true;
+
+    updateProgressDot();
+    updateNarrative();
+  }
+
+  energySlider.addEventListener('input', e => {
+    state.freqPHz = Number(e.target.value);
+    state.ptDeepUvPeek = false;
+    ptPeekBtn.textContent = '🔭 Test 1.60 PHz Deep-UV';
+    syncControls();
+  });
+  brightSlider.addEventListener('input', e => {
+    state.brightness = Number(e.target.value);
+    syncControls();
+  });
+  voltSlider.addEventListener('input', e => {
+    state.stoppingV = Number(e.target.value);
+    syncControls();
+  });
+
+  metalBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const chosen = btn.dataset.metal;
+      const isNewMetal = !state.testedMetals.has(chosen);
+      state.metal = chosen;
+      state.ptDeepUvPeek = false;
+      ptPeekBtn.textContent = '🔭 Test 1.60 PHz Deep-UV';
+      state.testedMetals.add(chosen);
+      state.tubeElectrons = [];
+      state.impactSparks = [];
+
+      if (isNewMetal && state.testedMetals.size === 3) {
+        playTone(720, 'triangle', 0.22);
+      } else {
+        playTone(isNewMetal ? 580 : 460, 'sine', 0.12);
+      }
+      syncControls();
+    });
+  });
+
+  // Summary Interactive Discovery Cards (Act 3)
+  summaryCards.forEach(card => {
+    const toggleCard = () => {
+      const idx = Number(card.dataset.card);
+      const nowRevealed = !card.classList.contains('revealed');
+      card.classList.toggle('revealed', nowRevealed);
+      card.setAttribute('aria-expanded', nowRevealed ? 'true' : 'false');
+      const pill = card.querySelector('.reveal-pill');
+      if (nowRevealed) {
+        state.revealedCards.add(idx);
+        pill.textContent = '✓ Discovered';
+        playTone(540 + idx * 70, 'triangle', 0.14);
+      } else {
+        state.revealedCards.delete(idx);
+        pill.textContent = 'Click to Reveal';
+      }
+      summaryRewardText.textContent = state.revealedCards.size === 4
+        ? '★ All 4 Discoveries Unlocked!'
+        : `${state.revealedCards.size} / 4 Discoveries Unlocked`;
+      updateProgressDot();
+    };
+
+    card.addEventListener('click', toggleCard);
+    card.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggleCard();
+      }
+    });
+  });
+
+  // Graph Frequency Crosshair Scrubbing (Pointer + Keyboard Arrow Support!)
+  const GRAPH_F_MIN = 0.40;
+  const GRAPH_F_MAX = 1.50;
+
+  let isScrubbing = false;
+  function updateGraphInspect(clientX) {
+    const rect = labCanvas.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const w = rect.width;
+    const graphLeft = Math.max(495, w * 0.58);
+    const graphRight = w - 22;
+    const gw = graphRight - graphLeft;
+    if (gw > 20 && x >= graphLeft - 10) {
+      const xn = Math.max(0.01, Math.min(0.99, (x - graphLeft) / gw));
+      state.inspectF = GRAPH_F_MIN + xn * (GRAPH_F_MAX - GRAPH_F_MIN);
+    }
+  }
+
+  labCanvas.addEventListener('pointerdown', e => {
+    isScrubbing = true;
+    updateGraphInspect(e.clientX);
+  });
+  labCanvas.addEventListener('pointermove', e => {
+    if (isScrubbing || e.pointerType === 'mouse') {
+      updateGraphInspect(e.clientX);
+    }
+  });
+  window.addEventListener('pointerup', () => { isScrubbing = false; });
+
+  labCanvas.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      state.inspectF = Math.min(GRAPH_F_MAX, Number((state.inspectF + 0.03).toFixed(2)));
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      state.inspectF = Math.max(GRAPH_F_MIN, Number((state.inspectF - 0.03).toFixed(2)));
+    }
+  });
+
+  // Theme, Sound, Reset
+  soundBtn.addEventListener('click', () => {
+    state.sound = !state.sound;
+    soundBtn.textContent = state.sound ? '🔊 Sound' : '🔇 Sound';
+    soundBtn.setAttribute('aria-pressed', state.sound ? 'true' : 'false');
+    if (state.sound) playTone(580, 'sine', 0.12);
+  });
+
+  themeBtn.addEventListener('click', () => {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', state.theme);
+    themeBtn.textContent = state.theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+  });
+
+  resetBtn.addEventListener('click', () => {
+    state.labStep = 1;
+    state.freqPHz = 0.44;
+    state.brightness = 50;
+    state.stoppingV = 0.0;
+    state.metal = 'Cs';
+    state.ptDeepUvPeek = false;
+    state.openJargon = null;
+    jargonDrawer.classList.add('hidden');
+    jargonChips.forEach(c => c.classList.remove('open'));
+    ptPeekBtn.textContent = '🔭 Test 1.60 PHz Deep-UV';
+    state.comicPanel = 0;
+    state.tubeElectrons = [];
+    state.impactSparks = [];
+    state.testedMetals = new Set(['Cs']);
+    state.unlockedSteps = new Set([1]);
+    state.revealedCards = new Set();
+    state.stepDiscoveries = { 1: false, 2: false, 3: false };
+    energySlider.value = 0.44;
+    brightSlider.value = 50;
+    voltSlider.value = 0;
+    summaryCards.forEach(c => {
+      c.classList.remove('revealed');
+      c.setAttribute('aria-expanded', 'false');
+      c.querySelector('.reveal-pill').textContent = 'Click to Reveal';
+    });
+    summaryRewardText.textContent = '0 / 4 Discoveries Unlocked';
+    setComicPanel(0);
+    setLabStep(1);
+    setAct(1);
+  });
+
+  // Dynamic Einstein Dialogue & Mood State
+  function getEinsteinStateInfo() {
+    const p = getPhysics();
+    if (state.metal === 'Pt' && state.ptDeepUvPeek) {
+      return {
+        mood: 'snap_spark',
+        header: 'EINSTEIN · DEEP UV!',
+        lines: [
+          "At 1.60 PHz Deep-UV, even",
+          "Platinum finally releases",
+          "electrons!"
+        ]
+      };
+    }
+    if (state.metal === 'Pt') {
+      return {
+        mood: 'wave_frustrated',
+        header: 'EINSTEIN · ZERO CURRENT!',
+        lines: [
+          "Even at 1.50 PHz UV light,",
+          "Platinum stays completely",
+          "silent: 0.00 mA!"
+        ]
+      };
+    }
+    if (!p.ejected) {
+      if (state.brightness >= 75) {
+        return {
+          mood: 'wave_frustrated',
+          header: 'EINSTEIN · BAFFLED!',
+          lines: [
+            "80%+ brightness, yet 0.00 mA!",
+            "Why don't bright red waves",
+            "shake any electrons loose?"
+          ]
+        };
+      }
+      return {
+        mood: 'scratch_head',
+        header: 'EINSTEIN · OBSERVING',
+        lines: [
+          `At ${p.freqPHz.toFixed(2)} PHz (${p.wavelength} nm),`,
+          `zero electrons leave ${p.metal.symbol}!`,
+          "Slide frequency past cutoff!"
+        ]
+      };
+    } else if (state.stoppingV >= p.kMax && p.kMax > 0.05) {
+      return {
+        mood: 'traffic_halt',
+        header: 'EINSTEIN · HALTED AT Vₛ!',
+        lines: [
+          `0.00 mA at Vₛ = ${state.stoppingV.toFixed(2)} V!`,
+          "Higher frequency requires",
+          "more braking push to stop!"
+        ]
+      };
+    } else if (p.kMax >= 2.2) {
+      return {
+        mood: 'recoil_kick',
+        header: 'EINSTEIN · FASTER ELECTRONS!',
+        lines: [
+          "Higher-frequency light launches",
+          "electrons much FASTER!",
+          "Dial Vₛ up to halt them!"
+        ]
+      };
+    } else {
+      return {
+        mood: 'snap_spark',
+        header: 'EINSTEIN · INSTANT FLOW!',
+        lines: [
+          `Dim or bright, ${p.freqPHz.toFixed(2)} PHz light`,
+          "starts current right away",
+          "with zero warm-up delay!"
+        ]
+      };
+    }
+  }
+
+  function updateNarrative() {
+    const p = getPhysics();
+    const testedCount = state.testedMetals.size;
+
+    if (state.labStep === 1) {
+      coachBadge.textContent = 'Step 1 · Color & Frequency';
+      coachStatusTag.textContent = testedCount === 3
+        ? '★ All 3 metals tested!'
+        : `Metals tested: ${testedCount} / 3`;
+      unlockNextBtn.textContent = 'Next: Add Brightness Slider →';
+
+      if (testedCount === 3) {
+        coachBody.innerHTML =
+          `<p><strong>Observation 1 Complete!</strong> Every metal stays completely silent (<strong>0.00 mA</strong>) below its own cutoff frequency <strong>f₀</strong>—and Platinum needs Deep-UV beyond 1.50 PHz. Click <strong>Next</strong> to test <strong>Beam Brightness</strong>!</p>`;
+      } else if (state.metal === 'Pt') {
+        coachBody.innerHTML =
+          `<p><strong>Platinum Observed:</strong> Platinum holds its electrons so tightly (cutoff <strong>1.54 PHz</strong>) that our lamp's 1.50 PHz max cannot free them. Try the <strong>Deep-UV peek</strong> button below to verify!</p>`;
+      } else if (!p.ejected) {
+        coachBody.innerHTML =
+          `<p><strong>Experiment 1:</strong> Slide <strong>Light Color &amp; Wave Frequency</strong> right and click through all <strong>3 metals (Cs, Zn, Pt)</strong> to find the exact cutoff frequency <strong>f₀</strong> where electrons first jump free.</p>`;
+      } else {
+        coachBody.innerHTML =
+          `<p><strong>Cutoff Crossed!</strong> The instant light passes ${p.metal.name}'s cutoff (<strong>${p.f0.toFixed(2)} PHz</strong>), electrons pop free with <em>zero warm-up delay</em>! Test all <strong>3 metals</strong>, then unlock Brightness.</p>`;
+      }
+    } else if (state.labStep === 2) {
+      coachBadge.textContent = 'Step 2 · Beam Brightness (Gold)';
+      coachStatusTag.textContent = testedCount === 3
+        ? '★ All 3 metals tested with Brightness!'
+        : `Metals tested with Brightness: ${testedCount} / 3`;
+      unlockNextBtn.textContent = 'Next: Add Braking Voltage (Vₛ) →';
+
+      if (!p.ejected) {
+        coachBody.innerHTML =
+          `<p><strong>Brightness Observation (${testedCount}/3 Metals):</strong> Even at <strong>${state.brightness}% brightness</strong>, light below ${p.metal.name}'s cutoff produces <strong>0.00 mA</strong>. Turning up brightness below cutoff never frees a single electron!</p>`;
+      } else {
+        coachBody.innerHTML =
+          `<p><strong>Brightness Observation (${testedCount}/3 Metals):</strong> Above cutoff (${p.f0.toFixed(2)} PHz), turning brightness up to <strong>${state.brightness}%</strong> frees more electrons per second—raising current to <strong>${p.currentMA.toFixed(2)} mA</strong>!</p>`;
+      }
+    } else {
+      coachBadge.textContent = 'Step 3 · Braking Voltage (Purple)';
+      coachStatusTag.textContent = testedCount === 3
+        ? '★ All 3 metals tested with Vₛ!'
+        : `Metals tested with Vₛ: ${testedCount} / 3`;
+      unlockNextBtn.textContent = 'See Why: Einstein\'s 1905 Comic →';
+
+      if (!p.ejected) {
+        coachBody.innerHTML =
+          `<p><strong>Tip (${testedCount}/3 Metals):</strong> Slide frequency above ${p.metal.name}'s cutoff (<strong>${p.f0.toFixed(2)} PHz</strong>) so electrons flow, then dial up <strong>Braking Voltage (Vₛ)</strong> to find what opposing push stops them.</p>`;
+      } else if (state.stoppingV >= p.kMax && p.kMax > 0.05) {
+        coachBody.innerHTML =
+          `<p><strong>Braking Observation Complete!</strong> It took <strong>Vₛ = ${state.stoppingV.toFixed(2)} V</strong> to stop the fastest electrons. Changing <em>brightness</em> never changes Vₛ—only higher <em>frequency</em> makes electrons launch faster! Test all 3 metals, then see Einstein's 1905 explanation.</p>`;
+      } else {
+        coachBody.innerHTML =
+          `<p><strong>Braking Voltage Observation:</strong> Dial up <strong>Vₛ</strong> until current drops to <strong>0.00 mA</strong> (at <strong>${p.kMax.toFixed(2)} V</strong>). Higher frequency requires a stronger braking push—proving higher-frequency light launches electrons faster!</p>`;
+      }
+    }
+  }
+
+  // Draw Young Albert Einstein (Waist-Up Portrait)
+  function drawEinsteinCharacter(c, x, waistY, scale, mood, t) {
+    c.save();
+    c.translate(x, waistY);
+    c.scale(scale, scale);
+
+    let lean = 0.03;
+    let headTilt = 0;
+
+    if (mood === 'scratch_head') {
+      lean = -0.02;
+      headTilt = -0.13 + Math.sin(t * 2.4) * 0.04;
+    } else if (mood === 'wave_frustrated') {
+      lean = 0.06 + Math.sin(t * 6) * 0.02;
+    } else if (mood === 'snap_spark') {
+      lean = 0.08;
+      headTilt = -0.05;
+    } else if (mood === 'recoil_kick') {
+      lean = -0.11 + Math.sin(t * 8) * 0.02;
+      headTilt = -0.08;
+    } else if (mood === 'traffic_halt') {
+      lean = 0.05;
+    } else if (mood === 'juggle_paradox') {
+      lean = Math.sin(t * 2.2) * 0.04;
+      headTilt = Math.sin(t * 2.2) * 0.12;
+    } else if (mood === 'patent_desk') {
+      lean = 0.14;
+      headTilt = 0.08;
+    } else if (mood === 'seawall_coach') {
+      lean = 0.04;
+    }
+
+    c.save();
+    c.rotate(lean);
+
+    c.lineCap = 'round';
+    if (mood === 'wave_frustrated') {
+      const w1 = Math.sin(t * 9) * 8;
+      drawOutlinedSleeve(c, -6, -42, -26, -48 + w1, 7.5);
+      drawHand(c, -26, -48 + w1, 4.6);
+    } else if (mood === 'juggle_paradox') {
+      const bob = Math.sin(t * 3.5) * 6;
+      drawOutlinedSleeve(c, -7, -42, -28, -52 + bob, 7.5);
+      drawHand(c, -28, -52 + bob, 4.6);
+
+      c.strokeStyle = '#38bdf8';
+      c.lineWidth = 2;
+      c.beginPath();
+      for (let wx = -36; wx <= -20; wx += 2) {
+        const wy = -66 + bob + Math.sin((wx + t * 20) * 0.4) * 3;
+        if (wx === -36) c.moveTo(wx, wy);
+        else c.lineTo(wx, wy);
+      }
+      c.stroke();
+    }
+
+    c.fillStyle = '#ffffff';
+    c.strokeStyle = '#0f172a';
+    c.lineWidth = 2.1;
+    c.beginPath();
+    c.roundRect(-18, -54, 36, 56, [14, 14, 4, 4]);
+    c.fill();
+    c.stroke();
+
+    c.strokeStyle = '#0f172a';
+    c.lineWidth = 1.4;
+    c.beginPath();
+    c.moveTo(-4, -53);
+    c.lineTo(4, -44);
+    c.lineTo(11, -52);
+    c.moveTo(4, -44);
+    c.lineTo(4, 0);
+    c.stroke();
+
+    if (mood === 'scratch_head') {
+      const scratch = Math.sin(t * 9) * 2;
+      drawOutlinedSleeveBent(c, 2, -42, 22, -56, 14, -77 + scratch, 8);
+      drawHand(c, 14, -77 + scratch, 4.9);
+    } else if (mood === 'wave_frustrated') {
+      const w2 = Math.cos(t * 9) * 8;
+      drawOutlinedSleeve(c, 4, -42, 30, -48 + w2, 8);
+      drawHand(c, 30, -48 + w2, 4.9);
+    } else if (mood === 'snap_spark') {
+      drawOutlinedSleeve(c, 4, -43, 29, -58, 8);
+      drawHand(c, 29, -58, 4.9);
+
+      const sparkR = 6 + Math.sin(t * 14) * 2;
+      c.strokeStyle = '#f59e0b';
+      c.lineWidth = 2.2;
+      for (let a = 0; a < 6; a++) {
+        const ang = (a / 6) * Math.PI * 2 + t * 2;
+        c.beginPath();
+        c.moveTo(33 + Math.cos(ang) * 5, -66 + Math.sin(ang) * 5);
+        c.lineTo(33 + Math.cos(ang) * (5 + sparkR), -66 + Math.sin(ang) * (5 + sparkR));
+        c.stroke();
+      }
+    } else if (mood === 'recoil_kick') {
+      drawOutlinedSleeve(c, 4, -42, 26, -54, 8);
+      drawHand(c, 26, -54, 5.1);
+    } else if (mood === 'traffic_halt') {
+      drawOutlinedSleeve(c, 4, -42, 30, -46, 8);
+      c.fillStyle = '#f5c79e';
+      c.strokeStyle = '#0f172a';
+      c.lineWidth = 1.6;
+      c.beginPath();
+      c.roundRect(27, -57, 7, 15, 3.5);
+      c.fill();
+      c.stroke();
+    } else if (mood === 'juggle_paradox') {
+      const bob2 = Math.cos(t * 3.5) * 6;
+      drawOutlinedSleeve(c, 4, -42, 28, -50 + bob2, 8);
+      drawHand(c, 28, -50 + bob2, 4.9);
+      c.fillStyle = '#a855f7';
+      c.beginPath();
+      c.arc(28, -66 + bob2, 6.5, 0, Math.PI * 2);
+      c.fill();
+    } else if (mood === 'patent_desk') {
+      drawOutlinedSleeve(c, 4, -42, 26, -66, 8);
+      drawHand(c, 26, -66, 4.9);
+      c.strokeStyle = '#f59e0b';
+      c.lineWidth = 2.5;
+      c.beginPath();
+      c.moveTo(26, -69);
+      c.lineTo(31, -80);
+      c.stroke();
+    } else if (mood === 'seawall_coach') {
+      drawOutlinedSleeve(c, 4, -42, 28, -36, 8);
+      drawHand(c, 28, -36, 4.9);
+    }
+
+    c.save();
+    c.translate(6, -73);
+    c.rotate(headTilt);
+
+    c.fillStyle = '#f5c79e';
+    c.strokeStyle = '#0f172a';
+    c.lineWidth = 1.6;
+    c.beginPath();
+    c.arc(0, 0, 16, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+
+    // Young 1905 Einstein (age 26): rich dark espresso-brown wavy/swept hair (not elderly grey puffs)
+    c.fillStyle = '#2c1e16';
+    c.strokeStyle = '#0f172a';
+    c.lineWidth = 1.6;
+    c.beginPath();
+    c.moveTo(-12, 8);
+    c.quadraticCurveTo(-21, -2, -18, -12);
+    c.quadraticCurveTo(-15, -22, -4, -22);
+    c.quadraticCurveTo(7, -23, 14, -15);
+    c.quadraticCurveTo(17, -11, 13, -8);
+    c.quadraticCurveTo(5, -13, -3, -10);
+    c.quadraticCurveTo(-8, -6, -7, 3);
+    c.quadraticCurveTo(-9, 7, -12, 8);
+    c.closePath();
+    c.fill();
+    c.stroke();
+
+    // Subtle sideburn & natural wave highlight
+    c.strokeStyle = '#4a3525';
+    c.lineWidth = 1.2;
+    c.beginPath();
+    c.moveTo(-12, -12);
+    c.quadraticCurveTo(-3, -17, 7, -14);
+    c.stroke();
+
+    const isSurprised = mood === 'recoil_kick' || mood === 'snap_spark' || mood === 'patent_desk';
+    const isFrustrated = mood === 'wave_frustrated' || mood === 'scratch_head';
+    const eyeR = isSurprised ? 3.4 : 2.8;
+
+    c.fillStyle = '#ffffff';
+    c.beginPath();
+    c.arc(8, -2, eyeR + 0.6, 0, Math.PI * 2);
+    c.fill();
+
+    c.fillStyle = '#0f172a';
+    c.beginPath();
+    c.arc(8.6, -2, eyeR * 0.65, 0, Math.PI * 2);
+    c.fill();
+
+    c.strokeStyle = '#1e293b';
+    c.lineWidth = 1.9;
+    c.lineCap = 'round';
+    c.beginPath();
+    if (isSurprised) {
+      c.moveTo(4.5, -7.8);
+      c.quadraticCurveTo(8.5, -10.5, 12.2, -7.5);
+    } else if (isFrustrated) {
+      c.moveTo(4.5, -7.5);
+      c.lineTo(12, -5.2);
+    } else {
+      c.moveTo(4.8, -6.5);
+      c.lineTo(11.8, -6.8);
+    }
+    c.stroke();
+
+    if (isSurprised) {
+      c.fillStyle = '#7f1d1d';
+      c.beginPath();
+      c.ellipse(10.5, 10.2, 2.3, 2.8, 0, 0, Math.PI * 2);
+      c.fill();
+    } else if (isFrustrated) {
+      c.strokeStyle = '#7f1d1d';
+      c.lineWidth = 1.4;
+      c.beginPath();
+      c.moveTo(7.5, 10.2);
+      c.quadraticCurveTo(9.8, 8.8, 12.2, 10.5);
+      c.stroke();
+    } else {
+      c.strokeStyle = '#7f1d1d';
+      c.lineWidth = 1.4;
+      c.beginPath();
+      c.arc(9.5, 8.8, 2.8, 0.15, Math.PI * 0.85);
+      c.stroke();
+    }
+
+    // 1905 dark brown mustache
+    c.fillStyle = '#2c1e16';
+    c.strokeStyle = '#0f172a';
+    c.lineWidth = 1.1;
+    c.beginPath();
+    c.ellipse(9, 5.4, 6.6, 2.9, 0.12, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+
+    c.restore();
+    c.restore();
+    c.restore();
+  }
+
+  function drawOutlinedSleeve(c, x1, y1, x2, y2, width) {
+    c.lineCap = 'round';
+    c.strokeStyle = '#0f172a';
+    c.lineWidth = width + 3.2;
+    c.beginPath();
+    c.moveTo(x1, y1);
+    c.lineTo(x2, y2);
+    c.stroke();
+
+    c.strokeStyle = '#ffffff';
+    c.lineWidth = width;
+    c.beginPath();
+    c.moveTo(x1, y1);
+    c.lineTo(x2, y2);
+    c.stroke();
+  }
+
+  function drawOutlinedSleeveBent(c, x1, y1, x2, y2, x3, y3, width) {
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.strokeStyle = '#0f172a';
+    c.lineWidth = width + 3.2;
+    c.beginPath();
+    c.moveTo(x1, y1);
+    c.lineTo(x2, y2);
+    c.lineTo(x3, y3);
+    c.stroke();
+
+    c.strokeStyle = '#ffffff';
+    c.lineWidth = width;
+    c.beginPath();
+    c.moveTo(x1, y1);
+    c.lineTo(x2, y2);
+    c.lineTo(x3, y3);
+    c.stroke();
+  }
+
+  function drawHand(c, x, y, r) {
+    c.fillStyle = '#f5c79e';
+    c.strokeStyle = '#0f172a';
+    c.lineWidth = 1.6;
+    c.beginPath();
+    c.arc(x, y, r, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+  }
+
+  function wrapBubbleLines(c, lines, maxTextW) {
+    const out = [];
+    lines.forEach(line => {
+      const words = line.split(' ');
+      let cur = '';
+      words.forEach(word => {
+        const test = cur ? cur + ' ' + word : word;
+        if (c.measureText(test).width <= maxTextW) {
+          cur = test;
+        } else {
+          if (cur) out.push(cur);
+          cur = word;
+        }
+      });
+      if (cur) out.push(cur);
+    });
+    return out;
+  }
+
+  function drawEinsteinBubble(c, anchorX, anchorY, header, lines, accentMode, maxRightBound = 9999) {
+    const pal = getCanvasPalette();
+    c.save();
+    const padX = 10;
+    const padY = 8;
+    const lineH = 14.5;
+    const bx = Math.max(8, anchorX - 28);
+    const allowedMaxW = Math.max(140, maxRightBound - bx);
+
+    c.font = '600 10.6px system-ui';
+    const wrappedLines = wrapBubbleLines(c, lines, allowedMaxW - padX * 2);
+
+    c.font = '800 9px system-ui';
+    let maxW = Math.min(allowedMaxW - padX * 2, c.measureText(header).width);
+    c.font = '600 10.6px system-ui';
+    wrappedLines.forEach(line => {
+      maxW = Math.max(maxW, c.measureText(line).width);
+    });
+
+    const bw = Math.min(allowedMaxW, Math.max(148, maxW + padX * 2));
+    const bh = wrappedLines.length * lineH + padY * 2 + 14;
+    const by = Math.max(8, anchorY - bh - 14);
+
+    c.fillStyle = accentMode ? pal.bubblePosBg : pal.bubbleNegBg;
+    c.strokeStyle = accentMode ? pal.bubblePosStroke : pal.bubbleNegStroke;
+    c.lineWidth = 2;
+
+    c.beginPath();
+    c.roundRect(bx, by, bw, bh, 12);
+    c.fill();
+    c.stroke();
+
+    const tailX = Math.min(bx + bw - 20, Math.max(bx + 18, anchorX + 6));
+    c.beginPath();
+    c.moveTo(tailX - 7, by + bh - 1);
+    c.lineTo(tailX + 2, by + bh + 12);
+    c.lineTo(tailX + 9, by + bh - 1);
+    c.closePath();
+    c.fill();
+    c.stroke();
+
+    c.save();
+    c.beginPath();
+    c.rect(bx + 4, by + 2, bw - 8, bh - 4);
+    c.clip();
+
+    c.fillStyle = accentMode ? pal.bubblePosHead : pal.bubbleNegHead;
+    c.font = '800 9px system-ui';
+    c.textAlign = 'left';
+    c.fillText(header, bx + padX, by + padY + 8);
+
+    c.fillStyle = pal.textMain;
+    c.font = '600 10.6px system-ui';
+    wrappedLines.forEach((line, i) => {
+      c.fillText(line, bx + padX, by + padY + 22 + i * lineH);
+    });
+    c.restore();
+
+    c.restore();
+  }
+
+  // Render Act 1: Photoelectric Vacuum Tube + Sensor Cards + K_max vs f Graph
+  function renderLab(t, dt) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = labCanvas.width / dpr;
+    const h = labCanvas.height / dpr;
+    if (!w || !h) return;
+
+    const pal = getCanvasPalette();
+    const p = getPhysics();
+    const isUV = p.wavelength < 380;
+    const beamCol = wavelengthToColor(p.wavelength);
+
+    // Background Gradient
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+    bgGrad.addColorStop(0, pal.bgTop);
+    bgGrad.addColorStop(1, pal.bgBot);
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle Lab Grid
+    ctx.strokeStyle = pal.grid;
+    ctx.lineWidth = 1;
+    for (let gx = 40; gx < w; gx += 48) {
+      ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+    }
+    for (let gy = 40; gy < h; gy += 48) {
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+    }
+
+    const benchY = h - 4;
+    const einsteinX = Math.max(54, w * 0.068);
+    const tubeLeft = Math.max(236, w * 0.27);
+    const graphLeft = Math.max(495, w * 0.58);
+    const tubeRight = graphLeft - 22;
+    const tubeW = Math.max(175, tubeRight - tubeLeft);
+    const tubeTop = 74;
+    const tubeH = 104;
+
+    const einInfo = getEinsteinStateInfo();
+    drawEinsteinCharacter(ctx, einsteinX, benchY, 1.32, einInfo.mood, t);
+    drawEinsteinBubble(ctx, einsteinX, benchY - 134, einInfo.header, einInfo.lines, p.ejected, tubeLeft - 12);
+
+    // Light Lamp Housing aimed downward-right into Cathode Plate
+    const lampX = tubeLeft + tubeW * 0.54;
+    const lampY = 24;
+    ctx.save();
+    ctx.translate(lampX, lampY);
+    ctx.rotate(0.68);
+    ctx.fillStyle = pal.light ? '#475569' : '#334155';
+    ctx.beginPath();
+    ctx.roundRect(-18, -14, 36, 26, 6);
+    ctx.fill();
+    ctx.fillStyle = isUV
+      ? 'rgba(192, 132, 252, 0.55)'
+      : `rgb(${beamCol.r}, ${beamCol.g}, ${beamCol.b})`;
+    ctx.fillRect(-14, 10, 28, 6);
+    ctx.restore();
+
+    // Vacuum Glass Tube Envelope
+    ctx.fillStyle = pal.tubeFill;
+    ctx.strokeStyle = pal.tubeStroke;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.roundRect(tubeLeft, tubeTop, tubeW, tubeH, 32);
+    ctx.fill();
+    ctx.stroke();
+
+    // Cathode Metal Plate & Collector Anode
+    const cathodeX = tubeLeft + 24;
+    const anodeX = tubeRight - 24;
+    const plateTop = tubeTop + 17;
+    const plateH = tubeH - 34;
+
+    ctx.fillStyle = p.metal.color;
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1;
+    ctx.fillRect(cathodeX - 6, plateTop, 10, plateH);
+    ctx.strokeRect(cathodeX - 6, plateTop, 10, plateH);
+
+    ctx.fillStyle = pal.textMain;
+    ctx.font = '800 9.5px system-ui';
+    ctx.textAlign = 'center';
+    ctx.fillText(`${p.metal.symbol} (f₀=${p.f0.toFixed(2)} PHz)`, cathodeX + 24, tubeTop - 6);
+
+    ctx.fillStyle = state.stoppingV > 0.05 ? '#a855f7' : '#64748b';
+    ctx.fillRect(anodeX - 4, plateTop, 8, plateH);
+    ctx.fillStyle = pal.textMuted;
+    ctx.fillText('Collector', anodeX - 6, tubeTop - 6);
+
+    // Braking Voltage Opposing Field Lines & Minus Sign when V_s > 0 (Physical Intuition for Beginners!)
+    if (state.stoppingV > 0.05) {
+      const pushStrength = Math.min(1, state.stoppingV / 3.5);
+      ctx.save();
+      ctx.fillStyle = '#c084fc';
+      ctx.font = '900 10px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText(`−${state.stoppingV.toFixed(1)}V`, anodeX, plateTop - 4);
+
+      ctx.strokeStyle = `rgba(192, 132, 252, ${0.22 + pushStrength * 0.45})`;
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([4, 4]);
+      for (let fy = plateTop + 14; fy <= plateTop + plateH - 12; fy += 20) {
+        ctx.beginPath();
+        ctx.moveTo(anodeX - 8, fy);
+        ctx.lineTo(cathodeX + 16, fy);
+        ctx.stroke();
+        // Left-pointing repulsion arrowhead
+        ctx.beginPath();
+        ctx.moveTo(cathodeX + 20, fy - 3);
+        ctx.lineTo(cathodeX + 15, fy);
+        ctx.lineTo(cathodeX + 20, fy + 3);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Incoming Light Beam
+    const targetY = tubeTop + tubeH * 0.5;
+    const bNorm = state.brightness / 100;
+    if (isUV) {
+      ctx.save();
+      const uvGrad = ctx.createLinearGradient(lampX, lampY, cathodeX, targetY);
+      uvGrad.addColorStop(0, `rgba(168, 85, 247, ${0.12 + bNorm * 0.36})`);
+      uvGrad.addColorStop(1, `rgba(168, 85, 247, ${0.04 + bNorm * 0.2})`);
+      ctx.fillStyle = uvGrad;
+      ctx.beginPath();
+      ctx.moveTo(lampX - 10, lampY + 8);
+      ctx.lineTo(lampX + 10, lampY + 8);
+      ctx.lineTo(cathodeX + 4, plateTop + plateH - 6);
+      ctx.lineTo(cathodeX + 4, plateTop + 6);
+      ctx.closePath();
+      ctx.fill();
+
+      const uvRings = 2 + Math.round(bNorm * 4);
+      ctx.strokeStyle = `rgba(168, 85, 247, ${0.32 + bNorm * 0.65})`;
+      ctx.lineWidth = 1.2 + bNorm * 2.4;
+      for (let wIdx = 0; wIdx < uvRings; wIdx++) {
+        const prog = ((t * 1.6 + wIdx / uvRings) % 1);
+        const wx = lampX + (cathodeX - lampX) * prog;
+        const wy = lampY + 10 + (targetY - lampY - 10) * prog;
+        ctx.beginPath();
+        ctx.arc(wx, wy, 9 + prog * 18, 1.9, 3.1);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = pal.uvText;
+      ctx.font = '800 8.8px system-ui';
+      ctx.textAlign = 'left';
+      ctx.fillText(`UV BEAM (${state.brightness}%)`, lampX + 16, lampY + 12);
+      ctx.restore();
+    } else {
+      const alphaBeam = 0.08 + Math.pow(bNorm, 1.15) * 0.65;
+      const coneGrad = ctx.createLinearGradient(lampX, lampY, cathodeX, targetY);
+      coneGrad.addColorStop(0, `rgba(${beamCol.r}, ${beamCol.g}, ${beamCol.b}, ${alphaBeam})`);
+      coneGrad.addColorStop(1, `rgba(${beamCol.r}, ${beamCol.g}, ${beamCol.b}, ${alphaBeam * 0.55})`);
+      ctx.fillStyle = coneGrad;
+      ctx.beginPath();
+      ctx.moveTo(lampX - 10, lampY + 8);
+      ctx.lineTo(lampX + 10, lampY + 8);
+      ctx.lineTo(cathodeX + 4, plateTop + plateH - 6);
+      ctx.lineTo(cathodeX + 4, plateTop + 6);
+      ctx.closePath();
+      ctx.fill();
+
+      const numRings = 2 + Math.round(bNorm * 5);
+      ctx.strokeStyle = `rgba(${beamCol.r}, ${beamCol.g}, ${beamCol.b}, ${0.35 + bNorm * 0.65})`;
+      ctx.lineWidth = 1.2 + bNorm * 2.8;
+      for (let wIdx = 0; wIdx < numRings; wIdx++) {
+        const prog = ((t * 1.4 + wIdx / numRings) % 1);
+        const wx = lampX + (cathodeX - lampX) * prog;
+        const wy = lampY + 10 + (targetY - lampY - 10) * prog;
+        ctx.beginPath();
+        ctx.arc(wx, wy, 10 + prog * 18, 1.9, 3.1);
+        ctx.stroke();
+      }
+    }
+
+    // Spawn Freed Photoelectrons + Cathode Impact Sparks when f > f0
+    if (p.ejected && state.brightness > 0) {
+      state.waveSpawnAccum += dt * (state.brightness / 100) * 12;
+      while (state.waveSpawnAccum >= 1) {
+        state.waveSpawnAccum -= 1;
+        const hitY = plateTop + 8 + Math.random() * (plateH - 16);
+        state.impactSparks.push({ x: cathodeX + 5, y: hitY, life: 1.0 });
+        const eFrac = 0.62 + Math.random() * 0.38;
+        const electronK = Math.max(0.05, p.kMax * eFrac);
+        state.tubeElectrons.push({
+          x: cathodeX + 6,
+          y: hitY,
+          vx: 85 + Math.sqrt(electronK) * 115,
+          kRatio: p.kMax > 0.001 ? Math.min(0.96, electronK / Math.max(p.kMax, state.stoppingV)) : 0
+        });
+      }
+    }
+
+    state.impactSparks = state.impactSparks.filter(sp => {
+      sp.life -= dt * 3.2;
+      if (sp.life <= 0) return false;
+      ctx.strokeStyle = `rgba(16, 185, 129, ${sp.life})`;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, (1 - sp.life) * 14, 0, Math.PI * 2);
+      ctx.stroke();
+      return true;
+    });
+
+    const spanX = Math.max(60, anodeX - cathodeX - 10);
+    const isBlockedByVs = state.stoppingV >= p.kMax && p.kMax > 0;
+
+    state.tubeElectrons = state.tubeElectrons.filter(el => {
+      if (state.stoppingV > 0.01) {
+        const ratio = p.kMax > 0.001 ? Math.min(0.95, (p.kMax * (el.kRatio || 0.85)) / state.stoppingV) : 0;
+        const maxReach = isBlockedByVs
+          ? spanX * Math.max(0.08, ratio * 0.92)
+          : spanX * Math.max(0.18, ratio * 1.15);
+        const v0 = 90 + Math.sqrt(Math.max(0.05, p.kMax)) * 115;
+        const decel = (v0 * v0) / (2 * Math.max(12, maxReach));
+        el.vx -= decel * dt;
+      }
+      el.x += el.vx * dt;
+
+      if (el.x <= cathodeX + 4 && el.vx < 0) return false;
+      if (el.x >= anodeX - 3) return false;
+
+      ctx.fillStyle = '#0284c7';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(el.x, el.y, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 7.5px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText('−', el.x, el.y + 2.5);
+      return true;
+    });
+
+    // Optional Beginner Apparatus Overlay Callouts
+    if (state.showGuideOverlay) {
+      const callouts = [
+        { x: lampX - 54, y: 12, text: '1. Light Source' },
+        { x: tubeLeft + tubeW * 0.5, y: tubeTop + tubeH * 0.5, text: '2. Vacuum Gap (Air Removed)' },
+        { x: cathodeX + 34, y: plateTop + plateH - 8, text: 'Metal Plate' }
+      ];
+      callouts.forEach(co => {
+        ctx.save();
+        ctx.font = '800 8.5px system-ui';
+        const tw = ctx.measureText(co.text).width + 12;
+        ctx.fillStyle = pal.light ? 'rgba(255,255,255,0.94)' : 'rgba(15,23,42,0.94)';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(co.x - tw / 2, co.y - 9, tw, 17, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = pal.accentText;
+        ctx.textAlign = 'center';
+        ctx.fillText(co.text, co.x, co.y + 3);
+        ctx.restore();
+      });
+    }
+
+    // Circuit Wires + Live Digital Ammeter Box below Tube
+    const meterY = tubeTop + tubeH + 17;
+    ctx.strokeStyle = pal.wire;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cathodeX, plateTop + plateH);
+    ctx.lineTo(cathodeX, meterY);
+    ctx.lineTo(anodeX, meterY);
+    ctx.lineTo(anodeX, plateTop + plateH);
+    ctx.stroke();
+
+    const meterBoxW = 126;
+    const meterBoxX = tubeLeft + (tubeW - meterBoxW) / 2;
+    ctx.fillStyle = pal.cardBg;
+    ctx.strokeStyle = p.currentMA > 0 ? pal.successText : pal.cardBorder;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.roundRect(meterBoxX, meterY - 12, meterBoxW, 24, 7);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = p.currentMA > 0 ? pal.successText : pal.textMuted;
+    ctx.font = '800 10px system-ui';
+    ctx.textAlign = 'center';
+    ctx.fillText(`⚡ ${p.currentMA.toFixed(2)} mA`, meterBoxX + meterBoxW / 2, meterY + 4);
+
+    // Live Sensor Cards
+    const cardsTop = meterY + 16;
+    const cardsH = Math.max(64, h - cardsTop - 8);
+    const cardGap = 8;
+    const showSpeedCard = state.unlockedSteps.has(3);
+    const cardW = showSpeedCard ? (tubeW - cardGap) / 2 : tubeW;
+
+    // Card 1: What the Ammeter (mA) Measures
+    ctx.fillStyle = pal.cardBg;
+    ctx.strokeStyle = p.currentMA > 0 ? pal.successText : pal.dangerText;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.roundRect(tubeLeft, cardsTop, cardW, cardsH, 9);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = p.currentMA > 0 ? pal.successText : pal.dangerText;
+    ctx.font = '800 8.5px system-ui';
+    ctx.fillText('1 · AMMETER (FLOW RATE)', tubeLeft + 8, cardsTop + 14);
+
+    ctx.fillStyle = pal.textMain;
+    ctx.font = '800 10.5px system-ui';
+    ctx.fillText(
+      p.currentMA > 0 ? `${p.currentMA.toFixed(2)} mA Flowing` : '0.00 mA (No Flow)',
+      tubeLeft + 8,
+      cardsTop + 29
+    );
+
+    ctx.fillStyle = pal.textSub;
+    ctx.font = '600 8.5px system-ui';
+    if (state.metal === 'Pt' && state.ptDeepUvPeek) {
+      ctx.fillText('1.60 PHz Deep-UV crosses Pt', tubeLeft + 8, cardsTop + 43);
+      ctx.fillText('cutoff (1.54 PHz) → electrons flow!', tubeLeft + 8, cardsTop + 55);
+    } else if (state.metal === 'Pt') {
+      ctx.fillText('Platinum cutoff > 1.50 PHz;', tubeLeft + 8, cardsTop + 43);
+      ctx.fillText('zero electrons reach collector.', tubeLeft + 8, cardsTop + 55);
+    } else if (!p.ejected) {
+      ctx.fillText(`Below ${p.metal.symbol} cutoff (${p.f0.toFixed(2)} PHz);`, tubeLeft + 8, cardsTop + 43);
+      ctx.fillText('even 100% brightness gives 0!', tubeLeft + 8, cardsTop + 55);
+    } else if (state.stoppingV >= p.kMax) {
+      ctx.fillText('Braking voltage Vₛ pushed', tubeLeft + 8, cardsTop + 43);
+      ctx.fillText('all electrons back to cathode!', tubeLeft + 8, cardsTop + 55);
+    } else {
+      ctx.fillText('Brightness controls how many', tubeLeft + 8, cardsTop + 43);
+      ctx.fillText('electrons cross per second.', tubeLeft + 8, cardsTop + 55);
+    }
+
+    // Card 2: Braking Voltage & Launch Speed (Revealed in Step 3!)
+    if (showSpeedCard) {
+      const c2X = tubeLeft + cardW + cardGap;
+      ctx.fillStyle = pal.cardBg;
+      ctx.strokeStyle = p.ejected ? '#a855f7' : pal.cardBorder;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(c2X, cardsTop, cardW, cardsH, 9);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = p.ejected ? pal.uvText : pal.textMuted;
+      ctx.font = '800 8.5px system-ui';
+      ctx.fillText('2 · STOPPING Vₛ (SPEED)', c2X + 8, cardsTop + 14);
+
+      ctx.fillStyle = pal.textMain;
+      ctx.font = '800 10.5px system-ui';
+      ctx.fillText(
+        p.ejected ? `Stops at Vₛ = ${p.kMax.toFixed(2)} V` : 'No Electrons Launched',
+        c2X + 8,
+        cardsTop + 29
+      );
+
+      ctx.fillStyle = pal.textSub;
+      ctx.font = '600 8.5px system-ui';
+      if (!p.ejected) {
+        ctx.fillText('Raise light frequency above', c2X + 8, cardsTop + 43);
+        ctx.fillText(`cutoff (${p.f0.toFixed(2)} PHz) first.`, c2X + 8, cardsTop + 55);
+      } else {
+        ctx.fillText('Higher frequency → faster e⁻', c2X + 8, cardsTop + 43);
+        ctx.fillText('(independent of brightness!).', c2X + 8, cardsTop + 55);
+      }
+    }
+
+    // Right Zone: Braking Voltage V_s (V) vs Light Frequency (PHz) Graph
+    const graphRight = w - 22;
+    const graphTop = 26;
+    const graphBottom = h - 32;
+    const gw = graphRight - graphLeft;
+    const gh = graphBottom - graphTop;
+
+    ctx.fillStyle = pal.cardBg;
+    ctx.strokeStyle = pal.cardBorder;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(graphLeft, graphTop, gw, gh, 12);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = pal.textMain;
+    ctx.font = '800 10.2px system-ui';
+    ctx.textAlign = 'center';
+    ctx.fillText('Braking Voltage to Stop Fastest Electrons vs. Frequency', graphLeft + gw / 2, graphTop + 16);
+
+    const fMin = GRAPH_F_MIN;
+    const fMax = GRAPH_F_MAX;
+    const kCeil = 4.5;
+    const plotTop = graphTop + 26;
+    const plotH = graphBottom - plotTop;
+
+    function fToX(f) {
+      return graphLeft + ((f - fMin) / (fMax - fMin)) * gw;
+    }
+    function kToY(k) {
+      return graphBottom - (Math.max(0, Math.min(kCeil, k)) / kCeil) * plotH;
+    }
+
+    // Gridlines & Y-Ticks
+    ctx.strokeStyle = pal.light ? 'rgba(15, 23, 42, 0.1)' : 'rgba(148, 163, 184, 0.13)';
+    ctx.lineWidth = 1;
+    ctx.font = '700 9.5px system-ui';
+    [0, 1, 2, 3, 4].forEach(kv => {
+      const gy = kToY(kv);
+      ctx.beginPath();
+      ctx.moveTo(graphLeft, gy);
+      ctx.lineTo(graphRight, gy);
+      ctx.stroke();
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = pal.textMuted;
+      ctx.fillText(kv + ' V', graphLeft - 5, gy + 3);
+    });
+
+    ctx.fillStyle = pal.textMuted;
+    ctx.font = '600 9.8px system-ui';
+    ctx.textAlign = 'center';
+    ctx.fillText('Light Frequency f (PHz) — Hover/Click or Use ← / → Keys', graphLeft + gw / 2, graphBottom + 20);
+
+    ctx.save();
+    ctx.translate(graphLeft - 30, plotTop + plotH / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillStyle = pal.textSub;
+    ctx.font = '700 9.5px system-ui';
+    ctx.fillText('Stopping Voltage Vₛ (Volts)', 0, 0);
+    ctx.restore();
+
+    // Reference Lines for Active Metals (Cs & Zn)
+    Object.entries(METALS).forEach(([key, m]) => {
+      if (!m.activeInLab) return;
+      const mf0 = m.phi / H_EV_PHZ;
+      const isSelected = key === state.metal;
+      ctx.strokeStyle = isSelected ? pal.successText : (pal.light ? 'rgba(100, 116, 139, 0.45)' : 'rgba(148, 163, 184, 0.35)');
+      ctx.lineWidth = isSelected ? 3.5 : 1.6;
+      ctx.setLineDash(isSelected ? [] : [4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(fToX(mf0), kToY(0));
+      ctx.lineTo(fToX(fMax), kToY(H_EV_PHZ * fMax - m.phi));
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const fx0 = fToX(mf0);
+      if (isSelected) {
+        ctx.fillStyle = pal.warnText;
+        ctx.beginPath();
+        ctx.arc(fx0, graphBottom, 5.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = '800 9.5px system-ui';
+        ctx.textAlign = 'left';
+        ctx.fillText(`${m.symbol} f₀=${mf0.toFixed(2)}`, fx0 + 6, graphBottom - 7);
+      } else {
+        ctx.fillStyle = pal.textMuted;
+        ctx.font = '700 8.8px system-ui';
+        ctx.textAlign = 'left';
+        ctx.fillText(`${m.symbol} f₀`, fx0 + 4, graphBottom - 6);
+      }
+    });
+
+    if (state.metal === 'Pt') {
+      ctx.fillStyle = pal.light ? 'rgba(225, 29, 72, 0.08)' : 'rgba(251, 113, 133, 0.16)';
+      ctx.strokeStyle = pal.dangerText;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.roundRect(graphLeft + 14, plotTop + plotH * 0.42, gw - 28, 36, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = pal.dangerText;
+      ctx.font = '800 9.2px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText('Platinum cutoff (f₀ = 1.54 PHz) lies past 1.50 PHz → 0.00 mA here!', graphLeft + gw / 2, plotTop + plotH * 0.42 + 22);
+    }
+
+    // Horizontal Braking Voltage (V_s) Threshold Line on Graph
+    if (state.stoppingV > 0.01) {
+      const stopY = kToY(state.stoppingV);
+      ctx.save();
+      ctx.strokeStyle = '#c084fc';
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath();
+      ctx.moveTo(graphLeft, stopY);
+      ctx.lineTo(graphRight, stopY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Badge on left side of horizontal braking line
+      const brakeLabel = `Braking Vₛ = ${state.stoppingV.toFixed(2)} V`;
+      ctx.font = '800 8.8px system-ui';
+      const blW = ctx.measureText(brakeLabel).width + 10;
+      const badgeY = stopY - 19 < plotTop ? stopY + 4 : stopY - 19;
+      ctx.fillStyle = pal.light ? 'rgba(255, 255, 255, 0.94)' : 'rgba(24, 16, 44, 0.94)';
+      ctx.strokeStyle = '#c084fc';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(graphLeft + 6, badgeY, blW, 15, 5);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = pal.light ? '#7e22ce' : '#e9d5ff';
+      ctx.textAlign = 'left';
+      ctx.fillText(brakeLabel, graphLeft + 11, badgeY + 10.5);
+      ctx.restore();
+    }
+
+    // Current Operating Point Dot on Line
+    const clampedF = Math.min(fMax, p.freqPHz);
+    const curX = fToX(clampedF);
+    const curY = kToY(p.kMax);
+    ctx.fillStyle = `rgb(${beamCol.r}, ${beamCol.g}, ${beamCol.b})`;
+    ctx.beginPath();
+    ctx.arc(curX, curY, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = pal.light ? '#0f172a' : '#ffffff';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    // Frequency Scrubbing Crosshair Inspector
+    const ix = fToX(state.inspectF);
+    const inspectEnergy = H_EV_PHZ * state.inspectF;
+    const inspectStopV = Math.max(0, inspectEnergy - p.metal.phi);
+
+    ctx.strokeStyle = pal.light ? 'rgba(15, 23, 42, 0.38)' : 'rgba(248, 250, 252, 0.45)';
+    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(ix, plotTop);
+    ctx.lineTo(ix, graphBottom);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    const cardW2 = 166;
+    const cardH2 = 50;
+    const cardX = ix + cardW2 + 12 > graphRight ? ix - cardW2 - 8 : ix + 8;
+    const cardY = plotTop + 5;
+    ctx.fillStyle = pal.cardBg;
+    ctx.strokeStyle = pal.accentText;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.roundRect(cardX, cardY, cardW2, cardH2, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = pal.accentText;
+    ctx.font = '800 9px system-ui';
+    ctx.fillText(`🔍 f = ${state.inspectF.toFixed(2)} PHz`, cardX + 8, cardY + 13);
+    ctx.fillStyle = pal.textSub;
+    ctx.font = '600 9px system-ui';
+    ctx.fillText(`Target: ${p.metal.name} (f₀=${p.f0.toFixed(2)})`, cardX + 8, cardY + 26);
+    ctx.fillStyle = inspectStopV > 0 ? pal.successText : pal.dangerText;
+    ctx.font = '800 9px system-ui';
+    ctx.fillText(
+      inspectStopV > 0 ? `Stops at Vₛ = ${inspectStopV.toFixed(2)} V` : 'Below cutoff → 0.00 mA',
+      cardX + 8,
+      cardY + 40
+    );
+  }
+
+  // Render Act 2: Focused 1-Panel-at-a-Time Comic Stage
+  function renderSingleComic(t, dt) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = singleComicCanvas.width / dpr;
+    const h = singleComicCanvas.height / dpr;
+    if (!w || !h) return;
+
+    const pal = getCanvasPalette();
+    const c = scCtx;
+    c.fillStyle = pal.bgTop;
+    c.fillRect(0, 0, w, h);
+
+    c.strokeStyle = pal.grid;
+    c.lineWidth = 1;
+    for (let gx = 32; gx < w; gx += 44) {
+      c.beginPath(); c.moveTo(gx, 0); c.lineTo(gx, h); c.stroke();
+    }
+
+    const panel = state.comicPanel;
+    const waistY = h - 4;
+    const einX = Math.max(66, w * 0.10);
+
+    if (panel === 0) {
+      drawEinsteinCharacter(c, einX, waistY, 1.32, 'juggle_paradox', t);
+      drawEinsteinBubble(
+        c,
+        einX,
+        waistY - 134,
+        'EINSTEIN · 1905',
+        ["Bright red waves eject 0 e⁻,", "yet even faint UV knocks", "electrons loose instantly!"],
+        true,
+        w * 0.34
+      );
+
+      const dx = Math.max(255, w * 0.36);
+      const dw = w - dx - 22;
+      const boxH = (h - 46) / 2;
+
+      const redCycle = 0.5 - 0.5 * Math.cos(t * 1.45);
+      const redPct = Math.round(10 + redCycle * 90);
+      c.fillStyle = pal.cardBg;
+      c.strokeStyle = pal.dangerText;
+      c.lineWidth = 1.8;
+      c.beginPath();
+      c.roundRect(dx, 16, dw, boxH, 11);
+      c.fill();
+      c.stroke();
+
+      c.fillStyle = pal.dangerText;
+      c.font = '800 10.5px system-ui';
+      c.textAlign = 'left';
+      c.fillText(`RED BEAM: ${redPct}% BRIGHTNESS → STILL 0.00 mA!`, dx + 14, 34);
+
+      c.strokeStyle = `rgba(225, 29, 72, ${0.35 + redCycle * 0.65})`;
+      c.lineWidth = 1.6 + redCycle * 3.4;
+      c.beginPath();
+      const waveAmp = 5 + redCycle * 14;
+      for (let wx = dx + 16; wx < dx + dw - 96; wx += 4) {
+        const wy = 16 + boxH * 0.64 + Math.sin((wx - t * 130) * 0.08) * waveAmp;
+        if (wx === dx + 16) c.moveTo(wx, wy);
+        else c.lineTo(wx, wy);
+      }
+      c.stroke();
+
+      c.fillStyle = '#94a3b8';
+      c.fillRect(dx + dw - 86, 26, 12, boxH - 20);
+      c.fillStyle = '#0284c7';
+      c.beginPath();
+      c.arc(dx + dw - 72, 16 + boxH * 0.64, 5.5, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = pal.dangerText;
+      c.font = '800 9.5px system-ui';
+      c.fillText('Trapped!', dx + dw - 60, 16 + boxH * 0.64 + 3);
+
+      const b2Y = 28 + boxH;
+      const uvCycle = 0.5 - 0.5 * Math.cos(t * 1.45 + 1.2);
+      const uvPct = Math.round(10 + uvCycle * 90);
+      c.fillStyle = pal.cardBg;
+      c.strokeStyle = '#9333ea';
+      c.lineWidth = 1.8;
+      c.beginPath();
+      c.roundRect(dx, b2Y, dw, boxH, 11);
+      c.fill();
+      c.stroke();
+
+      c.fillStyle = pal.uvText;
+      c.font = '800 10.5px system-ui';
+      c.textAlign = 'left';
+      c.fillText(`UV BEAM: ${uvPct}% BRIGHTNESS → INSTANT ELECTRONS!`, dx + 14, b2Y + 18);
+
+      const plateX = dx + dw - 86;
+      const beamStartX = dx + 22;
+      const hitY = b2Y + boxH * 0.64;
+
+      const activeStreams = uvPct < 35 ? 1 : (uvPct < 70 ? 2 : 3);
+      for (let s = 0; s < activeStreams; s++) {
+        const cyc = (t * 0.95 + s * 0.33) % 1;
+        if (cyc < 0.48) {
+          const px = beamStartX + (cyc / 0.48) * (plateX - beamStartX - 6);
+          c.fillStyle = '#9333ea';
+          c.beginPath();
+          c.arc(px, hitY, 6, 0, Math.PI * 2);
+          c.fill();
+        } else {
+          const ex = plateX + 14 + ((cyc - 0.48) / 0.52) * 58;
+          c.fillStyle = '#0284c7';
+          c.beginPath();
+          c.arc(ex, hitY, 5.5, 0, Math.PI * 2);
+          c.fill();
+        }
+      }
+
+      c.fillStyle = '#f59e0b';
+      c.fillRect(plateX, b2Y + 10, 12, boxH - 20);
+      c.fillStyle = pal.successText;
+      c.font = '800 9.5px system-ui';
+      c.fillText(`${activeStreams}× Rate!`, plateX + 18, b2Y + 26);
+    } else if (panel === 1) {
+      drawEinsteinCharacter(c, einX, waistY, 1.32, 'patent_desk', t);
+      drawEinsteinBubble(
+        c,
+        einX,
+        waistY - 134,
+        'EINSTEIN · ASSEMBLY LINE',
+        ["One photon knocks out", "one electron—and extra", "photon energy = extra speed!"],
+        true,
+        w * 0.34
+      );
+
+      const dx = Math.max(255, w * 0.36);
+      const dw = w - dx - 22;
+      c.fillStyle = pal.cardBg;
+      c.strokeStyle = pal.successText;
+      c.lineWidth = 1.8;
+      c.beginPath();
+      c.roundRect(dx, 14, dw, h - 28, 12);
+      c.fill();
+      c.stroke();
+
+      c.fillStyle = pal.successText;
+      c.font = '800 10.5px system-ui';
+      c.textAlign = 'center';
+      c.fillText('1-ON-1 COLLISION ASSEMBLY LINE:  1 PHOTON → 1 ELECTRON', dx + dw / 2, 32);
+
+      const beltX = dx + dw * 0.52;
+      const hitY = h * 0.52;
+      const beltTop = hitY + 12;
+      const beltBot = h - 24;
+
+      c.strokeStyle = pal.wire;
+      c.lineWidth = 2.2;
+      c.beginPath();
+      c.roundRect(beltX - 24, beltTop, 48, beltBot - beltTop, 16);
+      c.stroke();
+
+      const cycleRate = 0.72;
+      const rawPhase = t * cycleRate;
+      const cycleIdx = Math.floor(rawPhase);
+      const cycle = rawPhase - cycleIdx;
+      const impactT = 0.48;
+
+      const slotSpacing = 26;
+      const advanceFrac = cycle < impactT ? 0 : (cycle - impactT) / (1 - impactT);
+      const smoothAdvance = advanceFrac * advanceFrac * (3 - 2 * advanceFrac);
+      const feedOffset = smoothAdvance * slotSpacing;
+
+      const startSlot = cycle < impactT ? 0 : 1;
+      for (let slot = startSlot; slot <= 5; slot++) {
+        const sy = hitY + slot * slotSpacing - feedOffset;
+        if (sy > beltBot - 10) continue;
+
+        c.fillStyle = '#0284c7';
+        c.beginPath();
+        c.arc(beltX, sy, 5.5, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = '#ffffff';
+        c.font = '800 8px system-ui';
+        c.textAlign = 'center';
+        c.fillText('−', beltX, sy + 2.8);
+      }
+
+      const isHighFreq = cycleIdx % 2 === 1;
+      const pCol = isHighFreq ? '#9333ea' : '#0284c7';
+      const pLabel = isHighFreq ? 'UV Photon (High Energy)' : 'Blue Photon (Medium Energy)';
+
+      c.fillStyle = pCol;
+      c.font = '800 9.5px system-ui';
+      c.textAlign = 'left';
+      c.fillText(pLabel, dx + 14, 52);
+
+      const startPx = dx + 26;
+      const startPy = 64;
+      const endPx = beltX - 7;
+      const endPy = hitY - 4;
+
+      if (cycle < impactT) {
+        const u = cycle / impactT;
+        const px = startPx + u * (endPx - startPx);
+        const py = startPy + u * (endPy - startPy);
+
+        c.strokeStyle = pCol;
+        c.lineWidth = 2.6;
+        c.beginPath();
+        for (let i = -18; i <= 0; i += 3) {
+          const wx = px + i;
+          const wy = py + i * ((endPy - startPy) / Math.max(1, endPx - startPx)) + Math.sin((i + t * 25) * 0.55) * 4;
+          if (i === -18) c.moveTo(wx, wy);
+          else c.lineTo(wx, wy);
+        }
+        c.stroke();
+
+        c.fillStyle = pCol;
+        c.beginPath();
+        c.arc(px, py, 6.5, 0, Math.PI * 2);
+        c.fill();
+      } else {
+        const u = (cycle - impactT) / (1 - impactT);
+        const speedMult = isHighFreq ? 1.45 : 0.9;
+        const ex = beltX + u * (dw * 0.42) * speedMult;
+        const ey = hitY - u * (hitY - 46) * speedMult;
+
+        if (u < 0.25) {
+          c.strokeStyle = `rgba(245, 158, 11, ${1 - u * 4})`;
+          c.lineWidth = 2;
+          c.beginPath();
+          c.arc(beltX, hitY, u * 64, 0, Math.PI * 2);
+          c.stroke();
+        }
+
+        c.fillStyle = '#0284c7';
+        c.beginPath();
+        c.arc(ex, ey, 6.2, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = '#ffffff';
+        c.font = '800 8px system-ui';
+        c.textAlign = 'center';
+        c.fillText('−', ex, ey + 2.8);
+
+        c.fillStyle = pal.successText;
+        c.font = '800 9.5px system-ui';
+        c.textAlign = 'left';
+        c.fillText(isHighFreq ? 'Fast e⁻!' : 'Medium e⁻', Math.min(dx + dw - 62, ex + 10), Math.max(54, ey));
+      }
+
+      c.fillStyle = pal.warnText;
+      c.font = '700 9px system-ui';
+      c.textAlign = 'center';
+      c.fillText('Fresh e⁻', beltX, beltBot + 10);
+    } else {
+      drawEinsteinCharacter(c, einX, waistY, 1.32, 'seawall_coach', t);
+      drawEinsteinBubble(
+        c,
+        einX,
+        waistY - 134,
+        'EINSTEIN · ENERGY WELL',
+        ["Red packets can't lift", "an electron over rim Φ;", "one UV packet pops it free!"],
+        true,
+        w * 0.34
+      );
+
+      const dx = Math.max(255, w * 0.36);
+      const dw = w - dx - 22;
+      const wellW = (dw - 14) / 2;
+      const wellTop = 20;
+      const wellH = h - 40;
+      const cyc = (t * 0.85) % 1;
+
+      c.fillStyle = pal.cardBg;
+      c.strokeStyle = pal.dangerText;
+      c.lineWidth = 1.6;
+      c.beginPath();
+      c.roundRect(dx, wellTop, wellW, wellH, 11);
+      c.fill();
+      c.stroke();
+
+      c.fillStyle = pal.dangerText;
+      c.font = '800 9.8px system-ui';
+      c.textAlign = 'center';
+      c.fillText('RED LIGHT (BELOW Φ)', dx + wellW / 2, wellTop + 17);
+
+      const floorY = wellTop + wellH - 22;
+      const rimY = wellTop + 56;
+      const mid1 = dx + wellW * 0.52;
+      c.strokeStyle = pal.wire;
+      c.lineWidth = 2.4;
+      c.beginPath();
+      c.moveTo(dx + 14, floorY);
+      c.lineTo(mid1, floorY);
+      c.lineTo(mid1, rimY);
+      c.lineTo(dx + wellW - 14, rimY);
+      c.stroke();
+
+      c.fillStyle = pal.warnText;
+      c.font = '700 8.5px system-ui';
+      c.fillText('Rim Φ', dx + wellW - 30, rimY - 6);
+
+      const hopY = floorY - 7 - Math.sin(cyc * Math.PI) * ((floorY - rimY) * 0.58);
+      c.fillStyle = '#0284c7';
+      c.beginPath();
+      c.arc(dx + wellW * 0.34, hopY, 6, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = pal.dangerText;
+      c.font = '700 8.8px system-ui';
+      c.fillText('Falls back trapped!', dx + wellW / 2, wellTop + wellH - 7);
+
+      const w2X = dx + wellW + 14;
+      c.fillStyle = pal.cardBg;
+      c.strokeStyle = pal.successText;
+      c.lineWidth = 1.6;
+      c.beginPath();
+      c.roundRect(w2X, wellTop, wellW, wellH, 11);
+      c.fill();
+      c.stroke();
+
+      c.fillStyle = pal.successText;
+      c.font = '800 9.8px system-ui';
+      c.textAlign = 'center';
+      c.fillText('UV LIGHT (ABOVE Φ)', w2X + wellW / 2, wellTop + 17);
+
+      const mid2 = w2X + wellW * 0.46;
+      c.strokeStyle = pal.wire;
+      c.lineWidth = 2.4;
+      c.beginPath();
+      c.moveTo(w2X + 14, floorY);
+      c.lineTo(mid2, floorY);
+      c.lineTo(mid2, rimY);
+      c.lineTo(w2X + wellW - 14, rimY);
+      c.stroke();
+
+      c.fillStyle = pal.warnText;
+      c.font = '700 8.5px system-ui';
+      c.fillText('Rim Φ', w2X + wellW - 30, rimY - 6);
+
+      let e2X = w2X + wellW * 0.30;
+      let e2Y = floorY - 7;
+      if (cyc < 0.45) {
+        const u = cyc / 0.45;
+        e2Y = floorY - 7 - u * (floorY - rimY + 6);
+      } else {
+        const u = (cyc - 0.45) / 0.55;
+        e2X = w2X + wellW * 0.30 + u * (wellW * 0.56);
+        e2Y = rimY - 9;
+      }
+      c.fillStyle = '#0284c7';
+      c.beginPath();
+      c.arc(e2X, e2Y, 6, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = pal.successText;
+      c.font = '700 8.8px system-ui';
+      c.fillText('✓ Escapes with speed!', w2X + wellW / 2, wellTop + wellH - 7);
+    }
+  }
+
+  // Main Animation Loop
+  let lastTs = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastTs) / 1000);
+    lastTs = now;
+    state.time += dt;
+
+    if (state.act === 1) {
+      renderLab(state.time, dt);
+    } else if (state.act === 2) {
+      renderSingleComic(state.time, dt);
+    }
+    requestAnimationFrame(loop);
+  }
+
+  // Initialize
+  resizeAllCanvases();
+  setComicPanel(0);
+  setLabStep(1);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
