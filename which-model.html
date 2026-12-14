@@ -1,0 +1,2324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Which Model of the Atom Are You? | Chemistry Personality Quiz</title>
+<style>
+  :root {
+    --bg-app: #f4f5f9;
+    --bg-panel: #ffffff;
+    --bg-card: #f8fafc;
+    --bg-card-hover: #eef2ff;
+    --text-main: #0f172a;
+    --text-muted: #475569;
+    --text-subtle: #64748b;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --accent: #4f46e5;
+    --accent-strong: #4338ca;
+    --accent-bg: #eef2ff;
+    --accent-border: #c7d2fe;
+    --buzz: #e11d48;
+    --buzz-bg: #ffe4e6;
+    --buzz-border: #fecdd3;
+    --ok: #059669;
+    --ok-bg: #d1fae5;
+    --ok-border: #a7f3d0;
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 16px 36px -8px rgba(15, 23, 42, 0.12), 0 4px 14px -6px rgba(15, 23, 42, 0.06);
+    --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-eq: "Outfit", ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+  }
+
+  [data-theme="dark"] {
+    --bg-app: #090e1a;
+    --bg-panel: #11192c;
+    --bg-card: #17223b;
+    --bg-card-hover: #1f2e4f;
+    --text-main: #f1f5f9;
+    --text-muted: #cbd5e1;
+    --text-subtle: #94a3b8;
+    --border: #25324d;
+    --border-strong: #36486b;
+    --accent: #818cf8;
+    --accent-strong: #6366f1;
+    --accent-bg: rgba(99, 102, 241, 0.16);
+    --accent-border: rgba(129, 140, 248, 0.35);
+    --buzz: #fb7185;
+    --buzz-bg: rgba(251, 113, 133, 0.16);
+    --buzz-border: rgba(251, 113, 133, 0.35);
+    --ok: #34d399;
+    --ok-bg: rgba(52, 211, 153, 0.15);
+    --ok-border: rgba(52, 211, 153, 0.35);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 16px 36px -8px rgba(0, 0, 0, 0.55);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: var(--font-ui);
+    background: var(--bg-app);
+    color: var(--text-main);
+    min-height: 100dvh;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  /* Top Navigation Bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+  }
+
+  .status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--buzz);
+    box-shadow: 0 0 0 3px var(--buzz-bg);
+    flex-shrink: 0;
+  }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pill-btn {
+    font-family: var(--font-ui);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-main);
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 7px 14px;
+    min-height: 44px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+
+  .pill-btn:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--accent-border);
+  }
+
+  .pill-btn.active {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+
+  /* Main Fluid Container */
+  .container {
+    max-width: 940px;
+    margin: 0 auto;
+    padding: 20px 16px 48px;
+  }
+
+  /* Rich Keyframe Motion System */
+  @keyframes molFloat {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-5px) rotate(1.5deg); }
+  }
+
+  @keyframes molPulse {
+    0%, 100% { transform: scale(1); opacity: 0.78; }
+    50% { transform: scale(1.07); opacity: 1; }
+  }
+
+  @keyframes molSpinSlow {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  @keyframes molSpinReverse {
+    0% { transform: rotate(360deg); }
+    100% { transform: rotate(0deg); }
+  }
+
+  @keyframes beamFlicker {
+    0%, 100% { opacity: 0.72; }
+    45% { opacity: 1; }
+    50% { opacity: 0.6; }
+    55% { opacity: 0.98; }
+  }
+
+  @keyframes alphaDash {
+    0% { stroke-dashoffset: 60; }
+    100% { stroke-dashoffset: 0; }
+  }
+
+  @keyframes cloudDrift {
+    0%, 100% { transform: translateX(0px) scale(1); }
+    50% { transform: translateX(5px) scale(1.03); }
+  }
+
+  @keyframes bannerBob {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
+  }
+
+  @keyframes bannerSway {
+    0%, 100% { transform: rotate(-2.2deg) translateY(0px); }
+    50% { transform: rotate(2.2deg) translateY(-4px); }
+  }
+
+  @keyframes bannerPulseSoft {
+    0%, 100% { transform: scale(1); opacity: 0.85; }
+    50% { transform: scale(1.06); opacity: 1; }
+  }
+
+  @keyframes shimmerSweep {
+    0% { transform: translateX(-120%) skewX(-20deg); }
+    100% { transform: translateX(220%) skewX(-20deg); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .mol-group-float { transform-box: fill-box; transform-origin: center; animation: molFloat 4.2s ease-in-out infinite; }
+    .mol-orbit-spin { transform-box: fill-box; transform-origin: center; animation: molSpinSlow 20s linear infinite; }
+    .mol-orbit-rev { transform-box: fill-box; transform-origin: center; animation: molSpinReverse 15s linear infinite; }
+    .mol-pulse-ring { transform-box: fill-box; transform-origin: center; animation: molPulse 3s ease-in-out infinite; }
+    .anim-beam { animation: beamFlicker 2.6s ease-in-out infinite; }
+    .anim-dash { stroke-dasharray: 8 7; animation: alphaDash 2.2s linear infinite; }
+    .anim-cloud { transform-box: fill-box; transform-origin: center; animation: cloudDrift 5s ease-in-out infinite; }
+    .anim-bob-1 { transform-box: fill-box; transform-origin: center; animation: bannerBob 3.4s ease-in-out infinite; }
+    .anim-bob-2 { transform-box: fill-box; transform-origin: center; animation: bannerBob 4.1s ease-in-out 0.7s infinite; }
+    .anim-bob-3 { transform-box: fill-box; transform-origin: center; animation: bannerBob 3.7s ease-in-out 1.3s infinite; }
+    .anim-sway { transform-box: fill-box; transform-origin: center; animation: bannerSway 4.2s ease-in-out infinite; }
+    .anim-pulse-soft { transform-box: fill-box; transform-origin: center; animation: bannerPulseSoft 3.2s ease-in-out infinite; }
+  }
+
+  /* Title / Landing Page */
+  .hero-splash {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    animation: fadeSlideIn 0.3s ease-out;
+  }
+
+  .splash-banner {
+    width: 100%;
+    height: 275px;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .splash-banner svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .splash-body {
+    padding: 30px 28px 34px;
+    text-align: center;
+  }
+
+  .buzz-badge-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .buzz-tag {
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--buzz-bg);
+    color: var(--buzz);
+    border: 1px solid var(--buzz-border);
+  }
+
+  .time-tag {
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--accent-bg);
+    color: var(--accent);
+    border: 1px solid var(--accent-border);
+  }
+
+  .splash-title {
+    font-family: var(--font-eq);
+    font-size: 2.38rem;
+    font-weight: 900;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+    color: var(--text-main);
+  }
+
+  .splash-desc {
+    max-width: 630px;
+    margin: 0 auto 26px;
+    font-size: 1.04rem;
+    color: var(--text-muted);
+    line-height: 1.55;
+  }
+
+  .splash-cta-row {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .btn-hero {
+    font-family: var(--font-eq);
+    font-size: 1.12rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #4f46e5 0%, #e11d48 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 14px;
+    padding: 14px 32px;
+    min-height: 52px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px -4px rgba(79, 70, 229, 0.4);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .btn-hero:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -4px rgba(225, 29, 72, 0.42);
+  }
+
+  /* Progress Strip */
+  .progress-strip {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .progress-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 10px;
+    background: var(--bg-card);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4f46e5, #e11d48);
+    border-radius: 999px;
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Question Stage Card */
+  .stage-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    animation: fadeSlideIn 0.28s ease-out;
+  }
+
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .scenario-banner {
+    width: 100%;
+    height: 245px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .scenario-banner svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .q-body {
+    padding: 22px 24px 26px;
+  }
+
+  .q-kicker {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-bg);
+    border: 1px solid var(--accent-border);
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+
+  .q-title {
+    font-family: var(--font-eq);
+    font-size: 1.55rem;
+    font-weight: 800;
+    line-height: 1.25;
+    margin-bottom: 6px;
+    color: var(--text-main);
+  }
+
+  .q-subtitle {
+    font-size: 0.94rem;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+  }
+
+  /* Answer Grid */
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .option-card {
+    text-align: left;
+    font-family: var(--font-ui);
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    min-height: 70px;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    color: var(--text-main);
+    transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+  }
+
+  .option-card:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .option-card.selected {
+    background: var(--accent-bg);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-border);
+  }
+
+  .opt-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-eq);
+    font-weight: 800;
+    font-size: 0.9rem;
+    color: var(--accent);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .option-card.selected .opt-badge {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .opt-text {
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.38;
+  }
+
+  .q-footer {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .btn-primary {
+    font-family: var(--font-eq);
+    font-size: 1rem;
+    font-weight: 700;
+    background: var(--accent);
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    padding: 11px 22px;
+    min-height: 44px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--accent-strong);
+    transform: translateY(-1px);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-ghost {
+    font-family: var(--font-ui);
+    font-size: 0.9rem;
+    font-weight: 600;
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 16px;
+    min-height: 44px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--bg-card);
+    color: var(--text-main);
+    border-color: var(--border-strong);
+  }
+
+  .btn-ghost:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .btn-copy-badge {
+    font-family: var(--font-eq);
+    font-size: 0.95rem;
+    font-weight: 700;
+    background: var(--ok-bg);
+    color: var(--ok);
+    border: 1.5px solid var(--ok-border);
+    border-radius: 12px;
+    padding: 10px 18px;
+    min-height: 44px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.12s ease, filter 0.15s ease;
+  }
+
+  .btn-copy-badge:hover {
+    transform: translateY(-1px);
+    filter: brightness(0.97);
+  }
+
+  /* Result Reveal View */
+  .result-hero {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    animation: fadeSlideIn 0.35s ease-out;
+  }
+
+  .result-banner {
+    padding: 28px 24px;
+    display: grid;
+    grid-template-columns: 244px 1fr;
+    gap: 24px;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sci-art-frame {
+    width: 244px;
+    height: 244px;
+    border-radius: 22px;
+    background: #0f172a;
+    border: 3px solid rgba(255, 255, 255, 0.55);
+    box-shadow: 0 16px 32px rgba(15, 23, 42, 0.28);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .sci-art-frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.34) 50%, transparent 70%);
+    animation: shimmerSweep 4.5s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  .sci-art-frame svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .result-kicker {
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    opacity: 0.92;
+    margin-bottom: 4px;
+  }
+
+  .result-title-row {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+
+  .result-name {
+    font-family: var(--font-eq);
+    font-size: 2.3rem;
+    font-weight: 900;
+    line-height: 1.1;
+  }
+
+  .result-era {
+    font-family: var(--font-eq);
+    font-size: 1.15rem;
+    font-weight: 800;
+    padding: 3px 12px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(4px);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .result-archetype {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+    opacity: 0.96;
+  }
+
+  .result-bio {
+    font-size: 0.98rem;
+    line-height: 1.55;
+    opacity: 0.95;
+  }
+
+  .result-details {
+    padding: 24px;
+  }
+
+  /* Quick Chem Facts Row */
+  .chem-facts-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .fact-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+  }
+
+  .fact-label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-subtle);
+    margin-bottom: 4px;
+  }
+
+  .fact-val {
+    font-family: var(--font-eq);
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  /* Shareable Lab Badge Preview Box */
+  .badge-share-card {
+    background: var(--bg-card);
+    border: 1.5px dashed var(--accent-border);
+    border-radius: 16px;
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .badge-share-info {
+    flex: 1;
+    min-width: 220px;
+  }
+
+  .badge-share-kicker {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--accent);
+    margin-bottom: 3px;
+  }
+
+  .badge-share-preview {
+    font-family: var(--font-ui);
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  /* Personalized Match Receipt */
+  .receipt-section {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 20px;
+    margin-bottom: 22px;
+  }
+
+  .receipt-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    gap: 8px;
+  }
+
+  .receipt-title {
+    font-family: var(--font-eq);
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--text-main);
+  }
+
+  .receipt-tag {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--ok-bg);
+    color: var(--ok);
+  }
+
+  .match-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .match-row {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+
+  .match-quote {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .match-chem {
+    font-size: 0.92rem;
+    color: var(--text-main);
+    line-height: 1.45;
+  }
+
+  .result-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .result-actions-right {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  /* All 6 Models Gallery & Timeline Mode */
+  .gallery-top-bar {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .gallery-header h2 {
+    font-family: var(--font-eq);
+    font-size: 1.65rem;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+
+  .gallery-header p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+
+  .view-switch-group {
+    display: inline-flex;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .view-switch-btn {
+    font-family: var(--font-eq);
+    font-size: 0.85rem;
+    font-weight: 700;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 7px 14px;
+    min-height: 36px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .view-switch-btn.active {
+    background: var(--accent);
+    color: #ffffff;
+  }
+
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 16px;
+  }
+
+  .gal-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .gal-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--accent-border);
+  }
+
+  .gal-thumb {
+    height: 174px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .gal-thumb svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .gal-body {
+    padding: 15px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .gal-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .gal-name {
+    font-family: var(--font-eq);
+    font-weight: 800;
+    font-size: 1.08rem;
+  }
+
+  .gal-formula {
+    font-family: var(--font-eq);
+    font-weight: 800;
+    font-size: 0.8rem;
+    padding: 2px 8px;
+    border-radius: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  .gal-arch {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .gal-desc {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  /* Interactive Chronological Timeline Mode */
+  .timeline-wrapper {
+    position: relative;
+    animation: fadeSlideIn 0.28s ease-out;
+  }
+
+  .timeline-track {
+    position: relative;
+    padding-left: 34px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .timeline-track::before {
+    content: "";
+    position: absolute;
+    left: 13px;
+    top: 18px;
+    bottom: 18px;
+    width: 4px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #0284c7, #10b981, #e11d48, #4f46e5, #7c3aed, #0891b2);
+  }
+
+  .tl-node {
+    position: relative;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 16px 18px;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  }
+
+  .tl-node:hover {
+    transform: translateX(3px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--accent-border);
+  }
+
+  .tl-dot {
+    position: absolute;
+    left: -29px;
+    top: 22px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 3px solid var(--bg-app);
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+
+  .tl-top-grid {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: 16px;
+    align-items: center;
+  }
+
+  .tl-mini-art {
+    width: 96px;
+    height: 96px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 2px solid var(--border-strong);
+    flex-shrink: 0;
+  }
+
+  .tl-mini-art svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .tl-year-pill {
+    display: inline-block;
+    font-family: var(--font-eq);
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--accent-bg);
+    color: var(--accent);
+    border: 1px solid var(--accent-border);
+    margin-bottom: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tl-title-row {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .tl-name {
+    font-family: var(--font-eq);
+    font-size: 1.2rem;
+    font-weight: 800;
+  }
+
+  .tl-model {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--text-subtle);
+  }
+
+  .tl-breakthrough {
+    font-size: 0.9rem;
+    color: var(--text-main);
+    margin-bottom: 8px;
+    line-height: 1.42;
+  }
+
+  .tl-delta-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--ok);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+  }
+
+  .tl-delta-box strong {
+    color: var(--ok);
+  }
+
+  /* Toast Notification */
+  .toast-banner {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #0f172a;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 11px 20px;
+    border-radius: 999px;
+    font-family: var(--font-eq);
+    font-size: 0.92rem;
+    font-weight: 700;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 120;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .toast-banner.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Confetti Canvas */
+  #confettiCanvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  /* Responsive Breakpoints */
+  @media (max-width: 680px) {
+    .options-grid {
+      grid-template-columns: 1fr;
+    }
+    .result-banner {
+      grid-template-columns: 1fr;
+      text-align: center;
+      padding: 22px 18px;
+    }
+    .result-title-row {
+      justify-content: center;
+    }
+    .chem-facts-grid {
+      grid-template-columns: 1fr;
+    }
+    .tl-top-grid {
+      grid-template-columns: 76px 1fr;
+      gap: 12px;
+    }
+    .tl-mini-art {
+      width: 76px;
+      height: 76px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .container {
+      padding: 12px 10px 36px;
+    }
+    .splash-body {
+      padding: 20px 16px 24px;
+    }
+    .splash-title {
+      font-size: 1.85rem;
+    }
+    .splash-banner {
+      height: 195px;
+    }
+    .q-body {
+      padding: 16px 16px 20px;
+    }
+    .q-title {
+      font-size: 1.3rem;
+    }
+    .result-name {
+      font-size: 1.85rem;
+    }
+    .scenario-banner {
+      height: 185px;
+    }
+    .brand span {
+      font-size: 0.9rem;
+    }
+    .tl-top-grid {
+      grid-template-columns: 1fr;
+    }
+    .tl-mini-art {
+      width: 88px;
+      height: 88px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="confettiCanvas"></canvas>
+<div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
+
+<header class="topbar">
+  <div class="brand" onclick="goHome()">
+    <span class="status-dot"></span>
+    <span>Which Model of the Atom Are You?</span>
+  </div>
+  <div class="nav-actions">
+    <button id="btnQuizTab" class="pill-btn active" onclick="switchTab('quiz')">Quiz</button>
+    <button id="btnGalleryTab" class="pill-btn" onclick="switchTab('gallery')">All 6 Atomic Models</button>
+    <button id="btnTheme" class="pill-btn" onclick="toggleTheme()" aria-label="Toggle color theme">🌙 Dark</button>
+  </div>
+</header>
+
+<main class="container" id="appRoot"></main>
+
+<script>
+const MODELS = {
+  solidSphere: {
+    id: "solidSphere",
+    yearNum: 1803,
+    name: "Solid Sphere (Billiard Ball)",
+    era: "1803 • John Dalton",
+    keyParticles: "Indivisible Atom (No Subatomic Parts Yet)",
+    signatureEvidence: "Law of Conservation of Mass & Definite Proportions",
+    modelFlawFixed: "Turned Greek 'atomos' philosophy into measurable mass ratios",
+    archetype: "The Dependable Classic Who Keeps Everything Simple & Rock-Solid",
+    gradient: "linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%)",
+    textColor: "#ffffff",
+    bio: "No messy drama, no hidden subatomic complications—just clean, predictable, rock-solid reliability. Like Dalton's Billiard Ball model, you believe every element has its own clear identity, rules should make sense, and two parts hydrogen plus one part oxygen should ALWAYS make water.",
+    defaultChemLink: "The Solid Sphere (Billiard Ball) Model pictured atoms as tiny, indivisible, uniform spheres where all atoms of a given element share the exact same mass.",
+    timelineUpgrade: "Starting Quantitative Model (1803): Replaced pure philosophy with solid spheres of fixed element-specific masses that combine in whole-number ratios.",
+    art: `
+      <svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgM1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#0f172a"/><stop offset="55%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#0284c7"/>
+          </linearGradient>
+          <radialGradient id="sphereGrad1" cx="32%" cy="28%" r="68%">
+            <stop offset="0%" stop-color="#e0f2fe"/><stop offset="45%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0369a1"/>
+          </radialGradient>
+        </defs>
+        <rect width="240" height="240" fill="url(#bgM1)"/>
+        <g stroke="#93c5fd" stroke-opacity="0.15" stroke-width="1">
+          <line x1="0" y1="60" x2="240" y2="60"/><line x1="0" y1="120" x2="240" y2="120"/><line x1="0" y1="180" x2="240" y2="180"/>
+          <line x1="60" y1="0" x2="60" y2="240"/><line x1="120" y1="0" x2="120" y2="240"/><line x1="180" y1="0" x2="180" y2="240"/>
+        </g>
+        <g class="mol-group-float">
+          <circle cx="120" cy="122" r="64" fill="url(#sphereGrad1)" stroke="#ffffff" stroke-width="3"/>
+          <ellipse cx="98" cy="96" rx="18" ry="10" transform="rotate(-32 98 96)" fill="#ffffff" fill-opacity="0.55"/>
+          <text x="120" y="128" text-anchor="middle" fill="#0f172a" font-family="system-ui" font-weight="900" font-size="14" letter-spacing="0.8">SOLID CORE</text>
+        </g>
+        <rect x="148" y="14" width="78" height="24" rx="12" fill="#38bdf8"/>
+        <text x="187" y="30" text-anchor="middle" fill="#0f172a" font-family="system-ui" font-weight="900" font-size="11">1803 • DALTON</text>
+      </svg>`
+  },
+  plumPudding: {
+    id: "plumPudding",
+    yearNum: 1897,
+    name: "Plum Pudding Model",
+    era: "1897 • J.J. Thomson",
+    keyParticles: "Negative Electrons (e⁻) in Positive Sphere",
+    signatureEvidence: "Cathode Ray Tube Deflection (Discovered e⁻)",
+    modelFlawFixed: "Proved atoms are divisible and contain negatively charged electrons",
+    archetype: "The Sweet Plot-Twist Genius Packed With Hidden Surprises",
+    gradient: "linear-gradient(135deg, #0d9488 0%, #10b981 100%)",
+    textColor: "#ffffff",
+    bio: "On the outside you seem chill and approachable, but inside you're bursting with brilliant sparks! Just like Thomson's Plum Pudding model—where negatively charged electrons sit embedded like chocolate chips inside a warm positive sphere—you broke the 'unbreakable atom' myth wide open.",
+    defaultChemLink: "The Plum Pudding Model pictured the atom as a diffuse sphere of positive charge with tiny negatively charged electrons (e⁻) scattered throughout.",
+    timelineUpgrade: "Fixed the Solid Sphere Flaw: Proved atoms aren't solid marbles—they contain tiny negatively charged electrons (e⁻) embedded in positive matter.",
+    art: `
+      <svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgM2" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#042f2e"/><stop offset="55%" stop-color="#0f766e"/><stop offset="100%" stop-color="#10b981"/>
+          </linearGradient>
+          <radialGradient id="puddingSphere" cx="38%" cy="32%" r="68%">
+            <stop offset="0%" stop-color="#fda4af"/><stop offset="65%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#9f1239"/>
+          </radialGradient>
+        </defs>
+        <rect width="240" height="240" fill="url(#bgM2)"/>
+        <g class="mol-group-float">
+          <circle cx="120" cy="124" r="68" fill="url(#puddingSphere)" stroke="#ffe4e6" stroke-width="3"/>
+          <text x="120" y="78" text-anchor="middle" fill="#ffe4e6" font-family="system-ui" font-weight="900" font-size="14">+   +   +</text>
+          <text x="120" y="178" text-anchor="middle" fill="#ffe4e6" font-family="system-ui" font-weight="900" font-size="14">+   +   +</text>
+          <circle cx="90" cy="106" r="12" fill="#0284c7" stroke="#ffffff" stroke-width="2"/>
+          <text x="90" y="110" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="11">e⁻</text>
+          <circle cx="150" cy="106" r="12" fill="#0284c7" stroke="#ffffff" stroke-width="2"/>
+          <text x="150" y="110" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="11">e⁻</text>
+          <circle cx="120" cy="126" r="12" fill="#0284c7" stroke="#ffffff" stroke-width="2"/>
+          <text x="120" y="130" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="11">e⁻</text>
+          <circle cx="92" cy="148" r="12" fill="#0284c7" stroke="#ffffff" stroke-width="2"/>
+          <text x="92" y="152" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="11">e⁻</text>
+          <circle cx="148" cy="148" r="12" fill="#0284c7" stroke="#ffffff" stroke-width="2"/>
+          <text x="148" y="152" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="11">e⁻</text>
+        </g>
+        <rect x="136" y="14" width="90" height="24" rx="12" fill="#a7f3d0"/>
+        <text x="181" y="30" text-anchor="middle" fill="#064e3b" font-family="system-ui" font-weight="900" font-size="10.5">1897 • THOMSON</text>
+      </svg>`
+  },
+  nuclearModel: {
+    id: "nuclearModel",
+    yearNum: 1911,
+    name: "Nuclear Model",
+    era: "1911 • Ernest Rutherford",
+    keyParticles: "Dense Positive Nucleus + Empty Space",
+    signatureEvidence: "Gold Foil Alpha-Particle Scattering",
+    modelFlawFixed: "Concentrated positive charge & mass into a tiny central nucleus",
+    archetype: "The Bold Powerhouse With an Unstoppable Core & Wide-Open Space",
+    gradient: "linear-gradient(135deg, #e11d48 0%, #f59e0b 100%)",
+    textColor: "#ffffff",
+    bio: "You give people plenty of room to breathe, because you know 99.99% of life is open space—but when someone tests your boundaries, your dense, unshakable core bounces them right back! Like Rutherford's Nuclear Model, your strength is concentrated right at the center.",
+    defaultChemLink: "The Nuclear Model revealed that nearly all of an atom's mass and positive charge sit inside a tiny central nucleus, with electrons moving through vast empty space.",
+    timelineUpgrade: "Fixed Plum Pudding's Spread-Out Charge: Bounced alpha particles proved positive charge isn't spread out—it's packed into a tiny, ultra-dense nucleus.",
+    art: `
+      <svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgM3" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#4c0519"/><stop offset="55%" stop-color="#9f1239"/><stop offset="100%" stop-color="#d97706"/>
+          </linearGradient>
+        </defs>
+        <rect width="240" height="240" fill="url(#bgM3)"/>
+        <circle cx="120" cy="124" r="78" fill="none" stroke="#fde047" stroke-opacity="0.3" stroke-width="2" stroke-dasharray="5 5"/>
+        <g class="mol-orbit-spin">
+          <ellipse cx="120" cy="124" rx="76" ry="28" transform="rotate(28 120 124)" fill="none" stroke="#38bdf8" stroke-width="2.2"/>
+          <ellipse cx="120" cy="124" rx="76" ry="28" transform="rotate(-28 120 124)" fill="none" stroke="#38bdf8" stroke-width="2.2"/>
+          <circle cx="186" cy="158" r="7" fill="#38bdf8" stroke="#fff" stroke-width="1.5"/>
+          <circle cx="54" cy="90" r="7" fill="#38bdf8" stroke="#fff" stroke-width="1.5"/>
+          <circle cx="186" cy="90" r="7" fill="#38bdf8" stroke="#fff" stroke-width="1.5"/>
+        </g>
+        <circle class="mol-pulse-ring" cx="120" cy="124" r="16" fill="#fde047" stroke="#ffffff" stroke-width="2.5"/>
+        <text x="120" y="129" text-anchor="middle" fill="#78350f" font-family="system-ui" font-weight="900" font-size="13">+</text>
+        <rect x="124" y="14" width="102" height="24" rx="12" fill="#fde047"/>
+        <text x="175" y="30" text-anchor="middle" fill="#78350f" font-family="system-ui" font-weight="900" font-size="10.5">1911 • RUTHERFORD</text>
+      </svg>`
+  },
+  bohrPlanetary: {
+    id: "bohrPlanetary",
+    yearNum: 1913,
+    name: "Bohr Planetary (Energy Shell) Model",
+    era: "1913 • Niels Bohr",
+    keyParticles: "Quantized Electron Energy Shells (n = 1, 2, 3...)",
+    signatureEvidence: "Hydrogen Bright-Line Emission Spectrum",
+    modelFlawFixed: "Prevented orbiting electrons from collapsing into the nucleus",
+    archetype: "The Level-Up Legend Who Thrives on Clear Tiers & Neon Glow",
+    gradient: "linear-gradient(135deg, #4f46e5 0%, #ec4899 100%)",
+    textColor: "#ffffff",
+    bio: "You never coast in the gray area—you level up in bold, unmistakable quantum leaps! Like Bohr's Energy Shell Model, you organize energy into clear concentric rings (n = 1, 2, 3...) and light up the whole room whenever you drop back down with a brilliant flash of color.",
+    defaultChemLink: "The Bohr Model placed electrons in fixed, quantized energy levels (shells) around the nucleus; jumping between shells absorbs or emits specific colors of light.",
+    timelineUpgrade: "Fixed Nuclear Collapse: Explained why electrons don't spiral into the nucleus by locking them into quantized energy levels (n = 1, 2, 3...).",
+    art: `
+      <svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgM4" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#1e1b4b"/><stop offset="55%" stop-color="#4338ca"/><stop offset="100%" stop-color="#be185d"/>
+          </linearGradient>
+        </defs>
+        <rect width="240" height="240" fill="url(#bgM4)"/>
+        <circle cx="120" cy="124" r="78" fill="none" stroke="#f472b6" stroke-width="2.2"/>
+        <circle cx="120" cy="124" r="54" fill="none" stroke="#38bdf8" stroke-width="2.2"/>
+        <circle cx="120" cy="124" r="30" fill="none" stroke="#a5b4fc" stroke-width="2.2"/>
+        <circle cx="120" cy="124" r="13" fill="#f43f5e" stroke="#ffffff" stroke-width="2.5"/>
+        <text x="120" y="128" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="11">+</text>
+        <g class="mol-orbit-spin">
+          <circle cx="120" cy="94" r="6" fill="#a5b4fc" stroke="#fff" stroke-width="1.5"/>
+          <circle cx="174" cy="124" r="6.5" fill="#38bdf8" stroke="#fff" stroke-width="1.5"/>
+          <circle cx="120" cy="46" r="7" fill="#fde047" stroke="#fff" stroke-width="1.5"/>
+        </g>
+        <path class="anim-beam" d="M166 76 Q176 66 186 76 T206 76 T224 76" fill="none" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
+        <rect x="144" y="14" width="82" height="24" rx="12" fill="#f472b6"/>
+        <text x="185" y="30" text-anchor="middle" fill="#ffffff" font-family="system-ui" font-weight="900" font-size="11">1913 • BOHR</text>
+      </svg>`
+  },
+  quantumCloud: {
+    id: "quantumCloud",
+    yearNum: 1926,
+    name: "Quantum Mechanical (Electron Cloud) Model",
+    era: "1926 • Erwin Schrödinger",
+    keyParticles: "3D Probability Orbitals (s, p, d, f Clouds)",
+    signatureEvidence: "Schrödinger Wave Equation & Uncertainty Principle",
+    modelFlawFixed: "Replaced flat 2D rings with 3D probability clouds for all elements",
+    archetype: "The Modern Visionary Who Refuses to Be Boxed Into Flat Tracks",
+    gradient: "linear-gradient(135deg, #7e22ce 0%, #2563eb 100%)",
+    textColor: "#ffffff",
+    bio: "Flat planetary rings? Too restrictive for your 3D imagination! Like the modern Quantum Mechanical Electron Cloud Model, you operate in multidimensional probability zones (s spheres, p dumbbells, and d clovers)—adaptable, creative, and impossible to micromanage.",
+    defaultChemLink: "The Quantum Mechanical Model replaces fixed circular orbits with 3D probability clouds (atomic orbitals) showing where electrons are 90% likely to be found.",
+    timelineUpgrade: "Fixed Bohr's Multi-Electron Limit: Replaced flat rings with 3D wave-function probability orbitals (s, p, d, f) that work for every element on the Periodic Table.",
+    art: `
+      <svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgM5" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#1e1b4b"/><stop offset="55%" stop-color="#581c87"/><stop offset="100%" stop-color="#1d4ed8"/>
+          </linearGradient>
+          <radialGradient id="cloudOrbM" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#e879f9" stop-opacity="0.88"/><stop offset="65%" stop-color="#818cf8" stop-opacity="0.38"/><stop offset="100%" stop-color="#818cf8" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="240" height="240" fill="url(#bgM5)"/>
+        <g class="anim-cloud">
+          <ellipse cx="120" cy="76" rx="28" ry="42" fill="url(#cloudOrbM)" stroke="#f0abfc" stroke-width="1.8" stroke-dasharray="4 3"/>
+          <ellipse cx="120" cy="168" rx="28" ry="42" fill="url(#cloudOrbM)" stroke="#f0abfc" stroke-width="1.8" stroke-dasharray="4 3"/>
+          <ellipse cx="74" cy="122" rx="42" ry="26" fill="url(#cloudOrbM)" stroke="#93c5fd" stroke-width="1.8" stroke-dasharray="4 3"/>
+          <ellipse cx="166" cy="122" rx="42" ry="26" fill="url(#cloudOrbM)" stroke="#93c5fd" stroke-width="1.8" stroke-dasharray="4 3"/>
+        </g>
+        <circle cx="120" cy="122" r="11" fill="#fde047" stroke="#ffffff" stroke-width="2.5"/>
+        <rect x="116" y="14" width="110" height="24" rx="12" fill="#e879f9"/>
+        <text x="171" y="30" text-anchor="middle" fill="#1e1b4b" font-family="system-ui" font-weight="900" font-size="10">1926 • QUANTUM</text>
+      </svg>`
+  },
+  completeNucleon: {
+    id: "completeNucleon",
+    yearNum: 1932,
+    name: "Proton-Neutron Quantum Model (Complete Atom)",
+    era: "1932 • James Chadwick",
+    keyParticles: "Protons (p⁺) + Neutrons (n⁰) + Quantum e⁻ Cloud",
+    signatureEvidence: "Beryllium Alpha Bombardment & Missing Mass Solution",
+    modelFlawFixed: "Added neutral neutrons (n⁰) to explain isotopes & nuclear stability",
+    archetype: "The Complete Masterpiece Who Holds the Whole Squad Together",
+    gradient: "linear-gradient(135deg, #0891b2 0%, #334155 100%)",
+    textColor: "#ffffff",
+    bio: "You are the final piece that makes the whole puzzle click! Like the complete Proton-Neutron Quantum Model—adding Chadwick's neutral neutrons (n⁰) to stabilize positive protons inside the nucleus—you bring calm balance, explain isotopes, and keep everyone together.",
+    defaultChemLink: "The Complete Proton-Neutron Quantum Model pairs positive protons and neutral neutrons in the nucleus with 3D electron clouds—accounting for atomic mass and isotopes.",
+    timelineUpgrade: "Completed the Subatomic Picture (1932): Added neutral neutrons (n⁰) to the nucleus, solving missing atomic mass, nuclear stability, and isotopes.",
+    art: `
+      <svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgM6" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#0f172a"/><stop offset="55%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0e7490"/>
+          </linearGradient>
+          <radialGradient id="protonM" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#fda4af"/><stop offset="100%" stop-color="#e11d48"/></radialGradient>
+          <radialGradient id="neutronM" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#67e8f9"/><stop offset="100%" stop-color="#0284c7"/></radialGradient>
+        </defs>
+        <rect width="240" height="240" fill="url(#bgM6)"/>
+        <circle class="mol-pulse-ring" cx="120" cy="124" r="78" fill="none" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="2.5" stroke-dasharray="6 5"/>
+        <g class="mol-group-float">
+          <circle cx="104" cy="108" r="19" fill="url(#protonM)" stroke="#fff" stroke-width="2"/>
+          <text x="104" y="114" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="14">p⁺</text>
+          <circle cx="136" cy="108" r="19" fill="url(#neutronM)" stroke="#fff" stroke-width="2"/>
+          <text x="136" y="114" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="14">n⁰</text>
+          <circle cx="104" cy="140" r="19" fill="url(#neutronM)" stroke="#fff" stroke-width="2"/>
+          <text x="104" y="146" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="14">n⁰</text>
+          <circle cx="136" cy="140" r="19" fill="url(#protonM)" stroke="#fff" stroke-width="2"/>
+          <text x="136" y="146" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="14">p⁺</text>
+          <circle cx="120" cy="124" r="18" fill="url(#neutronM)" stroke="#fde047" stroke-width="2.5"/>
+          <text x="120" y="129" text-anchor="middle" fill="#fff" font-family="system-ui" font-weight="900" font-size="14">n⁰</text>
+        </g>
+        <circle cx="52" cy="76" r="6" fill="#fde047" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="188" cy="172" r="6" fill="#fde047" stroke="#fff" stroke-width="1.5"/>
+        <rect x="126" y="14" width="100" height="24" rx="12" fill="#38bdf8"/>
+        <text x="176" y="30" text-anchor="middle" fill="#0f172a" font-family="system-ui" font-weight="900" font-size="10.5">1932 • p⁺ + n⁰ + e⁻</text>
+      </svg>`
+  }
+};
+
+const TITLE_BANNER = `
+  <svg viewBox="0 0 900 275" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="splashBg" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#090d16"/>
+        <stop offset="48%" stop-color="#1e1b4b"/>
+        <stop offset="100%" stop-color="#831843"/>
+      </linearGradient>
+      <radialGradient id="glowCenter" cx="50%" cy="50%" r="52%">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+        <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="900" height="275" fill="url(#splashBg)"/>
+    <g stroke="#ffffff" stroke-opacity="0.06" stroke-width="1">
+      <line x1="0" y1="55" x2="900" y2="55"/><line x1="0" y1="110" x2="900" y2="110"/>
+      <line x1="0" y1="165" x2="900" y2="165"/><line x1="0" y1="220" x2="900" y2="220"/>
+      <line x1="150" y1="0" x2="150" y2="275"/><line x1="300" y1="0" x2="300" y2="275"/>
+      <line x1="600" y1="0" x2="600" y2="275"/><line x1="750" y1="0" x2="750" y2="275"/>
+    </g>
+    <circle cx="450" cy="138" r="230" fill="url(#glowCenter)"/>
+
+    <g transform="translate(132, 138)"><g class="anim-bob-1">
+      <circle cx="-48" cy="-42" r="18" fill="#38bdf8" stroke="#fff" stroke-width="2"/>
+      <text x="-48" y="-38" text-anchor="middle" fill="#0f172a" font-family="system-ui" font-weight="900" font-size="9">1803</text>
+
+      <circle cx="22" cy="-42" r="20" fill="#fb7185" stroke="#fff" stroke-width="2"/>
+      <circle cx="15" cy="-46" r="4" fill="#38bdf8"/><circle cx="28" cy="-38" r="4" fill="#38bdf8"/>
+
+      <circle cx="-48" cy="36" r="22" fill="none" stroke="#38bdf8" stroke-width="2"/>
+      <circle cx="-48" cy="36" r="6" fill="#f43f5e"/>
+
+      <ellipse cx="22" cy="36" rx="26" ry="14" fill="#c084fc" fill-opacity="0.35" stroke="#e879f9" stroke-width="2" stroke-dasharray="3 2"/>
+      <ellipse cx="22" cy="36" rx="14" ry="26" fill="#818cf8" fill-opacity="0.35" stroke="#93c5fd" stroke-width="2" stroke-dasharray="3 2"/>
+      <circle cx="22" cy="36" r="5" fill="#fde047"/>
+    </g></g>
+
+    <g transform="translate(450, 138)"><g class="anim-pulse-soft">
+      <rect x="-205" y="-72" width="410" height="144" rx="26" fill="#090d16" fill-opacity="0.45" stroke="#ffffff" stroke-opacity="0.42" stroke-width="2"/>
+      <text x="0" y="-30" text-anchor="middle" fill="#fde047" font-family="system-ui" font-weight="900" font-size="13" letter-spacing="2.8">ATOMIC STRUCTURE PERSONALITY QUIZ</text>
+      <text x="0" y="14" text-anchor="middle" fill="#ffffff" font-family="system-ui" font-weight="900" font-size="30" letter-spacing="-0.5">MYSTERY ATOMIC MODEL</text>
+      <text x="0" y="45" text-anchor="middle" fill="#cbd5e1" font-family="system-ui" font-weight="700" font-size="14">8 Fun Scenarios • 6 Iconic Atomic Models</text>
+    </g></g>
+
+    <g transform="translate(768, 138)"><g class="anim-bob-2">
+      <ellipse class="mol-orbit-spin" cx="0" cy="0" rx="68" ry="26" fill="none" stroke="#38bdf8" stroke-opacity="0.75" stroke-width="2.5"/>
+      <ellipse class="mol-orbit-rev" cx="0" cy="0" rx="26" ry="68" fill="none" stroke="#f472b6" stroke-opacity="0.75" stroke-width="2.5"/>
+      <circle cx="0" cy="0" r="25" fill="#e11d48" stroke="#ffffff" stroke-width="2.5"/>
+      <text x="0" y="9" text-anchor="middle" fill="#ffffff" font-family="system-ui" font-weight="900" font-size="25">⚛</text>
+      <circle cx="52" cy="-36" r="5" fill="#fde047"/>
+      <circle cx="-54" cy="34" r="4.5" fill="#38bdf8"/>
+    </g></g>
+  </svg>
+`;
+
+const QUESTIONS = [
+  {
+    kicker: "Scenario 1 of 8 • Bedroom & Desk Aesthetic",
+    title: "If someone walked into your room right now, how is your stuff arranged?",
+    subtitle: "Your organization style maps directly to atomic architecture.",
+    banner: `
+      <svg viewBox="0 0 900 245" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgQ1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#1e1b4b"/><stop offset="52%" stop-color="#312e81"/><stop offset="100%" stop-color="#be123c"/>
+          </linearGradient>
+        </defs>
+        <rect width="900" height="245" fill="url(#bgQ1)"/>
+        <g transform="translate(260, 56)"><g class="anim-bob-1">
+          <rect x="0" y="0" width="116" height="132" rx="16" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
+          <circle cx="58" cy="66" r="34" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+          <circle cx="58" cy="66" r="18" fill="none" stroke="#f472b6" stroke-width="2.5"/>
+          <circle cx="58" cy="66" r="6" fill="#fde047"/>
+          <text x="58" y="118" text-anchor="middle" fill="#e0f2fe" font-family="system-ui" font-weight="900" font-size="11">RINGS</text>
+        </g></g>
+        <g transform="translate(412, 48)"><g class="anim-pulse-soft">
+          <rect x="0" y="0" width="124" height="146" rx="18" fill="#ffffff" stroke="#0f172a" stroke-width="3.5"/>
+          <circle cx="62" cy="70" r="38" fill="#f43f5e"/>
+          <circle cx="48" cy="58" r="6" fill="#38bdf8"/><circle cx="76" cy="62" r="6" fill="#38bdf8"/><circle cx="62" cy="84" r="6" fill="#38bdf8"/>
+          <text x="62" y="130" text-anchor="middle" fill="#0f172a" font-family="system-ui" font-weight="900" font-size="11">SCATTERED</text>
+        </g></g>
+        <g transform="translate(566, 56)"><g class="anim-cloud">
+          <rect x="0" y="0" width="116" height="132" rx="16" fill="#1e1b4b" stroke="#e879f9" stroke-width="3"/>
+          <ellipse cx="58" cy="66" rx="34" ry="20" fill="#c084fc" fill-opacity="0.45" stroke="#f0abfc" stroke-width="2" stroke-dasharray="3 2"/>
+          <ellipse cx="58" cy="66" rx="20" ry="34" fill="#818cf8" fill-opacity="0.45" stroke="#93c5fd" stroke-width="2" stroke-dasharray="3 2"/>
+          <text x="58" y="118" text-anchor="middle" fill="#f5d0fe" font-family="system-ui" font-weight="900" font-size="11">3D CLOUD</text>
+        </g></g>
+      </svg>`,
+    options: [
+      {
+        label: "Super minimal—one solid desk, zero clutter, everything in one clean unit.",
+        scores: { solidSphere: 3, nuclearModel: 1 },
+        chemNote: "Solid Sphere simplicity—Dalton's Billiard Ball model pictured each atom as a clean, uniform, indivisible sphere with zero extra parts."
+      },
+      {
+        label: "Organized into strict tiers and shelves—level 1, level 2, level 3, no mixing!",
+        scores: { bohrPlanetary: 3, completeNucleon: 1 },
+        chemNote: "Concentric energy shells—Bohr organized electrons into strict quantized rings (n = 1, 2, 3...) where every electron knows its exact level."
+      },
+      {
+        label: "Cool posters, snacks, and gadgets scattered evenly all over the room.",
+        scores: { plumPudding: 3, nuclearModel: 1 },
+        chemNote: "Plum Pudding distribution—Thomson imagined negative electrons scattered evenly throughout a sphere of positive charge."
+      },
+      {
+        label: "A 'probability cloud'—my backpack is 90% likely somewhere near my chair.",
+        scores: { quantumCloud: 3, completeNucleon: 1 },
+        chemNote: "Quantum Mechanical orbital logic—Schrödinger replaced exact addresses with 3D probability zones where electrons are 90% likely to be."
+      }
+    ]
+  },
+  {
+    kicker: "Scenario 2 of 8 • Social Battery & Boundaries",
+    title: "How do you recharge after a long, noisy week at school?",
+    subtitle: "Empty space vs. tight-knit core energy.",
+    banner: `
+      <svg viewBox="0 0 900 245" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgQ2" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#090d16"/><stop offset="50%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#0e7490"/>
+          </linearGradient>
+        </defs>
+        <rect width="900" height="245" fill="url(#bgQ2)"/>
+        <circle class="mol-pulse-ring" cx="450" cy="124" r="96" fill="none" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="2.5" stroke-dasharray="8 6"/>
+        <circle cx="450" cy="124" r="64" fill="none" stroke="#fde047" stroke-opacity="0.35" stroke-width="2"/>
+        <g class="anim-bob-1">
+          <circle cx="436" cy="114" r="16" fill="#e11d48" stroke="#fff" stroke-width="2"/>
+          <circle cx="464" cy="114" r="16" fill="#06b6d4" stroke="#fff" stroke-width="2"/>
+          <circle cx="450" cy="136" r="16" fill="#fde047" stroke="#fff" stroke-width="2"/>
+        </g>
+      </svg>`,
+    options: [
+      {
+        label: "I need 99.9% wide-open personal space—let me roam free around a small inner circle.",
+        scores: { nuclearModel: 3, quantumCloud: 1 },
+        chemNote: "Rutherford's Nuclear revelation—atoms are 99.99% empty space surrounding a tiny, ultra-dense central nucleus."
+      },
+      {
+        label: "Hang out with my tight-knit crew where neutral peacemakers balance out the loud personalities.",
+        scores: { completeNucleon: 3, solidSphere: 1 },
+        chemNote: "Proton-Neutron nucleus synergy—Chadwick's neutral neutrons (n⁰) sit right alongside positive protons (p⁺) to keep the nucleus stable."
+      },
+      {
+        label: "Plug into my favorite music or neon gaming setup and jump up a whole energy level.",
+        scores: { bohrPlanetary: 3, plumPudding: 1 },
+        chemNote: "Excited-state jump—in Bohr's model, absorbing energy boosts an electron to a higher shell before it emits bright light."
+      },
+      {
+        label: "Keep my weekend totally unscheduled—you can't pin down my exact coordinates!",
+        scores: { quantumCloud: 3, nuclearModel: 1 },
+        chemNote: "Heisenberg & Schrödinger uncertainty—in the Quantum Cloud model, electrons don't follow fixed tracks; they exist across 3D probability zones."
+      }
+    ]
+  },
+  {
+    kicker: "Scenario 3 of 8 • Bakery & Dessert Pick",
+    title: "You walk past a bakery display case. Which treat calls your name?",
+    subtitle: "Every classic atomic model has a delicious twin.",
+    banner: `
+      <svg viewBox="0 0 900 245" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgQ3" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#831843"/><stop offset="50%" stop-color="#be185d"/><stop offset="100%" stop-color="#f59e0b"/>
+          </linearGradient>
+        </defs>
+        <rect width="900" height="245" fill="url(#bgQ3)"/>
+        <g transform="translate(265, 58)"><g class="anim-bob-1">
+          <circle cx="56" cy="66" r="46" fill="#38bdf8" stroke="#ffffff" stroke-width="3.5"/>
+          <ellipse cx="42" cy="50" rx="12" ry="7" transform="rotate(-30 42 50)" fill="#fff" fill-opacity="0.6"/>
+        </g></g>
+        <g transform="translate(415, 54)"><g class="anim-sway">
+          <path d="M18 68 L102 68 L90 126 L30 126 Z" fill="#f59e0b" stroke="#fff" stroke-width="2.5"/>
+          <path d="M12 68 C12 30 108 30 108 68 Z" fill="#fda4af" stroke="#fff" stroke-width="2.5"/>
+          <circle cx="40" cy="54" r="6" fill="#1e293b"/>
+          <circle cx="62" cy="46" r="6" fill="#1e293b"/>
+          <circle cx="80" cy="56" r="6" fill="#1e293b"/>
+        </g></g>
+        <g transform="translate(570, 58)"><g class="anim-bob-3">
+          <circle cx="56" cy="66" r="46" fill="none" stroke="#fde047" stroke-width="5"/>
+          <circle cx="56" cy="66" r="28" fill="none" stroke="#38bdf8" stroke-width="5"/>
+          <circle cx="56" cy="66" r="12" fill="#f43f5e"/>
+        </g></g>
+      </svg>`,
+    options: [
+      {
+        label: "A warm chocolate-chip muffin or plum pudding—packed with sweet chips throughout.",
+        scores: { plumPudding: 3, completeNucleon: 1 },
+        chemNote: "Thomson's Plum Pudding model—negative electrons (chips) sit embedded inside a positive pudding sphere."
+      },
+      {
+        label: "A giant solid jawbreaker—pure, dense, indivisible sphere energy.",
+        scores: { solidSphere: 3, nuclearModel: 1 },
+        chemNote: "Dalton's Solid Sphere model—atoms are hard, uniform, uncuttable spheres like a billiard ball or jawbreaker."
+      },
+      {
+        label: "A multi-ringed cinnamon roll or tiered layer cake with distinct concentric rings.",
+        scores: { bohrPlanetary: 3, plumPudding: 1 },
+        chemNote: "Bohr's concentric shells—electrons occupy distinct, quantized energy rings around the center."
+      },
+      {
+        label: "A giant swirl of fluffy cotton candy with a dense sugar crystal core in the middle.",
+        scores: { nuclearModel: 2, quantumCloud: 3 },
+        chemNote: "Airy outer cloud + dense core—Rutherford discovered the tiny dense nucleus surrounded by empty space, and Schrödinger mapped the fluffy electron cloud."
+      }
+    ]
+  },
+  {
+    kicker: "Scenario 4 of 8 • How You Handle Change",
+    title: "Your plans suddenly get flipped upside down at the last minute. How do you react?",
+    subtitle: "Rigid orbits vs. quantum adaptability.",
+    banner: `
+      <svg viewBox="0 0 900 245" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgQ4" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#064e3b"/><stop offset="50%" stop-color="#0d9488"/><stop offset="100%" stop-color="#0284c7"/>
+          </linearGradient>
+        </defs>
+        <rect width="900" height="245" fill="url(#bgQ4)"/>
+        <g class="anim-bob-1">
+          <path d="M260 140 Q360 50 450 124 T640 105" fill="none" stroke="#fde047" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="260" cy="140" r="14" fill="#38bdf8" stroke="#fff" stroke-width="3"/>
+          <circle cx="450" cy="124" r="16" fill="#f43f5e" stroke="#fff" stroke-width="3"/>
+          <circle cx="640" cy="105" r="14" fill="#a7f3d0" stroke="#fff" stroke-width="3"/>
+        </g>
+      </svg>`,
+    options: [
+      {
+        label: "Stay 100% steady and unchanged—I am who I am, no matter what happens.",
+        scores: { solidSphere: 3, completeNucleon: 1 },
+        chemNote: "Dalton's conservation principle—in Dalton's Solid Sphere model, atoms are never created, destroyed, or altered during chemical changes."
+      },
+      {
+        label: "Make a bold quantum leap straight to Plan B—skipping everything in between!",
+        scores: { bohrPlanetary: 3, nuclearModel: 1 },
+        chemNote: "Quantum leap—Bohr's electrons jump instantaneously from one allowed energy shell to another without existing in between."
+      },
+      {
+        label: "Flow naturally with a 3D map of backup options—wherever I end up works great.",
+        scores: { quantumCloud: 3, plumPudding: 1 },
+        chemNote: "3D probability orbitals—the Quantum Mechanical model embraces probability distributions instead of rigid single-track paths."
+      },
+      {
+        label: "Keep the core group grounded so nobody spins out of control.",
+        scores: { completeNucleon: 3, nuclearModel: 2 },
+        chemNote: "Nuclear stability—Chadwick's neutrons add strong nuclear binding force without extra electric repulsion, keeping the nucleus intact."
+      }
+    ]
+  },
+  {
+    kicker: "Scenario 5 of 8 • Sports & Arcade Games",
+    title: "You're at a game night with friends. Which game are you dominating?",
+    subtitle: "Collisions, orbits, or probability.",
+    banner: `
+      <svg viewBox="0 0 900 245" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgQ5" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#1e3a8a"/><stop offset="50%" stop-color="#4338ca"/><stop offset="100%" stop-color="#7c3aed"/>
+          </linearGradient>
+        </defs>
+        <rect width="900" height="245" fill="url(#bgQ5)"/>
+        <g class="anim-bob-1">
+          <circle cx="340" cy="122" r="46" fill="#e11d48" stroke="#ffffff" stroke-width="3.5"/>
+          <circle cx="340" cy="122" r="16" fill="#ffffff"/>
+          <text x="340" y="128" text-anchor="middle" fill="#881337" font-family="system-ui" font-weight="900" font-size="16">8</text>
+        </g>
+        <line class="anim-dash" x1="400" y1="122" x2="500" y2="122" stroke="#fde047" stroke-width="4"/>
+        <g class="anim-bob-2">
+          <circle cx="560" cy="122" r="46" fill="#38bdf8" stroke="#ffffff" stroke-width="3.5"/>
+          <circle cx="560" cy="122" r="24" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+          <circle cx="560" cy="122" r="8" fill="#fde047"/>
+        </g>
+      </svg>`,
+    options: [
+      {
+        label: "Pool / Billiards—clean angles, solid spheres, and exact predictable rebounds.",
+        scores: { solidSphere: 3, nuclearModel: 1 },
+        chemNote: "Literally the Billiard Ball Model—Dalton modeled atoms as hard, solid spheres colliding and combining in clean ratios."
+      },
+      {
+        label: "Pinball or Dodgeball—deflecting high-speed shots straight back where they came from!",
+        scores: { nuclearModel: 3, plumPudding: 1 },
+        chemNote: "Gold Foil scattering—Rutherford watched 1 in 8,000 alpha particles bounce straight back off the tiny, dense positive nucleus."
+      },
+      {
+        label: "Laser Tag in a neon arena—glowing beams and leveling up through tiers.",
+        scores: { bohrPlanetary: 3, plumPudding: 2 },
+        chemNote: "Neon emission & cathode rays—Bohr explained bright-line neon colors, while Thomson discovered electrons with glowing cathode rays."
+      },
+      {
+        label: "3D VR Sandbox—building complex multi-layered worlds in every direction.",
+        scores: { quantumCloud: 3, completeNucleon: 2 },
+        chemNote: "3D orbital shapes—s, p, d, and f orbitals extend along x, y, and z axes in 3D space."
+      }
+    ]
+  },
+  {
+    kicker: "Scenario 6 of 8 • Group Project Superpower",
+    title: "What makes you the MVP of any team you join?",
+    subtitle: "Every atomic model brings a unique strength to chemistry.",
+    banner: `
+      <svg viewBox="0 0 900 245" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgQ6" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#0f172a"/><stop offset="50%" stop-color="#1e293b"/><stop offset="100%" stop-color="#059669"/>
+          </linearGradient>
+        </defs>
+        <rect width="900" height="245" fill="url(#bgQ6)"/>
+        <g class="anim-bob-1">
+          <circle class="mol-pulse-ring" cx="450" cy="122" r="82" fill="#10b981" fill-opacity="0.2"/>
+          <polygon points="450,52 470,102 524,106 482,140 496,192 450,164 404,192 418,140 376,106 430,102" fill="#fde047" stroke="#ffffff" stroke-width="3"/>
+        </g>
+      </svg>`,
+    options: [
+      {
+        label: "I'm the neutral glue who balances opposites and keeps the whole group from splitting apart.",
+        scores: { completeNucleon: 3, solidSphere: 1 },
+        chemNote: "Neutron nuclear glue—Chadwick's neutral neutrons (n⁰) prevent positively charged protons from repelling the nucleus apart."
+      },
+      {
+        label: "I uncover hidden details underneath the surface that everyone else completely missed.",
+        scores: { plumPudding: 3, nuclearModel: 2 },
+        chemNote: "Subatomic discovery—Thomson proved atoms aren't empty shells by discovering negatively charged electrons inside."
+      },
+      {
+        label: "I set clear milestones and energy levels so everyone knows exactly what's next.",
+        scores: { bohrPlanetary: 3, solidSphere: 1 },
+        chemNote: "Quantized energy tiers—Bohr's model gives electrons well-defined energy levels (n = 1, 2, 3...)."
+      },
+      {
+        label: "I see the full 3D picture—handling complex situations where simple rules fall short.",
+        scores: { quantumCloud: 3, completeNucleon: 1 },
+        chemNote: "Full-element accuracy—while Bohr's model only worked cleanly for hydrogen, Schrödinger's Quantum Cloud model works for all 118 elements."
+      }
+    ]
+  },
+  {
+    kicker: "Scenario 7 of 8 • Pick Your Iconic Catchphrase",
+    title: "If you had to print one motto on a hoodie, which line are you picking?",
+    subtitle: "Your atomic model in six words or less.",
+    banner: `
+      <svg viewBox="0 0 900 245" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgQ7" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#311042"/><stop offset="50%" stop-color="#6d28d9"/><stop offset="100%" stop-color="#ec4899"/>
+          </linearGradient>
+        </defs>
+        <rect width="900" height="245" fill="url(#bgQ7)"/>
+        <g class="anim-bob-1">
+          <rect x="235" y="48" width="430" height="148" rx="26" fill="#0f172a" fill-opacity="0.65" stroke="#f0abfc" stroke-width="3"/>
+          <text x="450" y="106" text-anchor="middle" fill="#fde047" font-family="system-ui" font-weight="900" font-size="14" letter-spacing="2">OFFICIAL ATOMIC MOTTO</text>
+          <text x="450" y="148" text-anchor="middle" fill="#ffffff" font-family="system-ui" font-weight="900" font-size="26">“SMALL CORE, BIG ENERGY”</text>
+        </g>
+      </svg>`,
+    options: [
+      {
+        label: "'Simple, solid, and 100% indivisible.'",
+        scores: { solidSphere: 3, plumPudding: 1 },
+        chemNote: "Dalton's Solid Sphere motto—atoms are indivisible building blocks with fixed element-specific masses."
+      },
+      {
+        label: "'Tiny core, massive impact.'",
+        scores: { nuclearModel: 3, completeNucleon: 2 },
+        chemNote: "Rutherford's Nuclear motto—almost all atomic mass is packed into a nucleus 100,000 times smaller than the atom itself."
+      },
+      {
+        label: "'Level up, glow bright, repeat.'",
+        scores: { bohrPlanetary: 3, plumPudding: 1 },
+        chemNote: "Bohr's emission motto—electrons absorb energy to jump up shells and emit bright photons when falling back down."
+      },
+      {
+        label: "'90% probability I'm already ahead of you.'",
+        scores: { quantumCloud: 3, nuclearModel: 1 },
+        chemNote: "Schrödinger's orbital motto—atomic orbitals represent 90% probability clouds of electron density."
+      }
+    ]
+  },
+  {
+    kicker: "Scenario 8 of 8 • Final Vibe Check",
+    title: "Which science visual looks coolest to you as a phone wallpaper?",
+    subtitle: "Lock in your final choice to reveal your atomic model!",
+    banner: `
+      <svg viewBox="0 0 900 245" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgQ8" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#090d16"/><stop offset="50%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#be123c"/>
+          </linearGradient>
+        </defs>
+        <rect width="900" height="245" fill="url(#bgQ8)"/>
+        <g transform="translate(450, 122)">
+          <ellipse class="mol-orbit-spin" cx="0" cy="0" rx="140" ry="44" fill="none" stroke="#38bdf8" stroke-width="3"/>
+          <ellipse class="mol-orbit-rev" cx="0" cy="0" rx="44" ry="88" fill="none" stroke="#f472b6" stroke-width="3"/>
+          <circle class="mol-pulse-ring" cx="0" cy="0" r="24" fill="#fde047" stroke="#ffffff" stroke-width="3"/>
+          <text x="0" y="8" text-anchor="middle" fill="#0f172a" font-family="system-ui" font-weight="900" font-size="20">⚛</text>
+        </g>
+      </svg>`,
+    options: [
+      {
+        label: "A glowing pink sphere dotted with bright blue electric sparks.",
+        scores: { plumPudding: 3, solidSphere: 1 },
+        chemNote: "Thomson's Plum Pudding visual—positive sphere embedded with negatively charged electrons."
+      },
+      {
+        label: "Concentric neon rings with glowing electrons leaping between levels.",
+        scores: { bohrPlanetary: 3, nuclearModel: 1 },
+        chemNote: "Bohr's Planetary Shell visual—concentric energy levels with quantized electron transitions."
+      },
+      {
+        label: "3D clover-shaped purple and blue probability clouds around a golden center.",
+        scores: { quantumCloud: 3, nuclearModel: 1 },
+        chemNote: "Schrödinger's Quantum Cloud visual—3D s, p, and d probability orbitals."
+      },
+      {
+        label: "A tightly packed cluster of red protons and cyan neutrons at the heart of an atom.",
+        scores: { completeNucleon: 3, nuclearModel: 2 },
+        chemNote: "Complete Proton-Neutron Nucleus visual—positive protons and neutral neutrons bound together at the core."
+      }
+    ]
+  }
+];
+
+let state = {
+  tab: "title", // title | quiz | result | gallery
+  galleryMode: "grid", // grid | timeline
+  qIndex: 0,
+  answers: Array(QUESTIONS.length).fill(null),
+  dark: false,
+  selectedGalleryModel: null
+};
+
+function toggleTheme() {
+  state.dark = !state.dark;
+  document.documentElement.setAttribute("data-theme", state.dark ? "dark" : "light");
+  document.getElementById("btnTheme").textContent = state.dark ? "☀️ Light" : "🌙 Dark";
+}
+
+function goHome() {
+  state.tab = "title";
+  state.selectedGalleryModel = null;
+  document.getElementById("btnQuizTab").classList.add("active");
+  document.getElementById("btnGalleryTab").classList.remove("active");
+  render();
+}
+
+function startQuiz() {
+  state.tab = "quiz";
+  state.qIndex = 0;
+  state.answers = Array(QUESTIONS.length).fill(null);
+  state.selectedGalleryModel = null;
+  document.getElementById("btnQuizTab").classList.add("active");
+  document.getElementById("btnGalleryTab").classList.remove("active");
+  render();
+}
+
+function switchTab(tabName) {
+  if (tabName === "quiz") {
+    const hasProgress = state.answers.some(a => a !== null);
+    state.tab = hasProgress ? "quiz" : "title";
+  } else {
+    state.tab = tabName;
+  }
+  state.selectedGalleryModel = null;
+  document.getElementById("btnQuizTab").classList.toggle("active", tabName === "quiz");
+  document.getElementById("btnGalleryTab").classList.toggle("active", tabName === "gallery");
+  render();
+}
+
+function setGalleryMode(mode) {
+  state.galleryMode = mode;
+  render();
+}
+
+function selectOption(optIndex) {
+  state.answers[state.qIndex] = optIndex;
+  render();
+}
+
+function nextQuestion() {
+  if (state.answers[state.qIndex] === null) return;
+  if (state.qIndex < QUESTIONS.length - 1) {
+    state.qIndex++;
+    render();
+  } else {
+    state.tab = "result";
+    render();
+    launchConfetti();
+  }
+}
+
+function prevQuestion() {
+  if (state.qIndex > 0) {
+    state.qIndex--;
+    render();
+  }
+}
+
+function restartQuiz() {
+  startQuiz();
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toastBanner");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => {
+    el.classList.remove("show");
+  }, 2600);
+}
+
+function buildLabBadgeText(mod) {
+  return `⚛️ Atomic Model Match: ${mod.name} (${mod.era})\n• Structure: ${mod.keyParticles}\n• Key Evidence: ${mod.signatureEvidence}\n• Archetype: ${mod.archetype}\n• Takeaway: ${mod.defaultChemLink}`;
+}
+
+function copyLabBadge(modelId) {
+  const mod = MODELS[modelId];
+  if (!mod) return;
+  const summaryText = buildLabBadgeText(mod);
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(summaryText).then(() => {
+      showToast("📋 Lab Badge copied! Ready to paste into Canvas or notes.");
+    }).catch(() => {
+      fallbackCopyText(summaryText);
+    });
+  } else {
+    fallbackCopyText(summaryText);
+  }
+}
+
+function fallbackCopyText(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand("copy");
+    showToast("📋 Lab Badge copied! Ready to paste into Canvas or notes.");
+  } catch (e) {
+    showToast("⚠️ Select and copy the Lab Badge text manually.");
+  }
+  document.body.removeChild(ta);
+}
+
+function computeMatch() {
+  const tally = {};
+  Object.keys(MODELS).forEach(k => tally[k] = 0);
+
+  state.answers.forEach((optIdx, qIdx) => {
+    if (optIdx === null) return;
+    const opt = QUESTIONS[qIdx].options[optIdx];
+    Object.entries(opt.scores).forEach(([modKey, pts]) => {
+      tally[modKey] = (tally[modKey] || 0) + pts;
+    });
+  });
+
+  const ranked = Object.entries(tally).sort((a, b) => b[1] - a[1]);
+  const winnerKey = ranked[0][0];
+  const winnerModel = MODELS[winnerKey];
+
+  const reasons = [];
+  state.answers.forEach((optIdx, qIdx) => {
+    if (optIdx === null) return;
+    const opt = QUESTIONS[qIdx].options[optIdx];
+    const pts = opt.scores[winnerKey] || 0;
+    if (pts > 0) {
+      reasons.push({
+        pts,
+        quote: opt.label,
+        chemNote: opt.chemNote
+      });
+    }
+  });
+
+  reasons.sort((a, b) => b.pts - a.pts);
+  const topReasons = reasons.slice(0, 3);
+  if (topReasons.length === 0) {
+    topReasons.push({
+      pts: 1,
+      quote: "Your overall quiz balance",
+      chemNote: winnerModel.defaultChemLink
+    });
+  }
+
+  return { model: winnerModel, reasons: topReasons };
+}
+
+function renderModelProfile(mod, reasons, isGalleryPreview = false) {
+  return `
+    <section class="result-hero">
+      <div class="result-banner" style="background: ${mod.gradient}; color: ${mod.textColor};">
+        <div class="sci-art-frame">
+          ${mod.art}
+        </div>
+        <div>
+          <div class="result-kicker">${isGalleryPreview ? "Atomic Model Trading Card" : "Official Atomic Model Match"}</div>
+          <div class="result-title-row">
+            <h1 class="result-name">${mod.name}</h1>
+            <span class="result-era">${mod.era}</span>
+          </div>
+          <div class="result-archetype">${mod.archetype}</div>
+          <p class="result-bio">${mod.bio}</p>
+        </div>
+      </div>
+
+      <div class="result-details">
+        <div class="chem-facts-grid">
+          <div class="fact-box">
+            <div class="fact-label">Key Structure & Particles</div>
+            <div class="fact-val">${mod.keyParticles}</div>
+          </div>
+          <div class="fact-box">
+            <div class="fact-label">Experimental Evidence</div>
+            <div class="fact-val">${mod.signatureEvidence}</div>
+          </div>
+          <div class="fact-box">
+            <div class="fact-label">Breakthrough Upgrade</div>
+            <div class="fact-val">${mod.modelFlawFixed}</div>
+          </div>
+        </div>
+
+        <div class="badge-share-card">
+          <div class="badge-share-info">
+            <div class="badge-share-kicker">🪪 Shareable Lab Badge</div>
+            <div class="badge-share-preview">
+              <strong>${mod.name}</strong> (${mod.era}) • ${mod.keyParticles} — Ready to paste into a Canvas discussion or exit ticket.
+            </div>
+          </div>
+          <button class="btn-copy-badge" onclick="copyLabBadge('${mod.id}')">📋 Copy Result Summary</button>
+        </div>
+
+        <div class="receipt-section">
+          <div class="receipt-header">
+            <h2 class="receipt-title">${isGalleryPreview ? "How This Model Describes the Atom" : "Why Your Answers Matched the " + mod.name}</h2>
+            <span class="receipt-tag">Vibe ↔ Atomic Structure</span>
+          </div>
+          <div class="match-list">
+            ${reasons.map(r => `
+              <div class="match-row">
+                <div class="match-quote">You picked: “${r.quote}”</div>
+                <div class="match-chem">${r.chemNote}</div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="result-actions">
+          ${isGalleryPreview
+            ? `<button class="btn-ghost" onclick="switchTab('gallery')">← Back to All 6 Atomic Models</button>
+               <button class="btn-primary" onclick="startQuiz()">Take the Quiz →</button>`
+            : `<button class="btn-ghost" onclick="restartQuiz()">↻ Retake Quiz</button>
+               <div class="result-actions-right">
+                 <button class="btn-primary" onclick="switchTab('gallery')">Compare All 6 Models →</button>
+               </div>`
+          }
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function render() {
+  const root = document.getElementById("appRoot");
+
+  if (state.tab === "title") {
+    root.innerHTML = `
+      <section class="hero-splash">
+        <div class="splash-banner">
+          ${TITLE_BANNER}
+        </div>
+        <div class="splash-body">
+          <div class="buzz-badge-row">
+            <span class="buzz-tag">BuzzFeed-Style Chem Break</span>
+            <span class="time-tag">⏱ ~2 Minutes</span>
+          </div>
+          <h1 class="splash-title">Which Model of the Atom Are You?</h1>
+          <p class="splash-desc">
+            Are you a rock-solid Billiard Ball, a sweet Plum Pudding full of surprises, or a 3D Quantum Electron Cloud? Answer 8 fun scenarios to find your exact atomic model!
+          </p>
+          <div class="splash-cta-row">
+            <button class="btn-hero" onclick="startQuiz()">Start the Quiz ✨</button>
+          </div>
+        </div>
+      </section>
+    `;
+    return;
+  }
+
+  if (state.tab === "gallery") {
+    if (state.selectedGalleryModel) {
+      const mod = MODELS[state.selectedGalleryModel];
+      root.innerHTML = renderModelProfile(
+        mod,
+        [{ quote: mod.archetype, chemNote: mod.defaultChemLink }],
+        true
+      );
+      return;
+    }
+
+    const sortedModels = Object.values(MODELS).sort((a, b) => a.yearNum - b.yearNum);
+
+    const viewBody = state.galleryMode === "timeline"
+      ? `
+        <div class="timeline-wrapper">
+          <div class="timeline-track">
+            ${sortedModels.map(mod => `
+              <article class="tl-node" onclick="openGalleryModel('${mod.id}')">
+                <span class="tl-dot"></span>
+                <div class="tl-top-grid">
+                  <div class="tl-mini-art" style="background: ${mod.gradient};">
+                    ${mod.art}
+                  </div>
+                  <div>
+                    <span class="tl-year-pill">${mod.era}</span>
+                    <div class="tl-title-row">
+                      <h3 class="tl-name">${mod.name}</h3>
+                      <span class="tl-model">• ${mod.keyParticles}</span>
+                    </div>
+                    <p class="tl-breakthrough">${mod.defaultChemLink}</p>
+                    <div class="tl-delta-box">
+                      <strong>How It Evolved the Atom:</strong> ${mod.timelineUpgrade}
+                    </div>
+                  </div>
+                </div>
+              </article>
+            `).join("")}
+          </div>
+        </div>
+      `
+      : `
+        <div class="gallery-grid">
+          ${sortedModels.map(mod => `
+            <article class="gal-card" onclick="openGalleryModel('${mod.id}')">
+              <div class="gal-thumb" style="background: ${mod.gradient};">
+                ${mod.art}
+              </div>
+              <div class="gal-body">
+                <div class="gal-top">
+                  <span class="gal-name">${mod.name}</span>
+                  <span class="gal-formula">${mod.yearNum}</span>
+                </div>
+                <div class="gal-arch">${mod.archetype}</div>
+                <p class="gal-desc">${mod.defaultChemLink}</p>
+              </div>
+            </article>
+          `).join("")}
+        </div>
+      `;
+
+    root.innerHTML = `
+      <div class="gallery-top-bar">
+        <div class="gallery-header">
+          <h2>All 6 Models of the Atom (1803 – 1932)</h2>
+          <p>${state.galleryMode === "timeline"
+            ? "Trace how new experimental evidence upgraded each atomic model step by step. Click any milestone to inspect."
+            : "Click any trading card to inspect its animated atomic diagram, key evidence, and Lab Badge."}</p>
+        </div>
+        <div class="view-switch-group" role="tablist" aria-label="Model view mode">
+          <button class="view-switch-btn ${state.galleryMode === "grid" ? "active" : ""}" onclick="setGalleryMode('grid')">🃏 Trading Cards</button>
+          <button class="view-switch-btn ${state.galleryMode === "timeline" ? "active" : ""}" onclick="setGalleryMode('timeline')">⏳ Evolution Timeline</button>
+        </div>
+      </div>
+      ${viewBody}
+    `;
+    return;
+  }
+
+  if (state.tab === "result") {
+    const { model, reasons } = computeMatch();
+    root.innerHTML = renderModelProfile(model, reasons, false);
+    return;
+  }
+
+  // Active Quiz Question View
+  const q = QUESTIONS[state.qIndex];
+  const selected = state.answers[state.qIndex];
+  const pct = Math.round(((state.qIndex + (selected !== null ? 1 : 0)) / QUESTIONS.length) * 100);
+  const letters = ["A", "B", "C", "D"];
+
+  root.innerHTML = `
+    <div class="progress-strip">
+      <div class="progress-meta">
+        <span>Question ${state.qIndex + 1} of ${QUESTIONS.length}</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" style="width: ${pct}%;"></div>
+      </div>
+      <div class="progress-meta">
+        <span>${pct}%</span>
+      </div>
+    </div>
+
+    <section class="stage-card">
+      <div class="scenario-banner">
+        ${q.banner}
+      </div>
+      <div class="q-body">
+        <span class="q-kicker">${q.kicker}</span>
+        <h1 class="q-title">${q.title}</h1>
+        <p class="q-subtitle">${q.subtitle}</p>
+
+        <div class="options-grid">
+          ${q.options.map((opt, idx) => `
+            <button class="option-card ${selected === idx ? "selected" : ""}" onclick="selectOption(${idx})">
+              <span class="opt-badge">${letters[idx]}</span>
+              <span class="opt-text">${opt.label}</span>
+            </button>
+          `).join("")}
+        </div>
+
+        <div class="q-footer">
+          <button class="btn-ghost" onclick="prevQuestion()" ${state.qIndex === 0 ? "disabled" : ""}>← Previous</button>
+          <button class="btn-primary" onclick="nextQuestion()" ${selected === null ? "disabled" : ""}>
+            ${state.qIndex === QUESTIONS.length - 1 ? "Reveal My Atomic Model ✨" : "Next Question →"}
+          </button>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function openGalleryModel(id) {
+  state.selectedGalleryModel = id;
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* Lightweight Celebration Confetti */
+function launchConfetti() {
+  const canvas = document.getElementById("confettiCanvas");
+  const ctx = canvas.getContext("2d");
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = window.innerWidth * dpr;
+  canvas.height = window.innerHeight * dpr;
+  ctx.scale(dpr, dpr);
+
+  const colors = ["#4f46e5", "#06b6d4", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6"];
+  const pieces = Array.from({ length: 65 }, () => ({
+    x: window.innerWidth * 0.5 + (Math.random() - 0.5) * 240,
+    y: window.innerHeight * 0.35,
+    vx: (Math.random() - 0.5) * 11,
+    vy: -Math.random() * 9 - 3,
+    size: Math.random() * 7 + 5,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    rot: Math.random() * Math.PI * 2,
+    vrot: (Math.random() - 0.5) * 0.2
+  }));
+
+  let frame = 0;
+  function step() {
+    frame++;
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    pieces.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.32;
+      p.rot += p.vrot;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = Math.max(0, 1 - frame / 95);
+      ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+      ctx.restore();
+    });
+    if (frame < 95) {
+      requestAnimationFrame(step);
+    } else {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    }
+  }
+  requestAnimationFrame(step);
+}
+
+render();
+</script>
+</body>
+</html>
