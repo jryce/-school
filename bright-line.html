@@ -1,0 +1,3268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Precinct Case File #1913: The Hydrogen Barcode Mystery</title>
+<style>
+  :root {
+    --desk-bg: #120e0b;
+    --desk-grain: #18130f;
+    --cork-bg: #221912;
+    --cork-border: #3d2c20;
+    --manila: #e6d5b8;
+    --manila-dark: #cbb48c;
+    --manila-ink: #1e1914;
+    --manila-muted: #524536;
+    --paper-card: #181512;
+    --paper-elevated: #231e19;
+    --border-ink: #3c342b;
+    --text-light: #f4efe6;
+    --text-muted: #b5a998;
+    --text-dim: #7c7061;
+
+    --amber: #f59e0b;
+    --amber-strong: #d97706;
+    --amber-bg: rgba(245, 158, 11, 0.16);
+    --amber-border: rgba(245, 158, 11, 0.45);
+
+    --cyan: #38bdf8;
+    --cyan-bg: rgba(56, 189, 248, 0.15);
+    --cyan-border: rgba(56, 189, 248, 0.45);
+
+    --crimson: #ef4444;
+    --crimson-bg: rgba(239, 68, 68, 0.16);
+    --emerald: #34d399;
+    --emerald-bg: rgba(52, 211, 153, 0.14);
+
+    --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-typewriter: "Courier New", Courier, ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background:
+      radial-gradient(ellipse at 26% 0%, rgba(245, 158, 11, 0.12) 0%, transparent 48%),
+      repeating-linear-gradient(90deg, var(--desk-bg) 0px, var(--desk-bg) 28px, var(--desk-grain) 29px, var(--desk-bg) 31px);
+    color: var(--text-light);
+    font-family: var(--font-ui);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.5rem 0.8rem 1rem;
+    line-height: 1.4;
+    position: relative;
+  }
+
+  /* Subtle Noir Venetian Blind Shadow Overlay across Desk Top */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      -14deg,
+      rgba(0, 0, 0, 0.24) 0px,
+      rgba(0, 0, 0, 0.24) 14px,
+      transparent 14px,
+      transparent 34px
+    );
+    z-index: 0;
+  }
+
+  .app-shell {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 1220px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.52rem;
+  }
+
+  /* Detective Desk Header & Case File Tabs */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.55rem;
+    background: linear-gradient(180deg, #251e18 0%, #17120e 100%);
+    border: 1px solid var(--cork-border);
+    border-radius: 10px;
+    padding: 0.42rem 0.75rem;
+    flex-wrap: wrap;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.72);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .red-stamp {
+    font-family: var(--font-typewriter);
+    font-size: 0.68rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.48rem;
+    border-radius: 3px;
+    background: rgba(220, 38, 38, 0.16);
+    color: #fca5a5;
+    border: 1.5px solid rgba(239, 68, 68, 0.65);
+    transform: rotate(-1.5deg);
+  }
+
+  .brand h1 {
+    font-family: var(--font-typewriter);
+    font-size: 0.92rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: var(--manila);
+  }
+
+  /* Manila Folder Clue Tabs */
+  .clue-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.24rem;
+    background: #100c09;
+    padding: 0.2rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-ink);
+    flex-wrap: wrap;
+  }
+
+  .clue-tab {
+    min-height: 36px;
+    padding: 0.24rem 0.54rem;
+    border-radius: 6px 6px 2px 2px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-typewriter);
+    font-size: 0.71rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.16s;
+  }
+
+  .clue-tab:hover:not(:disabled) {
+    color: var(--manila);
+    background: rgba(230, 213, 184, 0.08);
+  }
+
+  .clue-tab[aria-selected="true"] {
+    background: var(--manila);
+    color: var(--manila-ink);
+    border-color: var(--manila-dark);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+  }
+
+  .clue-tab:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .util-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.36rem;
+  }
+
+  .btn-util {
+    min-height: 36px;
+    padding: 0.24rem 0.58rem;
+    border-radius: 6px;
+    border: 1px solid var(--border-ink);
+    background: var(--paper-elevated);
+    color: var(--manila);
+    font-family: var(--font-typewriter);
+    font-size: 0.71rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-util:hover { border-color: var(--amber); }
+  .btn-util.active-toggle {
+    background: rgba(192, 132, 252, 0.2);
+    border-color: rgba(192, 132, 252, 0.65);
+    color: #f3e8ff;
+  }
+
+  .btn-util:focus-visible, .clue-tab:focus-visible, .btn-primary:focus-visible, .btn-action:focus-visible, .seg-btn:focus-visible, .level-btn:focus-visible, .order-card:focus-visible, .spot-btn:focus-visible {
+    outline: 2px solid var(--amber);
+    outline-offset: 2px;
+  }
+
+  /* Main Desk Layout: Left Corkboard Evidence Photo | Right Manila Dossier */
+  .stage-grid {
+    display: grid;
+    grid-template-columns: 1.44fr 1fr;
+    gap: 0.72rem;
+    align-items: stretch;
+  }
+
+  .evidence-board {
+    background: radial-gradient(circle at 50% 45%, #2b1f17 0%, #17100b 100%);
+    border: 2px solid var(--cork-border);
+    border-radius: 12px;
+    padding: 0.58rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.48rem;
+    box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.72), 0 10px 28px rgba(0, 0, 0, 0.65);
+    position: relative;
+  }
+
+  /* Red Pushpins in Corkboard Corners */
+  .evidence-board::before, .evidence-board::after {
+    content: "";
+    position: absolute;
+    top: 8px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fca5a5, #b91c1c 70%, #450a0a);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.8);
+    z-index: 2;
+  }
+  .evidence-board::before { left: 10px; }
+  .evidence-board::after { right: 10px; }
+
+  .board-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+    padding: 0 0.6rem;
+  }
+
+  .evidence-tag {
+    font-family: var(--font-typewriter);
+    font-size: 0.71rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0.2rem 0.52rem;
+    border-radius: 4px;
+    background: var(--manila);
+    color: var(--manila-ink);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+  }
+
+  .readout-strip {
+    display: flex;
+    align-items: center;
+    gap: 0.38rem;
+    font-family: var(--font-typewriter);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.73rem;
+  }
+
+  .readout-pill {
+    background: rgba(12, 9, 7, 0.88);
+    border: 1px solid var(--border-ink);
+    border-radius: 5px;
+    padding: 0.18rem 0.48rem;
+    min-width: 6.4rem;
+    text-align: center;
+    color: var(--text-muted);
+  }
+  .readout-pill strong { color: var(--amber); font-weight: 800; }
+
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: clamp(315px, 48dvh, 410px);
+    border-radius: 8px;
+    overflow: hidden;
+    background: #090c12;
+    border: 2px solid #3c3024;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.72);
+  }
+
+  canvas#sceneCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Spectroscope Film Strip */
+  .spectroscope-box {
+    background: #0c0a09;
+    border: 1px solid #3c3024;
+    border-radius: 8px;
+    padding: 0.4rem 0.58rem;
+  }
+  .spectro-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-typewriter);
+    font-size: 0.67rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    margin-bottom: 0.25rem;
+    font-weight: 800;
+  }
+  .spectro-bar {
+    position: relative;
+    height: 28px;
+    border-radius: 4px;
+    background: #05070b;
+    border: 1px solid #292524;
+    overflow: hidden;
+  }
+  .spectro-rainbow {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #6b21a8 0%, #3b82f6 22%, #06b6d4 42%, #22c55e 58%, #eab308 75%, #ef4444 92%, #991b1b 100%);
+    opacity: 0;
+    transition: opacity 0.35s;
+  }
+  .spectro-zone-uv {
+    position: absolute;
+    left: 0; top: 0; bottom: 0; width: 22%;
+    background: repeating-linear-gradient(45deg, rgba(192,132,252,0.14), rgba(192,132,252,0.14) 4px, rgba(15,23,42,0.5) 4px, rgba(15,23,42,0.5) 8px);
+    border-right: 1px dashed rgba(192,132,252,0.55);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.6rem; font-weight: 800; color: #d8b4fe;
+  }
+  .spectro-zone-ir {
+    position: absolute;
+    right: 0; top: 0; bottom: 0; width: 22%;
+    background: repeating-linear-gradient(45deg, rgba(251,113,133,0.14), rgba(251,113,133,0.14) 4px, rgba(15,23,42,0.5) 4px, rgba(15,23,42,0.5) 8px);
+    border-left: 1px dashed rgba(251,113,133,0.55);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.6rem; font-weight: 800; color: #fda4af;
+  }
+  .spectro-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    transform: translateX(-50%);
+    opacity: 0;
+    transition: opacity 0.15s, left 0.3s, width 0.15s, filter 0.15s;
+  }
+  .spectro-line.lit { opacity: 1; }
+  .spectro-ticks {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-typewriter);
+    font-size: 0.64rem;
+    color: var(--text-dim);
+    margin-top: 0.18rem;
+  }
+
+  /* Right Manila Case Dossier & Interrogation Controls */
+  .dossier-panel {
+    background: linear-gradient(180deg, #211c17 0%, #15110e 100%);
+    border: 2px solid var(--cork-border);
+    border-radius: 12px;
+    padding: 0.68rem 0.78rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.5rem;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+  }
+
+  .console-top {
+    display: flex;
+    flex-direction: column;
+    gap: 0.44rem;
+  }
+
+  /* Manila Typewritten Field Note Sheet */
+  .field-note-sheet {
+    background: linear-gradient(180deg, var(--manila) 0%, #d8c29e 100%);
+    color: var(--manila-ink);
+    border-radius: 6px;
+    padding: 0.56rem 0.68rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    border-left: 4px solid #b91c1c;
+    position: relative;
+  }
+
+  .clue-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    border-bottom: 1px dashed rgba(30, 25, 20, 0.32);
+    padding-bottom: 0.22rem;
+    margin-bottom: 0.28rem;
+  }
+
+  .clue-kicker {
+    font-family: var(--font-typewriter);
+    font-size: 0.68rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #991b1b;
+  }
+
+  .clue-progress-pill {
+    font-family: var(--font-typewriter);
+    font-size: 0.67rem;
+    font-weight: 800;
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    background: rgba(30, 25, 20, 0.14);
+    color: var(--manila-ink);
+  }
+
+  .console-title {
+    font-family: var(--font-typewriter);
+    font-size: 0.94rem;
+    font-weight: 900;
+    color: #14100c;
+    margin-bottom: 0.24rem;
+    line-height: 1.24;
+  }
+
+  .explain-body {
+    font-size: 0.8rem;
+    color: #2b231b;
+    line-height: 1.4;
+  }
+  .explain-body strong { color: #000; font-weight: 800; }
+  .explain-body em { color: #991b1b; font-style: normal; font-weight: 800; }
+
+  /* Dedicated Detective Verdict / Feedback Box */
+  .verdict-box {
+    background: #110e0b;
+    border: 1px solid var(--border-ink);
+    border-left: 4px solid var(--amber);
+    border-radius: 6px;
+    padding: 0.45rem 0.58rem;
+    font-size: 0.78rem;
+    color: var(--text-light);
+    line-height: 1.36;
+  }
+  .verdict-box .verdict-tag {
+    font-family: var(--font-typewriter);
+    font-size: 0.66rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--amber);
+    display: block;
+    margin-bottom: 0.12rem;
+  }
+  .verdict-box.hit {
+    border-left-color: var(--emerald);
+    background: rgba(16, 185, 129, 0.1);
+  }
+  .verdict-box.hit .verdict-tag { color: var(--emerald); }
+  .verdict-box.miss {
+    border-left-color: var(--crimson);
+    background: rgba(239, 68, 68, 0.1);
+  }
+  .verdict-box.miss .verdict-tag { color: #fca5a5; }
+
+  /* Controls Container */
+  .controls-box {
+    background: #120e0b;
+    border: 1px solid var(--border-ink);
+    border-radius: 8px;
+    padding: 0.52rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.42rem;
+  }
+
+  .control-label {
+    font-family: var(--font-typewriter);
+    font-size: 0.67rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    font-weight: 800;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .seg-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.26rem;
+    background: #0a0806;
+    padding: 0.2rem;
+    border-radius: 6px;
+    border: 1px solid var(--border-ink);
+  }
+  .seg-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.26rem;
+    background: #0a0806;
+    padding: 0.2rem;
+    border-radius: 6px;
+    border: 1px solid var(--border-ink);
+  }
+
+  .seg-btn {
+    min-height: 36px;
+    padding: 0.22rem 0.3rem;
+    border-radius: 5px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-ui);
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+  }
+  .seg-btn:hover { color: var(--text-light); }
+  .seg-btn.active {
+    background: var(--paper-elevated);
+    color: var(--amber);
+    border-color: var(--amber-border);
+  }
+  .seg-btn.tested-chip {
+    border-bottom: 2px solid var(--emerald);
+  }
+
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.35rem;
+  }
+  .btn-row-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.3rem;
+  }
+
+  .btn-action {
+    min-height: 40px;
+    padding: 0.32rem 0.44rem;
+    border-radius: 7px;
+    border: 1px solid var(--border-ink);
+    background: var(--paper-elevated);
+    color: var(--text-light);
+    font-family: var(--font-ui);
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.12s, background 0.15s, border-color 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.24rem;
+    text-align: center;
+  }
+  .btn-action:hover:not(:disabled) { border-color: var(--amber); transform: translateY(-1px); }
+  .btn-action:disabled { opacity: 0.42; cursor: not-allowed; }
+  .btn-action.highlight-amber {
+    border-color: var(--amber-border);
+    background: var(--amber-bg);
+    color: #fde68a;
+  }
+  .btn-action.highlight-cyan {
+    border-color: var(--cyan-border);
+    background: var(--cyan-bg);
+    color: #bae6fd;
+  }
+  .btn-action.tested-chip { border-color: var(--emerald); }
+
+  /* Clue 3 Intuitive Transition Builder */
+  .transition-picker-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 0.38rem;
+    align-items: center;
+  }
+
+  .picker-col {
+    background: #1a1612;
+    border: 1px solid var(--border-ink);
+    border-radius: 7px;
+    padding: 0.32rem;
+  }
+  .picker-col-title {
+    font-family: var(--font-typewriter);
+    font-size: 0.64rem;
+    font-weight: 800;
+    color: var(--text-muted);
+    text-align: center;
+    margin-bottom: 0.22rem;
+    text-transform: uppercase;
+  }
+  .level-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  .level-btn {
+    min-height: 29px;
+    border-radius: 5px;
+    border: 1px solid var(--border-ink);
+    background: #0d0b09;
+    color: var(--text-light);
+    font-family: var(--font-typewriter);
+    font-size: 0.73rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .level-btn:hover:not(:disabled) { border-color: var(--amber); }
+  .level-btn.active {
+    background: var(--amber);
+    color: #14100c;
+    border-color: var(--amber);
+  }
+  .level-btn:disabled {
+    opacity: 0.28;
+    cursor: not-allowed;
+  }
+  .arrow-divider {
+    font-family: var(--font-typewriter);
+    font-size: 1.05rem;
+    font-weight: 900;
+    color: var(--amber);
+    text-align: center;
+  }
+
+  /* Discovered Barcode Chips */
+  .lines-tracker {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.26rem;
+  }
+  .line-chip {
+    background: #1a1612;
+    border: 1px solid var(--border-ink);
+    border-radius: 5px;
+    padding: 0.22rem 0.14rem;
+    text-align: center;
+    font-family: var(--font-typewriter);
+    font-size: 0.67rem;
+    color: var(--text-dim);
+  }
+  .line-chip .dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #44403c;
+    margin-right: 3px;
+  }
+  .line-chip.found {
+    color: var(--text-light);
+    border-color: var(--manila-dark);
+    background: #26201a;
+  }
+
+  /* Slider for Clue 4 */
+  .slider-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.22rem;
+  }
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.74rem;
+    font-weight: 700;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--amber);
+    height: 6px;
+    cursor: pointer;
+  }
+
+  /* CLUE 5: Detective Timeline Reconstruction (Unified Pointer Drag & Tap-to-Swap) */
+  .timeline-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.34rem;
+    user-select: none;
+  }
+  .order-card {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: linear-gradient(180deg, var(--manila) 0%, #d8c29e 100%);
+    color: var(--manila-ink);
+    border: 2px solid #8c7353;
+    border-radius: 6px;
+    padding: 0.42rem 0.55rem;
+    cursor: grab;
+    touch-action: none;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+    transition: transform 0.12s, box-shadow 0.12s, border-color 0.15s;
+  }
+  .order-card:active { cursor: grabbing; }
+  .order-card.dragging {
+    opacity: 0.55;
+    transform: scale(0.98);
+    border-color: var(--amber);
+  }
+  .order-card.selected-swap {
+    border-color: #b91c1c;
+    box-shadow: 0 0 0 2px #b91c1c, 0 4px 12px rgba(0,0,0,0.6);
+  }
+  .order-card.correct-slot {
+    border-color: #059669;
+    background: linear-gradient(180deg, #d1fae5 0%, #a7f3d0 100%);
+  }
+  .order-num {
+    font-family: var(--font-typewriter);
+    font-size: 0.76rem;
+    font-weight: 900;
+    background: #1e1914;
+    color: var(--manila);
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .order-text {
+    font-size: 0.77rem;
+    font-weight: 700;
+    line-height: 1.28;
+    flex: 1;
+  }
+  .order-grip {
+    font-family: var(--font-typewriter);
+    font-size: 0.85rem;
+    color: #524536;
+    font-weight: 900;
+    padding-left: 0.25rem;
+  }
+
+  /* CLUE 6: Forensic Lab (Real-World Applications & Stellar Barcode Scanner) */
+  .forensic-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.3rem;
+  }
+  .spot-btn {
+    min-height: 44px;
+    padding: 0.35rem 0.5rem;
+    border-radius: 7px;
+    border: 1px solid var(--border-ink);
+    background: #1a1612;
+    color: var(--text-light);
+    font-family: var(--font-ui);
+    font-size: 0.73rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem;
+    transition: all 0.15s;
+  }
+  .spot-btn:hover {
+    border-color: var(--amber);
+    transform: translateY(-1px);
+  }
+  .spot-btn.active {
+    background: var(--amber-bg);
+    border-color: var(--amber);
+    color: #fde68a;
+  }
+  .spot-btn.inspected {
+    border-left: 3px solid var(--emerald);
+  }
+  .spot-check {
+    font-family: var(--font-typewriter);
+    font-size: 0.7rem;
+    font-weight: 900;
+    color: var(--emerald);
+  }
+
+  /* Primary Next Clue CTA */
+  .btn-primary {
+    min-height: 44px;
+    width: 100%;
+    border-radius: 8px;
+    border: none;
+    background: linear-gradient(135deg, var(--amber), var(--amber-strong));
+    color: #14100c;
+    font-family: var(--font-typewriter);
+    font-size: 0.82rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.28);
+    transition: transform 0.14s, filter 0.14s;
+  }
+  .btn-primary:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); }
+  .btn-primary:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  /* Noir Manila Case Briefing Modals */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 8, 6, 0.88);
+    backdrop-filter: blur(5px);
+    display: flex;
+    padding: 1rem;
+    overflow-y: auto;
+    z-index: 50;
+  }
+  .modal-overlay.hidden { display: none; }
+
+  .dossier-modal {
+    margin: auto;
+    width: 100%;
+    max-width: 550px;
+    background: linear-gradient(180deg, var(--manila) 0%, #d8c29d 100%);
+    color: var(--manila-ink);
+    border: 2px solid #8c7353;
+    border-radius: 10px;
+    padding: 1.35rem 1.45rem;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+    text-align: left;
+  }
+
+  .dossier-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1.5px solid rgba(30, 25, 20, 0.25);
+    padding-bottom: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+  .dossier-tag {
+    font-family: var(--font-typewriter);
+    font-size: 0.74rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    color: #991b1b;
+    text-transform: uppercase;
+  }
+  .dossier-stamp {
+    font-family: var(--font-typewriter);
+    font-size: 0.7rem;
+    font-weight: 900;
+    color: #991b1b;
+    border: 2px solid #991b1b;
+    padding: 0.12rem 0.45rem;
+    border-radius: 3px;
+    text-transform: uppercase;
+    transform: rotate(2deg);
+  }
+  .dossier-stamp.solved {
+    color: #065f46;
+    border-color: #065f46;
+  }
+
+  .dossier-modal h2 {
+    font-family: var(--font-typewriter);
+    font-size: 1.2rem;
+    font-weight: 900;
+    margin-bottom: 0.55rem;
+    color: #14100c;
+  }
+  .dossier-modal p {
+    font-size: 0.85rem;
+    color: #292118;
+    margin-bottom: 0.72rem;
+    line-height: 1.48;
+  }
+  .dossier-modal p strong { color: #000; }
+
+  .evidence-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-bottom: 0.92rem;
+    background: rgba(255, 255, 255, 0.35);
+    border: 1px solid rgba(30, 25, 20, 0.2);
+    border-radius: 7px;
+    padding: 0.68rem;
+  }
+  .evidence-list li {
+    font-size: 0.79rem;
+    color: #1e1914;
+    line-height: 1.38;
+  }
+  .evidence-list li span {
+    color: #991b1b;
+    font-weight: 900;
+    font-family: var(--font-typewriter);
+    margin-right: 0.35rem;
+  }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 900px) {
+    .stage-grid { grid-template-columns: 1fr; }
+    .canvas-wrap { height: clamp(290px, 44dvh, 360px); }
+  }
+  @media (max-width: 520px) {
+    .btn-row, .btn-row-3, .seg-3, .forensic-grid { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- Precinct Header -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="red-stamp">CASE #1913 · NOIR</span>
+      <h1>The Hydrogen Barcode Mystery</h1>
+    </div>
+
+    <nav class="clue-nav" aria-label="Investigation Case Tabs">
+      <button class="clue-tab" id="tab1" data-step="1" aria-selected="true">Clue 1 · The Kick</button>
+      <button class="clue-tab" id="tab2" data-step="2" aria-selected="false" disabled>🔒 Clue 2 · Photon Rule</button>
+      <button class="clue-tab" id="tab3" data-step="3" aria-selected="false" disabled>🔒 Clue 3 · 4 Bright Lines</button>
+      <button class="clue-tab" id="tab4" data-step="4" aria-selected="false" disabled>🔒 Clue 4 · Crowd & Prism</button>
+      <button class="clue-tab" id="tab5" data-step="5" aria-selected="false" disabled>🔒 Clue 5 · Case Timeline</button>
+      <button class="clue-tab" id="tab6" data-step="6" aria-selected="false" disabled>🔒 Clue 6 · Field Scanner</button>
+    </nav>
+
+    <div class="util-actions">
+      <button class="btn-util hidden" id="btnEnrichment" title="Reveal invisible UV and IR drops">🔭 UV & IR Zones: Off</button>
+      <button class="btn-util" id="btnReset" title="Reopen Case From Start">↻ Reopen Case</button>
+    </div>
+  </header>
+
+  <!-- Main Desk Workspace -->
+  <main class="stage-grid">
+    <!-- Left Corkboard Evidence Photo -->
+    <section class="evidence-board">
+      <div class="board-header">
+        <span class="evidence-tag" id="stageBadge">EXHIBIT A · EXCITATION SUSPECTS</span>
+        <div class="readout-strip">
+          <div class="readout-pill">Orbit: <strong id="readState">n = 1</strong></div>
+          <div class="readout-pill">Signal: <strong id="readSignal">—</strong></div>
+        </div>
+      </div>
+
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="sceneCanvas"></canvas>
+      </div>
+
+      <!-- Spectroscope Film Strip -->
+      <div class="spectroscope-box">
+        <div class="spectro-label">
+          <span id="spectroTitle">Spectroscope Plate (Visible Light)</span>
+          <span id="spectroStatus">Awaiting Evidence</span>
+        </div>
+        <div class="spectro-bar" id="spectroBar">
+          <div class="spectro-rainbow" id="spectroRainbow"></div>
+          <div class="spectro-zone-uv hidden" id="zoneUV">UV (n→1)</div>
+          <div class="spectro-zone-ir hidden" id="zoneIR">IR (n→3,4)</div>
+
+          <div class="spectro-line hidden" id="line-122" style="left: 11%; background: #c084fc; box-shadow: 0 0 8px #c084fc;"></div>
+          <div class="spectro-line hidden" id="line-1875" style="left: 89%; background: #fb7185; box-shadow: 0 0 8px #fb7185;"></div>
+
+          <div class="spectro-line" id="line-410" style="left: 12%; background: #a855f7; box-shadow: 0 0 8px #a855f7;"></div>
+          <div class="spectro-line" id="line-434" style="left: 22%; background: #3b82f6; box-shadow: 0 0 8px #3b82f6;"></div>
+          <div class="spectro-line" id="line-486" style="left: 42%; background: #06b6d4; box-shadow: 0 0 8px #06b6d4;"></div>
+          <div class="spectro-line" id="line-656" style="left: 86%; background: #ef4444; box-shadow: 0 0 8px #ef4444;"></div>
+
+          <!-- Extra Lines for Clue 6 Forensic Elements (Helium / Sodium / Starlight) -->
+          <div class="spectro-line hidden" id="line-extra-1" style="left: 29%; background: #38bdf8; box-shadow: 0 0 8px #38bdf8;"></div>
+          <div class="spectro-line hidden" id="line-extra-2" style="left: 34%; background: #2dd4bf; box-shadow: 0 0 8px #2dd4bf;"></div>
+          <div class="spectro-line hidden" id="line-extra-3" style="left: 62%; background: #facc15; box-shadow: 0 0 8px #facc15;"></div>
+          <div class="spectro-line hidden" id="line-extra-4" style="left: 63.5%; background: #fb923c; box-shadow: 0 0 8px #fb923c;"></div>
+          <div class="spectro-line hidden" id="line-extra-5" style="left: 91%; background: #dc2626; box-shadow: 0 0 8px #dc2626;"></div>
+        </div>
+        <div class="spectro-ticks" id="spectroTicks">
+          <span>400 nm (Violet)</span>
+          <span>500 nm</span>
+          <span>600 nm</span>
+          <span>700 nm (Red)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Manila Case Dossier & Controls -->
+    <aside class="dossier-panel">
+      <div class="console-top">
+        <!-- Manila Typewritten Field Note -->
+        <div class="field-note-sheet">
+          <div class="clue-header-row">
+            <span class="clue-kicker" id="clueKicker">CASE NOTE 01 · THE KICK</span>
+            <span class="clue-progress-pill" id="clueProgressPill">0 / 3 Interrogated</span>
+          </div>
+          <h2 class="console-title" id="consoleTitle">Who Can Knock an Electron Up a Rung?</h2>
+          <p class="explain-body" id="explainBody">
+            Rain's hammering the precinct glass, flatfoot. Before hydrogen spills a single photon, somebody has to muscle its electron upstairs. Colliding electrons and heavy flame atoms are sloppy spenders—they pay the shell toll and <em>pocket the leftover change</em>. A photon? Strictest bouncer in town. Exact change or beat it.
+          </p>
+        </div>
+
+        <!-- CLUE 1 CONTROLS -->
+        <div class="controls-box" id="controlsStep1">
+          <span class="control-label">1. Lineup Suspect (Changes Crime Scene Apparatus)</span>
+          <div class="seg-3" role="group" aria-label="Excitation Suspects">
+            <button class="seg-btn active" id="srcTube" data-src="tube">⚡ Gas Tube (e⁻)</button>
+            <button class="seg-btn" id="srcFlame" data-src="flame">🔥 Flame Atoms</button>
+            <button class="seg-btn" id="srcPhoton" data-src="photon">🔦 Photon Beam</button>
+          </div>
+
+          <div id="particleControls">
+            <span class="control-label" style="margin-bottom: 0.22rem;">2. Send Suspect In (Jumps to Random Upper Rung!)</span>
+            <div class="btn-row">
+              <button class="btn-action highlight-amber" id="btnParticleFast">💥 Fast Hit (Keeps Extra KE)</button>
+              <button class="btn-action" id="btnParticleSlow">🤏 Weak Hit (Under Minimum)</button>
+            </div>
+          </div>
+
+          <div id="photonControls" class="hidden">
+            <span class="control-label" style="margin-bottom: 0.22rem;">2. Dial Photon Energy (Exact Match Only)</span>
+            <div class="btn-row-3">
+              <button class="btn-action" id="btnPhotonLow">📉 Too Low</button>
+              <button class="btn-action highlight-cyan" id="btnPhotonExact">🎯 Exact Match</button>
+              <button class="btn-action" id="btnPhotonHigh">📈 Too High</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CLUE 2 CONTROLS: Separate Too-Small (IR) vs Too-Big (UV) Modes + Medium Visible Drop -->
+        <div class="controls-box hidden" id="controlsStep2">
+          <span class="control-label">1. Watch Invisible Drops (Stays Active Until You Switch!)</span>
+          <div class="seg-2" role="group" aria-label="Invisible Drop Barrage Mode">
+            <button class="seg-btn" id="btnWaveIR">🌡️ Too-Small Drops (IR)</button>
+            <button class="seg-btn" id="btnWaveUV">⚡ Too-Big Drops (UV)</button>
+          </div>
+          <button class="btn-action highlight-amber" id="btnSingleVisibleDemo">✨ Test Goldilocks Drop (n=3 → n=2 Visible Red)</button>
+        </div>
+
+        <!-- CLUE 3 CONTROLS: Intuitive Start -> End Transition Picker + Replay Flair -->
+        <div class="controls-box hidden" id="controlsStep3">
+          <div class="transition-picker-row">
+            <div class="picker-col">
+              <div class="picker-col-title">1. Start Rung (nᵢ)</div>
+              <div class="level-stack" id="startLevelGrid">
+                <button class="level-btn" data-ni="6">n = 6 (Top)</button>
+                <button class="level-btn" data-ni="5">n = 5</button>
+                <button class="level-btn" data-ni="4">n = 4</button>
+                <button class="level-btn active" data-ni="3">n = 3</button>
+              </div>
+            </div>
+
+            <div class="arrow-divider">➔</div>
+
+            <div class="picker-col">
+              <div class="picker-col-title">2. Drop To (n_f)</div>
+              <div class="level-stack" id="finalLevelGrid">
+                <button class="level-btn" data-nf="5">n = 5</button>
+                <button class="level-btn" data-nf="4">n = 4</button>
+                <button class="level-btn" data-nf="3">n = 3</button>
+                <button class="level-btn active" data-nf="2">n = 2</button>
+                <button class="level-btn" data-nf="1">n = 1 (Ground)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="btn-row" id="clue3ActionRow">
+            <button class="btn-action highlight-amber" id="btnReleaseDrop" style="grid-column: 1 / -1;">⬇️ Release Electron & Pin Evidence Arrow</button>
+            <button class="btn-action highlight-cyan hidden" id="btnReplayBalmer" style="grid-column: 1 / -1;">🎬 Replay All 4 Balmer Drops With Flair</button>
+          </div>
+
+          <div class="lines-tracker" aria-label="Hydrogen Visible Barcode">
+            <div class="line-chip" id="chip-656"><span class="dot"></span>656 nm</div>
+            <div class="line-chip" id="chip-486"><span class="dot"></span>486 nm</div>
+            <div class="line-chip" id="chip-434"><span class="dot"></span>434 nm</div>
+            <div class="line-chip" id="chip-410"><span class="dot"></span>410 nm</div>
+          </div>
+        </div>
+
+        <!-- CLUE 4 CONTROLS: 1 Atom vs Billions + True Prism Refraction -->
+        <div class="controls-box hidden" id="controlsStep4">
+          <div class="slider-row">
+            <div class="slider-header">
+              <span>1. Crowd Size in Gas Tube</span>
+              <span id="sampleLabel" style="color: var(--amber);">1 Single Atom (Dim Flicker)</span>
+            </div>
+            <input type="range" id="sampleSlider" min="1" max="100" value="1" aria-label="Scale from 1 atom to full hydrogen tube" />
+          </div>
+
+          <span class="control-label">2. Optical Bench: Refract Through Glass Prism</span>
+          <div class="seg-2" role="group" aria-label="Light Source Comparison">
+            <button class="seg-btn active" id="optHydrogen" data-opt="hydrogen">🧪 Hydrogen Tube + Prism</button>
+            <button class="seg-btn" id="optWhite" data-opt="white">💡 Hot Filament + Prism</button>
+          </div>
+        </div>
+
+        <!-- CLUE 5 CONTROLS: Drag & Drop Sequence Reconstruction -->
+        <div class="controls-box hidden" id="controlsStep5">
+          <span class="control-label">Drag (or Tap 2 Cards to Swap) Into Crime-Scene Order</span>
+          <div class="timeline-list" id="timelineList" role="list"></div>
+          <div class="btn-row">
+            <button class="btn-action" id="btnShuffleOrder">🔀 Scramble Clues</button>
+            <button class="btn-action highlight-amber" id="btnCheckOrder">🔍 Verify Timeline</button>
+          </div>
+        </div>
+
+        <!-- CLUE 6 CONTROLS: Field Barcode Scanner (Real-World Forensic & Cosmic Applications) -->
+        <div class="controls-box hidden" id="controlsStep6">
+          <span class="control-label">Click Any Crime Scene Beacon (or Button) to Scan Its Barcode</span>
+          <div class="forensic-grid" role="group" aria-label="Forensic Barcode Targets">
+            <button class="spot-btn active" id="spot-nebula" data-spot="nebula">
+              <span>🌌 Orion Nebula (H-α Glow)</span>
+              <span class="spot-check" id="chk-nebula">●</span>
+            </button>
+            <button class="spot-btn" id="spot-helium" data-spot="helium">
+              <span>☀️ Solar Eclipse (Helium!)</span>
+              <span class="spot-check" id="chk-helium">●</span>
+            </button>
+            <button class="spot-btn" id="spot-firework" data-spot="firework">
+              <span>🎆 Streetlamp & Fireworks</span>
+              <span class="spot-check" id="chk-firework">●</span>
+            </button>
+            <button class="spot-btn" id="spot-forensics" data-spot="forensics">
+              <span>🔬 Crime Lab Trace Scanner</span>
+              <span class="spot-check" id="chk-forensics">●</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Detective Field Feedback Box -->
+        <div class="verdict-box" id="verdictBox">
+          <span class="verdict-tag" id="verdictTag">DETECTIVE LOG · LEAD</span>
+          <span id="verdictText">Interrogate all three suspects above to see who can muscle an electron upstairs.</span>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="btnNextClue" disabled>
+        Interrogate All 3 Suspects First (0/3)
+      </button>
+    </aside>
+  </main>
+</div>
+
+<!-- Opening Noir Case Briefing Modal -->
+<div class="modal-overlay" id="introModal" role="dialog" aria-modal="true" aria-label="Case File Briefing">
+  <div class="dossier-modal" style="cursor: pointer;">
+    <div class="dossier-header">
+      <span class="dossier-tag">PRECINCT FILE #1913 · DET. NIELS BOHR</span>
+      <span class="dossier-stamp">OPEN CASE</span>
+    </div>
+    <h2>The Mystery of the Four-Line Barcode</h2>
+    <p>
+      Another rainy night in the precinct basement, gumshoe, and atomic physics just slid a locked-room puzzle under the door. A glass tube of pure hydrogen gas glows a steady <strong>pinkish-lavender</strong>—but bend that light through a triangular glass prism and you don't get a smooth rainbow. You get <strong>four razor-sharp lines of color</strong>.
+    </p>
+    <p>
+      Hydrogen only packs <strong>one lonely electron</strong>. How does a solo operator leave four distinct fingerprints—and where did the rest of the rainbow skip town?
+    </p>
+    <button class="btn-primary" id="btnOpenCase">Pin Exhibit A to the Corkboard →</button>
+  </div>
+</div>
+
+<!-- Case Closed Dossier Modal -->
+<div class="modal-overlay hidden" id="closedModal" role="dialog" aria-modal="true" aria-label="Case Closed Summary">
+  <div class="dossier-modal">
+    <div class="dossier-header">
+      <span class="dossier-tag">PRECINCT FILE #1913 · SOLVED</span>
+      <span class="dossier-stamp solved">CASE CLOSED</span>
+    </div>
+    <h2>Official Report: Hydrogen's Four-Line Alibi</h2>
+    <ul class="evidence-list">
+      <li><span>01</span><strong>Excite the Electron:</strong> Colliding electrons or heavy flame atoms kick hydrogen up to random rungs (keeping leftover kinetic energy); photons only work with an exact energy match.</li>
+      <li><span>02</span><strong>Drop to a Lower Rung:</strong> Electrons can't stay upstairs forever—they fall back down to lower allowed energy rungs.</li>
+      <li><span>03</span><strong>Give Off Exact-Gap Light:</strong> Every drop emits a single photon whose energy (and wavelength/frequency) equals that exact rung gap. Only drops to <em>n = 2</em> land in visible light (656, 486, 434, 410 nm).</li>
+      <li><span>04</span><strong>Separate It With a Prism:</strong> Trillions of atoms cycling every ~10 ns create a bright mixed pink-lavender beam, and a glass prism bends violet most and red least to expose the 4-line barcode.</li>
+      <li><span>05</span><strong>Cosmic & Forensic Barcodes:</strong> Every element has unique shell gaps—letting astronomers identify stars trillions of miles away and chemists spot trace elements in the lab.</li>
+    </ul>
+    <button class="btn-primary" id="btnCloseModal">Keep Inspecting Evidence</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('sceneCanvas');
+  const ctx = canvas.getContext('2d');
+  const wrap = document.getElementById('canvasWrap');
+
+  // Matching Radial & Vertical Scale for Ring Radii vs. Energy Ladder
+  const LEVEL_REL = {
+    1: 0.00,
+    2: 0.52,
+    3: 0.72,
+    4: 0.83,
+    5: 0.90,
+    6: 0.95
+  };
+
+  const BALMER_VISIBLE = {
+    3: { nm: 656, thz: 457, ev: 1.89, color: '#ef4444', name: 'Red', posVis: '86%', posFull: '69%' },
+    4: { nm: 486, thz: 617, ev: 2.55, color: '#06b6d4', name: 'Cyan', posVis: '42%', posFull: '45%' },
+    5: { nm: 434, thz: 691, ev: 2.86, color: '#3b82f6', name: 'Blue', posVis: '22%', posFull: '34%' },
+    6: { nm: 410, thz: 731, ev: 3.02, color: '#a855f7', name: 'Violet', posVis: '12%', posFull: '27%' }
+  };
+
+  // Clue 2 Pools with rich variation across all rungs
+  const LOW_IR_POOL = [
+    { ni: 4, nf: 3, type: 'IR', ev: 0.66, color: '#fb7185' },
+    { ni: 5, nf: 3, type: 'IR', ev: 0.97, color: '#f43f5e' },
+    { ni: 6, nf: 3, type: 'IR', ev: 1.13, color: '#e11d48' },
+    { ni: 5, nf: 4, type: 'IR', ev: 0.31, color: '#fda4af' },
+    { ni: 6, nf: 4, type: 'IR', ev: 0.47, color: '#fb7185' },
+    { ni: 6, nf: 5, type: 'IR', ev: 0.16, color: '#fecdd3' }
+  ];
+
+  const HIGH_UV_POOL = [
+    { ni: 2, nf: 1, type: 'UV', ev: 10.20, color: '#c084fc' },
+    { ni: 3, nf: 1, type: 'UV', ev: 12.09, color: '#a855f7' },
+    { ni: 4, nf: 1, type: 'UV', ev: 12.75, color: '#d8b4fe' },
+    { ni: 5, nf: 1, type: 'UV', ev: 13.06, color: '#9333ea' },
+    { ni: 6, nf: 1, type: 'UV', ev: 13.22, color: '#e879f9' }
+  ];
+
+  const CANONICAL_SEQUENCE = [
+    {
+      id: 'excite',
+      title: '1. Excite the Electrons',
+      desc: 'Fast electrons or heavy flame atoms slam into hydrogen and kick its electron up to higher rungs.'
+    },
+    {
+      id: 'drop',
+      title: '2. Electrons Drop Down',
+      desc: 'Unstable upstairs, the electron falls back down to a lower allowed energy rung (like n = 2).'
+    },
+    {
+      id: 'emit',
+      title: '3. Give Off Exact-Gap Light',
+      desc: 'Each drop emits a single photon whose color/wavelength matches that exact energy gap.'
+    },
+    {
+      id: 'separate',
+      title: '4. Separate It With a Prism',
+      desc: 'A glass prism bends violet most and red least, splitting the mixed glow into 4 sharp lines.'
+    }
+  ];
+
+  // Clue 6 Real-World Forensic & Cosmic Targets
+  const FORENSIC_SPOTS = {
+    nebula: {
+      id: 'nebula',
+      title: 'Orion Nebula · Cosmic Hydrogen Nursery',
+      kicker: 'FIELD SCAN 01 · ASTRONOMY',
+      rx: 0.24, ry: 0.34, shape: 'circle', color: '#f43f5e',
+      readState: 'Deep Space Gas',
+      readSignal: 'H-α 656 nm Glow',
+      spectroTitle: 'Telescope Spectroscope (Hydrogen Nebula)',
+      spectroStatus: 'Exact 4-Line Match!',
+      explain: 'Astronomers never need a spaceship to sample distant nebulae. Hot young stars excite vast clouds of hydrogen, and the <strong>exact same 656 nm red (n=3→2)</strong> line lights up space telescopes across thousands of light-years!',
+      verdictTag: 'COSMIC MATCH · HYDROGEN CONFIRMED',
+      verdict: 'That iconic crimson glow in the Orion Nebula is literally millions of trillions of electrons dropping from <strong>n = 3 → n = 2</strong>!',
+      showBalmer: true,
+      extraLines: []
+    },
+    helium: {
+      id: 'helium',
+      title: '1868 Solar Eclipse · Discovering Helium on the Sun',
+      kicker: 'FIELD SCAN 02 · ELEMENT DISCOVERY',
+      rx: 0.74, ry: 0.32, shape: 'circle', color: '#facc15',
+      readState: 'Solar Corona',
+      readSignal: 'New Yellow 588 nm',
+      spectroTitle: 'Solar Spectroscope (Helium Barcode)',
+      spectroStatus: 'Unique 2-Electron Fingerprint',
+      explain: 'During an 1868 solar eclipse, astronomers spotted a bright <strong>587.6 nm yellow line</strong> in sunlight that matched <em>no known element on Earth</em>. They named it <strong>Helium</strong> (after <em>Helios</em>, the Sun) 27 years before finding it underground!',
+      verdictTag: 'HISTORIC DISCOVERY · HELIUM BARCODE',
+      verdict: 'Because Helium has 2 protons and 2 electrons, its shell spacing differs from Hydrogen—giving it a completely distinct atomic barcode.',
+      showBalmer: false,
+      extraLines: [
+        { id: 'line-extra-1', left: '24%', color: '#3b82f6' },
+        { id: 'line-extra-2', left: '38%', color: '#06b6d4' },
+        { id: 'line-extra-3', left: '62%', color: '#facc15' },
+        { id: 'line-extra-5', left: '89%', color: '#ef4444' }
+      ]
+    },
+    firework: {
+      id: 'firework',
+      title: 'Sodium Streetlamps & Strontium Fireworks',
+      kicker: 'FIELD SCAN 03 · EVERYDAY LIGHT',
+      rx: 0.30, ry: 0.72, shape: 'diamond', color: '#fb923c',
+      readState: 'Flame & Vapor',
+      readSignal: '589 nm Na Doublet',
+      spectroTitle: 'Street-Level Spectroscope (Sodium Vapor)',
+      spectroStatus: 'Twin Yellow Lines (589.0 & 589.6 nm)',
+      explain: 'Ever notice why classic highway lamps glow pure amber-yellow, or why fireworks burst crimson (strontium) and emerald (barium)? Heat excites their electrons, and <strong>each element\'s unique energy ladder</strong> spits out its own signature colors!',
+      verdictTag: 'EVERYDAY PHYSICS · ATOMIC FINGERPRINTS',
+      verdict: 'Sodium vapor pumps almost all its visible drops into a tight twin yellow line at <strong>589 nm</strong>—making objects look monochrome under streetlights.',
+      showBalmer: false,
+      extraLines: [
+        { id: 'line-extra-3', left: '62.5%', color: '#facc15' },
+        { id: 'line-extra-4', left: '64.2%', color: '#fb923c' }
+      ]
+    },
+    forensics: {
+      id: 'forensics',
+      title: 'Precinct Crime Lab · Atomic Emission Scanner',
+      kicker: 'FIELD SCAN 04 · FORENSIC CHEMISTRY',
+      rx: 0.72, ry: 0.70, shape: 'diamond', color: '#38bdf8',
+      readState: 'Unknown Residue',
+      readSignal: 'Multi-Element Match',
+      spectroTitle: 'Forensic Optical Spectrometer (Trace Sample)',
+      spectroStatus: 'Hydrogen + Trace Metals Identified',
+      explain: 'Back at the precinct lab, forensic chemists vaporize a microscopic paint chip or gunshot residue in a plasma torch. By matching the <strong>exact wavelength barcode</strong> against known elements, they prove where a sample came from!',
+      verdictTag: 'CASE SOLVED · FORENSIC PROOF',
+      verdict: 'No two elements share the exact same shell spacing—making atomic emission spectra the ultimate unforgeable chemical barcode.',
+      showBalmer: true,
+      extraLines: [
+        { id: 'line-extra-2', left: '34%', color: '#2dd4bf' },
+        { id: 'line-extra-3', left: '62.5%', color: '#facc15' }
+      ]
+    }
+  };
+
+  // Subtle Noir Rain Streaks on Evidence Window
+  const rainDrops = Array.from({ length: 28 }, () => ({
+    x: Math.random() * 700,
+    y: Math.random() * 420,
+    len: 10 + Math.random() * 14,
+    speed: 220 + Math.random() * 140
+  }));
+
+  let canvasHitboxes = [];
+
+  const state = {
+    step: 1,
+    maxUnlockedStep: 1,
+    electronAngle: -0.6,
+    currentShell: 1,
+    // Clue 1
+    clue1Source: 'tube',
+    clue1Tested: new Set(),
+    projectile: null,
+    lastParticleTarget: null,
+    // Clue 2: Stay in IR or UV mode until student clicks the other!
+    clue2Mode: null, // 'IR' | 'UV' | 'VIS'
+    reelSpawnTimer: 0,
+    reelSpawnIndex: 0,
+    clue2SawIR: false,
+    clue2SawUV: false,
+    clue2SawVisible: false,
+    activeDrops: [],
+    // Clue 3: Pinned visible drops + celebratory replay with flair!
+    selectedNi: 3,
+    selectedNf: 2,
+    discoveredVisible: new Set(),
+    discoveredUVIR: new Set(),
+    pinnedDrops: [],
+    lastAttemptDrop: null,
+    enrichmentUVIR: false,
+    replayQueue: [],
+    replayTimer: 0,
+    replayPulse: 0,
+    // Clue 4: 1 Atom vs Crowd + Downward Drop Arrow + Brightness Scaling
+    sampleDensity: 1,
+    prismSource: 'hydrogen',
+    bipTimer: 0,
+    bipPhase: 'ground',
+    bipShell: 1,
+    clue4ActiveDrop: null,
+    bgAtoms: [],
+    emittedPhotons: [],
+    // Clue 5: Drag & Drop / Tap-Swap Sequence Review
+    userOrder: [],
+    selectedSwapIdx: null,
+    orderSolved: false,
+    confetti: [],
+    // Clue 6: Forensic & Cosmic Barcode Scanner
+    activeSpot: 'nebula',
+    inspectedSpots: new Set(['nebula']),
+    scanPulse: 0
+  };
+
+  for (let i = 0; i < 42; i++) {
+    state.bgAtoms.push({
+      rx: (Math.random() - 0.5) * 0.84,
+      ry: (Math.random() - 0.5) * 0.82,
+      flash: 0,
+      color: '#ef4444'
+    });
+  }
+
+  let W = 640, H = 360;
+  function resizeCanvas() {
+    const rect = wrap.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = rect.width;
+    H = rect.height;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  new ResizeObserver(resizeCanvas).observe(wrap);
+  resizeCanvas();
+
+  function getShellR(n, maxR) {
+    const minR = maxR * 0.16;
+    return minR + LEVEL_REL[n] * (maxR - minR);
+  }
+
+  // DOM References
+  const tabs = [1, 2, 3, 4, 5, 6].map(i => document.getElementById(`tab${i}`));
+  const stageBadge = document.getElementById('stageBadge');
+  const readState = document.getElementById('readState');
+  const readSignal = document.getElementById('readSignal');
+  const clueKicker = document.getElementById('clueKicker');
+  const clueProgressPill = document.getElementById('clueProgressPill');
+  const consoleTitle = document.getElementById('consoleTitle');
+  const explainBody = document.getElementById('explainBody');
+  const verdictBox = document.getElementById('verdictBox');
+  const verdictTag = document.getElementById('verdictTag');
+  const verdictText = document.getElementById('verdictText');
+  const btnNextClue = document.getElementById('btnNextClue');
+  const btnEnrichment = document.getElementById('btnEnrichment');
+  const spectroRainbow = document.getElementById('spectroRainbow');
+  const spectroTitle = document.getElementById('spectroTitle');
+  const spectroStatus = document.getElementById('spectroStatus');
+
+  function setVerdict(mode, tag, text) {
+    verdictBox.className = 'verdict-box' + (mode ? ` ${mode}` : '');
+    verdictTag.textContent = tag;
+    verdictText.innerHTML = text;
+  }
+
+  // Modals
+  const introModal = document.getElementById('introModal');
+  introModal.addEventListener('click', () => introModal.classList.add('hidden'));
+  document.getElementById('btnOpenCase').addEventListener('click', (e) => {
+    e.stopPropagation();
+    introModal.classList.add('hidden');
+  });
+  document.getElementById('btnCloseModal').addEventListener('click', () => {
+    document.getElementById('closedModal').classList.add('hidden');
+  });
+
+  // Tab Navigation
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const s = Number(tab.dataset.step);
+      if (s <= state.maxUnlockedStep) goToStep(s);
+    });
+  });
+
+  function unlockStep(s) {
+    if (s > state.maxUnlockedStep) {
+      state.maxUnlockedStep = s;
+      const names = {
+        2: 'Clue 2 · Photon Rule',
+        3: 'Clue 3 · 4 Bright Lines',
+        4: 'Clue 4 · Crowd & Prism',
+        5: 'Clue 5 · Case Timeline',
+        6: 'Clue 6 · Field Scanner'
+      };
+      tabs[s - 1].disabled = false;
+      tabs[s - 1].textContent = names[s];
+    }
+  }
+
+  function hideExtraSpectroLines() {
+    for (let i = 1; i <= 5; i++) {
+      const el = document.getElementById(`line-extra-${i}`);
+      if (el) {
+        el.classList.add('hidden');
+        el.classList.remove('lit');
+      }
+    }
+  }
+
+  function goToStep(s) {
+    state.step = s;
+    state.projectile = null;
+    state.activeDrops = [];
+    state.emittedPhotons = [];
+    state.clue2Mode = null;
+    state.replayQueue = [];
+    state.currentShell = 1;
+    canvasHitboxes = [];
+
+    tabs.forEach((t, idx) => t.setAttribute('aria-selected', String(idx + 1 === s)));
+    [1, 2, 3, 4, 5, 6].forEach(i => {
+      document.getElementById(`controlsStep${i}`).classList.toggle('hidden', i !== s);
+    });
+
+    btnEnrichment.classList.toggle('hidden', s < 3 || s >= 5);
+    spectroRainbow.style.opacity = '0';
+    hideExtraSpectroLines();
+
+    if (s === 1) {
+      stageBadge.textContent = 'EXHIBIT A · EXCITATION SUSPECTS';
+      clueKicker.textContent = 'CASE NOTE 01 · THE KICK';
+      consoleTitle.textContent = 'Who Can Knock an Electron Up a Rung?';
+      setClue1Source(state.clue1Source);
+      readState.textContent = 'n = 1';
+      readSignal.textContent = '—';
+      spectroTitle.textContent = 'Spectroscope Plate (Visible Light)';
+      spectroStatus.textContent = 'Testing Excitation';
+      updateClue1Progress();
+    } else if (s === 2) {
+      stageBadge.textContent = 'EXHIBIT B · EXACT PHOTON EMISSION';
+      clueKicker.textContent = 'CASE NOTE 02 · PHOTON RULE';
+      consoleTitle.textContent = 'Every Drop Pays in One Exact Photon';
+      explainBody.innerHTML = 'An excited electron can\'t stay upstairs forever. To drop down, it <strong>must shed that exact energy gap</strong> as a single photon—whose <em>wavelength and frequency</em> match that gap. Click <strong>Too-Small (IR)</strong> or <strong>Too-Big (UV)</strong> to watch a continuous stream of invisible drops, then click over to the other!';
+      readState.textContent = 'n = 1';
+      readSignal.textContent = '—';
+      spectroStatus.textContent = 'Observing Drop Streams';
+      document.getElementById('btnWaveIR').classList.remove('active');
+      document.getElementById('btnWaveUV').classList.remove('active');
+      updateClue2Progress();
+    } else if (s === 3) {
+      stageBadge.textContent = 'EXHIBIT C · BALMER FINGERPRINTS';
+      clueKicker.textContent = 'CASE NOTE 03 · 4 BRIGHT LINES';
+      consoleTitle.textContent = 'Track Down the 4 Visible Fingerprints';
+      explainBody.innerHTML = 'Pick a <strong>Start Rung (nᵢ)</strong> and a <strong>Drop To Rung (n_f)</strong>, then release the electron. Every <em>visible hit stays pinned</em> on the Energy Scale on the right so you can spot the pattern.';
+      state.currentShell = state.selectedNi;
+      readState.textContent = `n = ${state.selectedNi}`;
+      readSignal.textContent = `${state.discoveredVisible.size} / 4 Found`;
+      spectroStatus.textContent = '4 Visible Lines';
+      syncLevelSelectors();
+      refreshSpectroLines();
+      updateClue3Progress();
+    } else if (s === 4) {
+      stageBadge.textContent = 'EXHIBIT D · CROWD & PRISM BENCH';
+      clueKicker.textContent = 'CASE NOTE 04 · THE BIG PICTURE';
+      consoleTitle.textContent = 'One Lone Suspect vs. A Crowd of Trillions';
+      explainBody.innerHTML = 'One atom cycles every ~10 ns—watch the drop arrow flash and spit out one dim photon at a time. Slide up to <strong>trillions of atoms</strong> to crank up the brightness on both the prism rays and the barcode below!';
+      readState.textContent = 'Cycling (~10 ns)';
+      readSignal.textContent = 'Dim (1 Atom)';
+      spectroTitle.textContent = 'Prism Refraction Plate';
+      spectroStatus.textContent = 'Intensity Scales With Atoms';
+      [656, 486, 434, 410].forEach(nm => state.discoveredVisible.add(nm));
+      refreshSpectroLines();
+      updateClue4Progress();
+    } else if (s === 5) {
+      stageBadge.textContent = 'EXHIBIT E · CASE TIMELINE RECONSTRUCTION';
+      clueKicker.textContent = 'CASE NOTE 05 · PUT THE STORY TOGETHER';
+      consoleTitle.textContent = 'Reconstruct the 4-Step Crime Scene Timeline';
+      explainBody.innerHTML = 'Put the four core steps in exact chronological order from start to finish! <strong>Drag and drop</strong> (or tap two cards to swap) before heading out into the field with your spectroscope.';
+      readState.textContent = '4-Step Case';
+      readSignal.textContent = state.orderSolved ? 'VERIFIED' : 'Unordered';
+      spectroTitle.textContent = 'Evidence Strip (4-Line Hydrogen Barcode)';
+      spectroStatus.textContent = 'Timeline Verification';
+      [656, 486, 434, 410].forEach(nm => state.discoveredVisible.add(nm));
+      refreshSpectroLines();
+      if (state.userOrder.length === 0) initScrambledTimeline();
+      renderTimelineCards();
+      updateClue5Progress();
+    } else if (s === 6) {
+      stageBadge.textContent = 'EXHIBIT F · FIELD BARCODE SCANNER';
+      clueKicker.textContent = 'CASE NOTE 06 · REAL-WORLD FORENSICS';
+      consoleTitle.textContent = 'Every Element Leaves Its Own Atomic Barcode';
+      selectForensicSpot(state.activeSpot);
+    }
+  }
+
+  btnNextClue.addEventListener('click', () => {
+    if (state.step < 6) goToStep(state.step + 1);
+    else document.getElementById('closedModal').classList.remove('hidden');
+  });
+
+  // ---------------- CLUE 1 LOGIC ----------------
+  function setClue1Source(src) {
+    state.clue1Source = src;
+    ['tube', 'flame', 'photon'].forEach(k => {
+      document.getElementById(`src${k[0].toUpperCase() + k.slice(1)}`).classList.toggle('active', k === src);
+    });
+    document.getElementById('particleControls').classList.toggle('hidden', src === 'photon');
+    document.getElementById('photonControls').classList.toggle('hidden', src !== 'photon');
+
+    if (src === 'tube') {
+      explainBody.innerHTML = '<strong>Gas Discharge Tube (High Voltage):</strong> Tiny, fast free electrons zip between electrodes. Because electrons have mass and kinetic energy, they <em>don\'t need exact change</em>—they knock our electron up to a random rung (n=2 to n=6) and keep the leftover speed!';
+    } else if (src === 'flame') {
+      explainBody.innerHTML = '<strong>Bunsen Flame (Heavy Neighboring Atoms):</strong> Roaring heat sends massive, bulky neighboring atoms barreling in like bowling balls! They <em>don\'t need exact change</em>—they slam our electron to a random rung (n=2 to n=6) and lumber away slower.';
+    } else {
+      explainBody.innerHTML = '<strong>Photon Beam (Pure Light):</strong> Unlike electrons or bulky atoms, a photon cannot keep leftover kinetic energy. It is <em>all-or-nothing</em>—unless its energy matches an exact rung gap, it sails right through!';
+    }
+  }
+
+  document.getElementById('srcTube').addEventListener('click', () => setClue1Source('tube'));
+  document.getElementById('srcFlame').addEventListener('click', () => setClue1Source('flame'));
+  document.getElementById('srcPhoton').addEventListener('click', () => setClue1Source('photon'));
+
+  function pickRandomExcitedLevel(prev) {
+    const choices = [2, 3, 4, 5, 6].filter(n => n !== prev);
+    return choices[Math.floor(Math.random() * choices.length)];
+  }
+
+  function fireClue1(mode) {
+    state.currentShell = 1;
+    const isPhoton = state.clue1Source === 'photon';
+    let targetN = 3;
+    if (!isPhoton && mode === 'fast') {
+      targetN = pickRandomExcitedLevel(state.lastParticleTarget);
+      state.lastParticleTarget = targetN;
+    } else if (isPhoton && mode === 'exact') {
+      targetN = pickRandomExcitedLevel(state.lastParticleTarget);
+      state.lastParticleTarget = targetN;
+    }
+
+    const isFlameAtom = state.clue1Source === 'flame';
+    state.projectile = {
+      type: state.clue1Source,
+      mode,
+      targetN,
+      x: isFlameAtom ? -12 : 28,
+      y: H * 0.5 - 22,
+      phase: 'in',
+      speed: isFlameAtom ? 245 : 330,
+      vx: isFlameAtom ? 245 : 330,
+      vy: 0,
+      absorbed: false
+    };
+
+    if (!isPhoton && mode === 'fast') state.clue1Tested.add(state.clue1Source);
+    else if (isPhoton && mode === 'exact') state.clue1Tested.add('photon');
+    updateClue1Progress();
+  }
+
+  document.getElementById('btnParticleFast').addEventListener('click', () => fireClue1('fast'));
+  document.getElementById('btnParticleSlow').addEventListener('click', () => fireClue1('slow'));
+  document.getElementById('btnPhotonLow').addEventListener('click', () => fireClue1('low'));
+  document.getElementById('btnPhotonExact').addEventListener('click', () => fireClue1('exact'));
+  document.getElementById('btnPhotonHigh').addEventListener('click', () => fireClue1('high'));
+
+  function updateClue1Progress() {
+    const count = state.clue1Tested.size;
+    clueProgressPill.textContent = `${count} / 3 Interrogated`;
+    document.getElementById('srcTube').classList.toggle('tested-chip', state.clue1Tested.has('tube'));
+    document.getElementById('srcFlame').classList.toggle('tested-chip', state.clue1Tested.has('flame'));
+    document.getElementById('srcPhoton').classList.toggle('tested-chip', state.clue1Tested.has('photon'));
+
+    if (count >= 3) {
+      unlockStep(2);
+      setVerdict('hit', 'CLUE 1 CRACKED · ALIBI BROKEN', 'Electrons and bulky flame atoms kick hydrogen to random rungs and keep leftover kinetic energy; photons need exact change.');
+      btnNextClue.disabled = false;
+      btnNextClue.textContent = 'Open Clue 2: Photon Emission Rule →';
+    } else {
+      const missing = ['tube', 'flame', 'photon'].filter(k => !state.clue1Tested.has(k));
+      const names = { tube: 'Gas Tube (e⁻)', flame: 'Flame Atoms', photon: 'Exact Photon' };
+      setVerdict('', 'DETECTIVE LOG · LEAD', `Still need to muscle the electron upstairs with: <strong>${missing.map(m => names[m]).join(', ')}</strong>.`);
+      btnNextClue.disabled = true;
+      btnNextClue.textContent = `Interrogate All 3 Suspects (${count}/3)`;
+    }
+  }
+
+  // ---------------- CLUE 2 LOGIC ----------------
+  function setClue2Mode(mode) {
+    state.clue2Mode = mode;
+    state.reelSpawnTimer = 99;
+    state.reelSpawnIndex = Math.floor(Math.random() * 6);
+    document.getElementById('btnWaveIR').classList.toggle('active', mode === 'IR');
+    document.getElementById('btnWaveUV').classList.toggle('active', mode === 'UV');
+
+    if (mode === 'IR') {
+      state.clue2SawIR = true;
+      setVerdict('miss', 'TOO-SMALL DROPS · INFRARED (IR) STREAM', 'Staying on <strong>Too-Small Drops</strong>: watch all the varied short hops between outer rungs (<em>n=6→5, 6→4, 5→4, 6→3, 5→3, 4→3</em>). Too little energy—every single one misses visible light in the <strong>Infrared (IR)</strong>! Click <strong>Too-Big Drops (UV)</strong> when ready.');
+    } else if (mode === 'UV') {
+      state.clue2SawUV = true;
+      setVerdict('miss', 'TOO-BIG DROPS · ULTRAVIOLET (UV) STREAM', 'Staying on <strong>Too-Big Drops</strong>: watch all the varied steep plunges straight to the basement (<em>n=2→1, 3→1, 4→1, 5→1, 6→1</em>). Way too much energy—every single one blasts into invisible <strong>Ultraviolet (UV)</strong>!');
+    } else if (mode === 'VIS') {
+      state.clue2SawVisible = true;
+      state.currentShell = 2;
+      state.activeDrops = [{
+        from: 3,
+        to: 2,
+        color: '#ef4444',
+        alpha: 1.5,
+        xOffset: 0.45,
+        label: '1.89 eV'
+      }];
+      emitPhotonFromShell(2, '#ef4444');
+      readState.textContent = 'n = 3 → n = 2';
+      readSignal.textContent = '656 nm (Red)';
+      readSignal.style.color = '#ef4444';
+      setVerdict('hit', 'GOLDILOCKS DROP · VISIBLE RED', '<strong>n = 3 → n = 2 (1.89 eV):</strong> Not too big, not too small. Emits a single <strong>656 nm (457 THz) Red</strong> photon right inside human vision!');
+    }
+    updateClue2Progress();
+  }
+
+  document.getElementById('btnWaveIR').addEventListener('click', () => setClue2Mode('IR'));
+  document.getElementById('btnWaveUV').addEventListener('click', () => setClue2Mode('UV'));
+  document.getElementById('btnSingleVisibleDemo').addEventListener('click', () => setClue2Mode('VIS'));
+
+  function updateClue2Progress() {
+    const ready = state.clue2SawIR && state.clue2SawUV && state.clue2SawVisible;
+    document.getElementById('btnWaveIR').classList.toggle('tested-chip', state.clue2SawIR);
+    document.getElementById('btnWaveUV').classList.toggle('tested-chip', state.clue2SawUV);
+    document.getElementById('btnSingleVisibleDemo').classList.toggle('tested-chip', state.clue2SawVisible);
+
+    clueProgressPill.textContent = `${[state.clue2SawIR, state.clue2SawUV, state.clue2SawVisible].filter(Boolean).length} / 3 Tested`;
+    if (ready) {
+      unlockStep(3);
+      btnNextClue.disabled = false;
+      btnNextClue.textContent = 'Open Clue 3: Hunt the 4 Visible Lines →';
+    } else {
+      if (!state.clue2Mode) {
+        setVerdict('', 'DETECTIVE LOG · LEAD', 'Test all three drop types above: <strong>Too-Small (IR)</strong>, <strong>Too-Big (UV)</strong>, and the <strong>Goldilocks Visible Drop</strong>.');
+      }
+      btnNextClue.disabled = true;
+      btnNextClue.textContent = 'Test IR, UV & Visible Drops First';
+    }
+  }
+
+  // ---------------- CLUE 3 LOGIC ----------------
+  const startLevelGrid = document.getElementById('startLevelGrid');
+  const finalLevelGrid = document.getElementById('finalLevelGrid');
+
+  function syncLevelSelectors() {
+    startLevelGrid.querySelectorAll('.level-btn').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.ni) === state.selectedNi);
+    });
+    finalLevelGrid.querySelectorAll('.level-btn').forEach(btn => {
+      const nf = Number(btn.dataset.nf);
+      const valid = nf < state.selectedNi;
+      btn.disabled = !valid;
+      btn.classList.toggle('active', valid && nf === state.selectedNf);
+    });
+    if (state.selectedNf >= state.selectedNi) {
+      state.selectedNf = state.selectedNi - 1;
+      syncLevelSelectors();
+    }
+  }
+
+  startLevelGrid.addEventListener('click', (e) => {
+    const btn = e.target.closest('.level-btn');
+    if (!btn) return;
+    state.selectedNi = Number(btn.dataset.ni);
+    state.currentShell = state.selectedNi;
+    readState.textContent = `n = ${state.selectedNi} (Ready)`;
+    syncLevelSelectors();
+  });
+
+  finalLevelGrid.addEventListener('click', (e) => {
+    const btn = e.target.closest('.level-btn');
+    if (!btn || btn.disabled) return;
+    state.selectedNf = Number(btn.dataset.nf);
+    syncLevelSelectors();
+  });
+
+  function triggerBalmerReplayWithFlair() {
+    state.replayQueue = [3, 4, 5, 6];
+    state.replayTimer = 99;
+    state.replayPulse = 1.0;
+    setVerdict('hit', 'CASE REEL · REPLAYING ALL 4 BALMER FINGERPRINTS', 'Watch all four visible drops fire in sequence—every single one lands squarely on <strong>n = 2</strong>!');
+  }
+
+  document.getElementById('btnReplayBalmer').addEventListener('click', triggerBalmerReplayWithFlair);
+
+  document.getElementById('btnReleaseDrop').addEventListener('click', () => {
+    const ni = state.selectedNi;
+    const nf = state.selectedNf;
+    state.currentShell = nf;
+
+    if (nf === 1) {
+      state.discoveredUVIR.add(122);
+      state.lastAttemptDrop = { from: ni, to: 1, color: '#c084fc', alpha: 1.2 };
+      emitPhotonFromShell(1, '#c084fc');
+      readState.textContent = `n = ${ni} → n = 1`;
+      readSignal.textContent = 'Invisible UV';
+      readSignal.style.color = '#c084fc';
+      setVerdict('miss', 'OVERSHOT · ULTRAVIOLET (UV)', `<strong>n = ${ni} → n = 1:</strong> That cliff is way too steep! The photon packs UV energy our eyes can't see. Stop one rung higher.`);
+    } else if (nf >= 3) {
+      state.discoveredUVIR.add(1875);
+      state.lastAttemptDrop = { from: ni, to: nf, color: '#fb7185', alpha: 1.2 };
+      emitPhotonFromShell(nf, '#fb7185');
+      readState.textContent = `n = ${ni} → n = ${nf}`;
+      readSignal.textContent = 'Invisible IR';
+      readSignal.style.color = '#fb7185';
+      setVerdict('miss', 'UNDERSHOT · INFRARED (IR)', `<strong>n = ${ni} → n = ${nf}:</strong> Those upper rungs are practically touching—that tiny hop emits invisible Infrared (IR) light. Drop deeper!`);
+    } else if (nf === 2) {
+      const line = BALMER_VISIBLE[ni];
+      const wasNew = !state.discoveredVisible.has(line.nm);
+      state.discoveredVisible.add(line.nm);
+      state.lastAttemptDrop = null;
+
+      if (!state.pinnedDrops.some(p => p.from === ni && p.to === 2)) {
+        const laneMap = { 3: 0.20, 4: 0.36, 5: 0.52, 6: 0.68 };
+        state.pinnedDrops.push({
+          from: ni,
+          to: 2,
+          color: line.color,
+          lane: laneMap[ni],
+          nm: line.nm,
+          flare: 1.0
+        });
+      }
+      emitPhotonFromShell(2, line.color);
+      readState.textContent = `n = ${ni} → n = 2`;
+      readSignal.textContent = `${line.nm} nm (${line.name})`;
+      readSignal.style.color = line.color;
+
+      if (wasNew && state.discoveredVisible.size === 4) {
+        triggerBalmerReplayWithFlair();
+      } else {
+        setVerdict('hit', 'DIRECT HIT · PINNED TO EVIDENCE BOARD', `<strong>n = ${ni} → n = 2 (${line.ev} eV):</strong> Emits a <strong>${line.nm} nm (${line.thz} THz) ${line.name}</strong> photon! Notice where all pinned arrows land.`);
+      }
+    }
+    refreshSpectroLines();
+    updateClue3Progress();
+  });
+
+  function updateClue3Progress() {
+    const count = state.discoveredVisible.size;
+    clueProgressPill.textContent = `${count} / 4 Lines Found`;
+    const btnReplay = document.getElementById('btnReplayBalmer');
+    const btnRelease = document.getElementById('btnReleaseDrop');
+    if (count >= 4) {
+      btnRelease.style.gridColumn = 'auto';
+      btnReplay.style.gridColumn = 'auto';
+      btnReplay.classList.remove('hidden');
+      unlockStep(4);
+      btnNextClue.disabled = false;
+      btnNextClue.textContent = 'Open Clue 4: Crowd & Glass Prism →';
+    } else {
+      btnRelease.style.gridColumn = '1 / -1';
+      btnReplay.classList.add('hidden');
+      btnNextClue.disabled = true;
+      btnNextClue.textContent = `Collect All 4 Visible Lines (${count}/4)`;
+    }
+  }
+
+  // Enrichment UV & IR Toggle
+  btnEnrichment.addEventListener('click', () => {
+    state.enrichmentUVIR = !state.enrichmentUVIR;
+    btnEnrichment.classList.toggle('active-toggle', state.enrichmentUVIR);
+    btnEnrichment.textContent = state.enrichmentUVIR ? '🔭 UV & IR Zones: On' : '🔭 UV & IR Zones: Off';
+
+    document.getElementById('zoneUV').classList.toggle('hidden', !state.enrichmentUVIR);
+    document.getElementById('zoneIR').classList.toggle('hidden', !state.enrichmentUVIR);
+    document.getElementById('line-122').classList.toggle('hidden', !state.enrichmentUVIR);
+    document.getElementById('line-1875').classList.toggle('hidden', !state.enrichmentUVIR);
+
+    const ticks = document.getElementById('spectroTicks');
+    if (state.enrichmentUVIR) {
+      spectroRainbow.style.left = '22%';
+      spectroRainbow.style.right = '22%';
+      ticks.innerHTML = '<span>UV (&lt;400 nm)</span><span>400 nm</span><span>550 nm</span><span>700 nm</span><span>IR (&gt;700 nm)</span>';
+    } else {
+      spectroRainbow.style.left = '0';
+      spectroRainbow.style.right = '0';
+      ticks.innerHTML = '<span>400 nm (Violet)</span><span>500 nm</span><span>600 nm</span><span>700 nm (Red)</span>';
+    }
+    refreshSpectroLines();
+  });
+
+  function refreshSpectroLines() {
+    const intensity = state.step === 4 ? (0.28 + 0.72 * (state.sampleDensity / 100)) : 1;
+    const widthPx = state.step === 4 ? (2 + 3 * (state.sampleDensity / 100)) : 3;
+
+    Object.values(BALMER_VISIBLE).forEach(l => {
+      const el = document.getElementById(`line-${l.nm}`);
+      const chip = document.getElementById(`chip-${l.nm}`);
+      const found = state.discoveredVisible.has(l.nm);
+      let isLit = found;
+      if (state.step === 4) {
+        isLit = found && state.prismSource === 'hydrogen';
+      } else if (state.step === 6) {
+        isLit = FORENSIC_SPOTS[state.activeSpot].showBalmer;
+      }
+
+      el.style.left = (state.enrichmentUVIR && state.step < 5) ? l.posFull : l.posVis;
+      el.classList.toggle('lit', isLit);
+      if (isLit) {
+        el.style.opacity = String(intensity);
+        el.style.width = `${widthPx}px`;
+        el.style.boxShadow = `0 0 ${Math.round(4 + 14 * intensity)}px ${l.color}`;
+      } else {
+        el.style.opacity = '0';
+      }
+      chip.classList.toggle('found', found);
+      if (found) {
+        chip.querySelector('.dot').style.background = l.color;
+        chip.querySelector('.dot').style.boxShadow = `0 0 6px ${l.color}`;
+      }
+    });
+    document.getElementById('line-122').classList.toggle('lit', state.enrichmentUVIR && state.step < 5 && state.discoveredUVIR.has(122));
+    document.getElementById('line-1875').classList.toggle('lit', state.enrichmentUVIR && state.step < 5 && state.discoveredUVIR.has(1875));
+  }
+
+  // ---------------- CLUE 4 LOGIC ----------------
+  const sampleSlider = document.getElementById('sampleSlider');
+  const sampleLabel = document.getElementById('sampleLabel');
+
+  sampleSlider.addEventListener('input', (e) => {
+    state.sampleDensity = Number(e.target.value);
+    refreshSpectroLines();
+    updateClue4Progress();
+  });
+
+  document.getElementById('optHydrogen').addEventListener('click', () => setPrismSource('hydrogen'));
+  document.getElementById('optWhite').addEventListener('click', () => setPrismSource('white'));
+
+  function setPrismSource(src) {
+    state.prismSource = src;
+    document.getElementById('optHydrogen').classList.toggle('active', src === 'hydrogen');
+    document.getElementById('optWhite').classList.toggle('active', src === 'white');
+
+    if (src === 'hydrogen') {
+      spectroRainbow.style.opacity = '0';
+      spectroStatus.textContent = 'Intensity Scales With Atoms';
+      readSignal.textContent = state.sampleDensity > 50 ? 'Blazing 4 Lines' : '4 Bright Lines';
+      readSignal.style.color = '#38bdf8';
+      setVerdict('hit', 'OPTICAL BENCH · HYDROGEN PRISM', 'The prism bends shorter wavelengths sharpest (violet) and longer wavelengths least (red)—splitting the mixed beam into 4 lines whose brightness climbs with more atoms!');
+    } else {
+      spectroRainbow.style.opacity = '0.92';
+      spectroStatus.textContent = 'Continuous Rainbow';
+      readSignal.textContent = 'Full Rainbow';
+      readSignal.style.color = '#f59e0b';
+      setVerdict('', 'OPTICAL BENCH · WHITE FILAMENT', 'A hot dense filament radiates every wavelength smoothly, so prism refraction fans it into an unbroken rainbow.');
+    }
+    refreshSpectroLines();
+  }
+
+  function updateClue4Progress() {
+    const d = state.sampleDensity;
+    if (d === 1) {
+      sampleLabel.textContent = '1 Single Atom (Dim Flicker)';
+      clueProgressPill.textContent = '1 Atom Mode';
+      readSignal.textContent = 'Faint (1 Atom)';
+      setVerdict('', 'DETECTIVE LOG · 1 LONE SUSPECT', 'Watch the downward drop arrow on the single atom: one dim flash at a time (~10 ns cycle). Drag the slider right to pack trillions of atoms into the tube!');
+    } else if (d < 65) {
+      sampleLabel.textContent = `${d * 100} Atoms (Brighter)`;
+      clueProgressPill.textContent = 'Brightness Climbing';
+      readSignal.textContent = `Intensity ${d}%`;
+      setVerdict('', 'DETECTIVE LOG · CROWD GROWING', 'More atoms dropping out of sync crank up the brightness of both the prism rays and the barcode lines at the bottom!');
+    } else {
+      sampleLabel.textContent = 'Full Tube (10²⁰ Atoms · Blazing)';
+      clueProgressPill.textContent = 'CROWD VERIFIED';
+      readSignal.textContent = 'Full Brightness!';
+      setVerdict('hit', 'CLUE 4 VERIFIED · CROWD & PRISM', 'Trillions of 1-electron atoms cycling every ~10 ns turn a faint flicker into a blazing pink-lavender beam—and the prism exposes all 4 bright lines!');
+    }
+    unlockStep(5);
+    btnNextClue.disabled = false;
+    btnNextClue.textContent = 'Open Clue 5: Reconstruct Case Timeline →';
+  }
+
+  // ---------------- CLUE 5 LOGIC: Drag & Drop / Tap-Swap Sequence Review ----------------
+  const timelineList = document.getElementById('timelineList');
+
+  function initScrambledTimeline() {
+    state.userOrder = [
+      CANONICAL_SEQUENCE[2],
+      CANONICAL_SEQUENCE[0],
+      CANONICAL_SEQUENCE[3],
+      CANONICAL_SEQUENCE[1]
+    ];
+    state.selectedSwapIdx = null;
+    state.orderSolved = false;
+  }
+
+  function swapTimelineItems(i, j) {
+    if (i === j || i < 0 || j < 0 || i >= state.userOrder.length || j >= state.userOrder.length) return;
+    const tmp = state.userOrder[i];
+    state.userOrder[i] = state.userOrder[j];
+    state.userOrder[j] = tmp;
+    state.orderSolved = false;
+    renderTimelineCards();
+  }
+
+  function renderTimelineCards() {
+    timelineList.innerHTML = '';
+    state.userOrder.forEach((item, idx) => {
+      const card = document.createElement('div');
+      card.className = 'order-card' +
+        (state.selectedSwapIdx === idx ? ' selected-swap' : '') +
+        (state.orderSolved ? ' correct-slot' : '');
+      card.setAttribute('role', 'listitem');
+      card.setAttribute('tabindex', '0');
+      card.dataset.idx = String(idx);
+
+      card.innerHTML = `
+        <span class="order-num">${idx + 1}</span>
+        <span class="order-text"><strong>${item.title.replace(/^\d+\.\s*/, '')}:</strong> ${item.desc}</span>
+        <span class="order-grip" aria-hidden="true">⋮⋮</span>
+      `;
+
+      let startY = 0;
+      let moved = false;
+      card.addEventListener('pointerdown', (e) => {
+        if (state.orderSolved) return;
+        startY = e.clientY;
+        moved = false;
+        card.setPointerCapture(e.pointerId);
+        card.classList.add('dragging');
+      });
+
+      card.addEventListener('pointermove', (e) => {
+        if (!card.hasPointerCapture(e.pointerId)) return;
+        if (Math.abs(e.clientY - startY) > 10) moved = true;
+        if (!moved) return;
+        const siblings = Array.from(timelineList.children);
+        for (let targetIdx = 0; targetIdx < siblings.length; targetIdx++) {
+          if (targetIdx === idx) continue;
+          const rect = siblings[targetIdx].getBoundingClientRect();
+          if (e.clientY > rect.top && e.clientY < rect.bottom) {
+            card.releasePointerCapture(e.pointerId);
+            state.selectedSwapIdx = null;
+            swapTimelineItems(idx, targetIdx);
+            break;
+          }
+        }
+      });
+
+      const endDrag = () => {
+        card.classList.remove('dragging');
+        if (!moved && !state.orderSolved) {
+          if (state.selectedSwapIdx === null) {
+            state.selectedSwapIdx = idx;
+            renderTimelineCards();
+          } else if (state.selectedSwapIdx === idx) {
+            state.selectedSwapIdx = null;
+            renderTimelineCards();
+          } else {
+            const from = state.selectedSwapIdx;
+            state.selectedSwapIdx = null;
+            swapTimelineItems(from, idx);
+          }
+        }
+      };
+
+      card.addEventListener('pointerup', endDrag);
+      card.addEventListener('pointercancel', () => {
+        card.classList.remove('dragging');
+        state.selectedSwapIdx = null;
+      });
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowUp' && idx > 0) {
+          e.preventDefault();
+          swapTimelineItems(idx, idx - 1);
+        } else if (e.key === 'ArrowDown' && idx < state.userOrder.length - 1) {
+          e.preventDefault();
+          swapTimelineItems(idx, idx + 1);
+        }
+      });
+
+      timelineList.appendChild(card);
+    });
+  }
+
+  document.getElementById('btnShuffleOrder').addEventListener('click', () => {
+    state.userOrder = [...CANONICAL_SEQUENCE].sort(() => Math.random() - 0.5);
+    if (state.userOrder.every((item, i) => item.id === CANONICAL_SEQUENCE[i].id)) {
+      swapTimelineItems(0, 1);
+    }
+    state.orderSolved = false;
+    state.selectedSwapIdx = null;
+    renderTimelineCards();
+    updateClue5Progress();
+  });
+
+  document.getElementById('btnCheckOrder').addEventListener('click', () => {
+    const isCorrect = state.userOrder.every((item, idx) => item.id === CANONICAL_SEQUENCE[idx].id);
+    if (isCorrect) {
+      state.orderSolved = true;
+      state.selectedSwapIdx = null;
+      renderTimelineCards();
+      spawnConfetti();
+      unlockStep(6);
+      setVerdict('hit', 'TIMELINE VERIFIED · FIELD SCANNER UNLOCKED', 'Spot on, detective! <strong>1. Excite → 2. Drop → 3. Give off exact-gap light → 4. Separate it with a prism.</strong> Now take your barcode scanner into the field!');
+    } else {
+      const firstWrong = state.userOrder.findIndex((item, idx) => item.id !== CANONICAL_SEQUENCE[idx].id);
+      setVerdict('miss', `TIMELINE CHECK · STEP ${firstWrong + 1} OUT OF ORDER`, `Check Step ${firstWrong + 1}: you can't emit or separate light before the electron gets kicked upstairs and drops back down!`);
+    }
+    updateClue5Progress();
+  });
+
+  function updateClue5Progress() {
+    clueProgressPill.textContent = state.orderSolved ? 'TIMELINE SOLVED' : 'Order the 4 Steps';
+    readSignal.textContent = state.orderSolved ? 'VERIFIED' : 'Unordered';
+    if (state.orderSolved) {
+      btnNextClue.disabled = false;
+      btnNextClue.textContent = 'Open Clue 6: Field Barcode Scanner →';
+    } else {
+      btnNextClue.disabled = true;
+      btnNextClue.textContent = 'Verify the 4-Step Timeline First';
+    }
+  }
+
+  // ---------------- CLUE 6 LOGIC: Field Barcode Scanner (Canvas Beacons + Buttons) ----------------
+  function selectForensicSpot(spotId) {
+    const spot = FORENSIC_SPOTS[spotId];
+    if (!spot) return;
+    state.activeSpot = spotId;
+    state.inspectedSpots.add(spotId);
+    state.scanPulse = 1.0;
+
+    clueKicker.textContent = spot.kicker;
+    consoleTitle.textContent = spot.title;
+    explainBody.innerHTML = spot.explain;
+    readState.textContent = spot.readState;
+    readSignal.textContent = spot.readSignal;
+    readSignal.style.color = spot.color;
+    spectroTitle.textContent = spot.spectroTitle;
+    spectroStatus.textContent = spot.spectroStatus;
+
+    hideExtraSpectroLines();
+    refreshSpectroLines();
+    spot.extraLines.forEach(line => {
+      const el = document.getElementById(line.id);
+      if (el) {
+        el.style.left = line.left;
+        el.style.background = line.color;
+        el.style.boxShadow = `0 0 10px ${line.color}`;
+        el.style.opacity = '1';
+        el.style.width = '3.5px';
+        el.classList.remove('hidden');
+        el.classList.add('lit');
+      }
+    });
+
+    Object.keys(FORENSIC_SPOTS).forEach(k => {
+      const btn = document.getElementById(`spot-${k}`);
+      const chk = document.getElementById(`chk-${k}`);
+      const done = state.inspectedSpots.has(k);
+      btn.classList.toggle('active', k === spotId);
+      btn.classList.toggle('inspected', done);
+      chk.textContent = done ? '✓' : '●';
+    });
+
+    setVerdict('hit', spot.verdictTag, spot.verdict);
+    updateClue6Progress();
+  }
+
+  Object.keys(FORENSIC_SPOTS).forEach(k => {
+    document.getElementById(`spot-${k}`).addEventListener('click', () => selectForensicSpot(k));
+  });
+
+  // Direct Canvas Beacon Clicking for Clue 6
+  canvas.addEventListener('pointerdown', (e) => {
+    if (state.step !== 6) return;
+    const rect = canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+    for (const hb of canvasHitboxes) {
+      if (Math.hypot(px - hb.x, py - hb.y) <= hb.r) {
+        selectForensicSpot(hb.id);
+        break;
+      }
+    }
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (state.step !== 6) {
+      canvas.style.cursor = 'default';
+      return;
+    }
+    const rect = canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+    const hit = canvasHitboxes.some(hb => Math.hypot(px - hb.x, py - hb.y) <= hb.r);
+    canvas.style.cursor = hit ? 'pointer' : 'default';
+  });
+
+  function updateClue6Progress() {
+    const count = state.inspectedSpots.size;
+    clueProgressPill.textContent = `${count} / 4 Scans Complete`;
+    if (count >= 4) {
+      btnNextClue.disabled = false;
+      btnNextClue.textContent = '📋 Open Official Case Closed Report';
+    } else {
+      btnNextClue.disabled = false;
+      btnNextClue.textContent = `📋 Close Case (${count}/4 Field Scans Done)`;
+    }
+  }
+
+  function spawnConfetti() {
+    const colors = ['#ef4444', '#06b6d4', '#3b82f6', '#a855f7', '#f59e0b'];
+    state.confetti = Array.from({ length: 45 }, () => ({
+      x: W * 0.5 + (Math.random() - 0.5) * 180,
+      y: H * 0.45,
+      vx: (Math.random() - 0.5) * 260,
+      vy: -120 - Math.random() * 160,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      alpha: 1
+    }));
+  }
+
+  function emitPhotonFromShell(shell, color) {
+    const cx = W * 0.35;
+    const cy = H * 0.52;
+    const maxR = Math.min(W * 0.5, H * 0.82) * 0.5;
+    const r = getShellR(shell, maxR);
+    const ex = cx + Math.cos(state.electronAngle) * r;
+    const ey = cy + Math.sin(state.electronAngle) * r;
+    const outAngle = state.electronAngle + 0.25;
+    state.emittedPhotons.push({
+      x: ex,
+      y: ey,
+      vx: Math.cos(outAngle) * 145,
+      vy: Math.sin(outAngle) * 145,
+      color,
+      alpha: 1,
+      phase: 0
+    });
+  }
+
+  // Reopen Case
+  document.getElementById('btnReset').addEventListener('click', () => {
+    state.maxUnlockedStep = 1;
+    state.clue1Tested.clear();
+    state.clue2Mode = null;
+    state.clue2SawIR = false;
+    state.clue2SawUV = false;
+    state.clue2SawVisible = false;
+    state.activeDrops = [];
+    state.discoveredVisible.clear();
+    state.discoveredUVIR.clear();
+    state.pinnedDrops = [];
+    state.lastAttemptDrop = null;
+    state.replayQueue = [];
+    state.sampleDensity = 1;
+    sampleSlider.value = 1;
+    state.prismSource = 'hydrogen';
+    state.userOrder = [];
+    state.orderSolved = false;
+    state.activeSpot = 'nebula';
+    state.inspectedSpots = new Set(['nebula']);
+    tabs[1].disabled = true; tabs[1].textContent = '🔒 Clue 2 · Photon Rule';
+    tabs[2].disabled = true; tabs[2].textContent = '🔒 Clue 3 · 4 Bright Lines';
+    tabs[3].disabled = true; tabs[3].textContent = '🔒 Clue 4 · Crowd & Prism';
+    tabs[4].disabled = true; tabs[4].textContent = '🔒 Clue 5 · Case Timeline';
+    tabs[5].disabled = true; tabs[5].textContent = '🔒 Clue 6 · Field Scanner';
+    readSignal.style.color = '';
+    setClue1Source('tube');
+    goToStep(1);
+  });
+
+  // ---------------- ANIMATION & RENDERING ----------------
+  let lastTime = performance.now();
+  function frame(now) {
+    const dt = Math.min((now - lastTime) / 1000, 0.05);
+    lastTime = now;
+    update(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  function update(dt) {
+    state.electronAngle += dt * (2.1 / Math.sqrt(state.currentShell));
+
+    if (state.scanPulse > 0) {
+      state.scanPulse = Math.max(0, state.scanPulse - dt * 1.4);
+    }
+
+    // Ambient noir rain outside lab glass
+    rainDrops.forEach(r => {
+      r.x -= r.speed * 0.22 * dt;
+      r.y += r.speed * dt;
+      if (r.y > H) { r.y = -20; r.x = Math.random() * W; }
+    });
+
+    // Clue 1 Projectile Physics
+    if (state.step === 1 && state.projectile) {
+      const p = state.projectile;
+      const cx = W * 0.35;
+      const cy = H * 0.52;
+      const maxR = Math.min(W * 0.5, H * 0.82) * 0.5;
+      const r1 = getShellR(1, maxR);
+      const hitX = cx + Math.cos(state.electronAngle) * r1;
+      const hitY = cy + Math.sin(state.electronAngle) * r1;
+      const hitRadius = p.type === 'flame' ? 28 : 14;
+
+      if (p.phase === 'in') {
+        const dx = hitX - p.x;
+        const dy = hitY - p.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < hitRadius) {
+          p.phase = 'out';
+          if (p.type === 'photon') {
+            if (p.mode === 'exact') {
+              p.absorbed = true;
+              state.currentShell = p.targetN;
+              readState.textContent = `n = ${p.targetN} (Excited!)`;
+              readSignal.textContent = 'Exact Match!';
+              readSignal.style.color = '#38bdf8';
+              setVerdict('hit', 'PHOTON ABSORBED', `Bullseye! That photon carried the exact energy gap to <strong>n = ${p.targetN}</strong>, so it vanished completely and boosted the electron.`);
+            } else {
+              p.vx = 335;
+              p.vy = 0;
+              readState.textContent = 'n = 1 (Unmoved)';
+              readSignal.textContent = p.mode === 'low' ? 'Too Low' : 'Too High';
+              readSignal.style.color = '#9ca3af';
+              setVerdict('miss', 'PHOTON IGNORED · PASSED THROUGH', `That photon was <strong>${p.mode === 'low' ? 'too low' : 'too high'}</strong>. Photons don't give change—it sailed right past!`);
+            }
+          } else {
+            if (p.mode === 'fast') {
+              p.vx = p.type === 'flame' ? 88 : 120;
+              p.vy = p.type === 'flame' ? 68 : 85;
+              state.currentShell = p.targetN;
+              readState.textContent = `n = ${p.targetN} (Excited!)`;
+              readSignal.textContent = 'Kept Extra KE';
+              readSignal.style.color = '#f59e0b';
+              const suspect = p.type === 'tube' ? 'free electron' : 'bulky hot flame atom';
+              setVerdict('hit', 'COLLISION HIT · LEFTOVER KE KEPT', `The ${suspect} knocked our electron up to <strong>n = ${p.targetN}</strong> and lumbered away slower with its leftover kinetic energy!`);
+            } else {
+              p.vx = -110;
+              p.vy = -65;
+              readState.textContent = 'n = 1 (Unmoved)';
+              readSignal.textContent = 'Under Minimum';
+              readSignal.style.color = '#9ca3af';
+              setVerdict('miss', 'COLLISION TOO WEAK', 'Not enough muscle to clear even the first step (<strong>n = 2</strong>).');
+            }
+          }
+        } else {
+          p.x += (dx / dist) * p.speed * dt;
+          p.y += (dy / dist) * p.speed * dt;
+        }
+      } else {
+        if (!p.absorbed) {
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+        }
+        if (p.absorbed || p.x > W + 60 || p.x < -60 || p.y > H + 60) {
+          state.projectile = null;
+        }
+      }
+    }
+
+    // Clue 2 Continuous Varied Stream in Chosen Mode (IR or UV) Until User Switches
+    if (state.step === 2 && (state.clue2Mode === 'IR' || state.clue2Mode === 'UV')) {
+      state.reelSpawnTimer += dt;
+      if (state.reelSpawnTimer > 0.38) {
+        state.reelSpawnTimer = 0;
+        const pool = state.clue2Mode === 'IR' ? LOW_IR_POOL : HIGH_UV_POOL;
+        const item = pool[state.reelSpawnIndex % pool.length];
+        const lane = 0.14 + ((state.reelSpawnIndex % 5) * 0.16);
+        state.reelSpawnIndex++;
+
+        state.activeDrops.push({
+          from: item.ni,
+          to: item.nf,
+          color: item.color,
+          alpha: 1.05,
+          xOffset: lane,
+          label: `${item.ni}→${item.nf}`
+        });
+
+        state.currentShell = item.nf;
+        emitPhotonFromShell(item.nf, item.color);
+
+        if (state.clue2Mode === 'IR') {
+          readState.textContent = `IR (n=${item.ni}→${item.nf})`;
+          readSignal.textContent = `${item.ev} eV (IR)`;
+          readSignal.style.color = '#fb7185';
+        } else {
+          readState.textContent = `UV (n=${item.ni}→1)`;
+          readSignal.textContent = `${item.ev} eV (UV)`;
+          readSignal.style.color = '#c084fc';
+        }
+      }
+    }
+
+    // Clue 3 Celebratory Replay of All 4 Balmer Drops With Flair
+    if (state.step === 3 && state.replayQueue.length > 0) {
+      state.replayTimer += dt;
+      if (state.replayTimer > 0.36) {
+        state.replayTimer = 0;
+        const ni = state.replayQueue.shift();
+        const line = BALMER_VISIBLE[ni];
+        state.currentShell = 2;
+        const pin = state.pinnedDrops.find(p => p.from === ni && p.to === 2);
+        if (pin) pin.flare = 1.4;
+        emitPhotonFromShell(2, line.color);
+        emitPhotonFromShell(2, line.color);
+        readState.textContent = `n = ${ni} → n = 2`;
+        readSignal.textContent = `${line.nm} nm (${line.name})`;
+        readSignal.style.color = line.color;
+      }
+    }
+
+    state.pinnedDrops.forEach(p => {
+      if (p.flare > 0) p.flare = Math.max(0, p.flare - dt * 1.4);
+    });
+
+    state.activeDrops.forEach(d => {
+      d.alpha -= dt * 0.58;
+    });
+    state.activeDrops = state.activeDrops.filter(d => d.alpha > 0);
+
+    if (state.lastAttemptDrop) {
+      state.lastAttemptDrop.alpha -= dt * 0.4;
+      if (state.lastAttemptDrop.alpha <= 0) state.lastAttemptDrop = null;
+    }
+
+    // Clue 4 Single Atom Bipping with Downward Drop Arrow + Crowd
+    if (state.step === 4) {
+      state.bipTimer += dt;
+      if (state.bipPhase === 'ground' && state.bipTimer > 0.55) {
+        state.bipTimer = 0;
+        state.bipPhase = 'excited';
+        const pick = [3, 4, 5, 6][Math.floor(Math.random() * 4)];
+        state.bipShell = pick;
+        state.currentShell = pick;
+      } else if (state.bipPhase === 'excited' && state.bipTimer > 0.48) {
+        state.bipTimer = 0;
+        state.bipPhase = 'ground';
+        const line = BALMER_VISIBLE[state.bipShell];
+        state.clue4ActiveDrop = {
+          from: state.bipShell,
+          to: 2,
+          color: line.color,
+          alpha: 1.0
+        };
+        state.emittedPhotons.push({
+          x: W * 0.23,
+          y: H * 0.52,
+          vx: 215,
+          vy: 0,
+          color: line.color,
+          alpha: 1,
+          phase: 0
+        });
+        state.currentShell = 1;
+      }
+
+      if (state.clue4ActiveDrop) {
+        state.clue4ActiveDrop.alpha -= dt * 1.6;
+        if (state.clue4ActiveDrop.alpha <= 0) state.clue4ActiveDrop = null;
+      }
+
+      if (state.sampleDensity > 1) {
+        const rate = (state.sampleDensity / 100) * 20;
+        state.bgAtoms.forEach((a, i) => {
+          if (i > (state.sampleDensity / 100) * state.bgAtoms.length) return;
+          if (a.flash > 0) a.flash -= dt;
+          else if (Math.random() < rate * dt * 0.36) {
+            const pick = [3, 4, 5, 6][Math.floor(Math.random() * 4)];
+            a.color = BALMER_VISIBLE[pick].color;
+            a.flash = 0.35;
+          }
+        });
+      }
+    }
+
+    state.emittedPhotons.forEach(p => {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.alpha -= dt * 0.62;
+      p.phase += dt * 18;
+    });
+    state.emittedPhotons = state.emittedPhotons.filter(p => p.alpha > 0);
+
+    state.confetti.forEach(c => {
+      c.x += c.vx * dt;
+      c.y += c.vy * dt;
+      c.vy += 320 * dt;
+      c.alpha -= dt * 0.55;
+    });
+    state.confetti = state.confetti.filter(c => c.alpha > 0);
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    drawLabBackdrop();
+
+    if (state.step === 6) {
+      drawClue6FieldScene();
+      drawConfetti();
+      return;
+    }
+
+    if (state.step === 4 || state.step === 5) {
+      drawClue4Scene();
+      drawConfetti();
+      return;
+    }
+
+    const cx = W * 0.35;
+    const cy = H * 0.52;
+    const maxR = Math.min(W * 0.5, H * 0.82) * 0.5;
+
+    // Draw High-Contrast Bohr Shells matching Energy Ladder Spacing
+    for (let n = 1; n <= 6; n++) {
+      const r = getShellR(n, maxR);
+      const isCurrent = state.currentShell === n;
+      const isBalmerTarget = (state.step >= 2 && n === 2);
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.strokeStyle = isCurrent
+        ? '#f59e0b'
+        : isBalmerTarget
+          ? 'rgba(56, 189, 248, 0.78)'
+          : 'rgba(235, 222, 200, 0.48)';
+      ctx.lineWidth = isCurrent ? 2.6 : (isBalmerTarget ? 2.0 : 1.35);
+      ctx.setLineDash(n === 1 ? [] : [5, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const labelAngles = {
+        1: -Math.PI * 0.72,
+        2: -Math.PI * 0.65,
+        3: -Math.PI * 0.58,
+        4: -Math.PI * 0.50,
+        5: -Math.PI * 0.42,
+        6: -Math.PI * 0.34
+      };
+      const ang = labelAngles[n];
+      const lx = cx + Math.cos(ang) * (r + 11);
+      const ly = cy + Math.sin(ang) * (r + 11);
+
+      ctx.fillStyle = 'rgba(11, 14, 20, 0.82)';
+      ctx.fillRect(lx - 13, ly - 6, 26, 12);
+
+      ctx.fillStyle = isCurrent ? '#fbbf24' : (isBalmerTarget ? '#7dd3fc' : '#f4efe6');
+      ctx.font = '800 10px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`n=${n}`, lx, ly + 3);
+      ctx.textAlign = 'left';
+    }
+
+    // Nucleus
+    const grad = ctx.createRadialGradient(cx, cy, 2, cx, cy, 16);
+    grad.addColorStop(0, '#fca5a5');
+    grad.addColorStop(0.55, '#ef4444');
+    grad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+    ctx.beginPath();
+    ctx.arc(cx, cy, 16, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, 6.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#ef4444';
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.font = '800 9px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('+', cx, cy + 3);
+    ctx.textAlign = 'left';
+
+    // Electron
+    const activeR = getShellR(state.currentShell, maxR);
+    const ex = cx + Math.cos(state.electronAngle) * activeR;
+    const ey = cy + Math.sin(state.electronAngle) * activeR;
+
+    ctx.beginPath();
+    ctx.arc(ex, ey, 13, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(ex, ey, 6, 0, Math.PI * 2);
+    ctx.fillStyle = '#38bdf8';
+    ctx.strokeStyle = '#07090e';
+    ctx.lineWidth = 1.5;
+    ctx.fill();
+    ctx.stroke();
+
+    // Side Energy Ladder
+    drawEnergyLadder();
+
+    // Draw Clue 1 Incoming Projectile
+    if (state.step === 1 && state.projectile && !state.projectile.absorbed) {
+      const p = state.projectile;
+      if (p.type === 'photon') {
+        const col = p.mode === 'exact' ? '#38bdf8' : (p.mode === 'low' ? '#fb7185' : '#c084fc');
+        drawWavyRay(p.x, p.y, 0, col, 1);
+        ctx.fillStyle = col;
+        ctx.font = '800 10px monospace';
+        const lbl = p.mode === 'exact' ? 'EXACT PHOTON' : (p.mode === 'low' ? 'LOW-E PHOTON' : 'HIGH-E PHOTON');
+        ctx.fillText(lbl, Math.max(8, p.x - 36), p.y - 12);
+      } else if (p.type === 'flame') {
+        const rAtom = 23;
+        const ag = ctx.createRadialGradient(p.x - 5, p.y - 5, 4, p.x, p.y, rAtom + 8);
+        ag.addColorStop(0, '#fed7aa');
+        ag.addColorStop(0.55, p.phase === 'in' ? '#f97316' : '#9ca3af');
+        ag.addColorStop(1, 'rgba(249, 115, 22, 0)');
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, rAtom + 8, 0, Math.PI * 2);
+        ctx.fillStyle = ag;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, rAtom, 0, Math.PI * 2);
+        ctx.fillStyle = p.phase === 'in' ? '#ea580c' : '#78716c';
+        ctx.fill();
+        ctx.strokeStyle = '#07090e';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#fff';
+        ctx.font = '900 9.5px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('HOT ATOM', p.x, p.y + 3);
+
+        ctx.fillStyle = '#fed7aa';
+        ctx.font = '800 10px monospace';
+        const tag = p.phase === 'in'
+          ? (p.mode === 'fast' ? 'FAST HEAVY ATOM' : 'SLOW HEAVY ATOM')
+          : (p.mode === 'fast' ? 'KEEPS EXTRA KE' : 'BOUNCED');
+        ctx.fillText(tag, Math.max(46, p.x), p.y - rAtom - 8);
+        ctx.textAlign = 'left';
+      } else {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = p.phase === 'in' ? '#facc15' : '#9ca3af';
+        ctx.fill();
+        ctx.strokeStyle = '#07090e';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#f4efe6';
+        ctx.font = '800 10px monospace';
+        const tag = p.phase === 'in'
+          ? (p.mode === 'fast' ? 'FAST FREE e⁻' : 'SLOW FREE e⁻')
+          : (p.mode === 'fast' ? 'KEEPS EXTRA KE' : 'BOUNCED');
+        ctx.fillText(tag, Math.max(8, p.x - 30), p.y - 13);
+      }
+    }
+
+    // Draw Emitted Photons
+    state.emittedPhotons.forEach(p => {
+      drawWavyRay(p.x, p.y, Math.atan2(p.vy, p.vx), p.color, p.alpha, p.phase);
+    });
+  }
+
+  function drawLabBackdrop() {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+    ctx.lineWidth = 1;
+    rainDrops.forEach(r => {
+      ctx.beginPath();
+      ctx.moveTo(r.x, r.y);
+      ctx.lineTo(r.x - r.len * 0.22, r.y + r.len);
+      ctx.stroke();
+    });
+
+    if (state.step === 1) {
+      if (state.clue1Source === 'tube') {
+        const tubeLeft = 10;
+        const tubeRight = W * 0.65;
+        const tubeTop = 34;
+        const tubeBot = H - 18;
+        const tubeH = tubeBot - tubeTop;
+
+        const pg = ctx.createLinearGradient(tubeLeft, 0, tubeRight, 0);
+        pg.addColorStop(0, 'rgba(56, 189, 248, 0.22)');
+        pg.addColorStop(0.5, 'rgba(168, 85, 247, 0.14)');
+        pg.addColorStop(1, 'rgba(56, 189, 248, 0.22)');
+        ctx.fillStyle = pg;
+        ctx.beginPath();
+        ctx.roundRect(tubeLeft, tubeTop, tubeRight - tubeLeft, tubeH, 28);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(186, 230, 253, 0.45)';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(tubeLeft + 6, tubeTop + tubeH * 0.22, 10, tubeH * 0.56);
+        ctx.fillStyle = '#f87171';
+        ctx.fillRect(tubeRight - 16, tubeTop + tubeH * 0.22, 10, tubeH * 0.56);
+
+        ctx.fillStyle = '#07090e';
+        ctx.font = '900 11px monospace';
+        ctx.fillText('−', tubeLeft + 8, tubeTop + tubeH * 0.5 + 4);
+        ctx.fillText('+', tubeRight - 14, tubeTop + tubeH * 0.5 + 4);
+
+        ctx.fillStyle = '#bae6fd';
+        ctx.font = '800 10px monospace';
+        ctx.fillText('EXHIBIT A-1 · HIGH-VOLTAGE GAS TUBE', 16, 20);
+      } else if (state.clue1Source === 'flame') {
+        const bx = W * 0.34;
+        const flicker = Math.sin(performance.now() * 0.012) * 5;
+
+        const fg = ctx.createRadialGradient(bx, H - 15, 10, bx, H * 0.62, H * 0.78);
+        fg.addColorStop(0, 'rgba(249, 115, 22, 0.42)');
+        fg.addColorStop(0.55, 'rgba(234, 88, 12, 0.16)');
+        fg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = fg;
+        ctx.fillRect(0, 0, W * 0.68, H);
+
+        for (let i = -2; i <= 2; i++) {
+          const fx = bx + i * 36;
+          const fh = 72 - Math.abs(i) * 10 + (i % 2 === 0 ? flicker : -flicker);
+          ctx.beginPath();
+          ctx.moveTo(fx - 18, H);
+          ctx.quadraticCurveTo(fx - 14, H - fh * 0.6, fx + flicker * 0.4, H - fh);
+          ctx.quadraticCurveTo(fx + 14, H - fh * 0.6, fx + 18, H);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(249, 115, 22, 0.52)';
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.moveTo(fx - 9, H);
+          ctx.quadraticCurveTo(fx, H - fh * 0.52, fx + 9, H);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.48)';
+          ctx.fill();
+        }
+
+        ctx.fillStyle = '#44403c';
+        ctx.fillRect(bx - 95, H - 8, 190, 8);
+
+        ctx.fillStyle = '#fed7aa';
+        ctx.font = '800 10px monospace';
+        ctx.fillText('EXHIBIT A-2 · BUNSEN FLAME CHAMBER', 16, 20);
+      } else {
+        const ly = H * 0.5 - 22;
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(8, ly - 16, 28, 32);
+        ctx.strokeRect(8, ly - 16, 28, 32);
+
+        const lg = ctx.createLinearGradient(36, ly, W * 0.66, ly);
+        lg.addColorStop(0, 'rgba(56, 189, 248, 0.25)');
+        lg.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = lg;
+        ctx.fillRect(36, ly - 14, W * 0.62, 28);
+
+        ctx.fillStyle = '#7dd3fc';
+        ctx.font = '800 10px monospace';
+        ctx.fillText('EXHIBIT A-3 · MONOCHROMATIC PHOTON BEAM', 16, 20);
+      }
+    } else if (state.step === 5) {
+      ctx.fillStyle = '#e6d5b8';
+      ctx.font = '800 10px monospace';
+      ctx.fillText('EXHIBIT E · FULL PRECINCT BENCH (EXCITE → DROP → EMIT → PRISM)', 16, 20);
+    } else if (state.step === 6) {
+      ctx.fillStyle = '#e6d5b8';
+      ctx.font = '800 10px monospace';
+      ctx.fillText('EXHIBIT F · FIELD BARCODE SCANNER (CLICK ANY BEACON)', 16, 20);
+    } else {
+      ctx.fillStyle = 'rgba(230, 213, 184, 0.45)';
+      ctx.font = '800 10px monospace';
+      ctx.fillText('CRIME SCENE PHOTO · HYDROGEN ATOM MODEL', 16, 20);
+    }
+    ctx.restore();
+  }
+
+  function drawDownwardArrow(x, yTop, yBot, color, alpha = 1, label = '', flare = 0) {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 2.6 + flare * 2.5;
+    if (flare > 0) {
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 14 * flare;
+    }
+
+    const headY = Math.max(yTop + 6, yBot);
+    ctx.beginPath();
+    ctx.moveTo(x, yTop);
+    ctx.lineTo(x, headY - 5);
+    ctx.stroke();
+
+    const hw = 4.5 + flare * 2.2;
+    ctx.beginPath();
+    ctx.moveTo(x, headY);
+    ctx.lineTo(x - hw, headY - 7 - flare * 2);
+    ctx.lineTo(x + hw, headY - 7 - flare * 2);
+    ctx.closePath();
+    ctx.fill();
+
+    if (label) {
+      ctx.font = '800 8.5px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, x, yTop - 4);
+      ctx.textAlign = 'left';
+    }
+    ctx.restore();
+  }
+
+  function drawEnergyLadder() {
+    const lx = W * 0.71;
+    const lw = Math.min(142, W * 0.25);
+    const topY = 38;
+    const botY = H - 24;
+    const span = botY - topY;
+    const barW = lw * 0.74;
+
+    const yForN = (n) => botY - LEVEL_REL[n] * span;
+
+    ctx.fillStyle = 'rgba(22, 18, 14, 0.9)';
+    ctx.strokeStyle = '#3c3024';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.roundRect(lx - 12, 14, lw + 42, H - 26, 7);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#e6d5b8';
+    ctx.font = '800 9.5px monospace';
+    ctx.fillText('ENERGY LEVELS', lx - 2, 27);
+
+    for (let n = 1; n <= 6; n++) {
+      const y = yForN(n);
+      const isHighlight = state.currentShell === n;
+      ctx.beginPath();
+      ctx.moveTo(lx, y);
+      ctx.lineTo(lx + barW, y);
+      ctx.strokeStyle = isHighlight ? '#fbbf24' : (n === 2 ? '#38bdf8' : '#a8a29e');
+      ctx.lineWidth = isHighlight ? 2.6 : (n === 2 ? 2.0 : 1.5);
+      ctx.stroke();
+
+      ctx.fillStyle = isHighlight ? '#fbbf24' : (n === 2 ? '#7dd3fc' : '#e7e5e4');
+      ctx.font = '800 9.5px monospace';
+      ctx.fillText(`n = ${n}`, lx + barW + 6, y + 3);
+    }
+
+    if (state.step === 2) {
+      state.activeDrops.forEach(d => {
+        drawDownwardArrow(lx + barW * d.xOffset, yForN(d.from), yForN(d.to), d.color, d.alpha, d.label || '');
+      });
+    }
+
+    if (state.step === 3) {
+      state.pinnedDrops.forEach(p => {
+        drawDownwardArrow(lx + barW * p.lane, yForN(p.from), yForN(p.to), p.color, 1, `${p.nm}`, p.flare || 0);
+      });
+      if (state.lastAttemptDrop) {
+        const a = state.lastAttemptDrop;
+        drawDownwardArrow(lx + barW * 0.85, yForN(a.from), yForN(a.to), a.color, a.alpha);
+      }
+    }
+  }
+
+  function drawClue4Scene() {
+    const sourceX = W * 0.21;
+    const cy = H * 0.52;
+    const prismX = W * 0.53;
+    const screenX = W - 24;
+    const effectiveDensity = state.step === 5 ? 100 : state.sampleDensity;
+    const effectiveSource = state.step === 5 ? 'hydrogen' : state.prismSource;
+    const dNorm = effectiveDensity / 100;
+
+    if (effectiveSource === 'hydrogen') {
+      if (effectiveDensity === 1) {
+        const maxR = Math.min(W * 0.32, H * 0.72) * 0.5;
+        for (let n = 1; n <= 6; n++) {
+          const r = getShellR(n, maxR);
+          ctx.beginPath();
+          ctx.arc(sourceX, cy, r, 0, Math.PI * 2);
+          ctx.strokeStyle = state.currentShell === n ? '#f59e0b' : 'rgba(235, 222, 200, 0.42)';
+          ctx.lineWidth = state.currentShell === n ? 2.2 : 1.2;
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.arc(sourceX, cy, 6, 0, Math.PI * 2);
+        ctx.fillStyle = '#ef4444';
+        ctx.fill();
+
+        const er = getShellR(state.currentShell, maxR);
+        const ex = sourceX + Math.cos(state.electronAngle) * er;
+        const ey = cy + Math.sin(state.electronAngle) * er;
+        ctx.beginPath();
+        ctx.arc(ex, ey, 5, 0, Math.PI * 2);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fill();
+
+        if (state.clue4ActiveDrop) {
+          const ad = state.clue4ActiveDrop;
+          const rFrom = getShellR(ad.from, maxR);
+          const rTo = getShellR(ad.to, maxR);
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, ad.alpha);
+          ctx.strokeStyle = ad.color;
+          ctx.fillStyle = ad.color;
+          ctx.lineWidth = 2.8;
+          const ax = sourceX + 14;
+          const yTop = cy - rFrom;
+          const yBot = cy - rTo;
+          ctx.beginPath();
+          ctx.moveTo(ax, yTop);
+          ctx.lineTo(ax, yBot - 4);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(ax, yBot);
+          ctx.lineTo(ax - 4.5, yBot - 7);
+          ctx.lineTo(ax + 4.5, yBot - 7);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.fillStyle = '#e6d5b8';
+        ctx.font = '800 10.5px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('1 ATOM (~10 ns cycle)', sourceX, H - 16);
+        ctx.textAlign = 'left';
+      } else {
+        const tubeW = 68;
+        const tubeH = H * 0.64;
+        const tx = sourceX - tubeW * 0.5;
+        const ty = cy - tubeH * 0.5;
+
+        const glow = ctx.createRadialGradient(sourceX, cy, 10, sourceX, cy, 70 + 45 * dNorm);
+        glow.addColorStop(0, `rgba(232, 121, 249, ${0.18 + 0.45 * dNorm})`);
+        glow.addColorStop(1, 'rgba(232, 121, 249, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(tx - 45, ty - 25, tubeW + 90, tubeH + 50);
+
+        ctx.fillStyle = `rgba(217, 70, 239, ${0.1 + 0.25 * dNorm})`;
+        ctx.strokeStyle = '#d6d3d1';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(tx, ty, tubeW, tubeH, 14);
+        ctx.fill();
+        ctx.stroke();
+
+        const visibleCount = Math.ceil(dNorm * state.bgAtoms.length);
+        for (let i = 0; i < visibleCount; i++) {
+          const a = state.bgAtoms[i];
+          const ax = sourceX + a.rx * (tubeW * 0.72);
+          const ay = cy + a.ry * (tubeH * 0.82);
+          ctx.beginPath();
+          ctx.arc(ax, ay, a.flash > 0 ? 4.2 : 2.2, 0, Math.PI * 2);
+          ctx.fillStyle = a.flash > 0 ? a.color : 'rgba(244, 114, 182, 0.55)';
+          ctx.fill();
+        }
+
+        ctx.fillStyle = '#f5d0fe';
+        ctx.font = '800 10.5px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('MIXED PINK-LAVENDER GLOW', sourceX, H - 15);
+        ctx.textAlign = 'left';
+      }
+    } else {
+      const glow = ctx.createRadialGradient(sourceX, cy, 6, sourceX, cy, 78);
+      glow.addColorStop(0, 'rgba(254, 240, 138, 0.62)');
+      glow.addColorStop(1, 'rgba(254, 240, 138, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(sourceX, cy, 78, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(sourceX, cy, 23, 0, Math.PI * 2);
+      ctx.fillStyle = '#fef9c3';
+      ctx.fill();
+
+      ctx.fillStyle = '#fef08a';
+      ctx.font = '800 10.5px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('CONTINUOUS WHITE LIGHT', sourceX, H - 15);
+      ctx.textAlign = 'left';
+    }
+
+    const apexX = prismX;
+    const apexY = cy - 52;
+    const baseLeftX = prismX - 48;
+    const baseRightX = prismX + 48;
+    const baseY = cy + 40;
+    const entryY = cy - 6;
+    const entryX = apexX - (entryY - apexY) * (48 / 92);
+
+    if (effectiveSource === 'white' || effectiveDensity > 1) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(sourceX + 34, entryY);
+      ctx.lineTo(entryX, entryY);
+      if (effectiveSource === 'white') {
+        ctx.strokeStyle = 'rgba(254, 249, 195, 0.92)';
+        ctx.lineWidth = 5;
+      } else {
+        ctx.strokeStyle = `rgba(232, 121, 249, ${0.25 + 0.72 * dNorm})`;
+        ctx.lineWidth = 2 + 5 * dNorm;
+        ctx.shadowColor = '#e879f9';
+        ctx.shadowBlur = 14 * dNorm;
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.beginPath();
+    ctx.moveTo(apexX, apexY);
+    ctx.lineTo(baseLeftX, baseY);
+    ctx.lineTo(baseRightX, baseY);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(186, 230, 253, 0.18)';
+    ctx.strokeStyle = '#7dd3fc';
+    ctx.lineWidth = 2;
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#bae6fd';
+    ctx.font = '800 9.5px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('GLASS PRISM', prismX, baseY + 15);
+    ctx.textAlign = 'left';
+
+    ctx.fillStyle = '#1c1917';
+    ctx.strokeStyle = '#57534e';
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(screenX - 6, cy - 65, 10, 145);
+    ctx.strokeRect(screenX - 6, cy - 65, 10, 145);
+
+    if (effectiveSource === 'white') {
+      const exitTopY = cy + 4;
+      const exitBotY = cy + 16;
+      const exitTopX = apexX + (exitTopY - apexY) * (48 / 92);
+      const exitBotX = apexX + (exitBotY - apexY) * (48 / 92);
+
+      ctx.beginPath();
+      ctx.moveTo(entryX, entryY);
+      ctx.lineTo(exitTopX, exitTopY);
+      ctx.lineTo(exitBotX, exitBotY);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(254, 249, 195, 0.55)';
+      ctx.fill();
+
+      const fanGrad = ctx.createLinearGradient(0, cy + 12, 0, cy + 76);
+      fanGrad.addColorStop(0.0, 'rgba(239, 68, 68, 0.88)');
+      fanGrad.addColorStop(0.25, 'rgba(234, 179, 8, 0.88)');
+      fanGrad.addColorStop(0.55, 'rgba(34, 197, 94, 0.88)');
+      fanGrad.addColorStop(0.80, 'rgba(59, 130, 246, 0.88)');
+      fanGrad.addColorStop(1.0, 'rgba(168, 85, 247, 0.92)');
+
+      ctx.beginPath();
+      ctx.moveTo(exitTopX, exitTopY);
+      ctx.lineTo(screenX - 6, cy + 14);
+      ctx.lineTo(screenX - 6, cy + 76);
+      ctx.lineTo(exitBotX, exitBotY);
+      ctx.closePath();
+      ctx.fillStyle = fanGrad;
+      ctx.fill();
+    } else if (effectiveDensity > 1) {
+      const rayAlpha = 0.20 + 0.80 * dNorm;
+      const rayWidth = 1.4 + 3.4 * dNorm;
+      const glowBlur = 16 * dNorm;
+
+      const rays = [
+        { color: '#ef4444', exitY: cy + 4, screenY: cy + 14 },
+        { color: '#06b6d4', exitY: cy + 9, screenY: cy + 36 },
+        { color: '#3b82f6', exitY: cy + 13, screenY: cy + 54 },
+        { color: '#a855f7', exitY: cy + 16, screenY: cy + 72 }
+      ];
+      rays.forEach(r => {
+        const exX = apexX + (r.exitY - apexY) * (48 / 92);
+        ctx.save();
+        ctx.globalAlpha = rayAlpha;
+        ctx.strokeStyle = r.color;
+        ctx.shadowColor = r.color;
+        ctx.shadowBlur = glowBlur;
+
+        ctx.beginPath();
+        ctx.moveTo(entryX, entryY);
+        ctx.lineTo(exX, r.exitY);
+        ctx.lineWidth = rayWidth * 0.75;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(exX, r.exitY);
+        ctx.lineTo(screenX - 6, r.screenY);
+        ctx.lineWidth = rayWidth;
+        ctx.stroke();
+        ctx.restore();
+      });
+    }
+
+    state.emittedPhotons.forEach(p => {
+      drawWavyRay(p.x, p.y, 0, p.color, p.alpha, p.phase);
+    });
+  }
+
+  // ---------------- CLUE 6 ILLUSTRATED FORENSIC & COSMIC SCENE ----------------
+  function drawClue6FieldScene() {
+    const t = performance.now() * 0.002;
+    canvasHitboxes = [];
+
+    // Split Sky (Top) & Precinct Lab Bench (Bottom)
+    const horizonY = H * 0.52;
+    const skyGrad = ctx.createLinearGradient(0, 26, 0, horizonY);
+    skyGrad.addColorStop(0, 'rgba(15, 23, 42, 0.82)');
+    skyGrad.addColorStop(1, 'rgba(30, 27, 75, 0.55)');
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(10, 26, W - 20, horizonY - 26);
+
+    const labGrad = ctx.createLinearGradient(0, horizonY, 0, H - 10);
+    labGrad.addColorStop(0, 'rgba(38, 28, 20, 0.75)');
+    labGrad.addColorStop(1, 'rgba(20, 15, 11, 0.92)');
+    ctx.fillStyle = labGrad;
+    ctx.fillRect(10, horizonY, W - 20, H - horizonY - 10);
+
+    ctx.strokeStyle = 'rgba(230, 213, 184, 0.25)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(10, horizonY);
+    ctx.lineTo(W - 10, horizonY);
+    ctx.stroke();
+
+    // 1. Top-Left Illustrated Orion Nebula Cloud
+    const nx = W * 0.24;
+    const ny = H * 0.34;
+    const nebGrad = ctx.createRadialGradient(nx, ny, 6, nx, ny, 56);
+    nebGrad.addColorStop(0, 'rgba(244, 63, 94, 0.55)');
+    nebGrad.addColorStop(0.55, 'rgba(168, 85, 247, 0.26)');
+    nebGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = nebGrad;
+    ctx.beginPath();
+    ctx.arc(nx, ny, 56, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2. Top-Right Illustrated Solar Eclipse Corona
+    const sx = W * 0.74;
+    const sy = H * 0.32;
+    const sunGrad = ctx.createRadialGradient(sx, sy, 14, sx, sy, 48);
+    sunGrad.addColorStop(0, 'rgba(250, 204, 21, 0.72)');
+    sunGrad.addColorStop(0.5, 'rgba(251, 146, 60, 0.25)');
+    sunGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = sunGrad;
+    ctx.beginPath();
+    ctx.arc(sx, sy, 48, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(sx, sy, 15, 0, Math.PI * 2);
+    ctx.fillStyle = '#090c12';
+    ctx.fill();
+
+    // 3. Bottom-Left Sodium Streetlamp + Firework Spark
+    const fx = W * 0.30;
+    const fy = H * 0.72;
+    const lampGrad = ctx.createRadialGradient(fx, fy, 4, fx, fy, 46);
+    lampGrad.addColorStop(0, 'rgba(251, 146, 60, 0.52)');
+    lampGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = lampGrad;
+    ctx.beginPath();
+    ctx.arc(fx, fy, 46, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 4. Bottom-Right Precinct Spectrometer Prism Rig
+    const lx = W * 0.72;
+    const ly = H * 0.70;
+    const labGlow = ctx.createRadialGradient(lx, ly, 4, lx, ly, 46);
+    labGlow.addColorStop(0, 'rgba(56, 189, 248, 0.45)');
+    labGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = labGlow;
+    ctx.beginPath();
+    ctx.arc(lx, ly, 46, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Draw High-Contrast Role-Coded Beacons (Circles = Cosmic Emitters, Diamonds = Lab/Terrestrial Analyzers)
+    const labels = {
+      nebula: 'ORION NEBULA',
+      helium: 'SOLAR ECLIPSE',
+      firework: 'SODIUM LAMP',
+      forensics: 'CRIME LAB'
+    };
+
+    Object.values(FORENSIC_SPOTS).forEach((spot, idx) => {
+      const bx = W * spot.rx;
+      const by = H * spot.ry;
+      const isActive = state.activeSpot === spot.id;
+      const isDone = state.inspectedSpots.has(spot.id);
+      const pulse = isActive ? (1 + Math.sin(t * 2.5) * 0.14) : (1 + Math.sin(t * 1.6 + idx) * 0.06);
+      const rad = (isActive ? 17 : 13) * pulse;
+
+      canvasHitboxes.push({ id: spot.id, x: bx, y: by, r: 28 });
+
+      // Dark radial vignette halo behind beacon
+      const halo = ctx.createRadialGradient(bx, by, 4, bx, by, 30);
+      halo.addColorStop(0, 'rgba(6, 10, 22, 0.88)');
+      halo.addColorStop(1, 'rgba(6, 10, 22, 0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(bx, by, 30, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.translate(bx, by);
+      if (spot.shape === 'diamond') {
+        ctx.rotate(Math.PI / 4);
+        ctx.beginPath();
+        ctx.rect(-rad * 0.75, -rad * 0.75, rad * 1.5, rad * 1.5);
+      } else {
+        ctx.beginPath();
+        ctx.arc(0, 0, rad, 0, Math.PI * 2);
+      }
+      ctx.fillStyle = isActive ? spot.color : 'rgba(15, 23, 42, 0.85)';
+      ctx.fill();
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = '#060a16';
+      ctx.stroke();
+      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = isActive ? '#ffffff' : spot.color;
+      ctx.stroke();
+      ctx.restore();
+
+      // Label badge below beacon
+      ctx.fillStyle = 'rgba(10, 8, 6, 0.86)';
+      ctx.fillRect(bx - 48, by + 20, 96, 15);
+      ctx.fillStyle = isActive ? '#fde68a' : '#e6d5b8';
+      ctx.font = '800 9.5px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(labels[spot.id], bx, by + 31);
+      ctx.textAlign = 'left';
+
+      // Green checkmark badge once inspected
+      if (isDone) {
+        ctx.beginPath();
+        ctx.arc(bx + 14, by - 14, 7, 0, Math.PI * 2);
+        ctx.fillStyle = '#059669';
+        ctx.fill();
+        ctx.strokeStyle = '#060a16';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = '#fff';
+        ctx.font = '900 9px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('✓', bx + 14, by - 11);
+        ctx.textAlign = 'left';
+      }
+    });
+  }
+
+  function drawConfetti() {
+    state.confetti.forEach(c => {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, c.alpha);
+      ctx.fillStyle = c.color;
+      ctx.fillRect(c.x, c.y, 7, 4);
+      ctx.restore();
+    });
+  }
+
+  function drawWavyRay(x, y, angle, color, alpha = 1, phase = 0) {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, alpha);
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+
+    ctx.beginPath();
+    for (let dx = -16; dx <= 10; dx += 2) {
+      const dy = Math.sin(dx * 0.45 + phase) * 4;
+      if (dx === -16) ctx.moveTo(dx, dy);
+      else ctx.lineTo(dx, dy);
+    }
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(14, 0);
+    ctx.lineTo(7, -4);
+    ctx.lineTo(7, 4);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Initialize Clue 1
+  goToStep(1);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
