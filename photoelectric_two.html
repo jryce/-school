@@ -1,0 +1,3637 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Quantum Midway: Ping-Pong Knock-Out — Interactive Simulation</title>
+<style>
+  :root {
+    --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-eq: "Outfit", ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+    --font-playbill: Georgia, "Times New Roman", Times, serif;
+    --bg-app: #0c091a;
+    --bg-panel: #16112b;
+    --bg-card: #211a3e;
+    --bg-card-hover: #2d2452;
+    --border: #44367d;
+    --text-main: #fffaf0;
+    --text-muted: #d1c7eb;
+    --gold: #fbbf24;
+    --gold-strong: #f59e0b;
+    --gold-bg: rgba(251, 191, 36, 0.16);
+    --gold-border: rgba(251, 191, 36, 0.52);
+    --crimson: #e11d48;
+    --crimson-light: #fb7185;
+    --danger: #fb7185;
+    --danger-bg: rgba(251, 113, 133, 0.15);
+    --danger-border: rgba(251, 113, 133, 0.45);
+    --success: #34d399;
+    --success-bg: rgba(52, 211, 153, 0.16);
+    --success-border: rgba(52, 211, 153, 0.48);
+    --shadow-elev: 0 18px 46px rgba(4, 2, 16, 0.68);
+  }
+
+  [data-theme="light"] {
+    --bg-app: #fdf4e3;
+    --bg-panel: #ffffff;
+    --bg-card: #fff8eb;
+    --bg-card-hover: #feefd2;
+    --border: #e0c28b;
+    --text-main: #1d1433;
+    --text-muted: #524570;
+    --gold: #d97706;
+    --gold-strong: #b45309;
+    --gold-bg: rgba(217, 119, 6, 0.12);
+    --gold-border: rgba(217, 119, 6, 0.45);
+    --crimson: #be123c;
+    --crimson-light: #e11d48;
+    --danger: #e11d48;
+    --danger-bg: rgba(225, 29, 72, 0.1);
+    --danger-border: rgba(225, 29, 72, 0.36);
+    --success: #059669;
+    --success-bg: rgba(5, 150, 105, 0.11);
+    --success-border: rgba(5, 150, 105, 0.4);
+    --shadow-elev: 0 14px 34px rgba(46, 30, 12, 0.14);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--bg-app);
+    background-image:
+      radial-gradient(circle at 20% 0%, rgba(225, 29, 72, 0.12), transparent 42%),
+      radial-gradient(circle at 80% 0%, rgba(251, 191, 36, 0.10), transparent 42%);
+    color: var(--text-main);
+    font-family: var(--font-ui);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.24rem 0.5rem;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  [tabindex="0"]:focus-visible,
+  canvas:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  /* Tactile 3D Arcade Button Physics */
+  .tactile-btn {
+    position: relative;
+    transition: transform 0.08s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.08s ease, background 0.16s ease, border-color 0.16s ease;
+    user-select: none;
+  }
+  .tactile-btn:hover {
+    transform: translateY(-1.5px);
+  }
+  .tactile-btn:active {
+    transform: translateY(2px) scale(0.985);
+  }
+
+  /* Modal Overlays & Dimming Stage Lights Backdrop */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 4, 15, 0.90);
+    backdrop-filter: blur(10px);
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem;
+    cursor: default;
+    overflow-y: auto;
+    animation: stageDimIn 0.28s ease;
+  }
+  .modal-overlay > .modal-card,
+  .modal-overlay > .playbill-booklet {
+    margin: auto;
+  }
+  .modal-overlay.clickable-backdrop {
+    cursor: pointer;
+  }
+  .modal-overlay.hidden { display: none; }
+
+  @keyframes stageDimIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .modal-card {
+    max-width: 580px;
+    width: 100%;
+    background: var(--bg-panel);
+    border: 2.5px solid var(--gold);
+    border-radius: 20px;
+    padding: 1rem 1.25rem;
+    box-shadow: 0 26px 64px rgba(0, 0, 0, 0.76), 0 0 0 1px rgba(251, 191, 36, 0.22);
+    display: flex;
+    flex-direction: column;
+    gap: 0.58rem;
+    text-align: center;
+    cursor: default;
+  }
+
+  /* Warm Editorial Playbill Styling (Intermission Program Booklet) */
+  .playbill-booklet {
+    max-width: 570px;
+    width: 100%;
+    background: linear-gradient(180deg, #fffdf7 0%, #f7edd4 100%);
+    color: #1e1633;
+    border: 3px double #92400e;
+    border-radius: 16px;
+    padding: 1.05rem 1.3rem;
+    box-shadow:
+      0 28px 70px rgba(0, 0, 0, 0.82),
+      inset 0 0 0 5px #fffaf0,
+      inset 0 0 0 6.5px #d97706;
+    display: flex;
+    flex-direction: column;
+    gap: 0.62rem;
+    text-align: center;
+    cursor: default;
+    animation: playbillRise 0.34s cubic-bezier(0.2, 0.85, 0.3, 1.12);
+  }
+
+  @keyframes playbillRise {
+    0% { opacity: 0; transform: translateY(18px) scale(0.96); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .playbill-marquee-top {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-family: var(--font-ui);
+    font-size: 0.72rem;
+    font-weight: 900;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #92400e;
+    border-bottom: 1.5px solid rgba(146, 64, 14, 0.32);
+    padding-bottom: 0.36rem;
+  }
+
+  .playbill-title {
+    margin: 0;
+    font-family: var(--font-playbill);
+    font-size: 1.42rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #1c102b;
+    line-height: 1.18;
+  }
+
+  .playbill-subtitle {
+    margin: 0;
+    font-family: var(--font-playbill);
+    font-style: italic;
+    font-size: 0.94rem;
+    color: #573e26;
+    line-height: 1.38;
+  }
+
+  /* Tactile Folded Cover View of Intermission Playbill */
+  .playbill-cover-panel {
+    background: rgba(255, 255, 255, 0.72);
+    border: 1.5px dashed #b45309;
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.48rem;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  }
+  .playbill-cover-panel:hover {
+    background: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(146, 64, 14, 0.16);
+  }
+  .playbill-cover-emblem {
+    font-size: 1.7rem;
+    line-height: 1;
+  }
+  .playbill-cover-cast {
+    font-family: var(--font-playbill);
+    font-size: 0.88rem;
+    color: #3b2818;
+    line-height: 1.45;
+  }
+  .playbill-open-prompt {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--font-ui);
+    font-size: 0.8rem;
+    font-weight: 900;
+    color: #78350f;
+    background: #fde68a;
+    border: 1.5px solid #d97706;
+    border-radius: 999px;
+    padding: 0.28rem 0.85rem;
+    margin-top: 0.15rem;
+  }
+
+  /* Open Inside Spread of Intermission Playbill */
+  .playbill-spread {
+    display: flex;
+    flex-direction: column;
+    gap: 0.56rem;
+    animation: factPopIn 0.28s ease;
+  }
+  .playbill-spread.hidden { display: none; }
+
+  .playbill-notes-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.44rem;
+    text-align: left;
+  }
+  .playbill-note-card {
+    background: rgba(255, 255, 255, 0.84);
+    border: 1.5px solid rgba(180, 83, 9, 0.35);
+    border-radius: 10px;
+    padding: 0.48rem 0.72rem;
+    font-size: 0.84rem;
+    line-height: 1.4;
+    color: #261b38;
+  }
+  .playbill-note-card.highlight {
+    border-color: #059669;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(255, 255, 255, 0.92));
+  }
+  .playbill-note-head {
+    font-family: var(--font-ui);
+    font-weight: 900;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #92400e;
+    margin-bottom: 0.14rem;
+  }
+  .playbill-note-card.highlight .playbill-note-head {
+    color: #065f46;
+  }
+
+  .modal-badge {
+    align-self: center;
+    font-size: 0.74rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    background: linear-gradient(135deg, #fde047, #f59e0b);
+    color: #160c04;
+    padding: 0.22rem 0.8rem;
+    border-radius: 999px;
+    box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35);
+  }
+  .modal-card h1, .modal-card h2 {
+    margin: 0;
+    font-size: 1.24rem;
+    line-height: 1.2;
+  }
+  .modal-card p {
+    margin: 0;
+    font-size: 0.91rem;
+    line-height: 1.42;
+    color: var(--text-muted);
+  }
+  .modal-card strong { color: var(--text-main); }
+
+  /* Planck -> Einstein Cutaway Stage inside Playbill & Nobel Finale */
+  .cutaway-stage-wrap {
+    width: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px solid #b45309;
+    background: #0d0a1f;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+  }
+  .modal-card .cutaway-stage-wrap {
+    border-color: var(--gold-border);
+  }
+  canvas#planckCanvas,
+  canvas#nobelCanvas {
+    width: 100%;
+    height: 152px;
+    display: block;
+  }
+
+  /* Single-Spotlight Fact Reveal Cards (Each New Fact Clears the Previous Fact) */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    height: 118px;
+    min-height: 118px;
+    max-height: 118px;
+    align-items: stretch;
+    text-align: left;
+  }
+  .summary-item {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 0.72rem 0.92rem;
+    font-size: 0.89rem;
+    line-height: 1.48;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.28rem;
+    animation: factSwapIn 0.30s cubic-bezier(0.2, 0.85, 0.3, 1.15);
+  }
+  .summary-item p {
+    margin: 0;
+    font-size: 0.89rem;
+    line-height: 1.48;
+    color: var(--text-main);
+  }
+  .summary-item.hidden-fact {
+    display: none;
+  }
+  .summary-item.duality-highlight {
+    border-color: var(--gold);
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.18), var(--bg-card));
+  }
+  .summary-item-title {
+    font-weight: 900;
+    color: var(--gold);
+    margin-bottom: 0.22rem;
+    font-size: 0.92rem;
+  }
+  .fact-progress-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--text-muted);
+    padding: 0 0.15rem;
+  }
+  .fact-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+  }
+  .fact-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+  .fact-dot.active {
+    background: var(--gold);
+    transform: scale(1.25);
+    box-shadow: 0 0 8px rgba(251, 191, 36, 0.75);
+  }
+  .fact-dot.visited {
+    background: var(--success);
+  }
+  @keyframes factPopIn {
+    0% { opacity: 0; transform: translateY(8px) scale(0.98); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes factSwapIn {
+    0% { opacity: 0; transform: translateX(14px) scale(0.985); }
+    100% { opacity: 1; transform: translateX(0) scale(1); }
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 0.1rem;
+  }
+  .modal-btn {
+    min-height: 44px;
+    padding: 0.48rem 1.15rem;
+    border-radius: 12px;
+    border: 1.5px solid #fef08a;
+    background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+    color: #180c02;
+    font-family: var(--font-ui);
+    font-size: 0.9rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #b45309, 0 8px 20px rgba(245, 158, 11, 0.38);
+  }
+  .modal-btn:active {
+    box-shadow: 0 1px 0 #b45309, 0 4px 12px rgba(245, 158, 11, 0.35);
+  }
+  .modal-btn.secondary {
+    background: var(--bg-card);
+    color: var(--text-main);
+    border-color: var(--border);
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+  }
+  .playbill-booklet .modal-btn.secondary {
+    background: #fffaf0;
+    color: #573e26;
+    border-color: #d97706;
+    box-shadow: 0 2px 0 rgba(146, 64, 14, 0.25);
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 1220px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+  }
+
+  /* Compact Carnival Marquee Top Bar */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.32rem;
+    background: var(--bg-panel);
+    border: 1.5px solid var(--gold-border);
+    border-radius: 13px;
+    padding: 0.22rem 0.52rem;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 900;
+    font-size: 0.94rem;
+    letter-spacing: -0.01em;
+  }
+  .ticket-badge {
+    font-family: var(--font-eq);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.75rem;
+    font-weight: 900;
+    padding: 0.14rem 0.48rem;
+    border-radius: 8px;
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.24), rgba(245, 158, 11, 0.12));
+    border: 1.5px dashed var(--gold);
+    color: var(--gold);
+  }
+
+  /* Act I vs Act II Mode Switcher — Spoiler-Free Labels */
+  .mode-switch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.32rem;
+  }
+  .mode-btn {
+    min-height: 44px;
+    padding: 0.24rem 0.74rem;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-muted);
+    font-family: var(--font-ui);
+    font-size: 0.81rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.34rem;
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.32);
+  }
+  .mode-btn:hover { background: var(--bg-card-hover); color: var(--text-main); }
+  .mode-btn.active[data-mode="wave"] {
+    background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%);
+    color: #ffffff;
+    border-color: #fda4af;
+    box-shadow: 0 3px 0 #9f1239, 0 6px 14px rgba(225, 29, 72, 0.36);
+  }
+  .mode-btn.active[data-mode="photon"] {
+    background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+    color: #03150e;
+    border-color: #6ee7b7;
+    box-shadow: 0 3px 0 #065f46, 0 6px 14px rgba(5, 150, 105, 0.36);
+  }
+  .mode-pill-tag {
+    font-size: 0.68rem;
+    font-weight: 900;
+    padding: 0.06rem 0.38rem;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.22);
+    color: inherit;
+  }
+
+  .util-group {
+    display: flex;
+    align-items: center;
+    gap: 0.26rem;
+  }
+  .icon-btn {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0.24rem 0.52rem;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.24rem;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.28);
+  }
+  .icon-btn:hover { background: var(--bg-card-hover); border-color: var(--gold); }
+  .icon-btn.big-idea-btn {
+    border-color: var(--gold);
+    background: var(--gold-bg);
+    color: var(--gold);
+  }
+  .icon-btn.program-btn {
+    border-color: #d97706;
+    background: rgba(251, 191, 36, 0.14);
+    color: var(--gold);
+  }
+  .icon-btn.program-btn.hidden {
+    display: none;
+  }
+
+  /* Main Arcade Booth Stage */
+  .booth-card {
+    background: var(--bg-panel);
+    border: 2px solid var(--gold-border);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-elev);
+  }
+
+  /* Zero-Vertical-Sprawl Canvas Height */
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: clamp(275px, 43dvh, 360px);
+    background: #100d24;
+    border-bottom: 2px solid var(--gold-border);
+    overflow: hidden;
+  }
+  canvas#boothCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+  }
+
+  /* Floating Conceptual Status Chips inside Canvas */
+  .hud-strip {
+    position: absolute;
+    top: 24px;
+    right: 10px;
+    display: flex;
+    gap: 0.36rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    pointer-events: none;
+    z-index: 4;
+  }
+  .hud-chip {
+    background: rgba(15, 11, 34, 0.88);
+    border: 1.5px solid var(--gold-border);
+    border-radius: 9px;
+    padding: 0.2rem 0.5rem;
+    font-family: var(--font-ui);
+    font-size: 0.77rem;
+    font-weight: 800;
+    color: #fff9eb;
+    backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+  }
+  [data-theme="light"] .hud-chip {
+    background: rgba(255, 255, 255, 0.94);
+    color: #1e1633;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+  }
+  .hud-chip .val {
+    color: var(--gold);
+  }
+
+  /* Ultra-Compact Single-Viewport Control Console */
+  .console-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.24fr) minmax(0, 0.96fr);
+    gap: 0.42rem;
+    padding: 0.36rem 0.54rem;
+    align-items: stretch;
+  }
+
+  .controls-col {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  /* Paired Row for Intensity + Metal Switcher */
+  .dual-control-row {
+    display: grid;
+    grid-template-columns: 0.88fr 1.12fr;
+    gap: 0.36rem;
+    align-items: stretch;
+  }
+
+  .control-box {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    border-radius: 11px;
+    padding: 0.28rem 0.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.12rem;
+  }
+  .control-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.32rem;
+    font-size: 0.8rem;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .pill-readout {
+    font-family: var(--font-ui);
+    font-size: 0.74rem;
+    font-weight: 900;
+    padding: 0.08rem 0.44rem;
+    border-radius: 7px;
+    background: var(--bg-panel);
+    border: 1.5px solid var(--border);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+  }
+  .freq-readout {
+    width: 11.6rem;
+    min-width: 11.6rem;
+    max-width: 11.6rem;
+    justify-content: flex-start;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .freq-control-box {
+    height: 92px;
+    min-height: 92px;
+    max-height: 92px;
+  }
+  .dual-control-row > .control-box {
+    height: 90px;
+    min-height: 90px;
+    max-height: 90px;
+    justify-content: space-between;
+  }
+  #intText {
+    width: 7.4rem;
+    min-width: 7.4rem;
+    max-width: 7.4rem;
+    justify-content: center;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  #metalReadout {
+    width: 6.4rem;
+    min-width: 6.4rem;
+    max-width: 6.4rem;
+    justify-content: center;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .color-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.55);
+  }
+
+  /* Metal Switcher Segmented Toggle Bar */
+  .metal-toggle-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.26rem;
+    margin-top: 0.1rem;
+  }
+  .metal-seg-btn {
+    min-height: 44px;
+    padding: 0.18rem 0.24rem;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: var(--bg-panel);
+    color: var(--text-muted);
+    font-family: var(--font-ui);
+    font-size: 0.74rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.14;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+  }
+  .metal-seg-btn:hover {
+    background: var(--bg-card-hover);
+    color: var(--text-main);
+    border-color: var(--gold);
+  }
+  .metal-seg-btn.active {
+    color: #160c04;
+    border-color: #fef08a;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35), 0 0 0 1.5px var(--gold);
+  }
+  .metal-seg-btn.active[data-metal="Cs"] {
+    background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 100%);
+  }
+  .metal-seg-btn.active[data-metal="Na"] {
+    background: linear-gradient(180deg, #7dd3fc 0%, #0284c7 100%);
+    color: #ffffff;
+  }
+  .metal-seg-btn.active[data-metal="Zn"] {
+    background: linear-gradient(180deg, #cbd5e1 0%, #64748b 100%);
+    color: #0f172a;
+  }
+  .metal-sub {
+    font-size: 0.63rem;
+    font-weight: 700;
+    opacity: 0.9;
+  }
+
+  /* Custom Frequency Slider Track calibrated 1:1 with Visible Color Wavelengths */
+  .freq-slider-wrap {
+    position: relative;
+    width: 100%;
+    padding-top: 15px;
+    margin-top: 1px;
+  }
+  .threshold-marker {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 4;
+    transition: left 0.22s ease;
+  }
+  .threshold-tag {
+    font-size: 0.64rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #160c04;
+    background: linear-gradient(135deg, #fde047, #f59e0b);
+    border-radius: 5px;
+    padding: 0 5px;
+    min-width: 136px;
+    text-align: center;
+    line-height: 1.32;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  }
+  .threshold-line {
+    width: 3px;
+    height: 20px;
+    background: var(--gold);
+    box-shadow: 0 0 8px rgba(251, 191, 36, 0.9);
+    border-radius: 2px;
+  }
+
+  .spectrum-visual-track {
+    position: absolute;
+    left: 11px;
+    right: 11px;
+    top: 22px;
+    height: 10px;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    z-index: 1;
+  }
+  .spec-ir {
+    width: 2.73%;
+    height: 0;
+    border-top: 4px dotted #f87171;
+    opacity: 0.9;
+  }
+  .spec-vis {
+    width: 32.73%;
+    height: 10px;
+    border-radius: 5px;
+    background: linear-gradient(
+      90deg,
+      #f87171 0%,
+      #f87171 13%,
+      #fb923c 18%,
+      #facc15 24%,
+      #34d399 35%,
+      #34d399 46%,
+      #38bdf8 55%,
+      #38bdf8 63%,
+      #818cf8 73%,
+      #818cf8 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.4);
+  }
+  .spec-uv {
+    width: 64.54%;
+    height: 0;
+    border-top: 4px dotted #c084fc;
+    opacity: 0.9;
+  }
+  .spectrum-zone-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.65rem;
+    font-weight: 800;
+    color: var(--text-muted);
+    margin-top: 0;
+    padding: 0 2px;
+  }
+
+  /* Tactile Arcade Slider Thumbs */
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 24px;
+    font-size: 16px;
+    background: transparent;
+    cursor: grab;
+    margin: 0;
+    position: relative;
+    z-index: 3;
+  }
+  input[type="range"]:active {
+    cursor: grabbing;
+  }
+
+  input[type="range"]#freqSlider::-webkit-slider-runnable-track {
+    height: 10px;
+    background: transparent;
+  }
+  input[type="range"]#intSlider::-webkit-slider-runnable-track {
+    height: 10px;
+    border-radius: 5px;
+    background: linear-gradient(90deg, rgba(251, 191, 36, 0.18), rgba(251, 191, 36, 0.85));
+    border: 1px solid var(--gold-border);
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffffff 0%, #fde047 65%, #f59e0b 100%);
+    border: 2.5px solid #1e1633;
+    box-shadow: 0 3px 0 #92400e, 0 5px 12px rgba(0, 0, 0, 0.48);
+    margin-top: -5.5px;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+  }
+  input[type="range"]:hover::-webkit-slider-thumb {
+    transform: scale(1.12);
+  }
+  input[type="range"]:active::-webkit-slider-thumb {
+    transform: scale(1.18);
+    box-shadow: 0 1px 0 #92400e, 0 0 0 5px rgba(251, 191, 36, 0.35);
+  }
+
+  input[type="range"]#freqSlider::-moz-range-track {
+    height: 10px;
+    background: transparent;
+  }
+  input[type="range"]#intSlider::-moz-range-track {
+    height: 10px;
+    border-radius: 5px;
+    background: linear-gradient(90deg, rgba(251, 191, 36, 0.18), rgba(251, 191, 36, 0.85));
+    border: 1px solid var(--gold-border);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffffff 0%, #fde047 65%, #f59e0b 100%);
+    border: 2.5px solid #1e1633;
+    box-shadow: 0 3px 0 #92400e, 0 5px 12px rgba(0, 0, 0, 0.48);
+    transition: transform 0.1s ease;
+  }
+
+  /* Right Column: Fixed-Height Narrative, Action Prompt & Clean Single CTA */
+  .explain-col {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .explain-card {
+    flex: 1;
+    height: 188px;
+    min-height: 188px;
+    max-height: 188px;
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 0.46rem 0.6rem 0.52rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.26rem;
+    overflow: hidden;
+  }
+  .explain-card.wave-theme {
+    border-color: var(--danger-border);
+    background: linear-gradient(145deg, var(--danger-bg), var(--bg-card));
+  }
+  .explain-card.photon-theme {
+    border-color: var(--success-border);
+    background: linear-gradient(145deg, var(--success-bg), var(--bg-card));
+  }
+
+  .explain-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.28rem;
+    flex-wrap: wrap;
+  }
+  .explain-badge {
+    font-size: 0.71rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.12rem 0.46rem;
+    border-radius: 6px;
+  }
+  .wave-theme .explain-badge {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border: 1px solid var(--danger-border);
+  }
+  .photon-theme .explain-badge {
+    background: var(--success-bg);
+    color: var(--success);
+    border: 1px solid var(--success-border);
+  }
+
+  .explain-body {
+    height: 54px;
+    min-height: 54px;
+    max-height: 54px;
+    font-size: 0.82rem;
+    line-height: 1.32;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+  .explain-body p {
+    margin: 0;
+  }
+
+  .try-prompt {
+    height: 26px;
+    min-height: 26px;
+    max-height: 26px;
+    background: var(--gold-bg);
+    border: 1px dashed var(--gold-border);
+    border-radius: 7px;
+    padding: 0 0.46rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .try-prompt .try-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .cta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.34rem;
+    flex-wrap: nowrap;
+  }
+
+  .action-cta {
+    min-height: 44px;
+    padding: 0.26rem 0.78rem;
+    border-radius: 10px;
+    border: 1.5px solid transparent;
+    font-family: var(--font-ui);
+    font-size: 0.81rem;
+    font-weight: 900;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.32rem;
+    white-space: nowrap;
+    flex: 1;
+  }
+  .action-cta.to-intermission {
+    background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+    border-color: #fef08a;
+    color: #180c02;
+    box-shadow: 0 3px 0 #b45309, 0 6px 14px rgba(245, 158, 11, 0.35);
+  }
+  .action-cta.to-intermission:active {
+    box-shadow: 0 1px 0 #b45309;
+  }
+  .action-cta.summary-cta {
+    background: linear-gradient(180deg, #6ee7b7 0%, #10b981 100%);
+    border-color: #a7f3d0;
+    color: #03150e;
+    box-shadow: 0 3px 0 #047857, 0 5px 12px rgba(16, 185, 129, 0.32);
+  }
+
+  .checklist-pills {
+    display: flex;
+    gap: 0.2rem;
+    flex-wrap: nowrap;
+  }
+  .clue-pill {
+    font-size: 0.65rem;
+    font-weight: 800;
+    padding: 0.1rem 0.38rem;
+    border-radius: 999px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+  .clue-pill.done {
+    background: var(--success-bg);
+    border-color: var(--success-border);
+    color: var(--success);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tactile-btn, .threshold-marker, input[type="range"]::-webkit-slider-thumb, .summary-item, .playbill-booklet, .modal-overlay { transition: none; animation: none; }
+  }
+
+  @media (max-width: 920px) {
+    .console-grid { grid-template-columns: 1fr; }
+    .explain-card { height: 192px; min-height: 192px; max-height: 192px; }
+    .canvas-wrap { height: clamp(265px, 42dvh, 340px); }
+  }
+  @media (max-width: 600px) {
+    .dual-control-row { grid-template-columns: 1fr; }
+    .mode-btn { font-size: 0.76rem; padding: 0.24rem 0.54rem; }
+    .cta-row { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Opening Playbill Cover: Spoiler-Free Framing Before Act I -->
+<div class="modal-overlay clickable-backdrop" id="introOverlay" role="dialog" aria-modal="true" aria-labelledby="introHeading">
+  <div class="playbill-booklet">
+    <div class="playbill-marquee-top">✦ THE QUANTUM MIDWAY PLAYBILL ✦ OPENING NIGHT ✦</div>
+    <h1 class="playbill-title" id="introHeading">Ping-Pong Knock-Out: A Two-Act Mystery</h1>
+    <p class="playbill-subtitle">
+      Why can't bright red waves knock <strong>ping-pong ball electrons</strong> out of metal—while dim blue light sends them flying on contact?
+    </p>
+    <div class="playbill-note-card" style="text-align:center;">
+      <div class="playbill-note-head">Act I · The Classical Wave Booth</div>
+      Step up to the midway booth, adjust color and intensity, and collect clues on why classical waves fail to explain what happens on stage.
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="modal-btn tactile-btn" id="startBtn">🎪 Part the Curtains for Act I →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Intermission Playbill Booklet: Forward-Only Progression (Folded Cover -> Unfolds Into Program Notes -> Act II) -->
+<div class="modal-overlay hidden" id="playbillOverlay" role="dialog" aria-modal="true" aria-labelledby="playbillHeading">
+  <div class="playbill-booklet" id="playbillBooklet">
+    <div class="playbill-marquee-top">✦ INTERMISSION ✦ PROGRAM NOTES ✦</div>
+    <h2 class="playbill-title" id="playbillHeading">Notes on the Production</h2>
+
+    <!-- Folded Tactile Playbill Cover (Shown First When Reaching Intermission) -->
+    <div class="playbill-cover-panel" id="playbillCover" role="button" tabindex="0" aria-label="Tap to unfold the Intermission Playbill and read Program Notes">
+      <div class="playbill-cover-emblem">📜</div>
+      <div class="playbill-cover-cast">
+        <strong>Dramatis Personae:</strong> Max Planck (1900) &amp; Albert Einstein (1905)<br />
+        <em>A daring new hypothesis on how light carries its energy…</em>
+      </div>
+      <span class="playbill-open-prompt">📖 Tap Playbill to Unfold Program Notes</span>
+    </div>
+
+    <!-- Unfolded Inside Spread (Planck -> Einstein Cutaway & Program Notes) -->
+    <div class="playbill-spread hidden" id="playbillSpread">
+      <div class="cutaway-stage-wrap">
+        <canvas id="planckCanvas" role="img" aria-label="Animated cutaway showing Max Planck in 1900 discovering that glowing hot furnace walls emit energy in discrete packets (E = hf), inspiring Albert Einstein in 1905 to propose that light itself travels and strikes electrons as energy packets called photons."></canvas>
+      </div>
+
+      <div class="playbill-notes-grid">
+        <div class="playbill-note-card">
+          <div class="playbill-note-head">1900 · Max Planck's Glowing Furnace Clue (<em>E = hf</em>)</div>
+          To explain the colors of glowing hot objects without physics math blowing up, <strong>Max Planck</strong> proposed that vibrating atoms in hot walls release energy in discrete chunks (<strong>quanta</strong>) proportional to frequency—though Planck still thought light traveled as a smooth wave once emitted.
+        </div>
+        <div class="playbill-note-card highlight">
+          <div class="playbill-note-head">1905 · Einstein's Bold Leap: Light Travels in Packets</div>
+          Building directly on Planck's formula, <strong>Albert Einstein</strong> proposed that light energy <em>stays</em> bundled in discrete <strong>packets (photons)</strong> proportional to frequency. Weak red packets fail 1-on-1 no matter how many arrive, while a single high-frequency blue/UV packet knocks an electron free on contact!
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="modal-btn tactile-btn" id="beginAct2Btn">🎪 Raise Curtain on Act II →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Grand Finale Final Playbill: Forward-Only Single-Fact Reveal -> Start Over from Act I -->
+<div class="modal-overlay hidden" id="summaryOverlay" role="dialog" aria-modal="true" aria-labelledby="summaryHeading">
+  <div class="modal-card" id="summaryCard">
+    <span class="modal-badge">🏅 Final Playbill · 1921 Nobel Prize in Physics</span>
+    <h2 id="summaryHeading">Einstein's Discovery &amp; The Dual Nature of Light</h2>
+
+    <div class="cutaway-stage-wrap">
+      <canvas id="nobelCanvas" role="img" aria-label="Animated celebration of Albert Einstein receiving the 1921 Nobel Prize in Physics on stage under golden spotlights with wave-particle duality icons."></canvas>
+    </div>
+
+    <div class="fact-progress-row">
+      <span id="factCounterText">Takeaway 1 of 3</span>
+      <span class="fact-dots" aria-hidden="true">
+        <span class="fact-dot active" id="factDot1"></span>
+        <span class="fact-dot" id="factDot2"></span>
+        <span class="fact-dot" id="factDot3"></span>
+      </span>
+      <span id="factHintText">Advance to reveal the next takeaway</span>
+    </div>
+
+    <div class="summary-grid" id="summaryGrid">
+      <div class="summary-item" id="factCard1">
+        <div class="summary-item-title">1. From Planck's Quanta to Einstein's Light Packets</div>
+        <p>Building on <strong>Max Planck's</strong> 1900 energy-packet formula (<em>E = hf</em>), Einstein showed in 1905 that light delivers energy in discrete packets (<strong>photons</strong>). One photon gives <strong>all its energy</strong> to <strong>one electron</strong>—so frequency sets punch per packet (speed), while intensity sets packets per second (count).</p>
+      </div>
+      <div class="summary-item duality-highlight hidden-fact" id="factCard2">
+        <div class="summary-item-title">2. Wave–Particle Duality: Light Is Both Wave &amp; Particle!</div>
+        <p>Light does not stop being a wave—it <strong>travels through space like a wave</strong> (spreading, bending, and interfering), yet <strong>delivers its energy like a particle</strong> in discrete photon packets whenever it hits matter!</p>
+      </div>
+      <div class="summary-item hidden-fact" id="factCard3">
+        <div class="summary-item-title">3. Why It Sparked the Quantum Revolution</div>
+        <p>By proving that light energy arrives in quantized packets, Einstein's 1905 photoelectric explanation earned the <strong>1921 Nobel Prize in Physics</strong> and launched modern quantum mechanics, solar cells, and digital camera sensors.</p>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="modal-btn tactile-btn" id="nextFactBtn">✨ Next Takeaway (2 of 3) →</button>
+      <button type="button" class="modal-btn tactile-btn" id="replayShowBtn" style="display:none;">🎪 Start Over from Act I →</button>
+    </div>
+  </div>
+</div>
+
+<div class="app-shell">
+  <!-- Compact Carnival Marquee Header -->
+  <header class="topbar">
+    <div class="brand">
+      <span>🎪 Quantum Midway</span>
+      <span class="ticket-badge" id="discoveryBadge">🎟️ Clues: 0 / 3</span>
+    </div>
+
+    <div class="mode-switch" role="tablist" aria-label="Show Act">
+      <button type="button" class="mode-btn tactile-btn active" data-mode="wave" role="tab" aria-selected="true">
+        <span>🌊 Act I</span>
+        <span class="mode-pill-tag">Classical Waves</span>
+      </button>
+      <button type="button" class="mode-btn tactile-btn" data-mode="photon" role="tab" aria-selected="false">
+        <span>✨ Act II</span>
+        <span class="mode-pill-tag" id="act2Tag">A New Model</span>
+      </button>
+    </div>
+
+    <div class="util-group">
+      <button type="button" class="icon-btn tactile-btn program-btn hidden" id="programBtn" title="Open Intermission Playbill">📜 Program</button>
+      <button type="button" class="icon-btn tactile-btn big-idea-btn" id="bigIdeaBtn" title="Open Final Playbill">🏅 Finale</button>
+      <button type="button" class="icon-btn tactile-btn" id="helpBtn" title="Show Opening Playbill">🎪</button>
+      <button type="button" class="icon-btn tactile-btn" id="soundBtn" title="Toggle Arcade Sound Effects" aria-pressed="false">🔇</button>
+      <button type="button" class="icon-btn tactile-btn" id="themeBtn" title="Switch Day / Night Carnival">☀️</button>
+      <button type="button" class="icon-btn tactile-btn" id="resetBtn" title="Reset Stage">↻</button>
+    </div>
+  </header>
+
+  <!-- Main Arcade Booth Stage -->
+  <main class="booth-card">
+    <div class="canvas-wrap" id="canvasWrap">
+      <div class="hud-strip" aria-live="polite">
+        <div class="hud-chip">
+          <span>Electrons Escaping:</span>
+          <span class="val" id="hudRate">None</span>
+        </div>
+        <div class="hud-chip">
+          <span>Launch Speed:</span>
+          <span class="val" id="hudSpeed">Trapped</span>
+        </div>
+      </div>
+
+      <canvas
+        id="boothCanvas"
+        tabindex="0"
+        role="img"
+        aria-label="Carnival booth stage showing two lab scientists with a wave projector in Act I and Albert Einstein with a particle projector in Act II, with dynamic speech bubbles and a clickable metal sheet header at the top center to switch between Cesium, Sodium, and Zinc."
+      ></canvas>
+    </div>
+
+    <!-- Zero-Vertical-Sprawl Bottom Controls & Explanation -->
+    <div class="console-grid">
+      <div class="controls-col">
+        <!-- Control 1: Frequency / Color -->
+        <div class="control-box freq-control-box">
+          <div class="control-head">
+            <label for="freqSlider">🌈 1. Frequency (Color)</label>
+            <span class="pill-readout freq-readout">
+              <span class="color-dot" id="freqDot" style="background:#f87171;"></span>
+              <span id="freqText">Low · Infrared</span>
+            </span>
+          </div>
+          <div class="freq-slider-wrap">
+            <div class="threshold-marker" id="thresholdMarker" style="left: 10%;">
+              <span class="threshold-tag" id="thresholdTag">Cs Frequency Threshold</span>
+              <span class="threshold-line"></span>
+            </div>
+            <div class="spectrum-visual-track" aria-hidden="true">
+              <div class="spec-ir"></div>
+              <div class="spec-vis"></div>
+              <div class="spec-uv"></div>
+            </div>
+            <input type="range" id="freqSlider" min="0.40" max="1.50" step="0.01" value="0.42" />
+            <div class="spectrum-zone-labels" aria-hidden="true">
+              <span>┄ IR</span>
+              <span>Visible Rainbow</span>
+              <span>Invisible UV ┄</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Paired Row: Control 2 (Intensity) + Control 3 (Target Metal) -->
+        <div class="dual-control-row">
+          <div class="control-box">
+            <div class="control-head">
+              <label for="intSlider">☀️ 2. Intensity</label>
+              <span class="pill-readout" id="intText" style="color:var(--gold);">Dim</span>
+            </div>
+            <input type="range" id="intSlider" min="10" max="100" step="5" value="20" />
+          </div>
+
+          <div class="control-box">
+            <div class="control-head">
+              <span>🔩 3. Target Metal</span>
+              <span class="pill-readout" id="metalReadout" style="color:var(--gold);">Cs · Loose</span>
+            </div>
+            <div class="metal-toggle-row" role="group" aria-label="Switch Target Metal">
+              <button type="button" class="metal-seg-btn tactile-btn active" data-metal="Cs" aria-pressed="true">
+                <span>Cesium</span>
+                <span class="metal-sub">Loose</span>
+              </button>
+              <button type="button" class="metal-seg-btn tactile-btn" data-metal="Na" aria-pressed="false">
+                <span>Sodium</span>
+                <span class="metal-sub">Medium</span>
+              </button>
+              <button type="button" class="metal-seg-btn tactile-btn" data-metal="Zn" aria-pressed="false">
+                <span>Zinc</span>
+                <span class="metal-sub">Strong</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Fixed-Height Narrative, Action Prompt & Clean Single CTA -->
+      <div class="explain-col">
+        <div class="explain-card wave-theme" id="explainCard">
+          <div>
+            <div class="explain-header">
+              <span class="explain-badge" id="explainBadge">🌊 Act I · The Wave Mystery</span>
+              <div class="checklist-pills">
+                <span class="clue-pill" id="clue1">1. Below+Intense</span>
+                <span class="clue-pill" id="clue2">2. Above Thresh</span>
+                <span class="clue-pill" id="clue3">3. Act II</span>
+              </div>
+            </div>
+            <div class="explain-body" id="explainBody" style="margin-top:0.24rem;"></div>
+          </div>
+
+          <div class="try-prompt" id="tryPrompt"></div>
+
+          <div class="cta-row">
+            <button type="button" class="action-cta tactile-btn to-intermission" id="intermissionBtn">
+              🎭 Curtain Down · Intermission Playbill →
+            </button>
+            <button type="button" class="action-cta tactile-btn summary-cta" id="cardSummaryBtn" style="display:none;">
+              🏅 Grand Finale · Final Playbill →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+(() => {
+  const METAL_ORDER = ['Cs', 'Na', 'Zn'];
+  const METALS = {
+    Cs: {
+      name: 'Cesium',
+      symbol: 'Cs',
+      f0: 0.51,
+      holdLabel: 'Loose Hold',
+      holdShort: 'loose hold',
+      gripRings: 1,
+      boardColor: '#b45309',
+      boardMid: '#d97706',
+      boardTrim: '#fbbf24'
+    },
+    Na: {
+      name: 'Sodium',
+      symbol: 'Na',
+      f0: 0.66,
+      holdLabel: 'Medium Hold',
+      holdShort: 'medium hold',
+      gripRings: 2,
+      boardColor: '#0369a1',
+      boardMid: '#0284c7',
+      boardTrim: '#38bdf8'
+    },
+    Zn: {
+      name: 'Zinc',
+      symbol: 'Zn',
+      f0: 1.04,
+      holdLabel: 'Strong Hold',
+      holdShort: 'strong hold',
+      gripRings: 3,
+      boardColor: '#334155',
+      boardMid: '#475569',
+      boardTrim: '#94a3b8'
+    }
+  };
+
+  const FREQ_MIN = 0.40;
+  const FREQ_MAX = 1.50;
+  const VIS_MIN_F = 0.43;
+  const VIS_MAX_F = 0.79;
+  const C_NM_PHZ = 299.792458;
+  const NUM_SOCKETS = 6;
+
+  const state = {
+    mode: 'wave',
+    freq: 0.42,
+    intensity: 20,
+    metal: 'Cs',
+    theme: 'dark',
+    sound: false,
+    time: 0,
+    sockets: [],
+    flyingBalls: [],
+    impactMarks: [],
+    photons: [],
+    sparks: [],
+    spawnTimer: 0,
+    lastTickVal: 0.42,
+    lastIntTick: 20,
+    bubblePulse: 0,
+    lastBubbleKey: '',
+    exploredCombos: new Set(),
+    metalHitbox: null,
+    hoverMetal: false,
+    nobelParticles: [],
+    revealedFacts: 1,
+    intermissionUnlocked: false,
+    playbillUnfolded: false,
+    curtain: {
+      active: false,
+      progress: 0,
+      switched: false,
+      targetMode: 'wave',
+      openingOnly: false
+    },
+    clues: { belowHighInt: false, aboveHighFreq: false, sawPhotons: false }
+  };
+
+  function initSockets() {
+    state.sockets = [];
+    for (let i = 0; i < NUM_SOCKETS; i++) {
+      state.sockets.push({
+        idx: i,
+        reloadAnim: 1.0,
+        jigglePhase: Math.random() * Math.PI * 2,
+        recoilFlash: 0
+      });
+    }
+    state.flyingBalls = [];
+    state.impactMarks = [];
+    state.photons = [];
+    state.sparks = [];
+  }
+
+  function initNobelConfetti() {
+    const colors = ['#fbbf24', '#34d399', '#38bdf8', '#fb7185', '#c084fc', '#fde047'];
+    state.nobelParticles = [];
+    for (let i = 0; i < 42; i++) {
+      state.nobelParticles.push({
+        x: Math.random(),
+        y: Math.random(),
+        vy: 0.14 + Math.random() * 0.24,
+        vx: (Math.random() - 0.5) * 0.08,
+        size: 3 + Math.random() * 4,
+        phase: Math.random() * Math.PI * 2,
+        color: colors[i % colors.length]
+      });
+    }
+  }
+
+  // DOM References
+  const introOverlay = document.getElementById('introOverlay');
+  const playbillOverlay = document.getElementById('playbillOverlay');
+  const playbillCover = document.getElementById('playbillCover');
+  const playbillSpread = document.getElementById('playbillSpread');
+  const summaryOverlay = document.getElementById('summaryOverlay');
+  const boothCanvas = document.getElementById('boothCanvas');
+  const ctx = boothCanvas.getContext('2d');
+  const planckCanvas = document.getElementById('planckCanvas');
+  const pctx = planckCanvas.getContext('2d');
+  const nobelCanvas = document.getElementById('nobelCanvas');
+  const nctx = nobelCanvas.getContext('2d');
+
+  const modeBtns = document.querySelectorAll('.mode-btn');
+  const act2Tag = document.getElementById('act2Tag');
+  const metalBtns = document.querySelectorAll('.metal-seg-btn');
+  const metalReadout = document.getElementById('metalReadout');
+  const freqSlider = document.getElementById('freqSlider');
+  const freqDot = document.getElementById('freqDot');
+  const freqText = document.getElementById('freqText');
+  const thresholdMarker = document.getElementById('thresholdMarker');
+  const thresholdTag = document.getElementById('thresholdTag');
+  const intSlider = document.getElementById('intSlider');
+  const intText = document.getElementById('intText');
+
+  const hudRate = document.getElementById('hudRate');
+  const hudSpeed = document.getElementById('hudSpeed');
+
+  const explainCard = document.getElementById('explainCard');
+  const explainBadge = document.getElementById('explainBadge');
+  const explainBody = document.getElementById('explainBody');
+  const tryPrompt = document.getElementById('tryPrompt');
+  const intermissionBtn = document.getElementById('intermissionBtn');
+  const cardSummaryBtn = document.getElementById('cardSummaryBtn');
+
+  const discoveryBadge = document.getElementById('discoveryBadge');
+  const clue1 = document.getElementById('clue1');
+  const clue2 = document.getElementById('clue2');
+  const clue3 = document.getElementById('clue3');
+
+  const programBtn = document.getElementById('programBtn');
+  const bigIdeaBtn = document.getElementById('bigIdeaBtn');
+  const soundBtn = document.getElementById('soundBtn');
+  const themeBtn = document.getElementById('themeBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const helpBtn = document.getElementById('helpBtn');
+
+  // Grand Finale single-spotlight fact elements (each new fact clears the previous fact)
+  const factCard1 = document.getElementById('factCard1');
+  const factCard2 = document.getElementById('factCard2');
+  const factCard3 = document.getElementById('factCard3');
+  const factDot1 = document.getElementById('factDot1');
+  const factDot2 = document.getElementById('factDot2');
+  const factDot3 = document.getElementById('factDot3');
+  const factCounterText = document.getElementById('factCounterText');
+  const factHintText = document.getElementById('factHintText');
+  const nextFactBtn = document.getElementById('nextFactBtn');
+  const replayShowBtn = document.getElementById('replayShowBtn');
+
+  function updateSummaryFactsUI() {
+    const activeIdx = state.revealedFacts;
+    factCard1.classList.toggle('hidden-fact', activeIdx !== 1);
+    factCard2.classList.toggle('hidden-fact', activeIdx !== 2);
+    factCard3.classList.toggle('hidden-fact', activeIdx !== 3);
+
+    [factDot1, factDot2, factDot3].forEach((dot, idx) => {
+      const num = idx + 1;
+      dot.classList.toggle('active', num === activeIdx);
+      dot.classList.toggle('visited', num < activeIdx);
+    });
+
+    factCounterText.textContent = `Takeaway ${activeIdx} of 3`;
+    if (activeIdx < 3) {
+      factHintText.textContent = 'Advance to reveal the next takeaway';
+      nextFactBtn.style.display = 'inline-flex';
+      nextFactBtn.textContent = `✨ Next Takeaway (${activeIdx + 1} of 3) →`;
+      replayShowBtn.style.display = 'none';
+    } else {
+      factHintText.textContent = 'Final takeaway · Ready to start over!';
+      nextFactBtn.style.display = 'none';
+      replayShowBtn.style.display = 'inline-flex';
+    }
+  }
+
+  function revealNextSummaryFact() {
+    if (state.revealedFacts < 3) {
+      state.revealedFacts += 1;
+      updateSummaryFactsUI();
+      playTone(540 + state.revealedFacts * 120, 'triangle', 0.14, 0.05);
+    }
+  }
+
+  // Procedural Carnival Web Audio + Tactile Slider Detent Clicks
+  let audioCtx = null;
+  function playTone(freq, type = 'sine', dur = 0.10, gainVal = 0.04) {
+    if (!state.sound) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  function playCurtainFanfare() {
+    playTone(392, 'triangle', 0.16, 0.05);
+    setTimeout(() => playTone(494, 'triangle', 0.16, 0.05), 110);
+    setTimeout(() => playTone(587, 'triangle', 0.22, 0.055), 220);
+    setTimeout(() => playTone(784, 'triangle', 0.32, 0.06), 340);
+  }
+
+  function playNobelFanfare() {
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((f, idx) => {
+      setTimeout(() => playTone(f, 'triangle', 0.24, 0.055), idx * 120);
+    });
+  }
+
+  function closeIntroWithCurtain() {
+    if (!introOverlay.classList.contains('hidden')) {
+      introOverlay.classList.add('hidden');
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reducedMotion) {
+        state.curtain.active = true;
+        state.curtain.progress = 0;
+        state.curtain.switched = true;
+        state.curtain.targetMode = 'wave';
+        state.curtain.openingOnly = true;
+      }
+      playCurtainFanfare();
+    }
+  }
+
+  // Intermission Playbill Mechanics: Forward-Only (Folded Cover -> Unfolds Into Program Notes -> Act II)
+  function openIntermissionPlaybill(startUnfolded = false) {
+    state.intermissionUnlocked = true;
+    programBtn.classList.remove('hidden');
+
+    if (startUnfolded || state.playbillUnfolded) {
+      state.playbillUnfolded = true;
+      playbillCover.style.display = 'none';
+      playbillSpread.classList.remove('hidden');
+    } else {
+      playbillCover.style.display = 'flex';
+      playbillSpread.classList.add('hidden');
+    }
+
+    playbillOverlay.classList.remove('hidden');
+    if (state.playbillUnfolded) {
+      resizeSubCanvas(planckCanvas, pctx);
+    }
+    playTone(523.25, 'triangle', 0.16, 0.045);
+  }
+
+  function unfoldIntermissionPlaybill() {
+    if (!state.playbillUnfolded) {
+      state.playbillUnfolded = true;
+      playbillCover.style.display = 'none';
+      playbillSpread.classList.remove('hidden');
+      resizeSubCanvas(planckCanvas, pctx);
+      playTone(659.25, 'triangle', 0.16, 0.05);
+    }
+  }
+
+  function closeIntermissionPlaybill() {
+    if (!playbillOverlay.classList.contains('hidden')) {
+      playbillOverlay.classList.add('hidden');
+      playTone(440, 'sine', 0.1);
+    }
+  }
+
+  function openSummary() {
+    state.revealedFacts = 1;
+    updateSummaryFactsUI();
+    summaryOverlay.classList.remove('hidden');
+    resizeSubCanvas(nobelCanvas, nctx);
+    playNobelFanfare();
+  }
+  function closeSummary() {
+    if (!summaryOverlay.classList.contains('hidden')) {
+      summaryOverlay.classList.add('hidden');
+      playTone(520, 'sine', 0.12);
+    }
+  }
+
+  introOverlay.addEventListener('click', e => {
+    if (e.target === introOverlay || e.target.id === 'startBtn') closeIntroWithCurtain();
+  });
+
+  playbillCover.addEventListener('click', unfoldIntermissionPlaybill);
+  playbillCover.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      unfoldIntermissionPlaybill();
+    }
+  });
+
+  // Middle Intermission Playbill only moves forward: tapping backdrop unfolds cover if still folded, never goes back
+  playbillOverlay.addEventListener('click', e => {
+    if (e.target === playbillOverlay && !state.playbillUnfolded) {
+      unfoldIntermissionPlaybill();
+    }
+  });
+  function openAct2Curtain() {
+    applyModeImmediate('photon');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reducedMotion) {
+      state.curtain.active = true;
+      state.curtain.progress = 0;
+      state.curtain.switched = true;
+      state.curtain.targetMode = 'photon';
+      state.curtain.openingOnly = true;
+    }
+    playCurtainFanfare();
+  }
+
+  document.getElementById('beginAct2Btn').addEventListener('click', () => {
+    closeIntermissionPlaybill();
+    openAct2Curtain();
+  });
+  programBtn.addEventListener('click', () => openIntermissionPlaybill(true));
+
+  // Final Playbill only moves forward through takeaways and ends with Start Over from Act I
+  nextFactBtn.addEventListener('click', revealNextSummaryFact);
+  document.getElementById('summaryGrid').addEventListener('click', () => {
+    if (state.revealedFacts < 3) revealNextSummaryFact();
+  });
+  replayShowBtn.addEventListener('click', () => {
+    closeSummary();
+    resetSimulation();
+  });
+  bigIdeaBtn.addEventListener('click', openSummary);
+  cardSummaryBtn.addEventListener('click', openSummary);
+  helpBtn.addEventListener('click', () => {
+    introOverlay.classList.remove('hidden');
+    playTone(480, 'sine', 0.1);
+  });
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      closeIntroWithCurtain();
+    }
+  });
+
+  function resetLightControls() {
+    state.freq = 0.42;
+    state.intensity = 20;
+    freqSlider.value = 0.42;
+    intSlider.value = 20;
+    state.lastTickVal = 0.42;
+    state.lastIntTick = 20;
+  }
+
+  function setMetal(newMetal) {
+    if (!METALS[newMetal]) return;
+    state.metal = newMetal;
+    resetLightControls();
+    initSockets();
+    syncUI();
+    playTone(540, 'triangle', 0.11, 0.045);
+  }
+
+  function cycleMetal() {
+    const idx = METAL_ORDER.indexOf(state.metal);
+    setMetal(METAL_ORDER[(idx + 1) % METAL_ORDER.length]);
+  }
+
+  metalBtns.forEach(btn => {
+    btn.addEventListener('click', () => setMetal(btn.dataset.metal));
+  });
+
+  // Click or tap the metal pill/sheet on stage to cycle Cesium -> Sodium -> Zinc
+  boothCanvas.addEventListener('pointermove', e => {
+    if (!state.metalHitbox) return;
+    const rect = boothCanvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const hb = state.metalHitbox;
+    const inside = x >= hb.x && x <= hb.x + hb.w && y >= hb.y && y <= hb.y + hb.h;
+    state.hoverMetal = inside;
+    boothCanvas.style.cursor = inside ? 'pointer' : 'default';
+  });
+
+  boothCanvas.addEventListener('pointerdown', e => {
+    if (!state.metalHitbox) return;
+    const rect = boothCanvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const hb = state.metalHitbox;
+    if (x >= hb.x && x <= hb.x + hb.w && y >= hb.y && y <= hb.y + hb.h) {
+      cycleMetal();
+    }
+  });
+
+  boothCanvas.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      cycleMetal();
+    }
+  });
+
+  function getConceptualPhysics() {
+    const metal = METALS[state.metal];
+    const universalSpan = FREQ_MAX - METALS.Cs.f0;
+    const rawExcess = Math.max(0, state.freq - metal.f0);
+    const excessRatio = Math.min(1, rawExcess / universalSpan);
+    const ejected = state.freq > metal.f0;
+
+    const maxSpeedScale = ejected ? Math.sqrt(excessRatio) : 0;
+    const avgLandingFrac = ejected ? Math.min(0.88, 0.14 + maxSpeedScale * 0.72) : 0;
+    const spawnRate = ejected ? (state.intensity / 100) * 4.5 : 0;
+
+    let freqTier = 'Low';
+    if (state.freq >= 1.15) freqTier = 'Very High';
+    else if (state.freq >= 0.80) freqTier = 'High';
+    else if (state.freq >= 0.58) freqTier = 'Medium';
+
+    let intTier = 'Dim';
+    if (state.intensity >= 80) intTier = 'Super Intense';
+    else if (state.intensity >= 55) intTier = 'Bright';
+    else if (state.intensity >= 30) intTier = 'Medium';
+
+    let rateLabel = 'None (0)';
+    if (ejected) {
+      if (state.intensity >= 75) rateLabel = 'Lots per Sec';
+      else if (state.intensity >= 40) rateLabel = 'Steady Stream';
+      else rateLabel = 'Just a Few';
+    }
+
+    let speedLabel = 'Trapped';
+    if (ejected) {
+      if (excessRatio >= 0.52) speedLabel = 'Fast & Far';
+      else if (excessRatio >= 0.20) speedLabel = 'Medium';
+      else speedLabel = 'Slow & Close';
+    }
+
+    return {
+      metal,
+      excessRatio,
+      ejected,
+      maxSpeedScale,
+      avgLandingFrac,
+      spawnRate,
+      freqTier,
+      intTier,
+      rateLabel,
+      speedLabel
+    };
+  }
+
+  function isInvisibleFreq(f) {
+    return f < VIS_MIN_F || f > VIS_MAX_F;
+  }
+
+  function freqToColor(f) {
+    const nm = C_NM_PHZ / f;
+    if (nm > 697) return { r: 248, g: 113, b: 113, name: 'Infrared', invisible: true };
+    if (nm < 380) return { r: 192, g: 132, b: 252, name: 'Ultraviolet', invisible: true };
+    if (nm < 450) return { r: 129, g: 140, b: 248, name: 'Violet', invisible: false };
+    if (nm < 495) return { r: 56,  g: 189, b: 248, name: 'Blue', invisible: false };
+    if (nm < 570) return { r: 52,  g: 211, b: 153, name: 'Green', invisible: false };
+    if (nm < 590) return { r: 250, g: 204, b: 21,  name: 'Yellow', invisible: false };
+    if (nm < 620) return { r: 251, g: 146, b: 60,  name: 'Orange', invisible: false };
+    return { r: 248, g: 113, b: 113, name: 'Red', invisible: false };
+  }
+
+  function getCharacterCommentary(p, col) {
+    const intLvl = state.intensity <= 30 ? 'low' : state.intensity >= 65 ? 'high' : 'mid';
+    const gapBelow = p.metal.f0 - state.freq;
+    const freqLvl = !p.ejected
+      ? (gapBelow <= 0.14 ? 'justBelow' : 'farBelow')
+      : p.excessRatio < 0.16
+        ? 'justAbove'
+        : p.excessRatio < 0.48
+          ? 'midAbove'
+          : 'highAbove';
+
+    const colorWord = col.name.toLowerCase();
+    const key = `${state.mode}|${freqLvl}|${intLvl}|${state.metal}`;
+
+    if (state.mode === 'wave') {
+      if (freqLvl === 'farBelow') {
+        if (intLvl === 'low') {
+          return {
+            key,
+            lines: [
+              `SCIENTISTS · ${p.freqTier} frequency, dim`,
+              `"These dim ${colorWord} waves barely jiggle`,
+              `the electrons in ${p.metal.name}'s ${p.metal.holdShort}.`,
+              'Let\'s turn up the intensity to add power!"'
+            ]
+          };
+        }
+        if (intLvl === 'mid') {
+          return {
+            key,
+            lines: [
+              `SCIENTISTS · ${p.freqTier} frequency, medium intensity`,
+              '"We made the waves taller, so more energy',
+              'is washing over the metal—yet zero',
+              'electrons are breaking free! Why?!"'
+            ]
+          };
+        }
+        return {
+          key,
+          lines: [
+            `SCIENTISTS · ${p.freqTier} frequency, high intensity`,
+            '"We\'re blasting giant, intense waves!',
+            'With normal waves, soaking electrons this',
+            'hard would knock them loose—yet nothing!"'
+          ]
+        };
+      }
+
+      if (freqLvl === 'justBelow') {
+        if (intLvl === 'high') {
+          return {
+            key,
+            lines: [
+              `SCIENTISTS · Near Frequency Threshold, high intensity`,
+              '"We\'re right below the Frequency Threshold',
+              'at full intensity, and still zero escapes!',
+              'Why can\'t wave energy build up over time?!"'
+            ]
+          };
+        }
+        return {
+          key,
+          lines: [
+            `SCIENTISTS · Near Frequency Threshold, ${p.intTier.toLowerCase()}`,
+            `"So close! Even against ${p.metal.name}'s`,
+            `${p.metal.holdShort}, no electron escapes until`,
+            'frequency crosses the Frequency Threshold!"'
+          ]
+        };
+      }
+
+      if (freqLvl === 'justAbove') {
+        if (intLvl === 'low') {
+          return {
+            key,
+            lines: [
+              `SCIENTISTS · Past Frequency Threshold, dim`,
+              '"Wait—we barely crossed the Frequency',
+              'Threshold with a dim beam, and electrons',
+              'popped out immediately?!"'
+            ]
+          };
+        }
+        return {
+          key,
+          lines: [
+            `SCIENTISTS · Past Frequency Threshold, ${p.intTier.toLowerCase()}`,
+            '"More electrons escape as intensity rises,',
+            'yet every single one still lands slow and',
+            'close! Why doesn\'t intensity add speed?"'
+          ]
+        };
+      }
+
+      if (freqLvl === 'midAbove') {
+        if (intLvl === 'low') {
+          return {
+            key,
+            lines: [
+              `SCIENTISTS · ${col.name} light, dim`,
+              '"Higher frequency launched those electrons',
+              'faster! What happens if we turn up the',
+              'intensity—will they fly even farther?"'
+            ]
+          };
+        }
+        if (intLvl === 'mid') {
+          return {
+            key,
+            lines: [
+              `SCIENTISTS · ${col.name} light, medium intensity`,
+              '"Raising intensity knocks out more',
+              'electrons per second, yet the avg landing',
+              'spot hasn\'t moved! Wave rules fail here!"'
+            ]
+          };
+        }
+        return {
+          key,
+          lines: [
+            `SCIENTISTS · ${col.name} light, high intensity`,
+            '"Tons of electrons are flying out now, yet',
+            'the avg landing spot is frozen! Why does',
+            'intensity add count instead of speed?!"'
+          ]
+        };
+      }
+
+      if (intLvl === 'low') {
+        return {
+          key,
+          lines: [
+            `SCIENTISTS · High frequency (${colorWord}), dim`,
+            '"How can a dim UV beam blast electrons',
+            'fast and far on contact?! Low-intensity',
+            'waves shouldn\'t pack that kind of punch!"'
+          ]
+        };
+      }
+      return {
+        key,
+        lines: [
+          `SCIENTISTS · High frequency (${colorWord}), ${p.intTier.toLowerCase()}`,
+          `"${p.metal.name}'s ${p.metal.holdShort} takes a fixed cost,`,
+          'and frequency—not intensity—sets launch',
+          'speed! Smooth waves can\'t explain this!"'
+        ]
+      };
+    } else {
+      if (freqLvl === 'farBelow') {
+        if (intLvl === 'low') {
+          return {
+            key,
+            lines: [
+              `EINSTEIN · ${p.freqTier} frequency, dim`,
+              '"Like Planck\'s quanta, each light packet',
+              `has too little energy for ${p.metal.name}'s ${p.metal.holdShort}.`,
+              'Try turning up the intensity!"'
+            ]
+          };
+        }
+        if (intLvl === 'mid') {
+          return {
+            key,
+            lines: [
+              `EINSTEIN · ${p.freqTier} frequency, medium intensity`,
+              '"Higher intensity sends more packets per',
+              'second—still zero escapes! Each electron',
+              'only absorbs one packet at a time."'
+            ]
+          };
+        }
+        return {
+          key,
+          lines: [
+            `EINSTEIN · ${p.freqTier} frequency, high intensity`,
+            '"A crowd of low-energy packets! Because',
+            'hits are 1-on-1, ten weak packets can\'t',
+            `team up to break ${p.metal.name}'s ${p.metal.holdShort}!"`
+          ]
+        };
+      }
+
+      if (freqLvl === 'justBelow') {
+        return {
+          key,
+          lines: [
+            `EINSTEIN · Near Frequency Threshold`,
+            '"Each packet almost has enough energy to',
+            `break ${p.metal.name}'s ${p.metal.holdShort}. Nudge frequency`,
+            'past the Frequency Threshold!"'
+          ]
+        };
+      }
+
+      if (freqLvl === 'justAbove') {
+        if (intLvl === 'low') {
+          return {
+            key,
+            lines: [
+              `EINSTEIN · Past Frequency Threshold, dim`,
+              '"Aha! The very first packet past the',
+              'Frequency Threshold frees an electron on',
+              'contact—no wave warm-up needed!"'
+            ]
+          };
+        }
+        return {
+          key,
+          lines: [
+            `EINSTEIN · Past Frequency Threshold, ${p.intTier.toLowerCase()}`,
+            '"More packets per second = more electrons',
+            'escaping! Each packet barely clears the',
+            'threshold, so every electron lands close."'
+          ]
+        };
+      }
+
+      if (freqLvl === 'midAbove') {
+        if (intLvl === 'low') {
+          return {
+            key,
+            lines: [
+              `EINSTEIN · ${col.name} light, dim`,
+              '"Higher frequency means more energy per',
+              'packet! Leftover energy after breaking',
+              `${p.metal.name}'s ${p.metal.holdShort} launches it farther!"`
+            ]
+          };
+        }
+        if (intLvl === 'mid') {
+          return {
+            key,
+            lines: [
+              `EINSTEIN · ${col.name} light, medium intensity`,
+              '"Watch! Raising intensity sends more',
+              'packets per second (more balls), while',
+              'each packet\'s energy—and landing—stays put!"'
+            ]
+          };
+        }
+        return {
+          key,
+          lines: [
+            `EINSTEIN · ${col.name} light, high intensity`,
+            '"More packets per second knock out more',
+            'electrons per second—yet every electron',
+            'gets the exact same 1-packet energy!"'
+          ]
+        };
+      }
+
+      if (intLvl === 'low') {
+        return {
+          key,
+          lines: [
+            `EINSTEIN · High frequency (${colorWord}), dim`,
+            '"Low intensity means fewer packets per',
+            'second, so escapes are rare—but each UV',
+            'packet carries huge energy, launching fast!"'
+          ]
+        };
+      }
+      return {
+        key,
+        lines: [
+          `EINSTEIN · High frequency (${colorWord}), ${p.intTier.toLowerCase()}`,
+          `"Packet energy minus ${p.metal.name}'s ${p.metal.holdShort}`,
+          '= launch speed! Frequency sets speed;',
+          'intensity sets electrons per second!"'
+        ]
+      };
+    }
+  }
+
+  function resizeCanvas() {
+    const rect = boothCanvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (rect.width > 0 && rect.height > 0) {
+      boothCanvas.width = Math.round(rect.width * dpr);
+      boothCanvas.height = Math.round(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+  }
+
+  function resizeSubCanvas(canvasEl, context2d) {
+    const rect = canvasEl.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (rect.width > 0 && rect.height > 0) {
+      canvasEl.width = Math.round(rect.width * dpr);
+      canvasEl.height = Math.round(rect.height * dpr);
+      context2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+  }
+
+  const ro = new ResizeObserver(() => {
+    resizeCanvas();
+    if (!playbillOverlay.classList.contains('hidden') && state.playbillUnfolded) resizeSubCanvas(planckCanvas, pctx);
+    if (!summaryOverlay.classList.contains('hidden')) resizeSubCanvas(nobelCanvas, nctx);
+  });
+  ro.observe(document.getElementById('canvasWrap'));
+
+  function triggerCurtainToMode(newMode) {
+    if (state.mode === newMode && !state.curtain.active) return;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion) {
+      applyModeImmediate(newMode);
+      return;
+    }
+    state.curtain.active = true;
+    state.curtain.progress = 0;
+    state.curtain.switched = false;
+    state.curtain.targetMode = newMode;
+    state.curtain.openingOnly = false;
+    playCurtainFanfare();
+  }
+
+  function applyModeImmediate(newMode) {
+    state.mode = newMode;
+    resetLightControls();
+    if (newMode === 'photon') {
+      state.clues.sawPhotons = true;
+      state.intermissionUnlocked = true;
+      programBtn.classList.remove('hidden');
+      act2Tag.textContent = "Einstein's Packets";
+    }
+    modeBtns.forEach(btn => {
+      const match = btn.dataset.mode === newMode;
+      btn.classList.toggle('active', match);
+      btn.setAttribute('aria-selected', match ? 'true' : 'false');
+    });
+
+    explainCard.classList.toggle('wave-theme', newMode === 'wave');
+    explainCard.classList.toggle('photon-theme', newMode === 'photon');
+
+    if (newMode === 'wave') {
+      explainBadge.textContent = '🌊 Act I · The Wave Mystery';
+      intermissionBtn.style.display = 'inline-flex';
+      cardSummaryBtn.style.display = 'none';
+    } else {
+      explainBadge.textContent = "✨ Act II · Einstein's Packets";
+      intermissionBtn.style.display = 'none';
+      cardSummaryBtn.style.display = 'inline-flex';
+    }
+
+    initSockets();
+    syncUI();
+  }
+
+  // Clicking Act II from Act I opens the Intermission Playbill first if not yet visited;
+  // Once unlocked, clicking Act I or Act II tabs allows switching between acts (resetting frequency & intensity each time)
+  modeBtns.forEach(btn => btn.addEventListener('click', () => {
+    const target = btn.dataset.mode;
+    if (target === 'photon') {
+      if (!state.intermissionUnlocked) {
+        openIntermissionPlaybill(false);
+      } else {
+        openAct2Curtain();
+      }
+    } else {
+      triggerCurtainToMode(target);
+    }
+  }));
+
+  intermissionBtn.addEventListener('click', () => {
+    openIntermissionPlaybill(false);
+  });
+
+  function syncUI() {
+    const p = getConceptualPhysics();
+    const col = freqToColor(state.freq);
+
+    const frac = (p.metal.f0 - FREQ_MIN) / (FREQ_MAX - FREQ_MIN);
+    thresholdMarker.style.left = `calc(11px + (100% - 22px) * ${frac.toFixed(4)})`;
+    thresholdTag.textContent = `${p.metal.symbol} Frequency Threshold`;
+
+    freqDot.style.background = `rgb(${col.r},${col.g},${col.b})`;
+    freqText.textContent = `${p.freqTier} · ${col.name}`;
+    intText.textContent = `${p.intTier}`;
+
+    metalReadout.textContent = `${p.metal.symbol} · ${p.metal.holdLabel.replace(' Hold', '')}`;
+    metalBtns.forEach(btn => {
+      const active = btn.dataset.metal === state.metal;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+
+    hudRate.textContent = p.rateLabel;
+    hudRate.style.color = p.ejected ? 'var(--success)' : 'var(--danger)';
+
+    hudSpeed.textContent = p.speedLabel;
+    hudSpeed.style.color = p.ejected ? 'var(--gold)' : 'var(--danger)';
+
+    if (!p.ejected && state.intensity >= 75) state.clues.belowHighInt = true;
+    if (p.ejected && state.freq >= p.metal.f0 + 0.22) state.clues.aboveHighFreq = true;
+
+    const solvedCount = [state.clues.belowHighInt, state.clues.aboveHighFreq, state.clues.sawPhotons].filter(Boolean).length;
+    discoveryBadge.textContent = solvedCount === 3 ? '★ 3/3 Clues!' : `🎟️ Clues: ${solvedCount} / 3`;
+    clue1.classList.toggle('done', state.clues.belowHighInt);
+    clue2.classList.toggle('done', state.clues.aboveHighFreq);
+    clue3.classList.toggle('done', state.clues.sawPhotons);
+
+    const comment = getCharacterCommentary(p, col);
+    if (comment.key !== state.lastBubbleKey) {
+      state.lastBubbleKey = comment.key;
+      state.bubblePulse = 1.0;
+      if (!state.exploredCombos.has(comment.key)) {
+        state.exploredCombos.add(comment.key);
+        if (state.exploredCombos.size > 1) {
+          playTone(680, 'sine', 0.07, 0.025);
+        }
+      }
+    }
+
+    if (state.mode === 'wave') {
+      if (!p.ejected) {
+        explainBody.innerHTML =
+          `<p><strong>Wave Mystery #1:</strong> Intense waves <em>should</em> break ${p.metal.name}'s <strong>${p.metal.holdShort}</strong>—yet <strong>zero electrons escape</strong> below the <strong>Frequency Threshold</strong>!</p>`;
+        tryPrompt.innerHTML =
+          `<span>🧪</span><span class="try-text"><strong>Try:</strong> Raise <strong>Intensity</strong>, sweep <strong>Frequency</strong>, or switch metals.</span>`;
+      } else {
+        explainBody.innerHTML =
+          `<p><strong>Wave Mystery #2:</strong> Higher intensity frees more electrons/sec, yet <strong>Avg Landing</strong> never moves! Only higher <strong>Frequency</strong> or looser metal launches farther.</p>`;
+        tryPrompt.innerHTML =
+          `<span>🧪</span><span class="try-text"><strong>Try:</strong> Raise <strong>Intensity</strong> (Avg Landing stays!), then open <strong>Intermission</strong>.</span>`;
+      }
+    } else {
+      if (!p.ejected) {
+        explainBody.innerHTML =
+          `<p><strong>1 Packet → 1 Electron:</strong> Inspired by Planck's quanta, each ${col.name.toLowerCase()} packet lacks energy to break ${p.metal.name}'s <strong>${p.metal.holdShort}</strong>—so every 1-on-1 hit fails.</p>`;
+        tryPrompt.innerHTML =
+          `<span>🧪</span><span class="try-text"><strong>Try:</strong> Raise <strong>Intensity</strong>, then slide <strong>Frequency</strong> past threshold!</span>`;
+      } else {
+        explainBody.innerHTML =
+          `<p><strong>Packet Energy − Metal Hold:</strong> One packet gives <strong>all its energy</strong> to 1 electron. After breaking ${p.metal.name}'s <strong>${p.metal.holdShort}</strong>, leftover energy sets launch speed!</p>`;
+        tryPrompt.innerHTML =
+          `<span>🧪</span><span class="try-text"><strong>Try:</strong> Switch metals (<strong>Cs → Na → Zn</strong>), then open <strong>Grand Finale</strong>!</span>`;
+      }
+    }
+  }
+
+  freqSlider.addEventListener('input', e => {
+    const val = Number(e.target.value);
+    const wasAbove = state.lastTickVal > METALS[state.metal].f0;
+    const isAbove = val > METALS[state.metal].f0;
+    if (wasAbove !== isAbove) {
+      playTone(isAbove ? 740 : 320, 'triangle', 0.09, 0.045);
+    } else if (Math.abs(val - state.lastTickVal) >= 0.06) {
+      playTone(360 + val * 220, 'sine', 0.03, 0.015);
+      state.lastTickVal = val;
+    }
+    state.freq = val;
+    syncUI();
+  });
+
+  intSlider.addEventListener('input', e => {
+    const val = Number(e.target.value);
+    if (Math.abs(val - state.lastIntTick) >= 15) {
+      playTone(300 + val * 3, 'sine', 0.03, 0.015);
+      state.lastIntTick = val;
+    }
+    state.intensity = val;
+    syncUI();
+  });
+
+  soundBtn.addEventListener('click', () => {
+    state.sound = !state.sound;
+    soundBtn.textContent = state.sound ? '🔊' : '🔇';
+    soundBtn.setAttribute('aria-pressed', state.sound ? 'true' : 'false');
+    if (state.sound) playTone(620, 'triangle', 0.12);
+  });
+
+  themeBtn.addEventListener('click', () => {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', state.theme);
+    themeBtn.textContent = state.theme === 'dark' ? '☀️' : '🌙';
+    playTone(500, 'sine', 0.08);
+  });
+
+  function resetSimulation() {
+    state.metal = 'Cs';
+    state.clues = { belowHighInt: false, aboveHighFreq: false, sawPhotons: false };
+    state.exploredCombos.clear();
+    state.intermissionUnlocked = false;
+    state.playbillUnfolded = false;
+    programBtn.classList.add('hidden');
+    act2Tag.textContent = 'A New Model';
+    applyModeImmediate('wave');
+    playTone(420, 'triangle', 0.12);
+  }
+
+  resetBtn.addEventListener('click', resetSimulation);
+
+  function launchBallFromSocket(sockIdx, boardCenterX, boardFrontX, boardTop, boardH, floorY, stripStartX, stripEndX, p) {
+    const sock = state.sockets[sockIdx];
+    if (!sock) return;
+
+    sock.reloadAnim = 0.05;
+
+    const slotSpacing = boardH / (NUM_SOCKETS + 1);
+    const startY = boardTop + slotSpacing * (sockIdx + 1);
+    const ballX = boardCenterX;
+
+    const stripW = Math.max(120, stripEndX - stripStartX);
+    const midY = boardTop + boardH * 0.5;
+    const midDrop = Math.max(40, floorY - midY - 8);
+    const gravity = 210;
+    const midFallTime = Math.sqrt((2 * midDrop) / gravity);
+    const avgTargetX = stripStartX + p.avgLandingFrac * stripW;
+    const baseVx = Math.max(24, (avgTargetX - boardFrontX) / midFallTime);
+
+    const spreadFactor = 0.86 + Math.random() * 0.18;
+    const vx = baseVx * spreadFactor;
+    const col = freqToColor(state.freq);
+
+    state.flyingBalls.push({
+      x: ballX,
+      y: startY,
+      vx,
+      vy: 0,
+      gravity,
+      floorY: floorY - 8,
+      ringColor: `rgb(${col.r},${col.g},${col.b})`,
+      trail: []
+    });
+
+    for (let k = 0; k < 8; k++) {
+      const ang = (Math.random() - 0.5) * 1.8;
+      const spd = 34 + Math.random() * 58;
+      state.sparks.push({
+        x: ballX + 6,
+        y: startY,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        life: 1.0
+      });
+    }
+
+    playTone(460 + p.excessRatio * 260, 'triangle', 0.085, 0.032);
+  }
+
+  function spawnFloorImpactMark(ball, stripStartX, stripW) {
+    const rawFrac = (ball.x - stripStartX) / Math.max(1, stripW);
+    const clampedFrac = Math.max(0.01, Math.min(0.99, rawFrac));
+    state.impactMarks.push({
+      frac: clampedFrac,
+      ringColor: ball.ringColor,
+      life: 1.0
+    });
+    if (state.impactMarks.length > 34) {
+      state.impactMarks.shift();
+    }
+  }
+
+  function drawSpeechBubble(c, maxRightX, speakerX, speakerY, lines, accentColor, isLight, pulseAmt) {
+    c.save();
+    const padX = 10;
+    const padY = 6.5;
+    const lineH = 13.5;
+
+    let maxLineW = 0;
+    lines.forEach((line, idx) => {
+      c.font = idx === 0 ? '900 10.2px system-ui' : '600 10px system-ui';
+      maxLineW = Math.max(maxLineW, c.measureText(line).width);
+    });
+
+    const bw = Math.ceil(maxLineW + padX * 2);
+    const bh = Math.ceil(padY * 2 + lines.length * lineH - 2);
+    const bx = Math.max(8, Math.min(speakerX - bw * 0.28, maxRightX - bw - 8));
+    const by = Math.max(25, speakerY - bh - 10);
+
+    if (pulseAmt > 0.01) {
+      const sc = 1 + Math.sin(pulseAmt * Math.PI) * 0.035;
+      const cx = bx + bw / 2;
+      const cy = by + bh / 2;
+      c.translate(cx, cy);
+      c.scale(sc, sc);
+      c.translate(-cx, -cy);
+    }
+
+    c.shadowColor = pulseAmt > 0.05 ? accentColor : 'rgba(0, 0, 0, 0.44)';
+    c.shadowBlur = pulseAmt > 0.05 ? 16 : 12;
+    c.shadowOffsetY = 4;
+
+    c.fillStyle = isLight ? '#ffffff' : '#fffdf5';
+    c.strokeStyle = accentColor;
+    c.lineWidth = 2.2;
+
+    c.beginPath();
+    c.roundRect(bx, by, bw, bh, 11);
+    c.fill();
+    c.shadowBlur = 0;
+    c.shadowOffsetY = 0;
+    c.stroke();
+
+    c.fillStyle = accentColor;
+    c.beginPath();
+    c.roundRect(bx + 1, by + 1, bw - 2, 3.5, [9, 9, 0, 0]);
+    c.fill();
+
+    const tailBaseX = Math.max(bx + 16, Math.min(bx + bw - 16, speakerX));
+    c.fillStyle = isLight ? '#ffffff' : '#fffdf5';
+    c.beginPath();
+    c.moveTo(tailBaseX - 7, by + bh - 1);
+    c.lineTo(speakerX, speakerY);
+    c.lineTo(tailBaseX + 7, by + bh - 1);
+    c.closePath();
+    c.fill();
+
+    c.strokeStyle = accentColor;
+    c.lineWidth = 2.0;
+    c.beginPath();
+    c.moveTo(tailBaseX - 7, by + bh);
+    c.lineTo(speakerX, speakerY);
+    c.lineTo(tailBaseX + 7, by + bh);
+    c.stroke();
+
+    c.textAlign = 'left';
+    lines.forEach((line, idx) => {
+      c.fillStyle = idx === 0 ? accentColor : '#1e1633';
+      c.font = idx === 0 ? '900 10.2px system-ui' : '600 10px system-ui';
+      c.fillText(line, bx + padX, by + padY + 9.5 + idx * lineH);
+    });
+    c.restore();
+  }
+
+  function drawClassicalScientists(c, stageX, floorY, boardBackX, p, col, isLight, t) {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let excitement = 0.15 + (state.intensity / 100) * 0.45;
+    if (!p.ejected && state.intensity >= 60) excitement += 0.45;
+    if (p.ejected) excitement += 0.35 + p.excessRatio * 0.45;
+    excitement = Math.min(1.45, excitement);
+
+    const bounceSpeed = reducedMotion ? 0 : (3.2 + excitement * 6.8);
+    const bounceAmp = reducedMotion ? 0 : (1.5 + excitement * 4.6);
+    const swayAmp = reducedMotion ? 0 : (0.5 + excitement * 2.0);
+
+    const s1x = stageX + Math.sin(t * bounceSpeed * 0.5) * swayAmp;
+    const bounce1 = Math.abs(Math.sin(t * bounceSpeed)) * bounceAmp;
+
+    const legLift1 = bounce1 * 0.45;
+    c.fillStyle = '#1e293b';
+    c.fillRect(s1x - 7, floorY - 11 - legLift1, 5.5, 11);
+    c.fillRect(s1x + 1.5, floorY - 11 - legLift1, 5.5, 11);
+
+    c.fillStyle = '#f8fafc';
+    c.strokeStyle = '#334155';
+    c.lineWidth = 1.5;
+    c.beginPath();
+    c.roundRect(s1x - 12, floorY - 44 - bounce1, 24, 34, [8, 8, 2, 2]);
+    c.fill();
+    c.stroke();
+
+    c.fillStyle = '#059669';
+    c.beginPath();
+    c.moveTo(s1x, floorY - 40 - bounce1);
+    c.lineTo(s1x - 4.5, floorY - 43 - bounce1);
+    c.lineTo(s1x - 4.5, floorY - 37 - bounce1);
+    c.closePath();
+    c.moveTo(s1x, floorY - 40 - bounce1);
+    c.lineTo(s1x + 4.5, floorY - 43 - bounce1);
+    c.lineTo(s1x + 4.5, floorY - 37 - bounce1);
+    c.closePath();
+    c.fill();
+
+    c.strokeStyle = '#f8fafc';
+    c.lineWidth = 4;
+    c.lineCap = 'round';
+    const armAngle1 = -0.35 - Math.sin(t * bounceSpeed * 1.1) * (0.2 + excitement * 0.45);
+    c.beginPath();
+    c.moveTo(s1x + 10, floorY - 38 - bounce1);
+    c.lineTo(s1x + 10 + Math.cos(armAngle1) * 13, floorY - 38 - bounce1 + Math.sin(armAngle1) * 13);
+    c.stroke();
+
+    c.fillStyle = '#d9f99d';
+    c.strokeStyle = '#365314';
+    c.lineWidth = 1.4;
+    c.beginPath();
+    c.arc(s1x, floorY - 53 - bounce1, 9.5, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+
+    c.fillStyle = 'rgba(255, 255, 255, 0.55)';
+    c.beginPath();
+    c.ellipse(s1x - 2.8, floorY - 58 - bounce1, 2.8, 1.4, -0.4, 0, Math.PI * 2);
+    c.fill();
+
+    c.fillStyle = 'rgba(255, 255, 255, 0.72)';
+    c.strokeStyle = '#1e293b';
+    c.lineWidth = 1.3;
+    c.beginPath();
+    c.arc(s1x - 3.3, floorY - 53 - bounce1, 2.8, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+    c.beginPath();
+    c.arc(s1x + 3.3, floorY - 53 - bounce1, 2.8, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+    c.beginPath();
+    c.moveTo(s1x - 0.5, floorY - 53 - bounce1);
+    c.lineTo(s1x + 0.5, floorY - 53 - bounce1);
+    c.stroke();
+
+    const s2x = stageX + 48 - Math.sin(t * bounceSpeed * 0.5) * swayAmp;
+    const bounce2 = Math.abs(Math.cos(t * bounceSpeed + 0.4)) * (bounceAmp * 1.15);
+    const legLift2 = bounce2 * 0.45;
+
+    c.fillStyle = '#1e293b';
+    c.fillRect(s2x - 6.5, floorY - 11 - legLift2, 5, 11);
+    c.fillRect(s2x + 1.5, floorY - 11 - legLift2, 5, 11);
+
+    c.fillStyle = '#f1f5f9';
+    c.strokeStyle = '#334155';
+    c.lineWidth = 1.5;
+    c.beginPath();
+    c.roundRect(s2x - 9, floorY - 45 - bounce2, 18, 35, [6, 6, 2, 2]);
+    c.fill();
+    c.stroke();
+
+    c.fillStyle = '#0284c7';
+    c.fillRect(s2x - 1.8, floorY - 43 - bounce2, 3.6, 14);
+    c.fillStyle = '#fbbf24';
+    c.fillRect(s2x - 1.8, floorY - 38 - bounce2, 3.6, 2.2);
+    c.fillRect(s2x - 1.8, floorY - 33 - bounce2, 3.6, 2.2);
+
+    c.strokeStyle = '#f1f5f9';
+    c.lineWidth = 3.6;
+    c.lineCap = 'round';
+    const armFlail = 0.25 + excitement * 0.65;
+    c.beginPath();
+    c.moveTo(s2x - 8, floorY - 40 - bounce2);
+    c.lineTo(s2x - 17, floorY - 42 - bounce2 - Math.abs(Math.sin(t * bounceSpeed)) * 11 * armFlail);
+    c.moveTo(s2x + 8, floorY - 40 - bounce2);
+    c.lineTo(s2x + 17, floorY - 42 - bounce2 - Math.abs(Math.cos(t * bounceSpeed)) * 11 * armFlail);
+    c.stroke();
+
+    c.fillStyle = '#fed7aa';
+    c.strokeStyle = '#9a3412';
+    c.lineWidth = 1.4;
+    c.beginPath();
+    c.roundRect(s2x - 7, floorY - 64 - bounce2, 14, 20, [6, 6, 4, 4]);
+    c.fill();
+    c.stroke();
+
+    c.fillStyle = '#ea580c';
+    c.strokeStyle = '#9a3412';
+    c.lineWidth = 1.0;
+    const mopTufts = [
+      [-5.5, -65], [-2.2, -68], [1.4, -68.5], [5, -65.5], [0, -64.5]
+    ];
+    mopTufts.forEach(([tx, ty]) => {
+      c.beginPath();
+      c.arc(s2x + tx, floorY + ty - bounce2 - excitement * 1.2, 3.3, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+    });
+
+    c.fillStyle = '#ffffff';
+    c.strokeStyle = '#0f172a';
+    c.lineWidth = 1.6;
+    c.fillRect(s2x - 6, floorY - 58 - bounce2, 5, 4);
+    c.strokeRect(s2x - 6, floorY - 58 - bounce2, 5, 4);
+    c.fillRect(s2x + 1, floorY - 58 - bounce2, 5, 4);
+    c.strokeRect(s2x + 1, floorY - 58 - bounce2, 5, 4);
+
+    c.fillStyle = '#0f172a';
+    c.beginPath();
+    c.arc(s2x - 3.4, floorY - 56 - bounce2, 1.0, 0, Math.PI * 2);
+    c.arc(s2x + 3.4, floorY - 56 - bounce2, 1.0, 0, Math.PI * 2);
+    c.fill();
+
+    if (excitement > 0.55) {
+      c.fillStyle = '#9f1239';
+      c.beginPath();
+      c.ellipse(s2x, floorY - 49.5 - bounce2, 2.2, 1.4 + excitement * 1.0, 0, 0, Math.PI * 2);
+      c.fill();
+    }
+
+    const comment = getCharacterCommentary(p, col);
+    const topAnchorY = floorY - 68 - Math.max(bounce1, bounce2);
+    drawSpeechBubble(c, boardBackX, s1x + 22, topAnchorY, comment.lines, '#e11d48', isLight, state.bubblePulse);
+  }
+
+  function drawEinstein(c, stageX, floorY, boardBackX, p, col, isLight, t) {
+    const ex = stageX + 24;
+    const bob = Math.sin(t * 2.6) * 1.2;
+
+    c.fillStyle = '#475569';
+    c.strokeStyle = '#0f172a';
+    c.lineWidth = 1.5;
+    c.beginPath();
+    c.roundRect(ex - 12, floorY - 44 + bob, 24, 34, [8, 8, 2, 2]);
+    c.fill();
+    c.stroke();
+
+    c.fillStyle = '#1e293b';
+    c.fillRect(ex - 7, floorY - 10, 5.5, 10);
+    c.fillRect(ex + 1.5, floorY - 10, 5.5, 10);
+
+    c.strokeStyle = '#475569';
+    c.lineWidth = 4.5;
+    c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(ex + 9, floorY - 35 + bob);
+    c.lineTo(ex + 25, floorY - 42 + bob);
+    c.stroke();
+
+    c.fillStyle = '#f8fafc';
+    c.strokeStyle = '#94a3b8';
+    c.lineWidth = 1.1;
+    const hairOffsets = [
+      [-10, -56], [-11, -50], [-7, -61], [0, -63], [7, -61], [11, -56], [11, -50]
+    ];
+    hairOffsets.forEach(([hx, hy]) => {
+      c.beginPath();
+      c.arc(ex + hx, floorY + hy + bob, 5.0, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+    });
+
+    c.fillStyle = '#fde68a';
+    c.strokeStyle = '#334155';
+    c.lineWidth = 1.4;
+    c.beginPath();
+    c.arc(ex, floorY - 53 + bob, 9.5, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+
+    c.fillStyle = '#0f172a';
+    c.beginPath();
+    c.arc(ex - 3.2, floorY - 55 + bob, 1.4, 0, Math.PI * 2);
+    c.arc(ex + 3.2, floorY - 55 + bob, 1.4, 0, Math.PI * 2);
+    c.fill();
+
+    c.fillStyle = '#f8fafc';
+    c.beginPath();
+    c.ellipse(ex, floorY - 49 + bob, 6.0, 2.4, 0, 0, Math.PI * 2);
+    c.fill();
+
+    const comment = getCharacterCommentary(p, col);
+    drawSpeechBubble(c, boardBackX, ex, floorY - 66, comment.lines, '#059669', isLight, state.bubblePulse);
+  }
+
+  // Animated Cutaway inside Unfolded Intermission Playbill
+  function renderPlanckCutaway(t) {
+    if (playbillOverlay.classList.contains('hidden') || !state.playbillUnfolded) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = planckCanvas.width / dpr;
+    const h = planckCanvas.height / dpr;
+    if (!w || !h) return;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const animT = reducedMotion ? 0 : t;
+
+    const bg = pctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#0f0b24');
+    bg.addColorStop(1, '#1e1645');
+    pctx.fillStyle = bg;
+    pctx.fillRect(0, 0, w, h);
+
+    const midX = w * 0.5;
+    const pad = 12;
+    const cardW = midX - pad * 2.2;
+    const cardH = h - 24;
+
+    pctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
+    pctx.strokeStyle = '#38bdf8';
+    pctx.lineWidth = 1.6;
+    pctx.beginPath();
+    pctx.roundRect(pad, 12, cardW, cardH, 11);
+    pctx.fill();
+    pctx.stroke();
+
+    pctx.fillStyle = '#7dd3fc';
+    pctx.font = '900 10px system-ui';
+    pctx.textAlign = 'center';
+    pctx.fillText('1900 · MAX PLANCK: HOT WALL ATOMS', pad + cardW * 0.5, 27);
+
+    const wallX = pad + 26;
+    const wallTop = 38;
+    const wallH = cardH - 42;
+    const wallGrad = pctx.createLinearGradient(wallX - 10, 0, wallX + 12, 0);
+    wallGrad.addColorStop(0, '#7c2d12');
+    wallGrad.addColorStop(0.5, '#ea580c');
+    wallGrad.addColorStop(1, '#fbbf24');
+    pctx.fillStyle = wallGrad;
+    pctx.beginPath();
+    pctx.roundRect(wallX - 8, wallTop, 16, wallH, 5);
+    pctx.fill();
+
+    for (let i = 0; i < 3; i++) {
+      const ay = wallTop + 16 + i * 29;
+      const vib = Math.sin(animT * 9 + i * 2) * 2.5;
+      pctx.fillStyle = '#fef08a';
+      pctx.beginPath();
+      pctx.arc(wallX + vib, ay, 4.8, 0, Math.PI * 2);
+      pctx.fill();
+
+      const pProg = ((animT * 0.65 + i * 0.33) % 1);
+      const px = wallX + 12 + pProg * (cardW - 56);
+      pctx.fillStyle = i === 0 ? '#f87171' : i === 1 ? '#38bdf8' : '#c084fc';
+      pctx.beginPath();
+      pctx.arc(px, ay, 4.3, 0, Math.PI * 2);
+      pctx.fill();
+
+      if (i === 1) {
+        pctx.fillStyle = '#e0f2fe';
+        pctx.font = '800 8.5px system-ui';
+        pctx.fillText('E = hf packet', px, ay - 9);
+      }
+    }
+
+    pctx.fillStyle = '#bae6fd';
+    pctx.font = '700 8.8px system-ui';
+    pctx.fillText('Atoms release energy in chunks (quanta)', pad + cardW * 0.5, h - 17);
+
+    pctx.fillStyle = '#fbbf24';
+    pctx.font = '900 10px system-ui';
+    pctx.textAlign = 'center';
+    pctx.fillText('INSPIRED', midX, h * 0.44);
+    pctx.font = '900 16px system-ui';
+    pctx.fillText('➔', midX, h * 0.58);
+
+    const rX = w - pad - cardW;
+    pctx.fillStyle = 'rgba(52, 211, 153, 0.06)';
+    pctx.strokeStyle = '#34d399';
+    pctx.lineWidth = 1.6;
+    pctx.beginPath();
+    pctx.roundRect(rX, 12, cardW, cardH, 11);
+    pctx.fill();
+    pctx.stroke();
+
+    pctx.fillStyle = '#6ee7b7';
+    pctx.font = '900 10px system-ui';
+    pctx.textAlign = 'center';
+    pctx.fillText('1905 · EINSTEIN: LIGHT STAYS IN PACKETS', rX + cardW * 0.5, 27);
+
+    const metalX = rX + cardW * 0.56;
+    const hitY = h * 0.54;
+    pctx.fillStyle = '#d97706';
+    pctx.fillRect(metalX - 4, 40, 8, wallH - 6);
+
+    const cycle = (animT * 0.8) % 1;
+    if (cycle < 0.5) {
+      const px = rX + 18 + (cycle / 0.5) * (metalX - rX - 24);
+      pctx.fillStyle = '#38bdf8';
+      pctx.shadowColor = '#38bdf8';
+      pctx.shadowBlur = 8;
+      pctx.beginPath();
+      pctx.arc(px, hitY, 5.2, 0, Math.PI * 2);
+      pctx.fill();
+      pctx.shadowBlur = 0;
+
+      pctx.fillStyle = '#e0f2fe';
+      pctx.font = '800 8.5px system-ui';
+      pctx.fillText('Photon (E = hf)', px, hitY - 10);
+    } else {
+      const eProg = (cycle - 0.5) / 0.5;
+      const ex = metalX + 8 + eProg * (cardW * 0.34);
+      const ey = hitY - Math.sin(eProg * Math.PI * 0.65) * 16;
+      pctx.fillStyle = '#ffffff';
+      pctx.strokeStyle = '#34d399';
+      pctx.lineWidth = 1.6;
+      pctx.beginPath();
+      pctx.arc(ex, ey, 5.2, 0, Math.PI * 2);
+      pctx.fill();
+      pctx.stroke();
+
+      pctx.fillStyle = '#a7f3d0';
+      pctx.font = '800 8.5px system-ui';
+      pctx.fillText('1-on-1 Knock-Out!', ex, ey - 10);
+    }
+
+    pctx.fillStyle = '#a7f3d0';
+    pctx.font = '700 8.8px system-ui';
+    pctx.fillText('1 photon gives all its energy to 1 electron', rX + cardW * 0.5, h - 17);
+  }
+
+  // Animated Nobel Prize Ceremony + Wave-Particle Duality Visual on Final Playbill
+  function renderNobelCeremony(t, dt) {
+    if (summaryOverlay.classList.contains('hidden')) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = nobelCanvas.width / dpr;
+    const h = nobelCanvas.height / dpr;
+    if (!w || !h) return;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const animT = reducedMotion ? 0 : t;
+
+    const bg = nctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#0f0b24');
+    bg.addColorStop(0.75, '#1e1645');
+    bg.addColorStop(1, '#2b1b4e');
+    nctx.fillStyle = bg;
+    nctx.fillRect(0, 0, w, h);
+
+    const beamAngle1 = Math.sin(animT * 1.4) * 0.14;
+    const beamAngle2 = -Math.sin(animT * 1.4) * 0.14;
+    function drawSpot(originX, angle) {
+      nctx.save();
+      nctx.translate(originX, 0);
+      nctx.rotate(angle);
+      const sg = nctx.createLinearGradient(0, 0, 0, h);
+      sg.addColorStop(0, 'rgba(253, 224, 71, 0.24)');
+      sg.addColorStop(1, 'rgba(253, 224, 71, 0.0)');
+      nctx.fillStyle = sg;
+      nctx.beginPath();
+      nctx.moveTo(-14, 0);
+      nctx.lineTo(14, 0);
+      nctx.lineTo(85, h);
+      nctx.lineTo(-85, h);
+      nctx.closePath();
+      nctx.fill();
+      nctx.restore();
+    }
+    drawSpot(w * 0.36, beamAngle1);
+    drawSpot(w * 0.64, beamAngle2);
+
+    const stageY = h - 20;
+    nctx.fillStyle = '#451a03';
+    nctx.fillRect(0, stageY, w, h - stageY);
+    nctx.strokeStyle = '#fbbf24';
+    nctx.lineWidth = 2;
+    nctx.beginPath();
+    nctx.moveTo(0, stageY);
+    nctx.lineTo(w, stageY);
+    nctx.stroke();
+
+    const leftBoxX = 14;
+    const boxW = Math.min(138, w * 0.27);
+    const boxH = 68;
+    const boxY = 30;
+
+    nctx.fillStyle = 'rgba(15, 11, 34, 0.78)';
+    nctx.strokeStyle = '#38bdf8';
+    nctx.lineWidth = 1.6;
+    nctx.beginPath();
+    nctx.roundRect(leftBoxX, boxY, boxW, boxH, 10);
+    nctx.fill();
+    nctx.stroke();
+
+    nctx.fillStyle = '#7dd3fc';
+    nctx.font = '900 9.5px system-ui';
+    nctx.textAlign = 'center';
+    nctx.fillText('TRAVELS AS A WAVE', leftBoxX + boxW / 2, boxY + 14);
+
+    nctx.strokeStyle = '#38bdf8';
+    nctx.lineWidth = 2.2;
+    nctx.beginPath();
+    for (let wx = 10; wx <= boxW - 10; wx += 3) {
+      const wy = boxY + 40 + Math.sin((wx / 18) * Math.PI * 2 - animT * 6) * 9.5;
+      if (wx === 10) nctx.moveTo(leftBoxX + wx, wy);
+      else nctx.lineTo(leftBoxX + wx, wy);
+    }
+    nctx.stroke();
+
+    const rightBoxX = w - boxW - 14;
+    nctx.fillStyle = 'rgba(15, 11, 34, 0.78)';
+    nctx.strokeStyle = '#34d399';
+    nctx.lineWidth = 1.6;
+    nctx.beginPath();
+    nctx.roundRect(rightBoxX, boxY, boxW, boxH, 10);
+    nctx.fill();
+    nctx.stroke();
+
+    nctx.fillStyle = '#6ee7b7';
+    nctx.font = '900 9.5px system-ui';
+    nctx.textAlign = 'center';
+    nctx.fillText('HITS AS A PARTICLE', rightBoxX + boxW / 2, boxY + 14);
+
+    const cycle = (animT * 0.9) % 1;
+    const hitX = rightBoxX + boxW * 0.56;
+    const hitY = boxY + 41;
+    nctx.fillStyle = '#d97706';
+    nctx.fillRect(hitX - 3, boxY + 22, 6, 36);
+
+    if (cycle < 0.5) {
+      const px = rightBoxX + 14 + (cycle / 0.5) * (hitX - rightBoxX - 18);
+      nctx.fillStyle = '#c084fc';
+      nctx.shadowColor = '#c084fc';
+      nctx.shadowBlur = 8;
+      nctx.beginPath();
+      nctx.arc(px, hitY, 5.2, 0, Math.PI * 2);
+      nctx.fill();
+      nctx.shadowBlur = 0;
+    } else {
+      const eProg = (cycle - 0.5) / 0.5;
+      const ex = hitX + 6 + eProg * (boxW * 0.34);
+      const ey = hitY - Math.sin(eProg * Math.PI * 0.7) * 14;
+      nctx.fillStyle = '#ffffff';
+      nctx.strokeStyle = '#34d399';
+      nctx.lineWidth = 1.6;
+      nctx.beginPath();
+      nctx.arc(ex, ey, 5.2, 0, Math.PI * 2);
+      nctx.fill();
+      nctx.stroke();
+    }
+
+    const cx = w * 0.5;
+    const bob = Math.sin(animT * 3.4) * 2.2;
+
+    nctx.fillStyle = '#78350f';
+    nctx.strokeStyle = '#fbbf24';
+    nctx.lineWidth = 1.8;
+    nctx.beginPath();
+    nctx.roundRect(cx - 32, stageY - 26, 64, 26, [6, 6, 0, 0]);
+    nctx.fill();
+    nctx.stroke();
+
+    nctx.fillStyle = '#fde047';
+    nctx.font = '900 9px system-ui';
+    nctx.textAlign = 'center';
+    nctx.fillText('NOBEL 1921', cx, stageY - 10);
+
+    const headY = stageY - 58 + bob;
+    nctx.fillStyle = '#1e293b';
+    nctx.beginPath();
+    nctx.roundRect(cx - 17, stageY - 47 + bob, 34, 21, [10, 10, 0, 0]);
+    nctx.fill();
+    nctx.fillStyle = '#ffffff';
+    nctx.beginPath();
+    nctx.moveTo(cx - 6, stageY - 47 + bob);
+    nctx.lineTo(cx + 6, stageY - 47 + bob);
+    nctx.lineTo(cx, stageY - 34 + bob);
+    nctx.closePath();
+    nctx.fill();
+    nctx.fillStyle = '#e11d48';
+    nctx.fillRect(cx - 4, stageY - 46 + bob, 8, 3.5);
+
+    const medalX = cx + 26;
+    const medalY = headY - 13 - Math.abs(Math.sin(animT * 3.4)) * 4;
+    nctx.strokeStyle = '#1e293b';
+    nctx.lineWidth = 5.5;
+    nctx.lineCap = 'round';
+    nctx.beginPath();
+    nctx.moveTo(cx + 14, stageY - 40 + bob);
+    nctx.lineTo(medalX, medalY + 8);
+    nctx.stroke();
+
+    const medalGlow = 0.65 + 0.35 * Math.sin(animT * 6);
+    nctx.save();
+    nctx.translate(medalX, medalY);
+    nctx.strokeStyle = `rgba(253, 224, 71, ${medalGlow})`;
+    nctx.lineWidth = 1.6;
+    for (let r = 0; r < 8; r++) {
+      const ang = (r / 8) * Math.PI * 2 + animT * 1.2;
+      nctx.beginPath();
+      nctx.moveTo(Math.cos(ang) * 12, Math.sin(ang) * 12);
+      nctx.lineTo(Math.cos(ang) * 18, Math.sin(ang) * 18);
+      nctx.stroke();
+    }
+    nctx.fillStyle = '#fbbf24';
+    nctx.strokeStyle = '#fef08a';
+    nctx.lineWidth = 2;
+    nctx.beginPath();
+    nctx.arc(0, 0, 9.5, 0, Math.PI * 2);
+    nctx.fill();
+    nctx.stroke();
+    nctx.fillStyle = '#78350f';
+    nctx.font = '900 8px system-ui';
+    nctx.textAlign = 'center';
+    nctx.fillText('★', 0, 3);
+    nctx.restore();
+
+    nctx.fillStyle = '#f8fafc';
+    nctx.strokeStyle = '#94a3b8';
+    nctx.lineWidth = 1.2;
+    const hairOffsets = [
+      [-13, -3], [-14, 4], [-9, -10], [0, -12], [9, -10], [14, -3], [14, 4]
+    ];
+    hairOffsets.forEach(([hx, hy]) => {
+      nctx.beginPath();
+      nctx.arc(cx + hx, headY + hy, 6.0, 0, Math.PI * 2);
+      nctx.fill();
+      nctx.stroke();
+    });
+
+    nctx.fillStyle = '#fde68a';
+    nctx.strokeStyle = '#334155';
+    nctx.lineWidth = 1.5;
+    nctx.beginPath();
+    nctx.arc(cx, headY, 11.5, 0, Math.PI * 2);
+    nctx.fill();
+    nctx.stroke();
+
+    nctx.fillStyle = '#0f172a';
+    nctx.beginPath();
+    nctx.arc(cx - 4, headY - 2, 1.6, 0, Math.PI * 2);
+    nctx.arc(cx + 4, headY - 2, 1.6, 0, Math.PI * 2);
+    nctx.fill();
+
+    nctx.fillStyle = '#f8fafc';
+    nctx.beginPath();
+    nctx.ellipse(cx, headY + 4, 7.2, 2.6, 0, 0, Math.PI * 2);
+    nctx.fill();
+
+    nctx.fillStyle = '#fde047';
+    nctx.font = '900 10px system-ui';
+    nctx.textAlign = 'center';
+    nctx.fillText('🏆 ALBERT EINSTEIN · 1921 NOBEL PRIZE FOR THE PHOTOELECTRIC EFFECT', w * 0.5, 17);
+
+    state.nobelParticles.forEach(pt => {
+      if (!reducedMotion) {
+        pt.y += pt.vy * dt;
+        pt.x += pt.vx * dt + Math.sin(animT * 3 + pt.phase) * 0.0008;
+        if (pt.y > 1.05) {
+          pt.y = -0.05;
+          pt.x = Math.random();
+        }
+      }
+      nctx.fillStyle = pt.color;
+      nctx.fillRect(pt.x * w, pt.y * h, pt.size, pt.size * 0.6);
+    });
+  }
+
+  function drawCircusCurtains(c, w, h, closedAmount) {
+    if (closedAmount <= 0.001) return;
+    const halfW = (w * 0.52) * closedAmount;
+
+    function drawSide(isLeft) {
+      c.save();
+      const grad = isLeft
+        ? c.createLinearGradient(0, 0, halfW, 0)
+        : c.createLinearGradient(w - halfW, 0, w, 0);
+      grad.addColorStop(0, '#7f1d1d');
+      grad.addColorStop(0.5, '#dc2626');
+      grad.addColorStop(1, '#991b1b');
+
+      c.fillStyle = grad;
+      const startX = isLeft ? 0 : w - halfW;
+      c.fillRect(startX, 0, halfW, h);
+
+      const pleats = 6;
+      const pleatW = halfW / pleats;
+      for (let i = 0; i < pleats; i++) {
+        c.fillStyle = i % 2 === 0 ? 'rgba(0,0,0,0.22)' : 'rgba(255,255,255,0.08)';
+        c.fillRect(startX + i * pleatW, 0, pleatW * 0.5, h);
+      }
+
+      const edgeX = isLeft ? halfW - 6 : w - halfW;
+      c.fillStyle = '#fbbf24';
+      c.fillRect(edgeX, 0, 6, h);
+      c.restore();
+    }
+
+    drawSide(true);
+    drawSide(false);
+  }
+
+  function render(t, dt) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = boothCanvas.width / dpr;
+    const h = boothCanvas.height / dpr;
+    if (!w || !h) return;
+
+    if (state.bubblePulse > 0) {
+      state.bubblePulse = Math.max(0, state.bubblePulse - dt * 2.8);
+    }
+
+    let curtainClosed = 0;
+    if (state.curtain.active) {
+      if (state.curtain.openingOnly) {
+        state.curtain.progress += dt / 0.85;
+        if (state.curtain.progress >= 1.0) {
+          state.curtain.active = false;
+          state.curtain.progress = 0;
+          state.curtain.openingOnly = false;
+          curtainClosed = 0;
+        } else {
+          const rem = 1 - state.curtain.progress;
+          curtainClosed = rem * rem;
+        }
+      } else {
+        state.curtain.progress += dt / 1.15;
+        if (state.curtain.progress >= 0.5 && !state.curtain.switched) {
+          state.curtain.switched = true;
+          applyModeImmediate(state.curtain.targetMode);
+        }
+        if (state.curtain.progress >= 1.0) {
+          state.curtain.active = false;
+          state.curtain.progress = 0;
+          curtainClosed = 0;
+        } else {
+          const pCur = state.curtain.progress;
+          const tri = pCur < 0.5 ? pCur * 2 : (1 - pCur) * 2;
+          curtainClosed = Math.min(1, tri * 1.25);
+        }
+      }
+    }
+
+    const isLight = state.theme === 'light';
+    const p = getConceptualPhysics();
+    const col = freqToColor(state.freq);
+    const beamRgb = `${col.r}, ${col.g}, ${col.b}`;
+    const invisible = isInvisibleFreq(state.freq);
+
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+    if (isLight) {
+      skyGrad.addColorStop(0, '#fef3c7');
+      skyGrad.addColorStop(1, '#fde68a');
+    } else {
+      skyGrad.addColorStop(0, '#100c26');
+      skyGrad.addColorStop(1, '#1d1642');
+    }
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    const spotGrad = ctx.createRadialGradient(w * 0.45, h * 0.45, 20, w * 0.45, h * 0.45, w * 0.55);
+    spotGrad.addColorStop(0, isLight ? 'rgba(255, 255, 255, 0.42)' : 'rgba(251, 191, 36, 0.07)');
+    spotGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = spotGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.save();
+    ctx.strokeStyle = isLight ? 'rgba(217, 119, 6, 0.12)' : 'rgba(255, 255, 255, 0.04)';
+    ctx.lineWidth = 2;
+    for (let dx = 40; dx < w; dx += 80) {
+      ctx.beginPath();
+      ctx.moveTo(dx, 18);
+      ctx.lineTo(dx - 16, h - 34);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    const stripeW = 32;
+    const numStripes = Math.ceil(w / stripeW) + 1;
+    for (let i = 0; i < numStripes; i++) {
+      ctx.fillStyle = i % 2 === 0 ? '#dc2626' : (isLight ? '#fffbeb' : '#f8fafc');
+      ctx.beginPath();
+      ctx.arc(i * stripeW + stripeW / 2, 0, stripeW / 2, 0, Math.PI);
+      ctx.fill();
+    }
+
+    for (let bx = 24; bx < w - 16; bx += 44) {
+      const pulse = 0.55 + 0.45 * Math.sin(t * 5 + bx * 0.08);
+      ctx.fillStyle = `rgba(253, 224, 71, ${pulse})`;
+      ctx.shadowColor = '#fbbf24';
+      ctx.shadowBlur = pulse * 8;
+      ctx.beginPath();
+      ctx.arc(bx, 18, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+
+    const floorY = h - 34;
+    const floorGrad = ctx.createLinearGradient(0, floorY, 0, h);
+    if (isLight) {
+      floorGrad.addColorStop(0, '#92400e');
+      floorGrad.addColorStop(1, '#78350f');
+    } else {
+      floorGrad.addColorStop(0, '#2e1f52');
+      floorGrad.addColorStop(1, '#1c1236');
+    }
+    ctx.fillStyle = floorGrad;
+    ctx.fillRect(0, floorY, w, h - floorY);
+
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(0, floorY);
+    ctx.lineTo(w, floorY);
+    ctx.stroke();
+
+    const cannonX = Math.max(64, w * 0.08);
+    const ballR = 8.0;
+    const boardThickness = 24;
+    const boardBackX = Math.max(350, w * 0.415);
+    const boardFrontX = boardBackX + boardThickness;
+    const boardCenterX = boardBackX + boardThickness / 2;
+    const boardTop = 56;
+    const boardH = floorY - boardTop - 5;
+
+    const stripStartX = boardFrontX + 32;
+    const stripEndX = w - 24;
+    const stripW = Math.max(120, stripEndX - stripStartX);
+
+    ctx.font = '800 10px system-ui';
+    ctx.textAlign = 'center';
+    const zoneLabels = [
+      { frac: 0.14, text: 'Slow / Close' },
+      { frac: 0.52, text: 'Medium' },
+      { frac: 0.90, text: 'Fast / Far' }
+    ];
+    for (let i = 0; i <= 8; i++) {
+      const mx = stripStartX + (i / 8) * stripW;
+      ctx.strokeStyle = isLight ? 'rgba(254, 243, 199, 0.55)' : 'rgba(196, 181, 253, 0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(mx, floorY);
+      ctx.lineTo(mx, floorY + 6);
+      ctx.stroke();
+    }
+    ctx.fillStyle = isLight ? '#fef3c7' : '#e9d5ff';
+    zoneLabels.forEach(z => {
+      ctx.fillText(z.text, stripStartX + z.frac * stripW, floorY + 19);
+    });
+
+    if (p.ejected) {
+      const avgLandX = stripStartX + p.avgLandingFrac * stripW;
+      ctx.save();
+      ctx.fillStyle = 'rgba(52, 211, 153, 0.28)';
+      ctx.fillRect(avgLandX - 22, floorY - 3, 44, 6);
+      ctx.fillStyle = '#34d399';
+      ctx.beginPath();
+      ctx.moveTo(avgLandX, floorY - 3);
+      ctx.lineTo(avgLandX - 6, floorY - 11);
+      ctx.lineTo(avgLandX + 6, floorY - 11);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.font = '900 9.5px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = isLight ? '#065f46' : '#6ee7b7';
+      ctx.fillText('Avg Landing', avgLandX, floorY - 14);
+      ctx.restore();
+    }
+
+    const slabGrad = ctx.createLinearGradient(boardBackX, 0, boardFrontX, 0);
+    slabGrad.addColorStop(0, p.metal.boardColor);
+    slabGrad.addColorStop(0.55, p.metal.boardMid);
+    slabGrad.addColorStop(1, p.metal.boardTrim);
+
+    ctx.fillStyle = slabGrad;
+    ctx.strokeStyle = p.metal.boardTrim;
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.roundRect(boardBackX, boardTop, boardThickness, boardH, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    const pillLabel = `🔄 ${p.metal.name} · ${p.metal.holdLabel} (Click to Switch)`;
+    ctx.font = '900 10px system-ui';
+    const labelW = ctx.measureText(pillLabel).width;
+    const pillW = Math.ceil(labelW + 16);
+    const pillH = 22;
+    const pillX = Math.round(boardCenterX - pillW / 2);
+    const pillY = boardTop - pillH - 5;
+
+    state.metalHitbox = {
+      x: Math.min(pillX, boardBackX - 4),
+      y: pillY,
+      w: Math.max(pillW, boardThickness + 8),
+      h: boardTop + boardH - pillY
+    };
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+    ctx.shadowBlur = 8;
+    ctx.shadowOffsetY = 2;
+    ctx.fillStyle = state.hoverMetal
+      ? (isLight ? '#fef3c7' : '#2d2452')
+      : (isLight ? '#ffffff' : '#16112b');
+    ctx.strokeStyle = state.hoverMetal ? '#fbbf24' : p.metal.boardTrim;
+    ctx.lineWidth = state.hoverMetal ? 2.2 : 1.7;
+    ctx.beginPath();
+    ctx.roundRect(pillX, pillY, pillW, pillH, 999);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+    ctx.stroke();
+
+    ctx.fillStyle = isLight ? '#1e1633' : '#fff9eb';
+    ctx.textAlign = 'center';
+    ctx.fillText(pillLabel, boardCenterX, pillY + 14.5);
+    ctx.restore();
+
+    const slotSpacing = boardH / (NUM_SOCKETS + 1);
+    const ballSeatX = boardCenterX;
+
+    state.sockets.forEach((sock, idx) => {
+      const sy = boardTop + slotSpacing * (idx + 1);
+      if (sock.reloadAnim < 1.0) {
+        sock.reloadAnim = Math.min(1.0, sock.reloadAnim + dt * 7.0);
+      }
+      if (sock.recoilFlash > 0) {
+        sock.recoilFlash = Math.max(0, sock.recoilFlash - dt * 3.5);
+      }
+
+      const tunTop = sy - ballR - 2;
+      const tunH = (ballR + 2) * 2;
+      ctx.fillStyle = '#090714';
+      ctx.fillRect(boardBackX - 1, tunTop, boardThickness + 2, tunH);
+
+      ctx.save();
+      ctx.strokeStyle = p.metal.boardTrim;
+      ctx.lineWidth = p.metal.gripRings === 3 ? 2.2 : p.metal.gripRings === 2 ? 1.7 : 1.2;
+      if (p.metal.gripRings === 1) ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.arc(ballSeatX, sy, ballR + 2.2, 0, Math.PI * 2);
+      ctx.stroke();
+      if (p.metal.gripRings >= 2) {
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.arc(ballSeatX, sy, ballR + 4.4, -Math.PI * 0.35, Math.PI * 0.35);
+        ctx.stroke();
+      }
+      if (p.metal.gripRings >= 3) {
+        ctx.beginPath();
+        ctx.arc(ballSeatX, sy, ballR + 4.4, Math.PI * 0.65, Math.PI * 1.35);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      let jiggleX = 0;
+      let jiggleY = 0;
+      if (state.mode === 'wave' && !p.ejected) {
+        jiggleX = Math.sin(t * 16 + sock.jigglePhase) * 0.55;
+        jiggleY = Math.cos(t * 20 + sock.jigglePhase) * 0.65;
+      } else if (sock.recoilFlash > 0) {
+        jiggleX = Math.sin(sock.recoilFlash * Math.PI * 2) * 2.4;
+        jiggleY = Math.cos(sock.recoilFlash * Math.PI * 3) * 1.4;
+      }
+
+      const popScale = sock.reloadAnim;
+      drawPingPongBall(ctx, ballSeatX + jiggleX, sy + jiggleY, ballR * popScale, '#0f172a');
+    });
+
+    const cannonMidY = boardTop + boardH * 0.18;
+    ctx.fillStyle = '#475569';
+    ctx.beginPath();
+    ctx.moveTo(cannonX - 14, floorY);
+    ctx.lineTo(cannonX + 14, floorY);
+    ctx.lineTo(cannonX + 5, cannonMidY + 11);
+    ctx.lineTo(cannonX - 5, cannonMidY + 11);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = isLight ? '#334155' : '#1e293b';
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.roundRect(cannonX - 22, cannonMidY - 17, 50, 34, 9);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = `rgb(${beamRgb})`;
+    ctx.fillRect(cannonX + 24, cannonMidY - 13, 6, 26);
+
+    ctx.fillStyle = isLight ? '#1e1633' : '#fff9eb';
+    ctx.font = '900 8.5px system-ui';
+    ctx.textAlign = 'center';
+    ctx.fillText(state.mode === 'wave' ? 'WAVE PROJECTOR' : 'PARTICLE PROJECTOR', cannonX + 6, cannonMidY - 22);
+
+    const beamStartX = cannonX + 31;
+    const beamSpan = Math.max(40, boardBackX - beamStartX);
+
+    if (state.mode === 'wave') {
+      const intNorm = state.intensity / 100;
+      const coneGrad = ctx.createLinearGradient(beamStartX, cannonMidY, boardBackX, cannonMidY);
+      coneGrad.addColorStop(0, `rgba(${beamRgb}, ${invisible ? 0.05 : 0.12 + intNorm * 0.26})`);
+      coneGrad.addColorStop(1, `rgba(${beamRgb}, ${invisible ? 0.03 : 0.06 + intNorm * 0.20})`);
+      ctx.fillStyle = coneGrad;
+      ctx.beginPath();
+      ctx.moveTo(beamStartX, cannonMidY - 13);
+      ctx.lineTo(boardBackX, boardTop + 10);
+      ctx.lineTo(boardBackX, boardTop + boardH - 10);
+      ctx.lineTo(beamStartX, cannonMidY + 13);
+      ctx.closePath();
+      ctx.fill();
+
+      const waveRows = 2 + Math.round(intNorm * 5);
+      const wavelengthPx = Math.max(14, 56 - (state.freq - 0.40) * 34);
+      const waveAmp = 3.5 + intNorm * 6.5;
+
+      ctx.save();
+      ctx.strokeStyle = `rgba(${beamRgb}, ${0.48 + intNorm * 0.52})`;
+      ctx.lineWidth = 1.6 + intNorm * 1.8;
+      if (invisible) {
+        ctx.setLineDash([4, 6]);
+      }
+
+      for (let r = 0; r < waveRows; r++) {
+        const frac = waveRows === 1 ? 0.5 : r / (waveRows - 1);
+        const y0 = cannonMidY - 10 + frac * 20;
+        const y1 = boardTop + 16 + frac * (boardH - 32);
+
+        ctx.beginPath();
+        for (let wx = 0; wx <= beamSpan; wx += 4) {
+          const prog = wx / beamSpan;
+          const baseY = y0 + (y1 - y0) * prog;
+          const phase = (wx / wavelengthPx) * Math.PI * 2 - t * 11;
+          const wy = baseY + Math.sin(phase) * waveAmp * (0.4 + 0.6 * prog);
+          if (wx === 0) ctx.moveTo(beamStartX + wx, wy);
+          else ctx.lineTo(beamStartX + wx, wy);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      if (p.ejected) {
+        state.spawnTimer += dt * p.spawnRate;
+        while (state.spawnTimer >= 1) {
+          state.spawnTimer -= 1;
+          const pickIdx = Math.floor(Math.random() * NUM_SOCKETS);
+          launchBallFromSocket(pickIdx, boardCenterX, boardFrontX, boardTop, boardH, floorY, stripStartX, stripEndX, p);
+        }
+      }
+    }
+
+    if (state.mode === 'photon') {
+      const fireRate = 1.4 + (state.intensity / 100) * 8.5;
+      state.spawnTimer += dt * fireRate;
+      while (state.spawnTimer >= 1) {
+        state.spawnTimer -= 1;
+        const targetSock = Math.floor(Math.random() * NUM_SOCKETS);
+        const targetY = boardTop + slotSpacing * (targetSock + 1);
+        const startY = cannonMidY + (Math.random() - 0.5) * 14;
+        const flightDur = beamSpan / 320;
+        state.photons.push({
+          x: beamStartX,
+          y: startY,
+          vx: 320,
+          vy: (targetY - startY) / flightDur,
+          targetSock,
+          targetY
+        });
+      }
+
+      const photonR = 4.8 + (state.freq - 0.4) * 1.9;
+      state.photons = state.photons.filter(ph => {
+        ph.x += ph.vx * dt;
+        ph.y += ph.vy * dt;
+
+        if (ph.x >= ballSeatX - ballR * 0.6) {
+          const sock = state.sockets[ph.targetSock];
+          if (p.ejected) {
+            launchBallFromSocket(ph.targetSock, boardCenterX, boardFrontX, boardTop, boardH, floorY, stripStartX, stripEndX, p);
+          } else {
+            if (sock) sock.recoilFlash = 1.0;
+            for (let k = 0; k < 5; k++) {
+              const ang = Math.random() * Math.PI * 2;
+              const spd = 22 + Math.random() * 38;
+              state.sparks.push({
+                x: ballSeatX,
+                y: ph.targetY,
+                vx: Math.cos(ang) * spd,
+                vy: Math.sin(ang) * spd,
+                life: 0.8
+              });
+            }
+            playTone(230, 'sine', 0.045, 0.015);
+          }
+          return false;
+        }
+
+        ctx.save();
+        if (invisible) {
+          ctx.strokeStyle = `rgb(${beamRgb})`;
+          ctx.lineWidth = 1.9;
+          ctx.setLineDash([2.5, 2.5]);
+          ctx.beginPath();
+          ctx.arc(ph.x, ph.y, photonR + 1, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.fillStyle = `rgba(${beamRgb}, 0.35)`;
+          ctx.beginPath();
+          ctx.arc(ph.x, ph.y, photonR * 0.65, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = `rgb(${beamRgb})`;
+          ctx.shadowColor = `rgb(${beamRgb})`;
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.arc(ph.x, ph.y, photonR, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.arc(ph.x, ph.y, photonR * 0.55, 0, Math.PI * 1.4);
+          ctx.stroke();
+        }
+        ctx.restore();
+        return true;
+      });
+    }
+
+    const characterStageX = cannonX + 40;
+    if (state.mode === 'wave') {
+      drawClassicalScientists(ctx, characterStageX, floorY, boardBackX, p, col, isLight, t);
+    } else {
+      drawEinstein(ctx, characterStageX, floorY, boardBackX, p, col, isLight, t);
+    }
+
+    state.impactMarks = state.impactMarks.filter(mk => {
+      mk.life -= dt * 0.55;
+      if (mk.life <= 0) return false;
+
+      const mx = stripStartX + mk.frac * stripW;
+      const expand = (1 - mk.life) * 14;
+
+      ctx.save();
+      ctx.globalAlpha = mk.life * 0.85;
+      ctx.strokeStyle = mk.ringColor;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.ellipse(mx, floorY - 1, 6.5 + expand, 3.0 + expand * 0.35, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.globalAlpha = mk.life;
+      ctx.fillStyle = mk.ringColor;
+      ctx.beginPath();
+      ctx.ellipse(mx, floorY - 1, 6.0, 2.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return true;
+    });
+
+    state.flyingBalls = state.flyingBalls.filter(b => {
+      b.trail.push({ x: b.x, y: b.y });
+      if (b.trail.length > 9) b.trail.shift();
+
+      b.x += b.vx * dt;
+      b.vy += b.gravity * dt;
+      b.y += b.vy * dt;
+
+      if (b.y >= b.floorY) {
+        spawnFloorImpactMark(b, stripStartX, stripW);
+        return false;
+      }
+
+      for (let i = 0; i < b.trail.length; i++) {
+        const pt = b.trail[i];
+        const alpha = ((i + 1) / b.trail.length) * 0.30;
+        ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, ballR * ((i + 1) / b.trail.length) * 0.78, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      drawPingPongBall(ctx, b.x, b.y, ballR, b.ringColor);
+      return true;
+    });
+
+    state.sparks = state.sparks.filter(sp => {
+      sp.x += sp.vx * dt;
+      sp.y += sp.vy * dt;
+      sp.life -= dt * 3.2;
+      if (sp.life <= 0) return false;
+      ctx.fillStyle = `rgba(251, 191, 36, ${sp.life})`;
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+      return true;
+    });
+
+    drawCircusCurtains(ctx, w, h, curtainClosed);
+  }
+
+  function drawPingPongBall(c, x, y, r, strokeCol) {
+    if (r <= 0.5) return;
+    const grad = c.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.18, x, y, r);
+    grad.addColorStop(0, '#ffffff');
+    grad.addColorStop(0.75, '#e2e8f0');
+    grad.addColorStop(1, '#94a3b8');
+    c.fillStyle = grad;
+    c.strokeStyle = strokeCol || '#0f172a';
+    c.lineWidth = 1.4;
+    c.beginPath();
+    c.arc(x, y, r, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+
+    c.fillStyle = '#0284c7';
+    c.font = `900 ${Math.round(r * 1.15)}px system-ui`;
+    c.textAlign = 'center';
+    c.fillText('e⁻', x, y + r * 0.36);
+  }
+
+  let lastTs = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastTs) / 1000);
+    lastTs = now;
+    state.time += dt;
+    render(state.time, dt);
+    renderPlanckCutaway(state.time);
+    renderNobelCeremony(state.time, dt);
+    requestAnimationFrame(loop);
+  }
+
+  initSockets();
+  initNobelConfetti();
+  resizeCanvas();
+  applyModeImmediate('wave');
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
