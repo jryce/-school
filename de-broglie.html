@@ -1,0 +1,3176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Louis de Broglie: Do Particles Have Wavelengths?</title>
+<style>
+  :root {
+    --bg-app: #070b14;
+    --bg-panel: #101729;
+    --bg-card: #17213a;
+    --bg-elevated: #212f52;
+    --border: #475569;
+    --text-main: #ffffff;
+    --text-muted: #e2e8f0;
+    --text-dim: #cbd5e1;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.2);
+    --accent-border: #38bdf8;
+    --gold: #facc15;
+    --gold-bg: rgba(250, 204, 21, 0.2);
+    --gold-border: #facc15;
+    --ok: #34d399;
+    --ok-bg: rgba(52, 211, 153, 0.2);
+    --ok-border: #34d399;
+    --warn: #fb7185;
+    --warn-bg: rgba(251, 113, 133, 0.2);
+    --warn-border: #fb7185;
+    --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-eq: "Outfit", ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+    --font-display: Impact, "Arial Black", "Trebuchet MS", system-ui, sans-serif;
+    --comic-ink: #060911;
+  }
+
+  [data-theme="light"] {
+    --bg-app: #f3eedf;
+    --bg-panel: #ffffff;
+    --bg-card: #f8f4e8;
+    --bg-elevated: #ebe4d1;
+    --border: #0f172a;
+    --text-main: #060911;
+    --text-muted: #1e293b;
+    --text-dim: #334155;
+    --accent: #0369a1;
+    --accent-bg: rgba(3, 105, 161, 0.14);
+    --accent-border: #0369a1;
+    --gold: #a16207;
+    --gold-bg: rgba(250, 204, 21, 0.35);
+    --gold-border: #a16207;
+    --ok: #047857;
+    --ok-bg: rgba(4, 120, 87, 0.14);
+    --ok-border: #047857;
+    --warn: #b91c1c;
+    --warn-bg: rgba(185, 28, 28, 0.14);
+    --warn-border: #b91c1c;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-ui);
+    background-color: var(--bg-app);
+    background-image: radial-gradient(rgba(148, 163, 184, 0.09) 1px, transparent 1px);
+    background-size: 9px 9px;
+    color: var(--text-main);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.6rem;
+    transition: background 0.25s, color 0.25s;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 1200px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  /* ================= TOP NAVIGATION BAR (6 SLIDES) ================= */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    background: var(--bg-panel);
+    border: 3px solid var(--comic-ink);
+    box-shadow: 4px 4px 0 var(--comic-ink);
+    border-radius: 12px;
+    padding: 0.42rem 0.65rem;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 0.42rem; }
+  .issue-badge {
+    background: #facc15;
+    color: #060911;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    padding: 0.16rem 0.44rem;
+    border: 2px solid #060911;
+    box-shadow: 2px 2px 0 #060911;
+    text-transform: uppercase;
+  }
+  .brand-title { font-family: var(--font-display); font-weight: 900; font-size: 0.98rem; letter-spacing: 0.03em; }
+  .brand-sub {
+    font-size: 0.7rem; color: var(--text-main); font-weight: 800;
+    background: var(--bg-card); padding: 0.14rem 0.44rem;
+    border-radius: 99px; border: 1.5px solid var(--border);
+  }
+
+  .act-tabs { display: flex; gap: 0.28rem; flex-wrap: wrap; }
+  .act-tab {
+    min-height: 44px; padding: 0.25rem 0.55rem;
+    border-radius: 9px; border: 2px solid var(--comic-ink);
+    box-shadow: 2px 2px 0 var(--comic-ink);
+    background: var(--bg-card); color: var(--text-main);
+    font-family: var(--font-ui); font-weight: 800; font-size: 0.75rem; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    transition: transform 0.15s, background 0.2s;
+  }
+  .act-tab:hover { transform: translateY(-1px); }
+  .act-tab.active { background: #38bdf8; color: #060911; }
+  .act-tab.done .step-badge { background: #34d399; color: #060911; }
+  .step-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--bg-elevated); color: var(--text-main); font-size: 0.68rem; font-weight: 900;
+    border: 1.5px solid #060911;
+  }
+  .act-tab.active .step-badge { background: #060911; color: #facc15; }
+
+  .util-btns { display: flex; gap: 0.28rem; }
+  .util-btn {
+    min-height: 44px; min-width: 44px; padding: 0.25rem 0.55rem;
+    border-radius: 9px; border: 2px solid var(--comic-ink);
+    box-shadow: 2px 2px 0 var(--comic-ink);
+    background: var(--bg-card); color: var(--text-main);
+    font-family: var(--font-ui); font-size: 0.76rem; font-weight: 800; cursor: pointer;
+  }
+  .util-btn:hover { transform: translateY(-1px); }
+
+  .act-panel { display: none; flex-direction: column; gap: 0.7rem; animation: fadeIn 0.25s ease; }
+  .act-panel.active { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Chapter Banner shared across all 6 Slides */
+  .comic-chapter-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--bg-panel);
+    border: 3px solid var(--comic-ink);
+    box-shadow: 4px 4px 0 var(--comic-ink);
+    border-radius: 12px; padding: 0.55rem 0.85rem; gap: 0.6rem; flex-wrap: wrap;
+  }
+  .chapter-tag {
+    display: inline-block;
+    background: #facc15; color: #060911;
+    border: 2px solid #060911;
+    font-family: var(--font-display); font-size: 0.72rem; font-weight: 900;
+    padding: 0.12rem 0.48rem; text-transform: uppercase; letter-spacing: 0.05em;
+    margin-bottom: 0.2rem;
+  }
+  .chapter-title { font-family: var(--font-ui); font-size: 1rem; font-weight: 900; color: var(--text-main); }
+
+  .primary-cta {
+    min-height: 46px; padding: 0.5rem 1.05rem;
+    border-radius: 10px; border: 2.5px solid #060911;
+    background: #38bdf8; color: #060911;
+    font-family: var(--font-ui); font-weight: 900; font-size: 0.88rem; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+    box-shadow: 3px 3px 0 #060911;
+    transition: transform 0.15s, filter 0.2s;
+  }
+  .primary-cta:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #060911; }
+  .primary-cta.ok-btn { background: #34d399; color: #060911; }
+  .primary-cta.gold-btn { background: #facc15; color: #060911; }
+
+  .comic-board {
+    background-color: var(--bg-panel);
+    background-image: radial-gradient(rgba(148, 163, 184, 0.09) 1px, transparent 1px);
+    background-size: 10px 10px;
+    border: 3.5px solid var(--comic-ink);
+    box-shadow: 5px 5px 0 var(--comic-ink);
+    border-radius: 14px;
+    padding: 0.85rem;
+  }
+
+  /* ================= SLIDE 1: 4-COLOR SILVER-AGE COMIC BOOK ================= */
+  .comic-book-page {
+    background-color: #f6f0de;
+    background-image: radial-gradient(rgba(15, 23, 42, 0.07) 1px, transparent 1px);
+    background-size: 9px 9px;
+    border: 4px solid #060911;
+    border-radius: 14px;
+    padding: 0.7rem;
+    box-shadow: 6px 6px 0 #060911;
+  }
+  .comic-strip-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.65rem;
+    align-items: stretch;
+  }
+  .comic-column {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+  .comic-frame {
+    background: #ffffff;
+    color: #060911;
+    border: 3.5px solid #060911;
+    box-shadow: 4px 4px 0 #060911;
+    padding: 0.45rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.42rem;
+    flex: 1;
+    position: relative;
+    transition: transform 0.2s;
+  }
+  .comic-frame.revealed {
+    animation: popFrame 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .comic-frame.locked {
+    cursor: pointer;
+    background-color: #fffbeb;
+    background-image: radial-gradient(rgba(220, 38, 38, 0.1) 1.2px, transparent 1.2px);
+    background-size: 8px 8px;
+    align-items: center;
+    justify-content: center;
+    min-height: 315px;
+    text-align: center;
+    padding: 1rem;
+  }
+  .comic-frame.locked:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 #dc2626;
+  }
+  @keyframes popFrame {
+    from { opacity: 0; transform: scale(0.95) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .comic-caption-top {
+    background: #facc15;
+    color: #060911;
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 900;
+    padding: 0.24rem 0.48rem;
+    border: 2.5px solid #060911;
+    box-shadow: 2px 2px 0 #060911;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .comic-canvas-box {
+    width: 100%;
+    height: 195px;
+    border: 3px solid #060911;
+    background: #38bdf8;
+    position: relative;
+  }
+  .comic-canvas-box canvas { width: 100%; height: 100%; display: block; }
+
+  .bubble-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.38rem;
+    flex: 1;
+    justify-content: center;
+  }
+  .speech-bubble {
+    background: #ffffff;
+    color: #060911;
+    border: 2.5px solid #060911;
+    border-radius: 12px;
+    padding: 0.45rem 0.55rem;
+    font-family: var(--font-ui);
+    font-size: 0.81rem;
+    font-weight: 700;
+    line-height: 1.3;
+    box-shadow: 2.5px 2.5px 0 #060911;
+    position: relative;
+  }
+  .speech-bubble strong { color: #b91c1c; font-weight: 900; text-transform: uppercase; letter-spacing: 0.02em; }
+
+  /* Concise Historical Context Strip Underneath Each Panel */
+  .panel-story-card {
+    background: var(--bg-panel);
+    color: var(--text-main);
+    border: 2.5px solid var(--comic-ink);
+    box-shadow: 3px 3px 0 var(--comic-ink);
+    border-radius: 10px;
+    padding: 0.55rem 0.68rem;
+    font-size: 0.8rem;
+    line-height: 1.38;
+  }
+  .panel-story-card.muted-story {
+    opacity: 0.78;
+    font-style: italic;
+  }
+  .story-tag {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    margin-bottom: 0.18rem;
+  }
+  .panel-story-card p { color: var(--text-muted); }
+  .panel-story-card strong { color: var(--text-main); }
+
+  /* ================= SLIDE 2: EQUATION BUILDER + UNITS DIRECTLY BESIDE EQUATION ================= */
+  .eq-side-by-side {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 0.85rem;
+    align-items: stretch;
+  }
+  .eq-stage {
+    display: flex; align-items: center; justify-content: center;
+    gap: 1.05rem; padding: 1.05rem 0.85rem;
+    background: var(--bg-card);
+    border: 2.5px solid var(--comic-ink);
+    box-shadow: 3px 3px 0 var(--comic-ink);
+    border-radius: 12px; flex-wrap: wrap;
+  }
+  .eq-lhs {
+    display: flex; align-items: center; gap: 0.5rem;
+    font-family: var(--font-eq); font-size: 2.05rem; font-weight: 900;
+  }
+  .eq-lhs .unit-tag {
+    font-size: 0.84rem; font-weight: 800; color: var(--accent);
+    background: var(--accent-bg); padding: 0.2rem 0.58rem;
+    border-radius: 6px; border: 1.5px solid var(--accent-border);
+  }
+  .fraction-box { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+  .frac-bar { width: 325px; height: 4px; border-radius: 99px; background: var(--text-main); }
+  .slot-row { display: flex; gap: 0.55rem; align-items: center; }
+
+  .drop-slot {
+    min-width: 154px; height: 56px; padding: 0.25rem 0.65rem;
+    border-radius: 10px; border: 2.5px dashed var(--text-dim);
+    background: var(--bg-panel);
+    display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 0.48rem;
+    font-family: var(--font-eq); font-weight: 800; color: var(--text-dim);
+    cursor: pointer; transition: all 0.18s;
+  }
+  .drop-slot.drag-over { border-color: var(--accent); background: var(--accent-bg); transform: scale(1.03); }
+  .drop-slot.filled {
+    border-style: solid; border-color: var(--comic-ink);
+    box-shadow: 2px 2px 0 var(--comic-ink);
+    background: var(--accent-bg); color: var(--text-main);
+  }
+  .drop-slot.locked {
+    border-color: var(--comic-ink);
+    background: var(--ok-bg); color: var(--ok); cursor: default;
+  }
+  .slot-sym { font-size: 1.45rem; font-weight: 900; line-height: 1; color: var(--text-main); }
+  .slot-unit-pill {
+    font-family: var(--font-eq);
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #060911;
+    background: #facc15;
+    padding: 0.16rem 0.44rem;
+    border-radius: 6px;
+    border: 1.5px solid #060911;
+    white-space: nowrap;
+  }
+  .slot-placeholder { font-family: var(--font-ui); font-size: 0.78rem; font-weight: 800; color: var(--text-dim); }
+
+  .live-unit-stage {
+    background: var(--bg-card);
+    border: 2.5px solid var(--comic-ink);
+    box-shadow: 3px 3px 0 var(--comic-ink);
+    border-radius: 12px;
+    padding: 0.95rem 1rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.65rem;
+  }
+  .live-unit-stage.solved {
+    background: var(--ok-bg);
+    border-color: var(--ok);
+  }
+  .unit-frac-visual {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-family: var(--font-eq);
+    font-size: 1rem;
+    font-weight: 800;
+    flex-wrap: wrap;
+  }
+  .u-stack { display: inline-flex; flex-direction: column; align-items: center; }
+  .u-top { padding: 0 0.45rem 4px; border-bottom: 2px solid var(--text-main); }
+  .u-bot { padding: 4px 0.45rem 0; }
+  .cancel-tok {
+    display: inline-block;
+    padding: 0 4px;
+    border-radius: 4px;
+    background: rgba(251, 113, 133, 0.28);
+    color: var(--warn);
+    text-decoration: line-through;
+    text-decoration-thickness: 2.5px;
+  }
+  .survive-tok {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: var(--ok-bg);
+    color: var(--ok);
+    border: 1.5px solid var(--ok);
+    font-weight: 900;
+  }
+
+  .tile-bank { display: flex; justify-content: center; gap: 0.8rem; flex-wrap: wrap; }
+  .var-tile {
+    min-height: 56px; padding: 0.4rem 0.9rem;
+    border-radius: 11px; border: 2.5px solid var(--comic-ink);
+    box-shadow: 3px 3px 0 var(--comic-ink);
+    background: var(--bg-elevated); color: var(--text-main);
+    cursor: grab; display: flex; align-items: center; gap: 0.65rem;
+    user-select: none; touch-action: none; transition: transform 0.15s, border-color 0.2s;
+  }
+  .var-tile:hover:not(.used) { border-color: var(--accent); transform: translateY(-2px); }
+  .var-tile.selected { border-color: #facc15; box-shadow: 0 0 0 3px var(--gold-bg), 3px 3px 0 var(--comic-ink); }
+  .var-tile.used { opacity: 0.42; cursor: default; box-shadow: none; }
+  .tile-sym { font-family: var(--font-eq); font-size: 1.6rem; font-weight: 900; color: var(--accent); }
+  .tile-parallel-meta {
+    display: flex; align-items: center; gap: 0.45rem;
+    border-left: 2px solid var(--text-dim); padding-left: 0.55rem;
+  }
+  .tile-name { font-size: 0.85rem; font-weight: 800; color: var(--text-main); }
+  .tile-unit-badge {
+    font-family: var(--font-eq); font-size: 0.78rem; font-weight: 800;
+    color: #060911; background: #facc15;
+    padding: 0.14rem 0.46rem; border-radius: 6px; border: 1.5px solid #060911;
+    white-space: nowrap;
+  }
+
+  .feedback-strip {
+    min-height: 48px; padding: 0.55rem 0.9rem;
+    border-radius: 10px; background: var(--bg-card); border: 2px solid var(--comic-ink);
+    font-size: 0.88rem; color: var(--text-main); display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap;
+  }
+  .feedback-strip.ok { background: var(--ok-bg); border-color: var(--ok); }
+  .feedback-strip.warn { background: var(--warn-bg); border-color: var(--warn); }
+
+  /* ================= SLIDE 3: DEDICATED PARTICLE SCALE EXPLORER ================= */
+  .scale-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 0.75rem;
+  }
+  .canvas-card {
+    background: var(--bg-panel);
+    border: 3px solid var(--comic-ink);
+    box-shadow: 4px 4px 0 var(--comic-ink);
+    border-radius: 14px; padding: 0.7rem;
+    display: flex; flex-direction: column; gap: 0.6rem;
+  }
+  .canvas-wrap {
+    width: 100%; height: clamp(275px, 44dvh, 385px);
+    border-radius: 10px; overflow: hidden; background: #050811;
+    border: 2.5px solid var(--comic-ink);
+  }
+  .canvas-wrap canvas { width: 100%; height: 100%; display: block; }
+
+  .obj-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.45rem; }
+  .obj-btn {
+    min-height: 54px; padding: 0.35rem 0.45rem;
+    border-radius: 10px; border: 2px solid var(--comic-ink);
+    box-shadow: 2px 2px 0 var(--comic-ink);
+    background: var(--bg-card); color: var(--text-main);
+    font-family: var(--font-ui); cursor: pointer; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 0.1rem;
+    font-weight: 800; font-size: 0.83rem;
+  }
+  .obj-btn.active { background: #38bdf8; color: #060911; }
+  .obj-btn .sub { font-family: var(--font-ui); font-size: 0.71rem; color: var(--text-dim); font-weight: 700; }
+  .obj-btn.active .sub { color: #060911; }
+
+  .narrative-card {
+    background: var(--bg-panel);
+    border: 3px solid var(--comic-ink);
+    box-shadow: 4px 4px 0 var(--comic-ink);
+    border-radius: 14px; padding: 0.9rem;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 0.7rem;
+  }
+  .kicker { font-family: var(--font-display); font-size: 0.76rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gold); }
+  .story-headline { font-family: var(--font-ui); font-size: 1.18rem; font-weight: 900; line-height: 1.25; margin: 0.2rem 0 0.4rem; color: var(--text-main); }
+  .story-body { font-size: 0.89rem; line-height: 1.48; color: var(--text-muted); }
+  .story-body strong { color: var(--text-main); }
+
+  .worked-math-box {
+    background: var(--bg-card);
+    border: 2px solid var(--comic-ink);
+    border-radius: 10px;
+    padding: 0.7rem 0.8rem;
+    font-family: var(--font-eq);
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .worked-frac {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: 0.9rem;
+    flex-wrap: wrap;
+    color: var(--text-main);
+  }
+  .w-stack { display: inline-flex; flex-direction: column; align-items: center; }
+  .w-num { padding-bottom: 3px; border-bottom: 1.5px solid var(--text-main); color: var(--gold); font-weight: 800; }
+  .w-den { padding-top: 3px; color: var(--accent); font-weight: 800; }
+  .w-ans { font-size: 1.08rem; font-weight: 900; color: var(--ok); }
+
+  /* ================= SLIDE 4: BOTH 1927 EXPERIMENTS + SCIENTIST CARTOON CALLBACK ================= */
+  .proof-grid { display: grid; grid-template-columns: 1.42fr 1fr; gap: 0.7rem; }
+  .exp-selector-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+  .exp-btn {
+    min-height: 52px; padding: 0.42rem 0.65rem;
+    border-radius: 10px; border: 2.5px solid var(--comic-ink);
+    box-shadow: 2px 2px 0 var(--comic-ink);
+    background: var(--bg-card); color: var(--text-main);
+    font-family: var(--font-ui); font-size: 0.82rem; font-weight: 900;
+    cursor: pointer; text-align: left;
+    display: flex; flex-direction: column; justify-content: center; gap: 0.12rem;
+  }
+  .exp-btn.active { background: #facc15; color: #060911; }
+  .exp-btn .sub { font-family: var(--font-ui); font-size: 0.71rem; font-weight: 700; color: var(--text-dim); }
+  .exp-btn.active .sub { color: #060911; }
+
+  .control-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    background: var(--bg-card);
+    border: 2px solid var(--comic-ink);
+    border-radius: 10px;
+    padding: 0.55rem 0.7rem;
+  }
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+  }
+  .slider-row label { font-family: var(--font-ui); font-size: 0.82rem; font-weight: 800; white-space: nowrap; color: var(--text-main); }
+  .slider-row input[type="range"] { flex: 1; min-width: 110px; accent-color: var(--accent); min-height: 32px; cursor: pointer; }
+  .readout-pill {
+    font-family: var(--font-eq); font-size: 0.84rem; font-weight: 900;
+    min-width: 116px; padding: 0.22rem 0.52rem;
+    border-radius: 6px; background: var(--accent-bg); border: 1.5px solid var(--accent-border);
+    text-align: center; color: var(--accent); font-variant-numeric: tabular-nums;
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .mode-pills {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.4rem;
+    width: 100%;
+  }
+  .mode-pill {
+    min-height: 44px; padding: 0.35rem 0.5rem;
+    border-radius: 8px; border: 2px solid var(--comic-ink);
+    box-shadow: 2px 2px 0 var(--comic-ink);
+    background: var(--bg-panel); color: var(--text-main);
+    font-family: var(--font-ui); font-size: 0.78rem; font-weight: 800; cursor: pointer;
+    text-align: center; white-space: nowrap;
+  }
+  .mode-pill.active { background: #38bdf8; color: #060911; }
+
+  .lattice-callout {
+    background: var(--accent-bg);
+    border: 2px solid var(--comic-ink);
+    border-radius: 10px;
+    padding: 0.65rem 0.8rem;
+    font-size: 0.84rem;
+    line-height: 1.44;
+    color: var(--text-main);
+  }
+  .lattice-callout strong { color: var(--accent); }
+
+  /* Comic-strip callback card on Slide 4 showing the animated lab scientists */
+  .lab-cast-strip {
+    background-color: #f6f0de;
+    background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px);
+    background-size: 8px 8px;
+    border: 3px solid #060911;
+    box-shadow: 3px 3px 0 #060911;
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .lab-cast-header {
+    background: #facc15;
+    color: #060911;
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    padding: 0.2rem 0.55rem;
+    border-bottom: 2.5px solid #060911;
+    text-transform: uppercase;
+  }
+  .lab-cast-canvas-box {
+    width: 100%;
+    height: 118px;
+    position: relative;
+  }
+  .lab-cast-canvas-box canvas { width: 100%; height: 100%; display: block; }
+
+  /* ================= SLIDE 5: WHAT IS AN ELECTRON? ================= */
+  .epilogue-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 0.7rem;
+  }
+  .model-pills {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.45rem;
+  }
+  .model-pill {
+    min-height: 52px; padding: 0.4rem 0.5rem;
+    border-radius: 10px; border: 2px solid var(--comic-ink);
+    box-shadow: 2px 2px 0 var(--comic-ink);
+    background: var(--bg-card); color: var(--text-main);
+    font-family: var(--font-ui); font-size: 0.8rem; font-weight: 800; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; gap: 0.15rem;
+  }
+  .model-pill.active { background: #34d399; color: #060911; }
+  .model-pill .sub { font-family: var(--font-ui); font-size: 0.7rem; color: var(--text-dim); font-weight: 700; }
+  .model-pill.active .sub { color: #060911; }
+
+  .verdict-box {
+    background: var(--bg-card);
+    border: 2px solid var(--comic-ink);
+    border-radius: 11px;
+    padding: 0.7rem 0.8rem;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: var(--text-main);
+  }
+
+  /* ================= SLIDE 6: SUMMARY EXIT SLIDE (COMIC ISSUE WRAP-UP) ================= */
+  .summary-comic-sheet {
+    background-color: #f6f0de;
+    background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px);
+    background-size: 9px 9px;
+    border: 4px solid #060911;
+    box-shadow: 6px 6px 0 #060911;
+    border-radius: 14px;
+    padding: 0.85rem;
+    color: #060911;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .summary-masthead {
+    background: #dc2626;
+    color: #ffffff;
+    border: 3px solid #060911;
+    box-shadow: 4px 4px 0 #060911;
+    padding: 0.5rem 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .summary-masthead h2 {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-shadow: 2px 2px 0 #060911;
+  }
+  .summary-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.65rem;
+  }
+  .sum-card {
+    background: #ffffff;
+    border: 3px solid #060911;
+    box-shadow: 4px 4px 0 #060911;
+    padding: 0.65rem 0.7rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .sum-card-badge {
+    align-self: flex-start;
+    background: #facc15;
+    color: #060911;
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 900;
+    padding: 0.14rem 0.45rem;
+    border: 2px solid #060911;
+    text-transform: uppercase;
+  }
+  .sum-card h3 {
+    font-family: var(--font-ui);
+    font-size: 0.96rem;
+    font-weight: 900;
+    color: #060911;
+    line-height: 1.25;
+  }
+  .sum-card p {
+    font-size: 0.82rem;
+    line-height: 1.4;
+    color: #1e293b;
+    font-weight: 600;
+  }
+  .sum-formula-pill {
+    background: #0f172a;
+    color: #facc15;
+    font-family: var(--font-eq);
+    font-weight: 900;
+    font-size: 0.95rem;
+    padding: 0.3rem 0.55rem;
+    border-radius: 7px;
+    text-align: center;
+    border: 2px solid #060911;
+  }
+  .summary-bottom-bar {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 0.75rem;
+    align-items: center;
+    background: #ffffff;
+    border: 3px solid #060911;
+    box-shadow: 4px 4px 0 #060911;
+    padding: 0.65rem 0.85rem;
+  }
+  .summary-cast-box {
+    width: 100%;
+    height: 105px;
+    border: 2.5px solid #060911;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .summary-cast-box canvas { width: 100%; height: 100%; display: block; }
+
+  /* Interactive Self-Check on Slide 6 */
+  .self-check-card {
+    background: #ffffff;
+    border: 3px solid #060911;
+    box-shadow: 4px 4px 0 #060911;
+    border-radius: 10px;
+    padding: 0.72rem 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+  .sc-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .sc-badge {
+    background: #dc2626;
+    color: #ffffff;
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    padding: 0.16rem 0.5rem;
+    border: 2px solid #060911;
+    text-transform: uppercase;
+  }
+  .sc-progress {
+    font-family: var(--font-eq);
+    font-size: 0.78rem;
+    font-weight: 900;
+    color: #0f172a;
+    background: #fef08a;
+    padding: 0.14rem 0.5rem;
+    border-radius: 99px;
+    border: 1.5px solid #060911;
+  }
+  .sc-question {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: #060911;
+    line-height: 1.38;
+  }
+  .sc-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.45rem;
+  }
+  .sc-opt-btn {
+    min-height: 46px;
+    padding: 0.42rem 0.58rem;
+    border-radius: 8px;
+    border: 2px solid #060911;
+    box-shadow: 2px 2px 0 #060911;
+    background: #f8fafc;
+    color: #060911;
+    font-family: var(--font-ui);
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.12s, background 0.15s;
+  }
+  .sc-opt-btn:hover:not(:disabled) {
+    background: #e0f2fe;
+    transform: translateY(-1px);
+  }
+  .sc-opt-btn.correct {
+    background: #bbf7d0;
+    border-color: #047857;
+    color: #064e3b;
+    font-weight: 800;
+  }
+  .sc-opt-btn.wrong {
+    background: #fecdd3;
+    border-color: #b91c1c;
+    color: #7f1d1d;
+  }
+  .sc-feedback-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    background: #f1f5f9;
+    border: 2px solid #060911;
+    border-radius: 8px;
+    padding: 0.45rem 0.65rem;
+    font-size: 0.81rem;
+    line-height: 1.38;
+    color: #0f172a;
+  }
+  .sc-feedback-row.ok { background: #dcfce7; border-color: #047857; }
+  .sc-feedback-row.warn { background: #ffe4e6; border-color: #b91c1c; }
+
+  /* Dismissible Opening Big Idea Card */
+  .intro-overlay {
+    position: fixed; inset: 0;
+    background: rgba(5, 8, 17, 0.86);
+    backdrop-filter: blur(5px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 1rem; z-index: 50; cursor: pointer; overflow-y: auto;
+  }
+  .intro-overlay.hidden { display: none; }
+  .intro-card {
+    max-width: 470px; margin: auto;
+    background: var(--bg-panel);
+    border: 3.5px solid #060911;
+    box-shadow: 6px 6px 0 #facc15;
+    border-radius: 16px; padding: 1.2rem 1.35rem;
+    display: flex; flex-direction: column; gap: 0.65rem; text-align: center;
+  }
+  .intro-badge {
+    align-self: center; font-family: var(--font-display); font-size: 0.76rem; font-weight: 900;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    padding: 0.2rem 0.65rem; border-radius: 8px;
+    background: #facc15; color: #060911; border: 2px solid #060911;
+  }
+  .intro-card h2 { font-family: var(--font-ui); font-size: 1.36rem; font-weight: 900; line-height: 1.2; color: var(--text-main); }
+  .intro-card p { font-size: 0.89rem; line-height: 1.45; color: var(--text-muted); }
+  .intro-sub { font-size: 0.78rem; color: var(--text-dim); font-weight: 700; }
+
+  .drag-ghost {
+    position: fixed; pointer-events: none; z-index: 100;
+    transform: translate(-50%, -50%) scale(1.06);
+    box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+  }
+
+  @media (max-width: 1020px) {
+    .comic-strip-grid, .summary-cards-grid { grid-template-columns: repeat(2, 1fr); }
+    .eq-side-by-side, .scale-grid, .proof-grid, .epilogue-grid, .summary-bottom-bar { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    .sc-options { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .comic-strip-grid, .summary-cards-grid { grid-template-columns: 1fr; }
+    .mode-pills, .exp-selector-bar { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Opening "Big Idea" Overlay -->
+<div class="intro-overlay" id="introOverlay" role="dialog" aria-label="Big Idea">
+  <div class="intro-card">
+    <span class="intro-badge">Issue #1 · The Big Idea · 1924</span>
+    <h2>Every Moving Particle Has a Wavelength</h2>
+    <p>Light waves can act like particle bullets. <strong>Louis de Broglie</strong> flipped the symmetry—proving that if light can act like mass, mass can carry the wave properties of light.</p>
+    <button class="primary-cta gold-btn" type="button">Read the Comic &amp; Solve the Math →</button>
+    <span class="intro-sub">Tap anywhere to start</span>
+  </div>
+</div>
+
+<div class="app-shell">
+  <!-- Top Navigation Bar (6 Focused Slides) -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="issue-badge">Issue #1</span>
+      <span class="brand-title">de Broglie &amp; Matter Waves</span>
+      <span class="brand-sub">Gen Chem</span>
+    </div>
+
+    <nav class="act-tabs" aria-label="Activity Slides">
+      <button class="act-tab active" data-act="1" id="tab1"><span class="step-badge">1</span> Origin Comic</button>
+      <button class="act-tab" data-act="2" id="tab2"><span class="step-badge">2</span> Equation &amp; Units</button>
+      <button class="act-tab" data-act="3" id="tab3"><span class="step-badge">3</span> Particle Scale Lab</button>
+      <button class="act-tab" data-act="4" id="tab4"><span class="step-badge">4</span> 1927 Crystal Proofs</button>
+      <button class="act-tab" data-act="5" id="tab5"><span class="step-badge">5</span> What Is an e⁻?</button>
+      <button class="act-tab" data-act="6" id="tab6"><span class="step-badge">6</span> Issue Summary</button>
+    </nav>
+
+    <div class="util-btns">
+      <button class="util-btn" id="resetBtn" title="Reset Activity">↻ Reset</button>
+      <button class="util-btn" id="themeBtn" title="Toggle Theme">☀️ Light</button>
+    </div>
+  </header>
+
+  <!-- ================= SLIDE 1: 4-COLOR SILVER-AGE COMIC (WITH HOVER REACTIONS!) ================= -->
+  <section class="act-panel active" id="act1">
+    <div class="comic-chapter-bar">
+      <div>
+        <span class="chapter-tag">Slide 1 of 6 · Click Panels to Reveal · Hover Characters to Interact!</span>
+        <div class="chapter-title">How a French history grad sparked the quantum revolution</div>
+      </div>
+      <button class="primary-cta gold-btn" id="nextPanelBtn">Reveal Panel 2 of 4 →</button>
+    </div>
+
+    <div class="comic-book-page">
+      <div class="comic-strip-grid" id="comicGrid">
+        <!-- Column 1: Maurice & Louis de Broglie -->
+        <div class="comic-column">
+          <article class="comic-frame revealed" data-panel="0">
+            <div class="comic-caption-top">1. 1913 · Paris X-Ray Lab</div>
+            <div class="comic-canvas-box"><canvas id="comic0"></canvas></div>
+            <div class="bubble-stack">
+              <div class="speech-bubble"><strong>Maurice:</strong> "Louis! My X-ray beam just knocked an electron clean out of this metal!"</div>
+              <div class="speech-bubble"><strong>Louis:</strong> "X-rays are waves—yet they hit electrons like solid billiard balls!"</div>
+            </div>
+          </article>
+          <div class="panel-story-card" id="storyCard0">
+            <span class="story-tag">Context · Part 1</span>
+            <p>Louis first studied <strong>medieval history</strong> before joining his brother Maurice's Paris X-ray lab, where light waves acted like particle bullets.</p>
+          </div>
+        </div>
+
+        <!-- Column 2: General Ferrié & Sgt. Louis de Broglie -->
+        <div class="comic-column">
+          <article class="comic-frame locked" data-panel="1" id="panelCard1">
+            <div style="font-size:2.3rem;">🗼</div>
+            <div style="font-weight:900;font-size:1rem;font-family:var(--font-display);letter-spacing:0.03em;">PANEL 2: 1914–1918</div>
+            <div style="font-size:0.84rem;font-weight:800;color:#0f172a;">Click to reveal Eiffel Tower Radio!</div>
+          </article>
+          <div class="panel-story-card muted-story" id="storyCard1">
+            <span class="story-tag">Context · Part 2</span>
+            <p>Unlock Panel 2 above to reveal this chapter.</p>
+          </div>
+        </div>
+
+        <!-- Column 3: Louis, Niels Bohr, & Paul Langevin (Brilliant Symmetry Assumption!) -->
+        <div class="comic-column">
+          <article class="comic-frame locked" data-panel="2" id="panelCard2">
+            <div style="font-size:2.3rem;">💡</div>
+            <div style="font-weight:900;font-size:1rem;font-family:var(--font-display);letter-spacing:0.03em;">PANEL 3: 1924</div>
+            <div style="font-size:0.84rem;font-weight:800;color:#0f172a;">Click to reveal the Symmetry Flip!</div>
+          </article>
+          <div class="panel-story-card muted-story" id="storyCard2">
+            <span class="story-tag">Context · Part 3</span>
+            <p>Unlock Panel 3 above to reveal this chapter.</p>
+          </div>
+        </div>
+
+        <!-- Column 4: Louis, Albert Einstein (Exact Quote!), & Erwin Schrödinger -->
+        <div class="comic-column">
+          <article class="comic-frame locked" data-panel="3" id="panelCard3">
+            <div style="font-size:2.3rem;">🏆</div>
+            <div style="font-weight:900;font-size:1rem;font-family:var(--font-display);letter-spacing:0.03em;">PANEL 4: 1929</div>
+            <div style="font-size:0.84rem;font-weight:800;color:#0f172a;">Click to reveal Einstein's Verdict!</div>
+          </article>
+          <div class="panel-story-card muted-story" id="storyCard3">
+            <span class="story-tag">Context · Part 4</span>
+            <p>Unlock Panel 4 above to reveal this chapter.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SLIDE 2: DEDICATED EQUATION & SIDE-BY-SIDE SI UNIT SYMMETRY ================= -->
+  <section class="act-panel" id="act2">
+    <div class="comic-chapter-bar">
+      <div>
+        <span class="chapter-tag">Slide 2 of 6 · Derive the Formula</span>
+        <div class="chapter-title">Assemble Louis's matter-wave formula &amp; watch SI units cancel right beside it</div>
+      </div>
+      <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+        <button class="util-btn" id="eqHintBtn" style="background:#facc15;color:#060911;">💡 Hint (0/3)</button>
+        <button class="primary-cta ok-btn" id="toSlide3Btn">Slide 3: Test Particle Sizes →</button>
+      </div>
+    </div>
+
+    <div class="comic-board" style="display:flex;flex-direction:column;gap:0.85rem;">
+      <div style="font-size:0.92rem;font-weight:700;">
+        <strong>Instructions:</strong> Drag (or tap) the 3 variables into the fraction slots on the left. Watch the <strong>Live SI Unit Cancellation</strong> update immediately on the right!
+      </div>
+
+      <div class="eq-side-by-side">
+        <div class="eq-stage">
+          <div class="eq-lhs">
+            <span>λ</span>
+            <span class="unit-tag">Target: meters (m)</span>
+            <span>=</span>
+          </div>
+
+          <div class="fraction-box">
+            <div class="slot-row">
+              <div class="drop-slot" data-slot="num" id="slotNum" tabindex="0" role="button">
+                <span class="slot-placeholder">TOP (Numerator)</span>
+              </div>
+            </div>
+            <div class="frac-bar"></div>
+            <div class="slot-row">
+              <div class="drop-slot" data-slot="den1" id="slotDen1" tabindex="0" role="button">
+                <span class="slot-placeholder">BOTTOM 1</span>
+              </div>
+              <span style="font-family:var(--font-eq);font-weight:900;color:var(--text-main)">×</span>
+              <div class="drop-slot" data-slot="den2" id="slotDen2" tabindex="0" role="button">
+                <span class="slot-placeholder">BOTTOM 2</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="live-unit-stage" id="liveUnitStage">
+          <div style="font-size:0.78rem;font-weight:900;text-transform:uppercase;letter-spacing:0.05em;color:var(--accent);">Live SI Unit Algebra</div>
+          <div style="font-size:0.88rem;color:var(--text-muted);line-height:1.45;">
+            Place variables into the fraction on the left to see how their SI units combine or cancel down to <strong>meters (m)</strong>.
+          </div>
+        </div>
+      </div>
+
+      <div class="tile-bank" id="tileBank">
+        <div class="var-tile" data-var="m" tabindex="0" role="button">
+          <span class="tile-sym">m</span>
+          <div class="tile-parallel-meta">
+            <span class="tile-name">Mass</span>
+            <span class="tile-unit-badge">kg</span>
+          </div>
+        </div>
+        <div class="var-tile" data-var="h" tabindex="0" role="button">
+          <span class="tile-sym">h</span>
+          <div class="tile-parallel-meta">
+            <span class="tile-name">Planck's Constant</span>
+            <span class="tile-unit-badge">J·s (kg·m²/s)</span>
+          </div>
+        </div>
+        <div class="var-tile" data-var="v" tabindex="0" role="button">
+          <span class="tile-sym">v</span>
+          <div class="tile-parallel-meta">
+            <span class="tile-name">Velocity</span>
+            <span class="tile-unit-badge">m/s</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="feedback-strip" id="eqFeedback">
+        <span><strong>Clue:</strong> Bigger mass or higher speed shrinks wavelength—so <strong>m</strong> and <strong>v</strong> divide Planck\'s constant.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SLIDE 3: DEDICATED PARTICLE SCALE EXPLORER ================= -->
+  <section class="act-panel" id="act3">
+    <div class="comic-chapter-bar">
+      <div>
+        <span class="chapter-tag">Slide 3 of 6 · Why Don't Baseballs Diffract?</span>
+        <div class="chapter-title">Plug real masses &amp; speeds into λ = h / (mv) across 24 orders of magnitude</div>
+      </div>
+      <button class="primary-cta ok-btn" id="toSlide4Btn">Slide 4: The Two 1927 Crystal Proofs →</button>
+    </div>
+
+    <div class="scale-grid" id="scaleLab">
+      <div class="canvas-card">
+        <div class="canvas-wrap">
+          <canvas id="scaleCanvas"></canvas>
+        </div>
+        <div class="obj-btns">
+          <button class="obj-btn active" data-obj="baseball">
+            <span>⚾ Baseball</span>
+            <span class="sub">0.145 kg · 40 m/s</span>
+          </button>
+          <button class="obj-btn" data-obj="bacterium">
+            <span>🦠 Bacterium</span>
+            <span class="sub">10⁻¹⁵ kg · 0.001 m/s</span>
+          </button>
+          <button class="obj-btn" data-obj="electron">
+            <span>⚡ Electron</span>
+            <span class="sub">9.11×10⁻³¹ kg · 6×10⁶ m/s</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="narrative-card">
+        <div>
+          <div class="kicker" id="scaleKicker">Object 1 · Everyday Macroscopic Scale</div>
+          <h3 class="story-headline" id="scaleTitle">Pitched Baseball: Pure Classical Particle</h3>
+          <p class="story-body" id="scaleBody">
+            Dividing <em>h</em> (10⁻³⁴) by a hefty <strong>0.145 kg</strong> baseball yields a wavelength <strong>trillions of trillions of times smaller than an atomic nucleus</strong>. Its wave is completely undetectable.
+          </p>
+        </div>
+
+        <div class="worked-math-box" id="workedMathBox">
+          <div style="font-size:0.75rem;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-dim);">Live Calculation With Units</div>
+          <div class="worked-frac">
+            <span>λ =</span>
+            <div class="w-stack">
+              <span class="w-num" id="mathNum">6.63 × 10⁻³⁴ kg·m²/s</span>
+              <span class="w-den" id="mathDen">(0.145 kg) × (40 m/s)</span>
+            </div>
+            <span>=</span>
+            <span class="w-ans" id="mathAns">1.14 × 10⁻³⁴ m</span>
+          </div>
+          <div style="font-size:0.82rem;font-weight:700;color:var(--text-muted);" id="mathScaleNote">
+            10²⁴× smaller than a 0.1 nm atom — completely unobservable!
+          </div>
+        </div>
+
+        <div style="font-size:0.84rem;font-weight:700;color:var(--accent);">
+          👆 Click <strong>Bacterium</strong> and <strong>Electron</strong> under the simulation to see when <em>λ</em> reaches atomic size!
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SLIDE 4: BOTH 1927 EXPERIMENTS (CLASSICAL PELLET FIRST + SCIENTIST CAST CALLBACK!) ================= -->
+  <section class="act-panel" id="act4">
+    <div class="comic-chapter-bar">
+      <div>
+        <span class="chapter-tag">Slide 4 of 6 · Experimental Proof (1927)</span>
+        <div class="chapter-title">Two independent labs proved de Broglie right using metal crystal lattices</div>
+      </div>
+      <button class="primary-cta" id="toSlide5Btn">Slide 5: What Does an e⁻ Look Like? →</button>
+    </div>
+
+    <div class="proof-grid">
+      <div class="canvas-card">
+        <div class="exp-selector-bar">
+          <button class="exp-btn active" data-exp="thomson">
+            <span>1. G.P. Thomson (1927 · Scotland)</span>
+            <span class="sub">Thin gold foil transmission → Concentric rings</span>
+          </button>
+          <button class="exp-btn" data-exp="davisson">
+            <span>2. Davisson &amp; Germer (1927 · USA)</span>
+            <span class="sub">Nickel crystal reflection → Sweep detector angle</span>
+          </button>
+        </div>
+
+        <div class="canvas-wrap" style="height: clamp(275px, 42dvh, 365px);">
+          <canvas id="proofCanvas"></canvas>
+        </div>
+
+        <div class="control-bar">
+          <div class="slider-row">
+            <label for="expSlider" id="expSliderLabel">Electron Speed (v):</label>
+            <input type="range" id="expSlider" min="3" max="10" step="0.5" value="6">
+            <span class="readout-pill" id="expReadout">6.0×10⁶ m/s</span>
+          </div>
+          <!-- Classical Pellet FIRST on the left! -->
+          <div class="mode-pills">
+            <button class="mode-pill active" data-beam="particle">🎱 Classical Pellet</button>
+            <button class="mode-pill" data-beam="electron">⚡ Electron Beam</button>
+            <button class="mode-pill" data-beam="xray">☢️ X-Ray Reference</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="narrative-card">
+        <div>
+          <div class="kicker" id="expKicker">Experiment 1 of 2 · G.P. Thomson (1927 · Thin Gold Foil)</div>
+          <h3 class="story-headline" id="proofTitle">Transmission Diffraction Rings Through Gold Foil</h3>
+          <p class="story-body" id="proofBody">
+            In a twist of scientific irony, <strong>J.J. Thomson</strong> won the Nobel Prize for proving the electron is a <em>particle</em>—and 30 years later, his son <strong>G.P. Thomson</strong> proved it is also a <em>wave</em>! Start with the <strong>Classical Pellet</strong> prediction, then switch to the <strong>Electron Beam</strong> to watch concentric diffraction rings appear—identical to X-rays.
+          </p>
+        </div>
+
+        <div class="lattice-callout" id="expCallout">
+          <strong>How Gold Foil Measured λ:</strong><br>
+          Because rows of gold atoms are spaced ~0.2 nm apart, passing electron waves diffract outward at angles determined by <em>λ = h/(mv)</em>. Slowing the electrons down stretches their wavelength <em>λ</em>, making the glowing bullseye rings expand outward!
+        </div>
+
+        <!-- Comic-book callback box with animated South-Park-style scientists (hoverable!) -->
+        <div class="lab-cast-strip">
+          <div class="lab-cast-header" id="labCastHeader">1927 Lab Crew · Hover Characters to Interact!</div>
+          <div class="lab-cast-canvas-box"><canvas id="labCastCanvas"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SLIDE 5: WHAT IS AN ELECTRON? ================= -->
+  <section class="act-panel" id="act5">
+    <div class="comic-chapter-bar">
+      <div>
+        <span class="chapter-tag">Slide 5 of 6 · Compare the 3 Models</span>
+        <div class="chapter-title">So what DOES a wave-particle electron actually look like?</div>
+      </div>
+      <button class="primary-cta gold-btn" id="toSlide6Btn">Slide 6: Issue #1 Summary →</button>
+    </div>
+
+    <div class="epilogue-grid">
+      <div class="canvas-card">
+        <div class="canvas-wrap" style="height: clamp(290px, 46dvh, 405px);">
+          <canvas id="epilogueCanvas"></canvas>
+        </div>
+        <div class="model-pills">
+          <button class="model-pill active" data-model="marble">
+            <span>1. Tiny Solid Marble</span>
+            <span class="sub">Classical Guess</span>
+          </button>
+          <button class="model-pill" data-model="wiggle">
+            <span>2. Zig-Zagging Dot</span>
+            <span class="sub">Common Misconception</span>
+          </button>
+          <button class="model-pill" data-model="quantum">
+            <span>3. Quantum Wave-Packet</span>
+            <span class="sub">Select to Test Reality</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="narrative-card">
+        <div>
+          <div class="kicker" id="epiKicker">Model 1 · Classical Particle (Incomplete)</div>
+          <h3 class="story-headline" id="epiTitle">Not a Tiny Solid Marble</h3>
+          <p class="story-body" id="epiBody">
+            If an electron were just a miniature billiard ball, it could never diffract through gold or nickel crystals—and it would spiral into the nucleus in a fraction of a second. <strong>Click the other two models below</strong> to compare!
+          </p>
+        </div>
+
+        <div class="verdict-box">
+          <strong>The Takeaway for General Chemistry:</strong><br>
+          • <strong>In motion / inside an atom:</strong> Treat the electron as a 3D standing wave (an <strong>orbital</strong>)—which is why Schrödinger expanded de Broglie's circular standing wave (<em>2πr = nλ</em>) into modern quantum orbitals.<br>
+          • <strong>When detected / transferred:</strong> Each electron lands at a single random spot governed by the wave's probability envelope, delivering its full charge (−1) and mass.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SLIDE 6: SUMMARY EXIT SLIDE ================= -->
+  <section class="act-panel" id="act6">
+    <div class="comic-chapter-bar">
+      <div>
+        <span class="chapter-tag">Slide 6 of 6 · Issue #1 Complete · Study Takeaway</span>
+        <div class="chapter-title">Four Big Ideas to Remember From de Broglie &amp; Matter Waves</div>
+      </div>
+      <button class="primary-cta ok-btn" id="replayAllBtn">↺ Replay Issue #1 From Slide 1</button>
+    </div>
+
+    <div class="summary-comic-sheet">
+      <div class="summary-masthead">
+        <h2>ISSUE #1 FINALE · WAVE-PARTICLE DUALITY OF MATTER</h2>
+        <span style="background:#facc15;color:#060911;font-family:var(--font-display);font-size:0.78rem;padding:0.18rem 0.55rem;border:2px solid #060911;">GEN CHEM · QUANTUM FOUNDATIONS</span>
+      </div>
+
+      <div class="summary-cards-grid">
+        <article class="sum-card">
+          <span class="sum-card-badge">1. The Symmetry Leap</span>
+          <h3>If Light Acts Like Mass, Mass Acts Like Light</h3>
+          <p>In 1924, Louis de Broglie reasoned that nature is symmetric: photons carry particle momentum, so moving matter particles must also carry a wavelength.</p>
+        </article>
+
+        <article class="sum-card">
+          <span class="sum-card-badge">2. The Master Equation</span>
+          <h3>Small Mass → Atomic Wavelength</h3>
+          <div class="sum-formula-pill">λ = h / (m · v)</div>
+          <p>Because Planck\'s constant <em>h</em> (6.63×10⁻³⁴ J·s) is tiny, only ultra-light particles like electrons have wavelengths wide enough (~0.1 nm) to diffract through atoms.</p>
+        </article>
+
+        <article class="sum-card">
+          <span class="sum-card-badge">3. Bohr → Schrödinger</span>
+          <h3>Standing Waves Quantize Atoms</h3>
+          <p>Electron orbits only survive when a whole number of wavelengths fit cleanly around the loop (<em>2πr = nλ</em>)—explaining Bohr's energy levels and inspiring Schrödinger's 3D orbitals.</p>
+        </article>
+
+        <article class="sum-card">
+          <span class="sum-card-badge">4. 1927 Crystal Proofs</span>
+          <h3>Confirmed by Gold &amp; Nickel Crystals</h3>
+          <p>G.P. Thomson (gold foil rings) and Davisson &amp; Germer (nickel crystal 50° peak) proved electrons diffract like X-rays, winning de Broglie the 1929 Nobel Prize.</p>
+        </article>
+      </div>
+
+      <div class="summary-bottom-bar">
+        <div class="self-check-card" id="selfCheckCard">
+          <div class="sc-header-row">
+            <span class="sc-badge">Quick Self-Check · Test Your Understanding</span>
+            <span class="sc-progress" id="scProgress">Question 1 of 3 · Score: 0/3</span>
+          </div>
+          <div class="sc-question" id="scQuestion"></div>
+          <div class="sc-options" id="scOptions"></div>
+          <div class="sc-feedback-row" id="scFeedback">
+            <span>Pick an answer above to check your understanding!</span>
+          </div>
+        </div>
+        <div class="summary-cast-box">
+          <canvas id="summaryCastCanvas"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const state = {
+    theme: 'dark',
+    act: 1,
+    revealedPanels: 1,
+    slots: { num: null, den1: null, den2: null },
+    selectedTile: null,
+    eqSolved: false,
+    hintStep: 0,
+    obj: 'baseball',
+    testedObjects: new Set(['baseball']),
+    expType: 'thomson',
+    electronSpeed: 6.0,
+    detectorAngle: 35,
+    beamMode: 'particle', // Starts with Classical Pellet on the left!
+    epiModel: 'marble',
+    animTime: 0
+  };
+
+  // Interactive hover reaction registry for all animated scientists!
+  const charHotspots = {}; // canvasId -> array of { x, y, r, key, mood, line }
+  const activeHover = {};  // canvasId -> { key, mood, line } | null
+
+  const introOverlay = document.getElementById('introOverlay');
+  introOverlay.addEventListener('click', () => introOverlay.classList.add('hidden'));
+
+  const themeBtn = document.getElementById('themeBtn');
+  themeBtn.addEventListener('click', () => {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', state.theme === 'light' ? 'light' : '');
+    themeBtn.textContent = state.theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+  });
+
+  const tabs = document.querySelectorAll('.act-tab');
+  const panels = document.querySelectorAll('.act-panel');
+  function setAct(n) {
+    state.act = n;
+    tabs.forEach(t => t.classList.toggle('active', Number(t.dataset.act) === n));
+    panels.forEach((p, i) => p.classList.toggle('active', i + 1 === n));
+    if (n === 3) {
+      document.getElementById('tab3').classList.add('done');
+      selectObject(state.obj);
+    }
+    if (n === 4) document.getElementById('tab4').classList.add('done');
+    if (n === 5) document.getElementById('tab5').classList.add('done');
+    if (n === 6) document.getElementById('tab6').classList.add('done');
+  }
+  tabs.forEach(t => t.addEventListener('click', () => setAct(Number(t.dataset.act))));
+
+  // ================= SLIDE 1: 4-COLOR COMIC =================
+  const comicPanelsData = [
+    null,
+    {
+      caption: '2. 1914–1918 · Eiffel Tower Radio',
+      canvasId: 'comic1',
+      speech1: '<strong>Ferrié:</strong> "Four years operating our Eiffel Tower radio transmitter, Louis!"',
+      speech2: '<strong>Louis:</strong> "What a bold leap: if light waves can act like particles, then mass must also carry the wave property of light!"',
+      storyTag: 'Context · Part 2',
+      storyHtml: 'During WWI under <strong>Gustave Ferrié</strong>, Louis saw the brilliant symmetry: <strong>if light could act like a particle, then mass could have the property of light</strong>.'
+    },
+    {
+      caption: '3. 1924 · The Brilliant Symmetry Assumption',
+      canvasId: 'comic2',
+      speech1: '<strong>Louis:</strong> "If light acts like a particle, mass has the wave property of light! Standing electron waves explain Bohr\'s orbits!"',
+      speech2: '<strong>Langevin:</strong> "What a daring leap of physical intuition! Let\'s send this thesis to Einstein!"',
+      storyTag: 'Context · Part 3',
+      storyHtml: 'Louis\'s <strong>brilliant assumption</strong>—that mass shares light\'s wave nature—meant <strong>standing waves</strong> around the nucleus naturally explained <strong>Bohr\'s</strong> quantized energy levels.'
+    },
+    {
+      caption: '4. 1929 · Einstein\'s Verdict & Wave Orbitals',
+      canvasId: 'comic3',
+      speech1: '<strong>Einstein:</strong> "He has lifted a corner of the great veil."',
+      speech2: '<strong>Schrödinger:</strong> "If electrons are waves, I can write a 3D wave equation for them!"',
+      storyTag: 'Context · Part 4',
+      storyHtml: 'Louis proposed that if electrons had waves, <strong>standing waves</strong> would explain <strong>Bohr\'s energy levels</strong>—which directly led to <strong>Schrödinger\'s</strong> 3D wave equation and orbitals.'
+    }
+  ];
+
+  const nextPanelBtn = document.getElementById('nextPanelBtn');
+  const comicCanvases = {};
+
+  function unlockComicPanel(idx) {
+    if (idx !== state.revealedPanels || idx > 3) return;
+    const card = document.getElementById(`panelCard${idx}`);
+    const storyCard = document.getElementById(`storyCard${idx}`);
+    const data = comicPanelsData[idx];
+    card.className = 'comic-frame revealed';
+    card.innerHTML = `
+      <div class="comic-caption-top">${data.caption}</div>
+      <div class="comic-canvas-box"><canvas id="${data.canvasId}"></canvas></div>
+      <div class="bubble-stack">
+        <div class="speech-bubble">${data.speech1}</div>
+        <div class="speech-bubble">${data.speech2}</div>
+      </div>
+    `;
+    storyCard.className = 'panel-story-card';
+    storyCard.innerHTML = `<span class="story-tag">${data.storyTag}</span><p>${data.storyHtml}</p>`;
+
+    comicCanvases[idx] = setupCanvas(data.canvasId);
+    state.revealedPanels++;
+
+    if (state.revealedPanels < 4) {
+      nextPanelBtn.textContent = `Reveal Panel ${state.revealedPanels + 1} of 4 →`;
+    } else {
+      document.getElementById('tab1').classList.add('done');
+      nextPanelBtn.className = 'primary-cta ok-btn';
+      nextPanelBtn.textContent = 'Slide 2: Derive His Equation →';
+    }
+  }
+
+  [1, 2, 3].forEach(idx => {
+    document.getElementById(`panelCard${idx}`).addEventListener('click', () => unlockComicPanel(idx));
+  });
+
+  nextPanelBtn.addEventListener('click', () => {
+    if (state.revealedPanels < 4) unlockComicPanel(state.revealedPanels);
+    else setAct(2);
+  });
+
+  // ================= SLIDE 2: EQUATION BUILDER & SIDE-BY-SIDE UNITS =================
+  const varMeta = {
+    h: { sym: 'h', shortUnit: 'kg·m²/s', baseUnit: 'kg·m²/s' },
+    m: { sym: 'm', shortUnit: 'kg', baseUnit: 'kg' },
+    v: { sym: 'v', shortUnit: 'm/s', baseUnit: 'm/s' }
+  };
+
+  const slotEls = {
+    num: document.getElementById('slotNum'),
+    den1: document.getElementById('slotDen1'),
+    den2: document.getElementById('slotDen2')
+  };
+  const tiles = document.querySelectorAll('.var-tile');
+  const eqFeedback = document.getElementById('eqFeedback');
+  const liveUnitStage = document.getElementById('liveUnitStage');
+
+  function updateLiveUnits() {
+    const { num, den1, den2 } = state.slots;
+    if (!num && !den1 && !den2) {
+      liveUnitStage.className = 'live-unit-stage';
+      liveUnitStage.innerHTML = `
+        <div style="font-size:0.78rem;font-weight:900;text-transform:uppercase;letter-spacing:0.05em;color:var(--accent);">Live SI Unit Algebra</div>
+        <div style="font-size:0.88rem;color:var(--text-muted);line-height:1.45;">
+          Place variables into the fraction on the left to see how their SI units combine or cancel down to <strong>meters (m)</strong>.
+        </div>
+      `;
+      return;
+    }
+
+    const topUnit = num ? varMeta[num].baseUnit : '?';
+    const d1Unit = den1 ? varMeta[den1].baseUnit : '?';
+    const d2Unit = den2 ? varMeta[den2].baseUnit : '?';
+    const denSet = new Set([den1, den2]);
+
+    if (num === 'h' && denSet.has('m') && denSet.has('v')) {
+      liveUnitStage.className = 'live-unit-stage solved';
+      liveUnitStage.innerHTML = `
+        <div style="font-size:0.82rem;font-weight:900;color:var(--ok);">✓ Unit Cancellation Proof (1 J·s = 1 kg·m²/s):</div>
+        <div class="unit-frac-visual">
+          <div class="u-stack">
+            <span class="u-top"><span class="cancel-tok">kg</span> · <span class="survive-tok">m</span>·<span class="cancel-tok">m</span> / <span class="cancel-tok">s</span></span>
+            <span class="u-bot">(<span class="cancel-tok">kg</span>) × (<span class="cancel-tok">m</span> / <span class="cancel-tok">s</span>)</span>
+          </div>
+          <span>=</span>
+          <span class="survive-tok" style="font-size:1rem;">meters (m) ✓</span>
+        </div>
+      `;
+      return;
+    }
+
+    liveUnitStage.className = 'live-unit-stage';
+    const note = (num === 'h')
+      ? 'Planck\'s constant <em>h</em> = J·s = <strong>kg·m²/s</strong> on top. Now check what cancels on the bottom!'
+      : (num ? `With <strong>${num}</strong> (${topUnit}) on top, check whether the bottom units cancel down to meters (m).` : 'Fill the top slot to see the numerator units.');
+
+    liveUnitStage.innerHTML = `
+      <div class="unit-frac-visual">
+        <span>Units =</span>
+        <div class="u-stack">
+          <span class="u-top" style="color:var(--gold);">${topUnit}</span>
+          <span class="u-bot" style="color:var(--accent);">(${d1Unit}) × (${d2Unit})</span>
+        </div>
+      </div>
+      <div style="font-size:0.83rem;color:var(--text-muted);line-height:1.4;">${note}</div>
+    `;
+  }
+
+  function renderSlots() {
+    const usedVars = new Set(Object.values(state.slots).filter(Boolean));
+    tiles.forEach(t => {
+      const v = t.dataset.var;
+      t.classList.toggle('used', usedVars.has(v));
+      t.classList.toggle('selected', state.selectedTile === v);
+    });
+
+    Object.entries(slotEls).forEach(([key, el]) => {
+      const val = state.slots[key];
+      if (val) {
+        el.classList.add('filled');
+        el.classList.toggle('locked', state.eqSolved);
+        el.innerHTML = `<span class="slot-sym">${varMeta[val].sym}</span><span class="slot-unit-pill">${varMeta[val].shortUnit}</span>`;
+      } else {
+        el.classList.remove('filled', 'locked');
+        const lbl = key === 'num' ? 'TOP (Numerator)' : (key === 'den1' ? 'BOTTOM 1' : 'BOTTOM 2');
+        el.innerHTML = `<span class="slot-placeholder">${lbl}</span>`;
+      }
+    });
+
+    updateLiveUnits();
+    evaluateEquation();
+  }
+
+  function placeVarInSlot(varKey, slotKey) {
+    if (state.eqSolved) return;
+    Object.keys(state.slots).forEach(k => {
+      if (state.slots[k] === varKey) state.slots[k] = null;
+    });
+    state.slots[slotKey] = varKey;
+    state.selectedTile = null;
+    renderSlots();
+  }
+
+  function clearAllSlots() {
+    if (state.eqSolved) return;
+    state.slots = { num: null, den1: null, den2: null };
+    state.selectedTile = null;
+    renderSlots();
+  }
+
+  function evaluateEquation() {
+    const { num, den1, den2 } = state.slots;
+    if (!num || !den1 || !den2) {
+      eqFeedback.className = 'feedback-strip';
+      eqFeedback.innerHTML = `
+        <span><strong>Clue:</strong> Bigger mass or higher speed shrinks wavelength—so <strong>m</strong> and <strong>v</strong> divide Planck\'s constant.</span>
+        ${(num || den1 || den2) ? '<button class="util-btn" id="clearSlotsBtn" style="min-height:36px;padding:0.2rem 0.6rem;">↺ Clear Slots</button>' : ''}
+      `;
+      const clr = document.getElementById('clearSlotsBtn');
+      if (clr) clr.addEventListener('click', clearAllSlots);
+      return;
+    }
+
+    const denSet = new Set([den1, den2]);
+    if (num === 'h' && denSet.has('m') && denSet.has('v')) {
+      state.eqSolved = true;
+      document.getElementById('tab2').classList.add('done');
+      eqFeedback.className = 'feedback-strip ok';
+      eqFeedback.innerHTML = `
+        <span><strong>✓ Solved! λ = h / (mv).</strong> Both <strong>kg</strong> and <strong>m/s</strong> cancel out completely, leaving pure <strong>meters (m)</strong>!</span>
+        <button class="primary-cta ok-btn" id="inlineNextSlide3" style="min-height:40px;padding:0.35rem 0.9rem;">Next: Slide 3 Particle Scale Lab →</button>
+      `;
+      document.getElementById('inlineNextSlide3').addEventListener('click', () => setAct(3));
+    } else {
+      eqFeedback.className = 'feedback-strip warn';
+      eqFeedback.innerHTML = `
+        <span><strong>Units don't match meters yet:</strong> Tap any filled slot to remove it, or reset the slots.</span>
+        <button class="util-btn" id="clearSlotsBtn" style="min-height:36px;padding:0.2rem 0.65rem;background:#facc15;color:#060911;">↺ Clear Slots</button>
+      `;
+      document.getElementById('clearSlotsBtn').addEventListener('click', clearAllSlots);
+    }
+  }
+
+  tiles.forEach(tile => {
+    tile.addEventListener('pointerdown', (e) => {
+      if (state.eqSolved || tile.classList.contains('used')) return;
+      const varKey = tile.dataset.var;
+      state.selectedTile = state.selectedTile === varKey ? null : varKey;
+      renderSlots();
+
+      const startX = e.clientX, startY = e.clientY;
+      let dragging = false, ghost = null;
+
+      const onMove = (ev) => {
+        if (!dragging && Math.hypot(ev.clientX - startX, ev.clientY - startY) > 6) {
+          dragging = true;
+          ghost = tile.cloneNode(true);
+          ghost.classList.add('drag-ghost');
+          document.body.appendChild(ghost);
+        }
+        if (dragging && ghost) {
+          ghost.style.left = ev.clientX + 'px';
+          ghost.style.top = ev.clientY + 'px';
+          Object.values(slotEls).forEach(s => {
+            const r = s.getBoundingClientRect();
+            s.classList.toggle('drag-over', ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom);
+          });
+        }
+      };
+
+      const cleanup = (ev) => {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', cleanup);
+        window.removeEventListener('pointercancel', cleanup);
+        if (ghost) ghost.remove();
+        Object.values(slotEls).forEach(s => s.classList.remove('drag-over'));
+        if (dragging && ev && ev.clientX !== undefined) {
+          Object.entries(slotEls).forEach(([slotKey, s]) => {
+            const r = s.getBoundingClientRect();
+            if (ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom) {
+              placeVarInSlot(varKey, slotKey);
+            }
+          });
+        }
+      };
+
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', cleanup);
+      window.addEventListener('pointercancel', cleanup);
+    });
+  });
+
+  Object.entries(slotEls).forEach(([slotKey, el]) => {
+    el.addEventListener('click', () => {
+      if (state.eqSolved) return;
+      if (state.selectedTile) {
+        placeVarInSlot(state.selectedTile, slotKey);
+      } else if (state.slots[slotKey]) {
+        state.slots[slotKey] = null;
+        renderSlots();
+      }
+    });
+  });
+
+  document.getElementById('eqHintBtn').addEventListener('click', () => {
+    if (state.eqSolved) return;
+    state.hintStep = Math.min(3, state.hintStep + 1);
+    document.getElementById('eqHintBtn').textContent = `💡 Hint (${state.hintStep}/3)`;
+    const hints = [
+      '<strong>Hint 1:</strong> Planck\'s constant <em>h</em> has units of kg·m²/s—divide out kg and m/s to leave meters.',
+      '<strong>Hint 2:</strong> Put <em>h</em> in the Top slot and momentum (<em>m × v</em>) in the two Bottom slots.',
+      '<strong>Hint 3:</strong> Tap <strong>h</strong> → Top, <strong>m</strong> → Bottom 1, and <strong>v</strong> → Bottom 2.'
+    ];
+    eqFeedback.className = 'feedback-strip';
+    eqFeedback.innerHTML = `<span>${hints[state.hintStep - 1]}</span>`;
+  });
+
+  document.getElementById('toSlide3Btn').addEventListener('click', () => setAct(3));
+
+  // ================= SLIDE 3: DEDICATED PARTICLE SCALE EXPLORER =================
+  const objectData = {
+    baseball: {
+      kicker: 'Object 1 · Everyday Macroscopic Scale',
+      title: 'Pitched Baseball: Pure Classical Particle',
+      body: 'Dividing <em>h</em> (10⁻³⁴) by a hefty <strong>0.145 kg</strong> baseball yields a wavelength <strong>trillions of trillions of times smaller than an atomic nucleus</strong>. Its wave is completely undetectable.',
+      num: '6.63 × 10⁻³⁴ kg·m²/s',
+      den: '(0.145 kg) × (40 m/s)',
+      ans: '1.14 × 10⁻³⁴ m',
+      note: '10²⁴× smaller than a 0.1 nm atom — completely unobservable!'
+    },
+    bacterium: {
+      kicker: 'Object 2 · Microscopic Living Cell',
+      title: 'Crawling Bacterium: Still Far Too Heavy',
+      body: 'Even a tiny <strong>10⁻¹⁵ kg</strong> bacterium moving at 1 mm/s has a wavelength of <strong>6.6 × 10⁻¹⁶ m</strong>—still 150,000 times smaller than a single atom.',
+      num: '6.63 × 10⁻³⁴ kg·m²/s',
+      den: '(1.0 × 10⁻¹⁵ kg) × (1.0 × 10⁻³ m/s)',
+      ans: '6.63 × 10⁻¹⁶ m',
+      note: '150,000× smaller than an atom — still acts like a solid particle!'
+    },
+    electron: {
+      kicker: 'Object 3 · The Quantum Sweet Spot!',
+      title: 'Moving Electron: Atomic-Scale Wavelength!',
+      body: 'Because an electron weighs only <strong>9.11 × 10⁻³¹ kg</strong>, the tiny denominator cancels out <em>h</em>\'s 10⁻³⁴! Its <strong>0.12 nm</strong> wavelength is the exact size of an atom—so wave behavior takes over.',
+      num: '6.63 × 10⁻³⁴ kg·m²/s',
+      den: '(9.11 × 10⁻³¹ kg) × (6.0 × 10⁶ m/s)',
+      ans: '1.21 × 10⁻¹⁰ m (0.12 nm)',
+      note: 'Same scale as a single atom (0.1 nm) — Quantum Wave Zone!'
+    }
+  };
+
+  const objBtns = document.querySelectorAll('.obj-btn');
+  function selectObject(objKey) {
+    state.obj = objKey;
+    state.testedObjects.add(objKey);
+    objBtns.forEach(b => b.classList.toggle('active', b.dataset.obj === objKey));
+    const d = objectData[objKey];
+    document.getElementById('scaleKicker').textContent = d.kicker;
+    document.getElementById('scaleTitle').textContent = d.title;
+    document.getElementById('scaleBody').innerHTML = d.body;
+    document.getElementById('mathNum').textContent = d.num;
+    document.getElementById('mathDen').textContent = d.den;
+    document.getElementById('mathAns').textContent = d.ans;
+    document.getElementById('mathScaleNote').textContent = d.note;
+  }
+  objBtns.forEach(b => b.addEventListener('click', () => selectObject(b.dataset.obj)));
+  document.getElementById('toSlide4Btn').addEventListener('click', () => setAct(4));
+
+  // ================= SLIDE 4: BOTH 1927 EXPERIMENTS =================
+  const expSlider = document.getElementById('expSlider');
+  const expSliderLabel = document.getElementById('expSliderLabel');
+  const expReadout = document.getElementById('expReadout');
+  const modePills = document.querySelectorAll('.mode-pill');
+  const expBtns = document.querySelectorAll('.exp-btn');
+
+  const expNarratives = {
+    thomson: {
+      kicker: 'Experiment 1 of 2 · G.P. Thomson (1927 · Thin Gold Foil)',
+      title: 'Transmission Diffraction Rings Through Gold Foil',
+      body: 'In a twist of scientific irony, <strong>J.J. Thomson</strong> won the Nobel Prize for proving the electron is a <em>particle</em>—and 30 years later, his son <strong>G.P. Thomson</strong> proved it is also a <em>wave</em>! Start with the <strong>Classical Pellet</strong> prediction, then switch to the <strong>Electron Beam</strong> to watch concentric diffraction rings appear—identical to X-rays.',
+      callout: '<strong>How Gold Foil Measured λ:</strong><br>Because rows of gold atoms are spaced ~0.2 nm apart, passing electron waves diffract outward at angles determined by <em>λ = h/(mv)</em>. Slowing the electrons down stretches their wavelength <em>λ</em>, making the glowing bullseye rings expand outward!',
+      castHeader: '1927 Scotland Lab · J.J. Thomson & Son G.P. Thomson (Hover!)'
+    },
+    davisson: {
+      kicker: 'Experiment 2 of 2 · Davisson & Germer (1927 · Bell Labs, USA)',
+      title: 'Sweeping Detector Angle Off a Nickel Crystal',
+      body: 'At Bell Labs in New York, <strong>Clinton Davisson</strong> and <strong>Lester Germer</strong> fired a fixed 54 V beam of electrons at a <strong>nickel single crystal</strong> and swept a movable Faraday-cup detector across reflection angles. Switch from <strong>Classical Pellet</strong> to <strong>Electron Beam</strong> and sweep to <strong>50°</strong> where reflected matter waves spike sharply!',
+      callout: '<strong>Why Sweeping the Angle Proved λ = h/(mv):</strong><br>Sweep the detector angle slider from 20° to 80°! At <strong>50°</strong>, electron waves bouncing off parallel planes of nickel atoms travel an extra path equal to <em>1λ</em> (0.165 nm)—matching de Broglie\'s formula to within 1%!',
+      castHeader: '1927 Bell Labs · Clinton Davisson & Lester Germer (Hover!)'
+    }
+  };
+
+  function syncExpSliderUI() {
+    if (state.expType === 'thomson') {
+      expSliderLabel.textContent = 'Electron Speed (v):';
+      expSlider.min = '3';
+      expSlider.max = '10';
+      expSlider.step = '0.5';
+      expSlider.value = String(state.electronSpeed);
+      expReadout.textContent = `${state.electronSpeed.toFixed(1)}×10⁶ m/s`;
+    } else {
+      expSliderLabel.textContent = 'Detector Angle (θ):';
+      expSlider.min = '20';
+      expSlider.max = '80';
+      expSlider.step = '1';
+      expSlider.value = String(state.detectorAngle);
+      expReadout.textContent = `${state.detectorAngle}°`;
+    }
+  }
+
+  expBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.expType = btn.dataset.exp;
+      expBtns.forEach(b => b.classList.toggle('active', b === btn));
+      const d = expNarratives[state.expType];
+      document.getElementById('expKicker').textContent = d.kicker;
+      document.getElementById('proofTitle').textContent = d.title;
+      document.getElementById('proofBody').innerHTML = d.body;
+      document.getElementById('expCallout').innerHTML = d.callout;
+      document.getElementById('labCastHeader').textContent = d.castHeader;
+      syncExpSliderUI();
+    });
+  });
+
+  expSlider.addEventListener('input', () => {
+    if (state.expType === 'thomson') {
+      state.electronSpeed = parseFloat(expSlider.value);
+      expReadout.textContent = `${state.electronSpeed.toFixed(1)}×10⁶ m/s`;
+    } else {
+      state.detectorAngle = parseInt(expSlider.value, 10);
+      expReadout.textContent = `${state.detectorAngle}°`;
+    }
+  });
+
+  modePills.forEach(p => {
+    p.addEventListener('click', () => {
+      state.beamMode = p.dataset.beam;
+      modePills.forEach(m => m.classList.toggle('active', m === p));
+    });
+  });
+  document.getElementById('toSlide5Btn').addEventListener('click', () => setAct(5));
+
+  // ================= SLIDE 5: WHAT IS AN ELECTRON? =================
+  const modelPills = document.querySelectorAll('.model-pill');
+  const epiText = {
+    marble: {
+      kicker: 'Model 1 · Classical Particle (Incomplete)',
+      title: 'Not a Tiny Solid Marble',
+      body: 'If an electron were just a miniature billiard ball, it could never diffract through gold or nickel crystals—and it would spiral into the nucleus in a fraction of a second. <strong>Click the other two models below</strong> to compare!'
+    },
+    wiggle: {
+      kicker: 'Model 2 · The #1 Student Misconception',
+      title: 'Not a Dot Wiggling in a Zig-Zag Path',
+      body: 'Students often picture an electron physically bobbing up and down like a roller coaster along a sine wave. <strong>Nope!</strong> The "wave" isn\'t a bumpy trajectory—it\'s a spread-out probability field guiding where the electron can land.'
+    },
+    quantum: {
+      kicker: 'Model 3 · Modern Quantum Chemistry ✓',
+      title: 'Wave in Flight, Random Localized Flash on Impact',
+      body: 'While traveling (or bound inside an atom), an electron spreads out as a <strong>3D standing probability wave</strong> (forming <em>s, p, d, f</em> orbitals). On impact, each electron collapses at a <strong>different random spot</strong> governed by the wave\'s probability pattern—never hitting the exact same spot twice!'
+    }
+  };
+  function selectEpiModel(mKey) {
+    state.epiModel = mKey;
+    modelPills.forEach(m => m.classList.toggle('active', m.dataset.model === mKey));
+    const d = epiText[mKey];
+    document.getElementById('epiKicker').textContent = d.kicker;
+    document.getElementById('epiTitle').textContent = d.title;
+    document.getElementById('epiBody').innerHTML = d.body;
+  }
+  modelPills.forEach(p => {
+    p.addEventListener('click', () => selectEpiModel(p.dataset.model));
+  });
+
+  // ================= SLIDE 6: INTERACTIVE 3-QUESTION SELF-CHECK =================
+  const selfCheckQuestions = [
+    {
+      q: '1. Why does an electron beam diffract through gold foil while a pitched baseball shows zero wave spread?',
+      opts: [
+        'A. Baseball mass m is huge, making λ = h/(mv) ~10⁻³⁴ m—far smaller than atoms.',
+        'B. Baseballs are electrically neutral, whereas only charged particles have wavelengths.',
+        'C. Planck\'s constant h equals zero for macroscopic objects.'
+      ],
+      correct: 0,
+      explain: 'Spot on! Because m·v is in the denominator of λ = h/(mv), a baseball\'s large mass shrinks λ to 10⁻³⁴ m (10²⁴× smaller than an atom), whereas an electron\'s tiny mass gives λ ≈ 0.12 nm—right at atomic spacing!'
+    },
+    {
+      q: '2. If you DOUBLE the speed (v) of an electron beam, what happens to its de Broglie wavelength (λ)?',
+      opts: [
+        'A. λ doubles, making the diffraction rings spread wider.',
+        'B. λ is cut in half (λ/2), shrinking the diffraction ring angles.',
+        'C. λ stays fixed at 0.12 nm because electron mass m didn\'t change.'
+      ],
+      correct: 1,
+      explain: 'Exactly right! Since λ = h/(mv), wavelength is inversely proportional to velocity. Doubling v doubles the denominator, cutting λ in half!'
+    },
+    {
+      q: '3. Which statement best describes a moving electron before and after hitting a detector screen?',
+      opts: [
+        'A. It is a tiny solid marble traveling in a straight classical line.',
+        'B. It physically zig-zags up and down like a roller coaster along a sine wave.',
+        'C. It travels as a spread-out probability wave, then lands at a single localized spot.'
+      ],
+      correct: 2,
+      explain: 'Nailed it! In flight (or inside an atom), an electron behaves as a spread-out probability wave; upon detection, it collapses to a single spot whose likelihood follows the wave pattern.'
+    }
+  ];
+
+  let scIndex = 0;
+  let scSolvedSet = new Set();
+  let scAnsweredCurrent = false;
+
+  function renderSelfCheck() {
+    const item = selfCheckQuestions[scIndex];
+    const progressEl = document.getElementById('scProgress');
+    const qEl = document.getElementById('scQuestion');
+    const optsEl = document.getElementById('scOptions');
+    const fbEl = document.getElementById('scFeedback');
+    if (!progressEl || !qEl || !optsEl || !fbEl) return;
+
+    progressEl.textContent = `Question ${scIndex + 1} of ${selfCheckQuestions.length} · Score: ${scSolvedSet.size}/${selfCheckQuestions.length}`;
+    qEl.textContent = item.q;
+    scAnsweredCurrent = scSolvedSet.has(scIndex);
+
+    optsEl.innerHTML = '';
+    item.opts.forEach((optText, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sc-opt-btn';
+      btn.textContent = optText;
+      if (scAnsweredCurrent && idx === item.correct) {
+        btn.classList.add('correct');
+      }
+      btn.addEventListener('click', () => {
+        const allBtns = optsEl.querySelectorAll('.sc-opt-btn');
+        if (idx === item.correct) {
+          scSolvedSet.add(scIndex);
+          scAnsweredCurrent = true;
+          allBtns.forEach((b, bIdx) => {
+            b.classList.remove('wrong');
+            if (bIdx === item.correct) b.classList.add('correct');
+          });
+          progressEl.textContent = `Question ${scIndex + 1} of ${selfCheckQuestions.length} · Score: ${scSolvedSet.size}/${selfCheckQuestions.length}`;
+          fbEl.className = 'sc-feedback-row ok';
+          const isLast = scIndex === selfCheckQuestions.length - 1;
+          fbEl.innerHTML = `
+            <span><strong>✓ Correct!</strong> ${item.explain}</span>
+            <button type="button" class="primary-cta ok-btn" id="scNextBtn" style="min-height:36px;padding:0.28rem 0.7rem;font-size:0.78rem;">
+              ${isLast ? '↻ Review Q1' : `Next Question (${scIndex + 2}/3) →`}
+            </button>
+          `;
+          document.getElementById('scNextBtn').addEventListener('click', () => {
+            scIndex = (scIndex + 1) % selfCheckQuestions.length;
+            renderSelfCheck();
+          });
+        } else {
+          btn.classList.add('wrong');
+          fbEl.className = 'sc-feedback-row warn';
+          fbEl.innerHTML = `<span><strong>Not quite—try again!</strong> Check how <em>m</em>, <em>v</em>, and wave-particle duality behave in <em>λ = h/(mv)</em>.</span>`;
+        }
+      });
+      optsEl.appendChild(btn);
+    });
+
+    if (scAnsweredCurrent) {
+      const isLast = scIndex === selfCheckQuestions.length - 1;
+      fbEl.className = 'sc-feedback-row ok';
+      fbEl.innerHTML = `
+        <span><strong>✓ Completed!</strong> ${item.explain}</span>
+        <button type="button" class="primary-cta ok-btn" id="scNextBtn" style="min-height:36px;padding:0.28rem 0.7rem;font-size:0.78rem;">
+          ${isLast ? '↻ Review Q1' : `Next Question (${scIndex + 2}/3) →`}
+        </button>
+      `;
+      document.getElementById('scNextBtn').addEventListener('click', () => {
+        scIndex = (scIndex + 1) % selfCheckQuestions.length;
+        renderSelfCheck();
+      });
+    } else {
+      fbEl.className = 'sc-feedback-row';
+      fbEl.innerHTML = `<span>Select an option above to verify your understanding.</span>`;
+    }
+  }
+
+  document.getElementById('toSlide6Btn').addEventListener('click', () => {
+    renderSelfCheck();
+    setAct(6);
+  });
+  document.getElementById('replayAllBtn').addEventListener('click', () => setAct(1));
+
+  // Reset
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    state.revealedPanels = 1;
+    state.slots = { num: null, den1: null, den2: null };
+    state.selectedTile = null;
+    state.eqSolved = false;
+    state.hintStep = 0;
+    state.testedObjects = new Set(['baseball']);
+    state.expType = 'thomson';
+    state.electronSpeed = 6.0;
+    state.detectorAngle = 35;
+    state.beamMode = 'particle';
+    epiImpacts.length = 0;
+    lastCycleIdx = -1;
+    expBtns.forEach(b => b.classList.toggle('active', b.dataset.exp === 'thomson'));
+    modePills.forEach(m => m.classList.toggle('active', m.dataset.beam === 'particle'));
+    document.getElementById('labCastHeader').textContent = expNarratives.thomson.castHeader;
+    selectObject('baseball');
+    selectEpiModel('marble');
+    syncExpSliderUI();
+    document.getElementById('eqHintBtn').textContent = '💡 Hint (0/3)';
+    tabs.forEach(t => t.classList.remove('done'));
+    nextPanelBtn.className = 'primary-cta gold-btn';
+    nextPanelBtn.textContent = 'Reveal Panel 2 of 4 →';
+
+    const lockTitles = [
+      null,
+      ['🗼', 'PANEL 2: 1914–1918', 'Click to reveal Eiffel Tower Radio!', 'Context · Part 2', 'Unlock Panel 2 above to reveal this chapter.'],
+      ['💡', 'PANEL 3: 1924', 'Click to reveal the Symmetry Flip!', 'Context · Part 3', 'Unlock Panel 3 above to reveal this chapter.'],
+      ['🏆', 'PANEL 4: 1929', 'Click to reveal Einstein\'s Verdict!', 'Context · Part 4', 'Unlock Panel 4 above to reveal this chapter.']
+    ];
+    [1, 2, 3].forEach(idx => {
+      const card = document.getElementById(`panelCard${idx}`);
+      const sc = document.getElementById(`storyCard${idx}`);
+      card.className = 'comic-frame locked';
+      card.innerHTML = `<div style="font-size:2.3rem;">${lockTitles[idx][0]}</div><div style="font-weight:900;font-size:1rem;font-family:var(--font-display);letter-spacing:0.03em;">${lockTitles[idx][1]}</div><div style="font-size:0.84rem;font-weight:800;color:#0f172a;">${lockTitles[idx][2]}</div>`;
+      sc.className = 'panel-story-card muted-story';
+      sc.innerHTML = `<span class="story-tag">${lockTitles[idx][3]}</span><p>${lockTitles[idx][4]}</p>`;
+      delete comicCanvases[idx];
+    });
+
+    scIndex = 0;
+    scSolvedSet.clear();
+    renderSelfCheck();
+    renderSlots();
+    setAct(1);
+  });
+
+  // ================= CANVAS RENDERING + MOUSEOVER CHARACTER EXPRESSIONS =================
+  function setupCanvas(id) {
+    const canvas = document.getElementById(id);
+    if (!canvas) return null;
+    const ctx = canvas.getContext('2d');
+    const resize = () => {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    new ResizeObserver(resize).observe(canvas.parentElement);
+    resize();
+
+    // Pointer hover detection for character expressions (giggles, greetings, complaints, etc.)
+    const checkHover = (ev) => {
+      const spots = charHotspots[id];
+      if (!spots || !spots.length) return;
+      const rect = canvas.getBoundingClientRect();
+      const mx = ev.clientX - rect.left;
+      const my = ev.clientY - rect.top;
+      let hit = null;
+      for (const s of spots) {
+        if (Math.hypot(mx - s.x, my - s.y) <= s.r) {
+          hit = s;
+          break;
+        }
+      }
+      activeHover[id] = hit;
+      canvas.style.cursor = hit ? 'pointer' : 'default';
+    };
+    canvas.addEventListener('pointermove', checkHover);
+    canvas.addEventListener('pointerdown', checkHover);
+    canvas.addEventListener('pointerleave', () => {
+      activeHover[id] = null;
+      canvas.style.cursor = 'default';
+    });
+
+    return { canvas, ctx, id };
+  }
+
+  comicCanvases[0] = setupCanvas('comic0');
+  const scaleC = setupCanvas('scaleCanvas');
+  const proofC = setupCanvas('proofCanvas');
+  const labCastC = setupCanvas('labCastCanvas');
+  const epiC = setupCanvas('epilogueCanvas');
+  const summaryCastC = setupCanvas('summaryCastCanvas');
+
+  function fillZipTone(ctx, x, y, w, h, bgColor, dotColor, spacing = 9, radius = 1.2) {
+    ctx.fillStyle = bgColor;
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = dotColor;
+    for (let py = y + spacing * 0.5; py < y + h; py += spacing) {
+      const rowOffset = (Math.floor(py / spacing) % 2) * (spacing * 0.5);
+      for (let px = x + rowOffset; px < x + w; px += spacing) {
+        ctx.beginPath();
+        ctx.arc(px, py, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  function drawComicBurst(ctx, cx, cy, rOuter, rInner, points, fill, stroke, text) {
+    ctx.save();
+    ctx.beginPath();
+    for (let i = 0; i < points * 2; i++) {
+      const r = i % 2 === 0 ? rOuter : rInner;
+      const a = (i * Math.PI) / points;
+      const px = cx + Math.cos(a) * r;
+      const py = cy + Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = stroke;
+    ctx.stroke();
+
+    ctx.fillStyle = stroke;
+    ctx.font = '900 10px Impact, "Arial Black", system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, cx, cy);
+    ctx.restore();
+  }
+
+  // Stylized South-Park-style cartoon heads with hinged jaw revealing a clean dark mouth gap
+  const cartoonHeadCache = {};
+  function getCartoonHead(person) {
+    if (cartoonHeadCache[person]) return cartoonHeadCache[person];
+    const size = 128;
+    const upper = document.createElement('canvas');
+    const jaw = document.createElement('canvas');
+    upper.width = upper.height = jaw.width = jaw.height = size;
+    const u = upper.getContext('2d');
+    const j = jaw.getContext('2d');
+
+    const skinTones = {
+      einstein: '#f8d5a3',
+      maurice: '#f5c798',
+      langevin: '#f7cfa4',
+      schrodinger: '#fde68a',
+      jjthomson: '#f3c69f',
+      gpthomson: '#fbd3a8',
+      davisson: '#f6cca2',
+      germer: '#fad5ac',
+      louis: '#fbd3a8'
+    };
+    const faceFill = skinTones[person] || '#fbd3a8';
+
+    // UPPER HEAD: cleanly sliced flat at mouth line y = 80 so dropping the jaw reveals a pure black gap!
+    u.save();
+    u.beginPath();
+    u.ellipse(64, 62, 42, 44, 0, Math.PI * 0.88, Math.PI * 2.12);
+    u.lineTo(103, 80);
+    u.lineTo(25, 80);
+    u.closePath();
+    u.fillStyle = faceFill;
+    u.fill();
+    u.lineWidth = 3.5;
+    u.strokeStyle = '#060911';
+    u.stroke();
+    u.restore();
+
+    // Rosy Cartoon Cheeks
+    u.fillStyle = 'rgba(244, 63, 94, 0.25)';
+    u.beginPath(); u.arc(36, 70, 7, 0, Math.PI * 2); u.arc(92, 70, 7, 0, Math.PI * 2); u.fill();
+
+    // Expressive South-Park-style oval cartoon eyes
+    u.fillStyle = '#ffffff';
+    u.strokeStyle = '#060911';
+    u.lineWidth = 2.6;
+    u.beginPath(); u.ellipse(49, 58, 10, 12, -0.1, 0, Math.PI * 2); u.fill(); u.stroke();
+    u.beginPath(); u.ellipse(79, 58, 10, 12, 0.1, 0, Math.PI * 2); u.fill(); u.stroke();
+
+    // Pupils
+    u.fillStyle = '#060911';
+    u.beginPath(); u.arc(51, 58, 3.3, 0, Math.PI * 2); u.arc(77, 58, 3.3, 0, Math.PI * 2); u.fill();
+
+    if (person === 'louis' || person === 'gpthomson') {
+      u.fillStyle = person === 'gpthomson' ? '#713f12' : '#291d12';
+      u.strokeStyle = '#060911';
+      u.lineWidth = 3;
+      u.beginPath();
+      u.moveTo(22, 54);
+      u.quadraticCurveTo(22, 14, 64, 14);
+      u.quadraticCurveTo(106, 14, 106, 54);
+      u.quadraticCurveTo(92, 32, 66, 32);
+      u.lineTo(54, 40);
+      u.quadraticCurveTo(36, 32, 22, 54);
+      u.closePath();
+      u.fill();
+      u.stroke();
+
+      u.lineWidth = 3.2;
+      u.beginPath(); u.moveTo(39, 43); u.lineTo(56, 45); u.moveTo(72, 45); u.lineTo(89, 43); u.stroke();
+
+      u.fillStyle = person === 'gpthomson' ? '#713f12' : '#291d12';
+      u.beginPath();
+      u.moveTo(47, 79);
+      u.quadraticCurveTo(64, 71, 81, 79);
+      u.closePath();
+      u.fill();
+    } else if (person === 'maurice' || person === 'jjthomson') {
+      u.fillStyle = person === 'jjthomson' ? '#cbd5e1' : '#475569';
+      u.strokeStyle = '#060911';
+      u.lineWidth = 3;
+      u.beginPath();
+      u.arc(64, 44, 40, Math.PI * 1.05, Math.PI * 1.95);
+      u.quadraticCurveTo(64, 24, 24, 44);
+      u.fill();
+      u.stroke();
+
+      u.strokeStyle = '#060911'; u.lineWidth = 2.6;
+      u.beginPath(); u.arc(49, 58, 12, 0, Math.PI * 2); u.stroke();
+      u.beginPath(); u.arc(79, 58, 12, 0, Math.PI * 2); u.stroke();
+      u.beginPath(); u.moveTo(61, 58); u.lineTo(67, 58); u.stroke();
+
+      u.fillStyle = person === 'jjthomson' ? '#e2e8f0' : '#334155';
+      u.beginPath();
+      u.moveTo(46, 79);
+      u.quadraticCurveTo(64, 71, 82, 79);
+      u.closePath();
+      u.fill();
+    } else if (person === 'ferrie') {
+      u.fillStyle = '#1e3a8a';
+      u.strokeStyle = '#060911';
+      u.lineWidth = 3;
+      u.beginPath();
+      u.roundRect(26, 16, 76, 24, 6);
+      u.fill();
+      u.stroke();
+      u.fillStyle = '#dc2626';
+      u.fillRect(28, 32, 72, 7);
+      u.strokeRect(28, 32, 72, 7);
+      u.fillStyle = '#060911';
+      u.beginPath(); u.ellipse(64, 41, 44, 6, 0, 0, Math.PI); u.fill();
+
+      u.fillStyle = '#f8fafc';
+      u.strokeStyle = '#060911';
+      u.lineWidth = 2;
+      u.beginPath();
+      u.moveTo(42, 78);
+      u.quadraticCurveTo(64, 70, 86, 78);
+      u.quadraticCurveTo(82, 82, 64, 78);
+      u.quadraticCurveTo(46, 82, 42, 78);
+      u.fill();
+      u.stroke();
+    } else if (person === 'langevin' || person === 'davisson') {
+      u.fillStyle = person === 'davisson' ? '#44403c' : '#94a3b8';
+      u.strokeStyle = '#060911';
+      u.lineWidth = 3;
+      u.beginPath();
+      u.arc(64, 46, 42, Math.PI, 0);
+      u.quadraticCurveTo(96, 30, 64, 30);
+      u.quadraticCurveTo(32, 30, 22, 46);
+      u.fill();
+      u.stroke();
+
+      u.fillStyle = person === 'davisson' ? '#44403c' : '#64748b';
+      u.beginPath();
+      u.moveTo(45, 79);
+      u.quadraticCurveTo(64, 70, 83, 79);
+      u.closePath();
+      u.fill();
+    } else if (person === 'bohr' || person === 'germer') {
+      u.fillStyle = person === 'germer' ? '#78350f' : '#57361d';
+      u.strokeStyle = '#060911';
+      u.lineWidth = 3;
+      u.beginPath();
+      u.moveTo(22, 52);
+      u.quadraticCurveTo(22, 14, 64, 14);
+      u.quadraticCurveTo(106, 14, 106, 52);
+      u.quadraticCurveTo(84, 30, 64, 30);
+      u.quadraticCurveTo(44, 30, 22, 52);
+      u.fill();
+      u.stroke();
+
+      u.lineWidth = 3.6;
+      u.beginPath(); u.moveTo(38, 42); u.lineTo(57, 45); u.moveTo(71, 45); u.lineTo(90, 42); u.stroke();
+    } else if (person === 'schrodinger') {
+      u.fillStyle = '#78716c';
+      u.strokeStyle = '#060911';
+      u.lineWidth = 2.8;
+      u.beginPath();
+      u.arc(64, 42, 41, Math.PI * 0.98, Math.PI * 2.02);
+      u.quadraticCurveTo(82, 26, 64, 31);
+      u.quadraticCurveTo(46, 26, 23, 42);
+      u.fill();
+      u.stroke();
+
+      u.strokeStyle = '#060911'; u.lineWidth = 2.6;
+      u.beginPath(); u.arc(49, 58, 12.5, 0, Math.PI * 2); u.stroke();
+      u.beginPath(); u.arc(79, 58, 12.5, 0, Math.PI * 2); u.stroke();
+      u.beginPath(); u.moveTo(61.5, 58); u.lineTo(66.5, 58); u.stroke();
+    } else {
+      // Albert Einstein: Wild puffy silver-white cartoon cloud hair + bushy mustache!
+      u.fillStyle = '#f1f5f9';
+      u.strokeStyle = '#060911';
+      u.lineWidth = 2.8;
+      const tufts = [
+        [22, 48, 15], [26, 28, 16], [44, 17, 16], [64, 13, 17],
+        [84, 17, 16], [102, 28, 16], [106, 48, 15]
+      ];
+      tufts.forEach(([tx, ty, tr]) => {
+        u.beginPath(); u.arc(tx, ty, tr, 0, Math.PI * 2); u.fill(); u.stroke();
+      });
+
+      u.strokeStyle = '#ffffff'; u.lineWidth = 4.5;
+      u.beginPath(); u.moveTo(37, 43); u.lineTo(56, 45); u.moveTo(72, 45); u.lineTo(91, 43); u.stroke();
+
+      u.fillStyle = '#ffffff';
+      u.strokeStyle = '#060911';
+      u.lineWidth = 2.2;
+      u.beginPath();
+      u.moveTo(43, 80);
+      u.quadraticCurveTo(64, 70, 85, 80);
+      u.closePath();
+      u.fill();
+      u.stroke();
+    }
+
+    // HINGED JAW PIECE: starts cleanly at y = 80 so dropping it reveals a pure black mouth gap!
+    j.save();
+    j.beginPath();
+    j.moveTo(25, 80);
+    j.lineTo(103, 80);
+    j.arc(64, 62, 42, Math.PI * 0.12, Math.PI * 0.88);
+    j.closePath();
+    j.fillStyle = faceFill;
+    j.fill();
+    j.lineWidth = 3.5;
+    j.strokeStyle = '#060911';
+    j.stroke();
+
+    if (person === 'maurice') {
+      j.fillStyle = '#334155';
+      j.beginPath();
+      j.moveTo(57, 88);
+      j.lineTo(71, 88);
+      j.lineTo(64, 104);
+      j.closePath();
+      j.fill();
+    }
+    j.restore();
+
+    cartoonHeadCache[person] = { upper, jaw };
+    return cartoonHeadCache[person];
+  }
+
+  // South-Park-style cartoon animator with hover reactions (giggles, greetings, complaints, etc.)!
+  function drawSouthParkCartoon(ctx, x, y, scale, person, outfit, t, phaseOffset = 0, facing = 1, label = '', hoverMood = null) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+
+    // Expressive bounce & jaw motion depending on hover mood!
+    let bounceY = -Math.abs(Math.sin(t * 6.2 + phaseOffset)) * 6.5;
+    let jawDrop = (Math.sin(t * 14 + phaseOffset) > 0.1) ? 7.5 : 0;
+
+    if (hoverMood === 'giggle') {
+      bounceY = -Math.abs(Math.sin(t * 18)) * 9.5;
+      jawDrop = (Math.sin(t * 28) > 0) ? 9.5 : 1.5;
+    } else if (hoverMood === 'greet') {
+      bounceY = -Math.abs(Math.sin(t * 10)) * 8;
+      jawDrop = 8.5;
+    } else if (hoverMood === 'grumble') {
+      bounceY = -Math.abs(Math.sin(t * 12)) * 4;
+      jawDrop = (Math.sin(t * 20) > 0.2) ? 6.5 : 0;
+    } else if (hoverMood === 'eureka') {
+      bounceY = -10 - Math.abs(Math.sin(t * 9)) * 5;
+      jawDrop = 9.5;
+    }
+
+    ctx.translate(0, bounceY);
+
+    ctx.lineWidth = 2.8;
+    ctx.strokeStyle = '#060911';
+
+    // Stubby black cartoon shoes
+    ctx.fillStyle = '#060911';
+    ctx.beginPath(); ctx.ellipse(-10, 48, 9, 4, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(10, 48, 9, 4, 0, 0, Math.PI * 2); ctx.fill();
+
+    const coatColors = {
+      labcoat: '#f8fafc',
+      soldier: '#1d4ed8',
+      einstein: '#475569',
+      professor: '#7c2d12',
+      bohr: '#0f766e',
+      schrodinger: '#4338ca',
+      normal: '#1e3a8a'
+    };
+    ctx.fillStyle = coatColors[outfit] || '#1e3a8a';
+    ctx.beginPath();
+    ctx.moveTo(-18, 12);
+    ctx.lineTo(18, 12);
+    ctx.lineTo(22, 45);
+    ctx.lineTo(-22, 45);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Collar & tie / bow tie
+    ctx.fillStyle = outfit === 'labcoat' ? '#38bdf8' : '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(-8, 12); ctx.lineTo(0, 23); ctx.lineTo(8, 12);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    if (outfit === 'schrodinger') {
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.moveTo(-7, 13); ctx.lineTo(0, 17); ctx.lineTo(-7, 21);
+      ctx.moveTo(7, 13); ctx.lineTo(0, 17); ctx.lineTo(7, 21);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    } else if (outfit !== 'einstein' && outfit !== 'labcoat') {
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(-2.5, 16, 5, 18);
+      ctx.strokeRect(-2.5, 16, 5, 18);
+    }
+
+    // Mitten hands (waves enthusiastically on 'greet'!)
+    const handBob = Math.sin(t * 6.2 + phaseOffset) * 2.5;
+    ctx.fillStyle = outfit === 'soldier' ? '#1e40af' : '#facc15';
+    if (hoverMood === 'greet') {
+      const waveY = -2 + Math.sin(t * 16) * 8;
+      ctx.beginPath(); ctx.arc(-21, 29, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(24, waveY, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (hoverMood === 'eureka') {
+      ctx.beginPath(); ctx.arc(-23, -2, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(23, -2, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.arc(-21, 29 + handBob, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(21, 29 - handBob, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+
+    // Oversized cartoon head with South-Park hinged jaw
+    const head = getCartoonHead(person);
+    const headW = 56, headH = 56;
+    const headTopY = -34;
+
+    ctx.save();
+    ctx.scale(facing, 1);
+
+    if (jawDrop > 0.5) {
+      ctx.fillStyle = '#060911';
+      ctx.fillRect(-16, headTopY + 34, 32, jawDrop + 3);
+    }
+
+    ctx.drawImage(head.upper, -headW / 2, headTopY, headW, headH);
+    ctx.drawImage(head.jaw, -headW / 2, headTopY + jawDrop, headW, headH);
+
+    // Extra expressive eye/brow overlays when hovered!
+    if (hoverMood === 'giggle') {
+      // Happy squinting giggle eyes (^ ^) + rosy cheeks!
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.45)';
+      ctx.beginPath(); ctx.arc(-13, headTopY + 31, 4.5, 0, Math.PI * 2); ctx.arc(13, headTopY + 31, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#060911'; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-11, headTopY + 25); ctx.lineTo(-7, headTopY + 21); ctx.lineTo(-3, headTopY + 25);
+      ctx.moveTo(3, headTopY + 25); ctx.lineTo(7, headTopY + 21); ctx.lineTo(11, headTopY + 25);
+      ctx.stroke();
+    } else if (hoverMood === 'grumble') {
+      // Furrowed angry/complaining V-brows!
+      ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.moveTo(-13, headTopY + 18); ctx.lineTo(-3, headTopY + 23);
+      ctx.moveTo(13, headTopY + 18); ctx.lineTo(3, headTopY + 23);
+      ctx.stroke();
+    } else if (hoverMood === 'greet' || hoverMood === 'eureka') {
+      // Excited raised eyebrows!
+      ctx.strokeStyle = '#060911'; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(-7, headTopY + 21, 5, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.arc(7, headTopY + 21, 5, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    if (outfit === 'eureka') {
+      const pulse = 1 + 0.14 * Math.sin(t * 9);
+      ctx.save();
+      ctx.translate(0, -47);
+      ctx.scale(pulse, pulse);
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.arc(0, 0, 9.5, 0, Math.PI * 2); ctx.fill();
+      ctx.lineWidth = 2.2; ctx.stroke();
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(-3.5, 8, 7, 4.5);
+      ctx.strokeRect(-3.5, 8, 7, 4.5);
+      ctx.restore();
+    }
+
+    ctx.restore();
+
+    // Crisp comic name tag below character
+    if (label) {
+      ctx.save();
+      ctx.font = '900 9.5px system-ui, sans-serif';
+      const tw = ctx.measureText(label).width + 8;
+      ctx.fillStyle = hoverMood ? '#facc15' : '#ffffff';
+      ctx.strokeStyle = '#060911';
+      ctx.lineWidth = 1.8;
+      ctx.fillRect(x - tw / 2, y + 44 * scale, tw, 13);
+      ctx.strokeRect(x - tw / 2, y + 44 * scale, tw, 13);
+      ctx.fillStyle = '#060911';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, x, y + 44 * scale + 6.5);
+      ctx.restore();
+    }
+  }
+
+  // Draw crisp multi-line (2-line) comic reaction callout bubble so dialogue never clips!
+  function drawHoverReactionBubble(ctx, w, spot) {
+    if (!spot) return;
+    ctx.save();
+    ctx.font = '900 10.5px system-ui, sans-serif';
+    const text = spot.line;
+    const padX = 11;
+    const padY = 6;
+    const lineHeight = 13.5;
+    const maxBubbleW = Math.max(130, w - 12);
+    const maxTextW = maxBubbleW - padX * 2;
+
+    // Wrap text cleanly across lines (aiming for balanced 2-line bubbles)
+    const words = text.split(' ');
+    let lines = [];
+    if (ctx.measureText(text).width <= maxTextW) {
+      lines = [text];
+    } else {
+      let bestSplit = -1;
+      let bestMaxW = Infinity;
+      for (let i = 1; i < words.length; i++) {
+        const l1 = words.slice(0, i).join(' ');
+        const l2 = words.slice(i).join(' ');
+        const w1 = ctx.measureText(l1).width;
+        const w2 = ctx.measureText(l2).width;
+        const m = Math.max(w1, w2);
+        if (m <= maxTextW && m < bestMaxW) {
+          bestMaxW = m;
+          bestSplit = i;
+        }
+      }
+      if (bestSplit !== -1) {
+        lines = [words.slice(0, bestSplit).join(' '), words.slice(bestSplit).join(' ')];
+      } else {
+        let cur = '';
+        for (const word of words) {
+          const test = cur ? cur + ' ' + word : word;
+          if (ctx.measureText(test).width > maxTextW && cur) {
+            lines.push(cur);
+            cur = word;
+          } else {
+            cur = test;
+          }
+        }
+        if (cur) lines.push(cur);
+      }
+    }
+
+    const widestLine = Math.max(...lines.map(l => ctx.measureText(l).width));
+    const bw = Math.min(maxBubbleW, widestLine + padX * 2);
+    const bh = padY * 2 + lines.length * lineHeight;
+    const bx = Math.max(6, Math.min(w - bw - 6, spot.x - bw / 2));
+    // Position above character head; allowed to overlap background artwork cleanly without top-clipping
+    const by = Math.max(5, spot.y - 44 - bh);
+
+    ctx.fillStyle = spot.mood === 'grumble' ? '#fecdd3' : (spot.mood === 'giggle' ? '#fef08a' : '#ffffff');
+    ctx.strokeStyle = '#060911';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, bw, bh, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    // Pointer triangle down toward character
+    const tipX = Math.max(bx + 12, Math.min(bx + bw - 12, spot.x));
+    ctx.beginPath();
+    ctx.moveTo(tipX - 5, by + bh - 0.5);
+    ctx.lineTo(tipX + 5, by + bh - 0.5);
+    ctx.lineTo(tipX, by + bh + 6.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Cover seam line where pointer meets bubble
+    ctx.fillStyle = spot.mood === 'grumble' ? '#fecdd3' : (spot.mood === 'giggle' ? '#fef08a' : '#ffffff');
+    ctx.fillRect(tipX - 4, by + bh - 2, 8, 3);
+
+    ctx.fillStyle = '#060911';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    lines.forEach((line, idx) => {
+      const ly = by + padY + lineHeight * (idx + 0.5);
+      ctx.fillText(line, bx + bw / 2, ly);
+    });
+    ctx.restore();
+  }
+
+  function drawComicPanels(t) {
+    // Panel 0: Paris X-Ray Lab — Maurice & Louis
+    if (comicCanvases[0]) {
+      const { canvas, ctx, id } = comicCanvases[0];
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      if (w && h) {
+        fillZipTone(ctx, 0, 0, w, h, '#7dd3fc', 'rgba(2, 132, 199, 0.28)', 9, 1.2);
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(0, h - 22, w, 22);
+        ctx.strokeStyle = '#060911'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(0, h - 22); ctx.lineTo(w, h - 22); ctx.stroke();
+
+        const midX = w * 0.5;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(midX - 44, 38, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath(); ctx.arc(midX - 44, 38, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        const prog = (t * 0.85) % 1;
+        const bx = (midX - 32) + prog * 40;
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath(); ctx.arc(bx, 38, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(midX + 8, 20, 8, 38);
+        ctx.strokeRect(midX + 8, 20, 8, 38);
+
+        drawComicBurst(ctx, midX + 12, 39, 16, 7.5, 8, '#facc15', '#060911', 'POW!');
+
+        const ex = midX + 18 + prog * 34, ey = 35 - prog * 20;
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath(); ctx.arc(ex, ey, 4.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        const spots = [
+          { x: w * 0.25, y: h - 55, r: 36, key: 'maurice', mood: 'grumble', line: '😤 "Quit daydreaming, Louis—record the data!"' },
+          { x: w * 0.75, y: h - 55, r: 36, key: 'louis', mood: 'giggle', line: '🤭 "Hehe, why do waves punch like billiard balls?!"' }
+        ];
+        charHotspots[id] = spots;
+        const hov = activeHover[id];
+
+        drawSouthParkCartoon(ctx, spots[0].x, spots[0].y, 0.84, 'maurice', 'labcoat', t, 0.0, 1, 'Maurice', hov && hov.key === 'maurice' ? hov.mood : null);
+        drawSouthParkCartoon(ctx, spots[1].x, spots[1].y, 0.84, 'louis', 'normal', t, 2.2, -1, 'Louis', hov && hov.key === 'louis' ? hov.mood : null);
+        drawHoverReactionBubble(ctx, w, hov);
+      }
+    }
+
+    // Panel 1: Eiffel Tower Radio — General Ferrié & Sgt. Louis
+    if (comicCanvases[1]) {
+      const { canvas, ctx, id } = comicCanvases[1];
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      if (w && h) {
+        fillZipTone(ctx, 0, 0, w, h, '#fef08a', 'rgba(249, 115, 22, 0.26)', 9, 1.25);
+
+        const tx = w * 0.5, by = h - 14, ty = 15;
+        ctx.fillStyle = '#dc2626';
+        ctx.strokeStyle = '#060911'; ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.moveTo(tx - 24, by);
+        ctx.quadraticCurveTo(tx - 8, h * 0.52, tx - 3, ty);
+        ctx.lineTo(tx + 3, ty);
+        ctx.quadraticCurveTo(tx + 8, h * 0.52, tx + 24, by);
+        ctx.lineTo(tx + 12, by);
+        ctx.quadraticCurveTo(tx, h * 0.68, tx - 12, by);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        for (let r = 0; r < 3; r++) {
+          const rad = ((t * 42 + r * 30) % 95) + 12;
+          ctx.strokeStyle = r % 2 === 0 ? '#060911' : '#2563eb';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(tx, ty, rad, -0.35, Math.PI + 0.35); ctx.stroke();
+        }
+
+        const spots = [
+          { x: w * 0.22, y: h - 55, r: 36, key: 'ferrie', mood: 'greet', line: '👋 "Bonjour! Keep that wireless signal crystal clear!"' },
+          { x: w * 0.78, y: h - 55, r: 36, key: 'louis', mood: 'grumble', line: '😩 "Four years up here—my ears are buzzing with waves!"' }
+        ];
+        charHotspots[id] = spots;
+        const hov = activeHover[id];
+
+        drawSouthParkCartoon(ctx, spots[0].x, spots[0].y, 0.83, 'ferrie', 'soldier', t, 0.6, 1, 'Gen. Ferrié', hov && hov.key === 'ferrie' ? hov.mood : null);
+        drawSouthParkCartoon(ctx, spots[1].x, spots[1].y, 0.83, 'louis', 'soldier', t, 2.7, -1, 'Sgt. Louis', hov && hov.key === 'louis' ? hov.mood : null);
+        drawHoverReactionBubble(ctx, w, hov);
+      }
+    }
+
+    // Panel 2: 1924 PhD Thesis — Louis, Niels Bohr, & Paul Langevin
+    if (comicCanvases[2]) {
+      const { canvas, ctx, id } = comicCanvases[2];
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      if (w && h) {
+        fillZipTone(ctx, 0, 0, w, h, '#fbcfe8', 'rgba(219, 39, 119, 0.22)', 9, 1.2);
+
+        const cx = w * 0.5, cy = 36, baseR = 21;
+        ctx.strokeStyle = '#060911'; ctx.lineWidth = 4;
+        ctx.beginPath();
+        for (let a = 0; a <= Math.PI * 2 + 0.1; a += 0.08) {
+          const r = baseR + Math.sin(a * 4 + t * 6) * 3.8;
+          const px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r;
+          if (a === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#2563eb'; ctx.strokeStyle = '#060911'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        drawComicBurst(ctx, 34, 20, 22, 10, 9, '#facc15', '#060911', 'EUREKA!');
+
+        const spots = [
+          { x: w * 0.19, y: h - 54, r: 32, key: 'louis', mood: 'eureka', line: '💡 "Symmetric genius: mass has light\'s wave property!"' },
+          { x: w * 0.50, y: h - 54, r: 32, key: 'bohr', mood: 'giggle', line: '😄 "Haha! Whole-number waves explain my orbits!"' },
+          { x: w * 0.81, y: h - 54, r: 32, key: 'langevin', mood: 'grumble', line: '🧐 "Hold on—can we pass this thesis without Einstein?"' }
+        ];
+        charHotspots[id] = spots;
+        const hov = activeHover[id];
+
+        drawSouthParkCartoon(ctx, spots[0].x, spots[0].y, 0.76, 'louis', 'eureka', t, 0.2, 1, 'Louis', hov && hov.key === 'louis' ? hov.mood : null);
+        drawSouthParkCartoon(ctx, spots[1].x, spots[1].y, 0.76, 'bohr', 'bohr', t, 1.7, -1, 'Niels Bohr', hov && hov.key === 'bohr' ? hov.mood : null);
+        drawSouthParkCartoon(ctx, spots[2].x, spots[2].y, 0.76, 'langevin', 'professor', t, 3.1, -1, 'Langevin', hov && hov.key === 'langevin' ? hov.mood : null);
+        drawHoverReactionBubble(ctx, w, hov);
+      }
+    }
+
+    // Panel 3: 1929 Nobel & Wave Mechanics — Louis, Albert Einstein, & Erwin Schrödinger
+    if (comicCanvases[3]) {
+      const { canvas, ctx, id } = comicCanvases[3];
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      if (w && h) {
+        fillZipTone(ctx, 0, 0, w, h, '#bfdbfe', 'rgba(29, 78, 216, 0.22)', 9, 1.25);
+
+        const mx = w * 0.5, my = 32;
+        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#060911'; ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.arc(mx, my, 19, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#060911'; ctx.font = '900 9.5px Impact, "Arial Black", system-ui'; ctx.textAlign = 'center';
+        ctx.fillText('NOBEL', mx, my - 3);
+        ctx.fillText('1929', mx, my + 9);
+
+        const spots = [
+          { x: w * 0.19, y: h - 54, r: 32, key: 'louis', mood: 'greet', line: '👋 "Merci! Not bad for a medieval history major!"' },
+          { x: w * 0.50, y: h - 54, r: 32, key: 'einstein', mood: 'giggle', line: '🤭 "Hehe, told you he lifted a corner of the veil!"' },
+          { x: w * 0.81, y: h - 54, r: 32, key: 'schrodinger', mood: 'eureka', line: '✨ "Standing waves → 3D orbitals! Let\'s calculate!"' }
+        ];
+        charHotspots[id] = spots;
+        const hov = activeHover[id];
+
+        drawSouthParkCartoon(ctx, spots[0].x, spots[0].y, 0.76, 'louis', 'normal', t, 0.4, 1, 'Louis', hov && hov.key === 'louis' ? hov.mood : null);
+        drawSouthParkCartoon(ctx, spots[1].x, spots[1].y, 0.76, 'einstein', 'einstein', t, 2.0, -1, 'Einstein', hov && hov.key === 'einstein' ? hov.mood : null);
+        drawSouthParkCartoon(ctx, spots[2].x, spots[2].y, 0.76, 'schrodinger', 'schrodinger', t, 3.5, -1, 'Schrödinger', hov && hov.key === 'schrodinger' ? hov.mood : null);
+        drawHoverReactionBubble(ctx, w, hov);
+      }
+    }
+  }
+
+  // Slide 3 Scale Canvas
+  function drawScale(t) {
+    const { canvas, ctx } = scaleC;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+
+    ctx.fillStyle = '#050811'; ctx.fillRect(0, 0, w, h);
+
+    const barY = h - 34;
+    ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(40, barY); ctx.lineTo(w - 40, barY); ctx.stroke();
+
+    ctx.fillStyle = '#e2e8f0'; ctx.font = '700 11px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText('10⁻³⁴ m (Baseball)', 78, barY + 16);
+    ctx.fillText('10⁻¹⁶ m (Bacterium)', w * 0.48, barY + 16);
+    ctx.fillText('10⁻¹⁰ m = Atom Size (Electron)', w - 108, barY + 16);
+
+    const cy = h * 0.45;
+    if (state.obj === 'baseball') {
+      const bx = w * 0.24;
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(bx, cy, 30, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(bx - 10, cy, 19, -0.85, 0.85); ctx.stroke();
+
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(bx + 40, cy); ctx.lineTo(w - 50, cy); ctx.stroke();
+
+      ctx.fillStyle = '#facc15'; ctx.font = '800 13px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText('λ = 1.14 × 10⁻³⁴ m — Straight Classical Path (Zero Wave Spread)', w * 0.52, 28);
+
+      ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(78, barY, 6, 0, Math.PI * 2); ctx.fill();
+    } else if (state.obj === 'bacterium') {
+      const bx = w * 0.24;
+      ctx.fillStyle = '#a3e635'; ctx.beginPath(); ctx.roundRect(bx - 24, cy - 13, 48, 26, 13); ctx.fill();
+      ctx.strokeStyle = '#a3e635'; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let x = bx + 34; x <= w - 50; x += 2) {
+        const y = cy + Math.sin((x - t * 50) * 0.6) * 2.5;
+        if (x === bx + 34) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = '#a3e635'; ctx.font = '800 13px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText('λ = 6.63 × 10⁻¹⁶ m — Still 150,000× Smaller Than an Atom', w * 0.52, 28);
+
+      ctx.fillStyle = '#a3e635'; ctx.beginPath(); ctx.arc(w * 0.48, barY, 6, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      for (let x = 45; x <= w * 0.62; x += 2) {
+        const y = cy + Math.sin((x - t * 90) * 0.16) * 24;
+        if (x === 45) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      const atomX = w * 0.78;
+      const g = ctx.createRadialGradient(atomX, cy, 4, atomX, cy, 36);
+      g.addColorStop(0, 'rgba(52, 211, 153, 0.55)');
+      g.addColorStop(1, 'rgba(52, 211, 153, 0.08)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(atomX, cy, 36, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(atomX, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#34d399'; ctx.font = '700 11px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText('Single Atom (~0.1 nm)', atomX, cy + 50);
+
+      ctx.fillStyle = '#34d399'; ctx.font = '800 13px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText('λ = 0.12 nm — Matches the Diameter of a Single Atom!', w * 0.5, 28);
+
+      ctx.fillStyle = '#34d399'; ctx.beginPath(); ctx.arc(w - 108, barY, 6, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  // Slide 4 Canvas: G.P. Thomson & Davisson-Germer + Animated Scientist Cast Callback
+  function drawProof(t) {
+    const { canvas, ctx } = proofC;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+
+    ctx.fillStyle = '#050811'; ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = 'rgba(226, 232, 240, 0.35)'; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(w * 0.62, 18); ctx.lineTo(w * 0.62, h - 18); ctx.stroke();
+    ctx.setLineDash([]);
+
+    const speedFactor = 6.0 / state.electronSpeed;
+    const beamColor = state.beamMode === 'xray' ? '#facc15' : (state.beamMode === 'particle' ? '#fb7185' : '#38bdf8');
+
+    if (state.expType === 'thomson') {
+      const gunX = w * 0.07, foilX = w * 0.33, screenX = w * 0.55, midY = h * 0.52;
+      ctx.fillStyle = '#f8fafc'; ctx.font = '800 11px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText('G.P. THOMSON · GOLD FOIL TRANSMISSION', w * 0.31, 20);
+      ctx.fillText('FLUORESCENT PLATE (HEAD-ON)', w * 0.81, 20);
+
+      ctx.fillStyle = '#334155'; ctx.fillRect(gunX, midY - 14, 28, 28);
+      ctx.fillStyle = '#ffffff'; ctx.font = '700 11px system-ui';
+      ctx.fillText(state.beamMode === 'xray' ? 'X-Ray' : 'e⁻ Gun', gunX + 14, midY + 28);
+
+      ctx.fillStyle = '#facc15'; ctx.fillRect(foilX - 4, midY - 48, 8, 96);
+      ctx.fillStyle = '#060911';
+      for (let ay = midY - 40; ay <= midY + 40; ay += 10) {
+        ctx.beginPath(); ctx.arc(foilX, ay, 2, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = '#facc15';
+      ctx.fillText('Gold Crystal Foil', foilX, midY + 62);
+
+      ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2;
+      ctx.fillRect(screenX - 4, midY - 68, 8, 136); ctx.strokeRect(screenX - 4, midY - 68, 8, 136);
+
+      const r1 = 22 * speedFactor, r2 = 40 * speedFactor;
+
+      ctx.strokeStyle = beamColor; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(gunX + 28, midY); ctx.lineTo(foilX - 4, midY); ctx.stroke();
+
+      if (state.beamMode === 'particle') {
+        ctx.beginPath(); ctx.moveTo(foilX + 4, midY); ctx.lineTo(screenX - 4, midY); ctx.stroke();
+        for (let i = 0; i < 5; i++) {
+          const px = gunX + 32 + ((t * 140 + i * 35) % (screenX - gunX - 38));
+          ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.arc(px, midY, 3.2, 0, Math.PI * 2); ctx.fill();
+        }
+      } else {
+        ctx.strokeStyle = beamColor; ctx.lineWidth = 1.8;
+        [r1, -r1, r2, -r2].forEach(offset => {
+          ctx.beginPath(); ctx.moveTo(foilX + 4, midY); ctx.lineTo(screenX - 4, midY + offset); ctx.stroke();
+        });
+        for (let k = 0; k < 4; k++) {
+          const prog = ((t * 0.7 + k * 0.25) % 1);
+          const rad = prog * (screenX - foilX - 8);
+          ctx.strokeStyle = state.beamMode === 'xray' ? `rgba(250, 204, 21, ${1 - prog})` : `rgba(56, 189, 248, ${1 - prog})`;
+          ctx.beginPath(); ctx.arc(foilX + 4, midY, rad, -0.55, 0.55); ctx.stroke();
+        }
+      }
+
+      const detX = w * 0.81, detY = midY + 4, detR = Math.min(w * 0.15, h * 0.34);
+      ctx.fillStyle = '#04130d'; ctx.beginPath(); ctx.arc(detX, detY, detR, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.5; ctx.stroke();
+
+      if (state.beamMode === 'particle') {
+        const g = ctx.createRadialGradient(detX, detY, 1, detX, detY, 14);
+        g.addColorStop(0, '#fb7185'); g.addColorStop(1, 'rgba(251, 113, 133, 0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(detX, detY, 14, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f8fafc'; ctx.font = '700 11px system-ui';
+        ctx.fillText('Single dot (Classical prediction)', detX, detY + detR + 18);
+      } else {
+        const ringColor = state.beamMode === 'xray' ? '250, 204, 21' : '52, 211, 153';
+        ctx.fillStyle = `rgba(${ringColor}, 0.95)`; ctx.beginPath(); ctx.arc(detX, detY, 4.5, 0, Math.PI * 2); ctx.fill();
+        [r1 * 0.92, r2 * 0.92].forEach((rr, idx) => {
+          if (rr < detR - 4) {
+            ctx.strokeStyle = `rgba(${ringColor}, ${idx === 0 ? 0.95 : 0.72})`;
+            ctx.lineWidth = idx === 0 ? 4.5 : 3;
+            ctx.beginPath(); ctx.arc(detX, detY, rr, 0, Math.PI * 2); ctx.stroke();
+          }
+        });
+        ctx.fillStyle = '#34d399'; ctx.font = '800 11px system-ui';
+        ctx.fillText('Concentric Diffraction Rings!', detX, detY + detR + 18);
+      }
+    } else {
+      const crystalX = w * 0.35, crystalY = h * 0.68;
+      ctx.fillStyle = '#f8fafc'; ctx.font = '800 11px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText('DAVISSON & GERMER · NICKEL CRYSTAL REFLECTION', w * 0.31, 20);
+      ctx.fillText('DETECTOR SIGNAL VS. ANGLE (θ)', w * 0.81, 20);
+
+      ctx.fillStyle = '#334155'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
+      ctx.fillRect(crystalX - 46, crystalY, 92, 42);
+      ctx.strokeRect(crystalX - 46, crystalY, 92, 42);
+      ctx.fillStyle = '#38bdf8';
+      for (let row = 0; row < 3; row++) {
+        for (let col = -3; col <= 3; col++) {
+          ctx.beginPath();
+          ctx.arc(crystalX + col * 12, crystalY + 9 + row * 12, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.fillStyle = '#f8fafc'; ctx.font = '700 11px system-ui';
+      ctx.fillText('Nickel Single Crystal (54 V e⁻)', crystalX, crystalY + 56);
+
+      const gunY = 46;
+      ctx.fillStyle = '#334155'; ctx.fillRect(crystalX - 14, gunY, 28, 26);
+      ctx.fillStyle = '#ffffff'; ctx.fillText(state.beamMode === 'xray' ? 'X-Ray' : '54 V e⁻ Gun', crystalX, gunY - 7);
+
+      ctx.strokeStyle = beamColor; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(crystalX, gunY + 26); ctx.lineTo(crystalX, crystalY); ctx.stroke();
+
+      const arcR = Math.min(w * 0.22, h * 0.44);
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.5)'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.arc(crystalX, crystalY, arcR, Math.PI, Math.PI * 1.5); ctx.stroke();
+      ctx.setLineDash([]);
+
+      const detDeg = state.detectorAngle;
+      const detRad = -Math.PI / 2 - (detDeg * Math.PI) / 180;
+      const detPosX = crystalX + Math.cos(detRad) * arcR;
+      const detPosY = crystalY + Math.sin(detRad) * arcR;
+
+      const peakDeg = 50;
+      const peakRad = -Math.PI / 2 - (peakDeg * Math.PI) / 180;
+
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(crystalX, crystalY, 34, detRad, -Math.PI / 2); ctx.stroke();
+      ctx.fillStyle = '#facc15'; ctx.font = '800 11px system-ui';
+      ctx.fillText(`θ = ${detDeg}°`, crystalX - 44, crystalY - 38);
+
+      if (state.beamMode === 'particle') {
+        for (let deg = 20; deg <= 80; deg += 15) {
+          const ang = -Math.PI / 2 - (deg * Math.PI) / 180;
+          ctx.strokeStyle = 'rgba(251, 113, 133, 0.55)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(crystalX, crystalY);
+          ctx.lineTo(crystalX + Math.cos(ang) * arcR, crystalY + Math.sin(ang) * arcR);
+          ctx.stroke();
+        }
+      } else {
+        const lobeX = crystalX + Math.cos(peakRad) * arcR;
+        const lobeY = crystalY + Math.sin(peakRad) * arcR;
+        ctx.strokeStyle = beamColor; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(crystalX, crystalY); ctx.lineTo(lobeX, lobeY); ctx.stroke();
+
+        for (let k = 0; k < 3; k++) {
+          const prog = ((t * 0.75 + k * 0.33) % 1);
+          const rad = prog * arcR;
+          ctx.strokeStyle = state.beamMode === 'xray' ? `rgba(250, 204, 21, ${1 - prog})` : `rgba(56, 189, 248, ${1 - prog})`;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.arc(crystalX, crystalY, rad, peakRad - 0.22, peakRad + 0.22); ctx.stroke();
+        }
+      }
+
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(crystalX, crystalY); ctx.lineTo(detPosX, detPosY); ctx.stroke();
+      ctx.setLineDash([]);
+
+      const isPeak = state.beamMode !== 'particle' && Math.abs(detDeg - peakDeg) <= 4;
+      ctx.fillStyle = isPeak ? '#34d399' : '#facc15';
+      ctx.strokeStyle = '#060911'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(detPosX, detPosY, isPeak ? 10 : 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = isPeak ? '#34d399' : '#facc15'; ctx.font = '800 11px system-ui';
+      ctx.fillText(`Detector (${detDeg}°)`, detPosX - 36, detPosY - 13);
+
+      const plotX = w * 0.67, plotY = h * 0.74, plotW = w * 0.28, plotH = h * 0.48;
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(plotX, plotY - plotH); ctx.lineTo(plotX, plotY); ctx.lineTo(plotX + plotW, plotY);
+      ctx.stroke();
+
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '700 11px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText('Detector Angle θ (20° → 80°)', plotX + plotW * 0.5, plotY + 17);
+
+      const getIntensity = (deg) => {
+        if (state.beamMode === 'particle') {
+          return 0.25 + 0.12 * Math.cos(((deg - 20) / 60) * Math.PI * 0.5);
+        }
+        const diff = (deg - peakDeg) / 6.2;
+        return 0.14 + 0.8 * Math.exp(-diff * diff);
+      };
+
+      ctx.beginPath();
+      for (let i = 0; i <= 60; i++) {
+        const deg = 20 + i;
+        const px = plotX + (i / 60) * plotW;
+        const py = plotY - getIntensity(deg) * plotH;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = state.beamMode === 'particle' ? '#fb7185' : '#34d399';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      const curX = plotX + ((detDeg - 20) / 60) * plotW;
+      const curY = plotY - getIntensity(detDeg) * plotH;
+      ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#060911'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(curX, curY, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = isPeak ? '#34d399' : '#f8fafc';
+      ctx.font = '800 11px system-ui';
+      ctx.fillText(
+        state.beamMode === 'particle'
+          ? 'Smooth Scatter (No Peak)'
+          : (isPeak ? '★ CONSTRUCTIVE PEAK AT 50°!' : `Angle ${detDeg}° (Sweep to 50° for Peak)`),
+        plotX + plotW * 0.5,
+        plotY + 33
+      );
+    }
+
+    // Draw the animated South-Park-style scientist cast strip on Slide 4 (calling back Slide 1!)
+    if (labCastC) {
+      const { canvas: lc, ctx: lctx, id: lid } = labCastC;
+      const lw = lc.clientWidth, lh = lc.clientHeight;
+      if (lw && lh) {
+        if (state.expType === 'thomson') {
+          fillZipTone(lctx, 0, 0, lw, lh, '#fef08a', 'rgba(217, 119, 6, 0.2)', 8, 1.15);
+          const spots = [
+            { x: lw * 0.28, y: lh - 46, r: 34, key: 'jj', mood: 'grumble', line: '😤 J.J.: "I proved e⁻ is a particle—now my son proves it\'s a wave?!"' },
+            { x: lw * 0.72, y: lh - 46, r: 34, key: 'gp', mood: 'giggle', line: '🤭 G.P.: "Hehe! Look at those bullseye rings through gold foil, Dad!"' }
+          ];
+          charHotspots[lid] = spots;
+          const hov = activeHover[lid];
+          drawSouthParkCartoon(lctx, spots[0].x, spots[0].y, 0.72, 'jjthomson', 'professor', t, 0.3, 1, 'J.J. Thomson', hov && hov.key === 'jj' ? hov.mood : null);
+          drawSouthParkCartoon(lctx, spots[1].x, spots[1].y, 0.72, 'gpthomson', 'labcoat', t, 2.4, -1, 'G.P. Thomson', hov && hov.key === 'gp' ? hov.mood : null);
+          drawHoverReactionBubble(lctx, lw, hov);
+        } else {
+          fillZipTone(lctx, 0, 0, lw, lh, '#bae6fd', 'rgba(2, 132, 199, 0.22)', 8, 1.15);
+          const spots = [
+            { x: lw * 0.28, y: lh - 46, r: 34, key: 'dav', mood: 'greet', line: '👋 Davisson: "Sweep that detector to 50°—watch the wave spike!"' },
+            { x: lw * 0.72, y: lh - 46, r: 34, key: 'ger', mood: 'eureka', line: '✨ Germer: "Our nickel crystal matches de Broglie\'s λ to 1%!"' }
+          ];
+          charHotspots[lid] = spots;
+          const hov = activeHover[lid];
+          drawSouthParkCartoon(lctx, spots[0].x, spots[0].y, 0.72, 'davisson', 'labcoat', t, 0.8, 1, 'C. Davisson', hov && hov.key === 'dav' ? hov.mood : null);
+          drawSouthParkCartoon(lctx, spots[1].x, spots[1].y, 0.72, 'germer', 'normal', t, 2.9, -1, 'L. Germer', hov && hov.key === 'ger' ? hov.mood : null);
+          drawHoverReactionBubble(lctx, lw, hov);
+        }
+      }
+    }
+  }
+
+  // Slide 5 Epilogue
+  const epiImpacts = [];
+  let lastCycleIdx = -1;
+
+  function sampleWaveImpactOffset(maxHalfH) {
+    for (let tries = 0; tries < 40; tries++) {
+      const u = (Math.random() * 2 - 1);
+      const env = Math.exp(-u * u * 2.2);
+      const fringe = 0.25 + 0.75 * Math.pow(Math.cos(u * Math.PI * 2.5), 2);
+      if (Math.random() < env * fringe) {
+        return u * maxHalfH;
+      }
+    }
+    return (Math.random() * 2 - 1) * maxHalfH * 0.5;
+  }
+
+  function drawEpilogue(t) {
+    const { canvas, ctx } = epiC;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+
+    ctx.fillStyle = '#050811'; ctx.fillRect(0, 0, w, h);
+    const cy = h * 0.52;
+
+    if (state.epiModel === 'marble') {
+      const px = ((t * 140) % (w - 80)) + 40;
+      ctx.strokeStyle = 'rgba(251,113,133,0.45)'; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(40, cy); ctx.lineTo(w - 40, cy); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.arc(px, cy, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.font = '800 12px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText('Classical Marble: Has position, zero wave spread (Fails crystal test)', w * 0.5, 28);
+    } else if (state.epiModel === 'wiggle') {
+      const px = ((t * 130) % (w - 80)) + 40;
+      const py = cy + Math.sin(px * 0.08) * 34;
+      ctx.strokeStyle = 'rgba(250,204,21,0.5)'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let x = 40; x <= w - 40; x += 3) {
+        const y = cy + Math.sin(x * 0.08) * 34;
+        if (x === 40) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(px, py, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#facc15'; ctx.font = '800 12px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText('Misconception: Electrons do NOT physically bob up and down!', w * 0.5, 28);
+    } else {
+      const detX = w - 72;
+      const detTop = 44, detH = h - 88;
+      ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.5;
+      ctx.fillRect(detX, detTop, 14, detH); ctx.strokeRect(detX, detTop, 14, detH);
+
+      const rate = 0.62;
+      const totalCycle = t * rate;
+      const cycleIdx = Math.floor(totalCycle);
+      const cycle = totalCycle - cycleIdx;
+
+      if (cycleIdx !== lastCycleIdx) {
+        lastCycleIdx = cycleIdx;
+        const dy = sampleWaveImpactOffset(detH * 0.44);
+        epiImpacts.push({ dy, bornAt: cycleIdx });
+        if (epiImpacts.length > 26) epiImpacts.shift();
+      }
+
+      for (let i = 0; i < epiImpacts.length; i++) {
+        const imp = epiImpacts[i];
+        const isCurrent = (i === epiImpacts.length - 1);
+        if (isCurrent && cycle < 0.76) continue;
+        const age = cycleIdx - imp.bornAt;
+        const alpha = Math.max(0.28, 1 - age * 0.03);
+        ctx.fillStyle = `rgba(52, 211, 153, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(detX + 7, cy + imp.dy, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const activeImpact = epiImpacts[epiImpacts.length - 1];
+      const hitY = cy + (activeImpact ? activeImpact.dy : 0);
+
+      if (cycle < 0.76) {
+        const centerX = 50 + (cycle / 0.76) * (detX - 60);
+        const grad = ctx.createRadialGradient(centerX, cy, 4, centerX, cy, 62);
+        grad.addColorStop(0, 'rgba(56, 189, 248, 0.52)');
+        grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(centerX, cy, 62, 0, Math.PI * 2); ctx.fill();
+
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        for (let dx = -58; dx <= 58; dx += 2) {
+          const env = Math.exp(-(dx * dx) / 1050);
+          const y = cy + Math.sin((dx + centerX) * 0.24) * 28 * env;
+          if (dx === -58) ctx.moveTo(centerX + dx, y); else ctx.lineTo(centerX + dx, y);
+        }
+        ctx.stroke();
+        ctx.fillStyle = '#38bdf8'; ctx.font = '800 12px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText('1. In Flight: Spread-out Quantum Probability Wave', w * 0.45, 28);
+      } else {
+        const flashProg = (cycle - 0.76) / 0.24;
+        const r = 6 + Math.sin(flashProg * Math.PI) * 14;
+        ctx.fillStyle = '#34d399'; ctx.beginPath(); ctx.arc(detX + 7, hitY, r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(detX + 7, hitY, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#34d399'; ctx.font = '800 12px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText('2. On Impact: Wave Collapses at a New Random Spot!', w * 0.45, 28);
+      }
+
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '700 11px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText('Detector Screen', detX + 7, detTop + detH + 18);
+    }
+  }
+
+  // Slide 6 Summary Exit Cast Canvas
+  function drawSummaryCast(t) {
+    if (!summaryCastC) return;
+    const { canvas, ctx, id } = summaryCastC;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+
+    fillZipTone(ctx, 0, 0, w, h, '#fef08a', 'rgba(217, 119, 6, 0.2)', 8, 1.15);
+    const spots = [
+      { x: w * 0.16, y: h - 42, r: 28, key: 'louis', mood: 'greet', line: '👋 "Au revoir! Remember λ = h/mv!"' },
+      { x: w * 0.39, y: h - 42, r: 28, key: 'bohr', mood: 'giggle', line: '😄 "Standing waves fit every orbit!"' },
+      { x: w * 0.62, y: h - 42, r: 28, key: 'einstein', mood: 'giggle', line: '🤭 "Corner of the veil: lifted!"' },
+      { x: w * 0.85, y: h - 42, r: 28, key: 'schrodinger', mood: 'eureka', line: '✨ "Onward to 3D quantum orbitals!"' }
+    ];
+    charHotspots[id] = spots;
+    const hov = activeHover[id];
+
+    drawSouthParkCartoon(ctx, spots[0].x, spots[0].y, 0.66, 'louis', 'normal', t, 0.0, 1, 'Louis', hov && hov.key === 'louis' ? hov.mood : null);
+    drawSouthParkCartoon(ctx, spots[1].x, spots[1].y, 0.66, 'bohr', 'bohr', t, 1.4, -1, 'Bohr', hov && hov.key === 'bohr' ? hov.mood : null);
+    drawSouthParkCartoon(ctx, spots[2].x, spots[2].y, 0.66, 'einstein', 'einstein', t, 2.8, -1, 'Einstein', hov && hov.key === 'einstein' ? hov.mood : null);
+    drawSouthParkCartoon(ctx, spots[3].x, spots[3].y, 0.66, 'schrodinger', 'schrodinger', t, 4.1, -1, 'Schrödinger', hov && hov.key === 'schrodinger' ? hov.mood : null);
+    drawHoverReactionBubble(ctx, w, hov);
+  }
+
+  let lastTs = 0;
+  function loop(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
+    lastTs = ts;
+    state.animTime += dt;
+
+    if (state.act === 1) drawComicPanels(state.animTime);
+    else if (state.act === 3) drawScale(state.animTime);
+    else if (state.act === 4) drawProof(state.animTime);
+    else if (state.act === 5) drawEpilogue(state.animTime);
+    else if (state.act === 6) drawSummaryCast(state.animTime);
+
+    requestAnimationFrame(loop);
+  }
+
+  syncExpSliderUI();
+  renderSelfCheck();
+  renderSlots();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
