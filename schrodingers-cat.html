@@ -1,0 +1,2867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Special Issue #3.5: Schrödinger's Cat &amp; Quantum Orbitals</title>
+<style>
+  :root {
+    --bg-app: #070b14;
+    --bg-panel: #101729;
+    --bg-card: #17213a;
+    --bg-elevated: #212f52;
+    --border: #475569;
+    --text-main: #ffffff;
+    --text-muted: #e2e8f0;
+    --text-dim: #cbd5e1;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.2);
+    --accent-border: #38bdf8;
+    --gold: #facc15;
+    --gold-bg: rgba(250, 204, 21, 0.2);
+    --gold-border: #facc15;
+    --ok: #34d399;
+    --ok-bg: rgba(52, 211, 153, 0.2);
+    --ok-border: #34d399;
+    --warn: #fb7185;
+    --warn-bg: rgba(251, 113, 133, 0.2);
+    --warn-border: #fb7185;
+    --purple: #c084fc;
+    --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-eq: "Outfit", ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+    --font-display: Impact, "Arial Black", "Trebuchet MS", system-ui, sans-serif;
+    --comic-ink: #060911;
+  }
+
+  [data-theme="light"] {
+    --bg-app: #f3eedf;
+    --bg-panel: #ffffff;
+    --bg-card: #f8f4e8;
+    --bg-elevated: #ebe4d1;
+    --border: #0f172a;
+    --text-main: #060911;
+    --text-muted: #1e293b;
+    --text-dim: #334155;
+    --accent: #0369a1;
+    --accent-bg: rgba(3, 105, 161, 0.14);
+    --accent-border: #0369a1;
+    --gold: #a16207;
+    --gold-bg: rgba(250, 204, 21, 0.35);
+    --gold-border: #a16207;
+    --ok: #047857;
+    --ok-bg: rgba(4, 120, 87, 0.14);
+    --ok-border: #047857;
+    --warn: #b91c1c;
+    --warn-bg: rgba(185, 28, 28, 0.14);
+    --warn-border: #b91c1c;
+    --purple: #7e22ce;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-ui);
+    background-color: var(--bg-app);
+    background-image: radial-gradient(rgba(148, 163, 184, 0.09) 1px, transparent 1px);
+    background-size: 9px 9px;
+    color: var(--text-main);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.6rem;
+    transition: background 0.25s, color 0.25s;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 1200px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  /* ================= TOP NAVIGATION BAR ================= */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    background: var(--bg-panel);
+    border: 3px solid var(--comic-ink);
+    box-shadow: 4px 4px 0 var(--comic-ink);
+    border-radius: 12px;
+    padding: 0.42rem 0.65rem;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 0.42rem; }
+  .issue-badge {
+    background: #c084fc;
+    color: #060911;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    padding: 0.16rem 0.44rem;
+    border: 2px solid #060911;
+    box-shadow: 2px 2px 0 #060911;
+    text-transform: uppercase;
+  }
+  .brand-title { font-family: var(--font-display); font-weight: 900; font-size: 0.98rem; letter-spacing: 0.03em; }
+  .brand-sub {
+    font-size: 0.7rem; color: var(--text-main); font-weight: 800;
+    background: var(--bg-card); padding: 0.14rem 0.44rem;
+    border-radius: 99px; border: 1.5px solid var(--border);
+  }
+
+  .act-tabs { display: flex; gap: 0.28rem; flex-wrap: wrap; }
+  .act-tab {
+    min-height: 44px; padding: 0.25rem 0.58rem;
+    border-radius: 9px; border: 2px solid var(--comic-ink);
+    box-shadow: 2px 2px 0 var(--comic-ink);
+    background: var(--bg-card); color: var(--text-main);
+    font-family: var(--font-ui); font-weight: 800; font-size: 0.75rem; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    transition: transform 0.15s, background 0.2s;
+  }
+  .act-tab:hover { transform: translateY(-1px); }
+  .act-tab.active { background: #c084fc; color: #060911; }
+  .act-tab.done .step-badge { background: #38bdf8; color: #060911; }
+  .step-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--bg-elevated); color: var(--text-main); font-size: 0.68rem; font-weight: 900;
+    border: 1.5px solid #060911;
+  }
+  .act-tab.active .step-badge { background: #060911; color: #facc15; }
+
+  .util-btns { display: flex; gap: 0.28rem; }
+  .util-btn {
+    min-height: 44px; min-width: 44px; padding: 0.25rem 0.55rem;
+    border-radius: 9px; border: 2px solid var(--comic-ink);
+    box-shadow: 2px 2px 0 var(--comic-ink);
+    background: var(--bg-card); color: var(--text-main);
+    font-family: var(--font-ui); font-size: 0.76rem; font-weight: 800; cursor: pointer;
+  }
+  .util-btn:hover { transform: translateY(-1px); }
+
+  .act-panel { display: none; flex-direction: column; gap: 0.7rem; animation: fadeIn 0.25s ease; }
+  .act-panel.active { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Chapter Banner shared across all 4 Slides */
+  .comic-chapter-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--bg-panel);
+    border: 3px solid var(--comic-ink);
+    box-shadow: 4px 4px 0 var(--comic-ink);
+    border-radius: 12px; padding: 0.55rem 0.85rem; gap: 0.6rem; flex-wrap: wrap;
+  }
+  .chapter-tag {
+    display: inline-block;
+    background: #facc15; color: #060911;
+    border: 2px solid #060911;
+    font-family: var(--font-display); font-size: 0.72rem; font-weight: 900;
+    padding: 0.12rem 0.48rem; text-transform: uppercase; letter-spacing: 0.05em;
+    margin-bottom: 0.2rem;
+  }
+  .chapter-title { font-family: var(--font-ui); font-size: 1rem; font-weight: 900; color: var(--text-main); }
+
+  .primary-cta {
+    min-height: 46px; padding: 0.5rem 1.05rem;
+    border-radius: 10px; border: 2.5px solid #060911;
+    background: #38bdf8; color: #060911;
+    font-family: var(--font-ui); font-weight: 900; font-size: 0.88rem; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+    box-shadow: 3px 3px 0 #060911;
+    transition: transform 0.15s, filter 0.2s;
+  }
+  .primary-cta:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #060911; }
+  .primary-cta.ok-btn { background: #34d399; color: #060911; }
+  .primary-cta.gold-btn { background: #facc15; color: #060911; }
+  .primary-cta.purple-btn { background: #c084fc; color: #060911; }
+
+  /* ================= SLIDE 1: 4-COLUMN SILVER-AGE COMIC STRIP ================= */
+  .comic-book-page {
+    background-color: #f6f0de;
+    background-image: radial-gradient(rgba(15, 23, 42, 0.07) 1px, transparent 1px);
+    background-size: 9px 9px;
+    border: 4px solid #060911;
+    border-radius: 14px;
+    padding: 0.7rem;
+    box-shadow: 6px 6px 0 #060911;
+  }
+  .comic-strip-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.65rem;
+    align-items: stretch;
+  }
+  .comic-column {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+  .comic-frame {
+    background: #ffffff;
+    color: #060911;
+    border: 3.5px solid #060911;
+    box-shadow: 4px 4px 0 #060911;
+    padding: 0.45rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.42rem;
+    flex: 1;
+    position: relative;
+    transition: transform 0.2s;
+  }
+  .comic-frame.revealed {
+    animation: popFrame 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .comic-frame.locked {
+    cursor: pointer;
+    background-color: #fffbeb;
+    background-image: radial-gradient(rgba(126, 34, 206, 0.12) 1.2px, transparent 1.2px);
+    background-size: 8px 8px;
+    align-items: center;
+    justify-content: center;
+    min-height: 315px;
+    text-align: center;
+    padding: 1rem;
+  }
+  .comic-frame.locked:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 #7e22ce;
+  }
+  @keyframes popFrame {
+    from { opacity: 0; transform: scale(0.95) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .comic-caption-top {
+    background: #facc15;
+    color: #060911;
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 900;
+    padding: 0.24rem 0.48rem;
+    border: 2.5px solid #060911;
+    box-shadow: 2px 2px 0 #060911;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .comic-canvas-box {
+    width: 100%;
+    height: 195px;
+    border: 3px solid #060911;
+    background: #38bdf8;
+    position: relative;
+  }
+  .comic-canvas-box canvas { width: 100%; height: 100%; display: block; }
+
+  .bubble-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.38rem;
+    flex: 1;
+    justify-content: center;
+  }
+  .speech-bubble {
+    background: #ffffff;
+    color: #060911;
+    border: 2.5px solid #060911;
+    border-radius: 12px;
+    padding: 0.45rem 0.55rem;
+    font-family: var(--font-ui);
+    font-size: 0.81rem;
+    font-weight: 700;
+    line-height: 1.3;
+    box-shadow: 2.5px 2.5px 0 #060911;
+    position: relative;
+  }
+  .speech-bubble strong { color: #b91c1c; font-weight: 900; text-transform: uppercase; letter-spacing: 0.02em; }
+
+  .panel-story-card {
+    background: var(--bg-panel);
+    color: var(--text-main);
+    border: 2.5px solid var(--comic-ink);
+    box-shadow: 3px 3px 0 var(--comic-ink);
+    border-radius: 10px;
+    padding: 0.55rem 0.68rem;
+    font-size: 0.8rem;
+    line-height: 1.38;
+  }
+  .panel-story-card.muted-story {
+    opacity: 0.78;
+    font-style: italic;
+  }
+  .story-tag {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--purple);
+    margin-bottom: 0.18rem;
+  }
+  .panel-story-card p { color: var(--text-muted); }
+  .panel-story-card strong { color: var(--text-main); }
+
+  /* ================= SLIDE 2: SIDE-BY-SIDE SANDBOX ================= */
+  .sandbox-dual-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    align-items: stretch;
+  }
+  .sandbox-dual-grid.compare-three {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  .canvas-card {
+    background: var(--bg-panel);
+    border: 3px solid var(--comic-ink);
+    box-shadow: 4px 4px 0 var(--comic-ink);
+    border-radius: 14px;
+    padding: 0.7rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+  .canvas-card.hidden-card {
+    display: none;
+  }
+  .card-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+  .card-top-title {
+    font-family: var(--font-display);
+    font-size: 0.92rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--text-main);
+  }
+  .canvas-wrap {
+    width: 100%;
+    height: clamp(255px, 39dvh, 330px);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #050811;
+    border: 2.5px solid var(--comic-ink);
+    cursor: pointer;
+  }
+  .canvas-wrap canvas { width: 100%; height: 100%; display: block; }
+
+  .control-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem;
+    background: var(--bg-card);
+    border: 2px solid var(--comic-ink);
+    border-radius: 10px;
+    padding: 0.45rem 0.62rem;
+    flex-wrap: wrap;
+  }
+  .btn-group {
+    display: flex;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+  }
+  .mini-cta {
+    min-height: 40px;
+    padding: 0.32rem 0.72rem;
+    border-radius: 8px;
+    border: 2px solid #060911;
+    box-shadow: 2px 2px 0 #060911;
+    background: var(--bg-elevated);
+    color: var(--text-main);
+    font-family: var(--font-ui);
+    font-weight: 800;
+    font-size: 0.79rem;
+    cursor: pointer;
+    transition: transform 0.12s;
+  }
+  .mini-cta:hover { transform: translateY(-1px); background: #38bdf8; color: #060911; }
+  .mini-cta.gold { background: #facc15; color: #060911; }
+  .mini-cta.ok { background: #34d399; color: #060911; }
+  .mini-cta.purple { background: #c084fc; color: #060911; }
+
+  .readout-pill {
+    font-family: var(--font-eq); font-size: 0.76rem; font-weight: 900;
+    padding: 0.22rem 0.52rem;
+    border-radius: 6px; background: var(--accent-bg); border: 1.5px solid var(--accent-border);
+    text-align: center; color: var(--accent); font-variant-numeric: tabular-nums;
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .readout-pill.ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); }
+  .readout-pill.purple { background: rgba(192, 132, 252, 0.2); border-color: #c084fc; color: var(--purple); }
+  .readout-pill.gold { background: var(--gold-bg); border-color: var(--gold-border); color: var(--gold); }
+
+  .callout-box {
+    background: var(--bg-card);
+    border: 2px solid var(--comic-ink);
+    border-radius: 10px;
+    padding: 0.58rem 0.72rem;
+    font-size: 0.82rem;
+    line-height: 1.42;
+    color: var(--text-muted);
+    flex: 1;
+  }
+  .callout-box strong { color: var(--text-main); }
+
+  /* ================= SLIDE 3: BEHIND THE QUOTES (POST-EXPERIENCE) ================= */
+  .lab-grid {
+    display: grid;
+    grid-template-columns: 1.34fr 1fr;
+    gap: 0.75rem;
+  }
+  .narrative-card {
+    background: var(--bg-panel);
+    border: 3px solid var(--comic-ink);
+    box-shadow: 4px 4px 0 var(--comic-ink);
+    border-radius: 14px; padding: 0.85rem;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 0.6rem;
+  }
+  .kicker { font-family: var(--font-display); font-size: 0.75rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gold); }
+  .story-headline { font-family: var(--font-ui); font-size: 1.12rem; font-weight: 900; line-height: 1.25; margin: 0.18rem 0 0.35rem; color: var(--text-main); }
+  .story-body { font-size: 0.86rem; line-height: 1.45; color: var(--text-muted); }
+  .story-body strong { color: var(--text-main); }
+
+  .big-concept-banner {
+    background: linear-gradient(135deg, rgba(192, 132, 252, 0.18), rgba(56, 189, 248, 0.14));
+    border: 2px solid #c084fc;
+    border-radius: 10px;
+    padding: 0.55rem 0.75rem;
+    font-size: 0.82rem;
+    line-height: 1.4;
+    color: var(--text-main);
+  }
+  .big-concept-banner strong { color: var(--gold); }
+
+  .compare-pills {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.45rem;
+  }
+  .cmp-pill {
+    min-height: 52px; padding: 0.4rem 0.5rem;
+    border-radius: 10px; border: 2px solid var(--comic-ink);
+    box-shadow: 2px 2px 0 var(--comic-ink);
+    background: var(--bg-card); color: var(--text-main);
+    font-family: var(--font-ui); font-size: 0.79rem; font-weight: 800; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; gap: 0.15rem;
+  }
+  .cmp-pill.active { background: #facc15; color: #060911; }
+  .cmp-pill .sub { font-size: 0.69rem; color: var(--text-dim); font-weight: 700; }
+  .cmp-pill.active .sub { color: #060911; }
+
+  .lab-cast-strip {
+    background-color: #f6f0de;
+    background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px);
+    background-size: 8px 8px;
+    border: 3px solid #060911;
+    box-shadow: 3px 3px 0 #060911;
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .lab-cast-header {
+    background: #c084fc;
+    color: #060911;
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    padding: 0.2rem 0.55rem;
+    border-bottom: 2.5px solid #060911;
+    text-transform: uppercase;
+  }
+  .lab-cast-canvas-box {
+    width: 100%;
+    height: 112px;
+    position: relative;
+  }
+  .lab-cast-canvas-box canvas { width: 100%; height: 100%; display: block; }
+
+  /* ================= SLIDE 4: FINALE & 3-QUESTION SELF-CHECK ================= */
+  .summary-comic-sheet {
+    background-color: #f6f0de;
+    background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px);
+    background-size: 9px 9px;
+    border: 4px solid #060911;
+    box-shadow: 6px 6px 0 #060911;
+    border-radius: 14px;
+    padding: 0.85rem;
+    color: #060911;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .summary-masthead {
+    background: #6b21a8;
+    color: #ffffff;
+    border: 3px solid #060911;
+    box-shadow: 4px 4px 0 #060911;
+    padding: 0.5rem 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .summary-masthead h2 {
+    font-family: var(--font-display);
+    font-size: 1.22rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-shadow: 2px 2px 0 #060911;
+  }
+  .summary-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.65rem;
+  }
+  .sum-card {
+    background: #ffffff;
+    border: 3px solid #060911;
+    box-shadow: 4px 4px 0 #060911;
+    padding: 0.65rem 0.7rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .sum-card-badge {
+    align-self: flex-start;
+    background: #facc15;
+    color: #060911;
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 900;
+    padding: 0.14rem 0.45rem;
+    border: 2px solid #060911;
+    text-transform: uppercase;
+  }
+  .sum-card h3 {
+    font-family: var(--font-ui);
+    font-size: 0.95rem;
+    font-weight: 900;
+    color: #060911;
+    line-height: 1.25;
+  }
+  .sum-card p {
+    font-size: 0.81rem;
+    line-height: 1.4;
+    color: #1e293b;
+    font-weight: 600;
+  }
+  .summary-bottom-bar {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 0.75rem;
+    align-items: center;
+    background: #ffffff;
+    border: 3px solid #060911;
+    box-shadow: 4px 4px 0 #060911;
+    padding: 0.65rem 0.85rem;
+  }
+  .summary-cast-box {
+    width: 100%;
+    height: 112px;
+    border: 2.5px solid #060911;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .summary-cast-box canvas { width: 100%; height: 100%; display: block; }
+
+  .self-check-card {
+    background: #ffffff;
+    border: 3px solid #060911;
+    box-shadow: 4px 4px 0 #060911;
+    border-radius: 10px;
+    padding: 0.72rem 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+  .sc-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .sc-badge {
+    background: #6b21a8;
+    color: #ffffff;
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    padding: 0.16rem 0.5rem;
+    border: 2px solid #060911;
+    text-transform: uppercase;
+  }
+  .sc-progress {
+    font-family: var(--font-eq);
+    font-size: 0.78rem;
+    font-weight: 900;
+    color: #0f172a;
+    background: #fef08a;
+    padding: 0.14rem 0.5rem;
+    border-radius: 99px;
+    border: 1.5px solid #060911;
+  }
+  .sc-question {
+    font-size: 0.91rem;
+    font-weight: 800;
+    color: #060911;
+    line-height: 1.38;
+  }
+  .sc-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.45rem;
+  }
+  .sc-opt-btn {
+    min-height: 46px;
+    padding: 0.42rem 0.58rem;
+    border-radius: 8px;
+    border: 2px solid #060911;
+    box-shadow: 2px 2px 0 #060911;
+    background: #f8fafc;
+    color: #060911;
+    font-family: var(--font-ui);
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.12s, background 0.15s;
+  }
+  .sc-opt-btn:hover:not(:disabled) {
+    background: #f3e8ff;
+    transform: translateY(-1px);
+  }
+  .sc-opt-btn.correct {
+    background: #bbf7d0;
+    border-color: #047857;
+    color: #064e3b;
+    font-weight: 800;
+  }
+  .sc-opt-btn.wrong {
+    background: #fecdd3;
+    border-color: #b91c1c;
+    color: #7f1d1d;
+  }
+  .sc-feedback-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    background: #f1f5f9;
+    border: 2px solid #060911;
+    border-radius: 8px;
+    padding: 0.45rem 0.65rem;
+    font-size: 0.81rem;
+    line-height: 1.38;
+    color: #0f172a;
+  }
+  .sc-feedback-row.ok { background: #dcfce7; border-color: #047857; }
+  .sc-feedback-row.warn { background: #ffe4e6; border-color: #b91c1c; }
+
+  /* Dismissible Opening Big Idea Overlay */
+  .intro-overlay {
+    position: fixed; inset: 0;
+    background: rgba(5, 8, 17, 0.86);
+    backdrop-filter: blur(5px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 1rem; z-index: 50; cursor: pointer; overflow-y: auto;
+  }
+  .intro-overlay.hidden { display: none; }
+  .intro-card {
+    max-width: 495px; margin: auto;
+    background: var(--bg-panel);
+    border: 3.5px solid #060911;
+    box-shadow: 6px 6px 0 #c084fc;
+    border-radius: 16px; padding: 1.2rem 1.35rem;
+    display: flex; flex-direction: column; gap: 0.65rem; text-align: center;
+  }
+  .intro-badge {
+    align-self: center; font-family: var(--font-display); font-size: 0.76rem; font-weight: 900;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    padding: 0.2rem 0.65rem; border-radius: 8px;
+    background: #c084fc; color: #060911; border: 2px solid #060911;
+  }
+  .intro-card h2 { font-family: var(--font-ui); font-size: 1.36rem; font-weight: 900; line-height: 1.2; color: var(--text-main); }
+  .intro-card p { font-size: 0.89rem; line-height: 1.45; color: var(--text-muted); }
+  .intro-sub { font-size: 0.78rem; color: var(--text-dim); font-weight: 700; }
+
+  @media (max-width: 1080px) {
+    .sandbox-dual-grid.compare-three { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 1020px) {
+    .comic-strip-grid, .summary-cards-grid { grid-template-columns: repeat(2, 1fr); }
+    .sandbox-dual-grid, .sandbox-dual-grid.compare-three, .lab-grid, .summary-bottom-bar { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    .sc-options, .compare-pills { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .comic-strip-grid, .summary-cards-grid { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Opening "Big Idea" Overlay -->
+<div class="intro-overlay" id="introOverlay" role="dialog" aria-label="Big Idea">
+  <div class="intro-card">
+    <span class="intro-badge">Special Issue #3.5 · Quantum Spin-Off · 1935</span>
+    <h2>Both States Exist at Once Until You Look—Just Like an Electron Cloud</h2>
+    <p>In 1935, <strong>Erwin Schrödinger</strong> imagined sealing a cat in a box with one radioactive atom to show how quantum <strong>superposition</strong> works: until someone opens the lid, <strong>both Alive and Dead exist at the exact same time</strong>—just like an electron exists everywhere in its <strong>orbital probability cloud</strong> until a detector pinpoints it.</p>
+    <button class="primary-cta purple-btn" type="button">Explore Special Issue #3.5 →</button>
+    <span class="intro-sub">Tap anywhere to start</span>
+  </div>
+</div>
+
+<div class="app-shell">
+  <!-- Top Navigation Bar (4 Focused Slides) -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="issue-badge">Issue #3.5</span>
+      <span class="brand-title">Schrödinger's Cat &amp; Orbitals</span>
+      <span class="brand-sub">Gen Chem</span>
+    </div>
+
+    <nav class="act-tabs" aria-label="Activity Slides">
+      <button class="act-tab active" data-act="1" id="tab1"><span class="step-badge">1</span> Origin Comic</button>
+      <button class="act-tab" data-act="2" id="tab2"><span class="step-badge">2</span> Box &amp; Orbital Sandbox</button>
+      <button class="act-tab" data-act="3" id="tab3"><span class="step-badge">3</span> Behind the Quotes</button>
+      <button class="act-tab" data-act="4" id="tab4"><span class="step-badge">4</span> Issue #3.5 Finale</button>
+    </nav>
+
+    <div class="util-btns">
+      <button class="util-btn" id="resetBtn" title="Reset Activity">↻ Reset</button>
+      <button class="util-btn" id="themeBtn" title="Toggle Theme">☀️ Light</button>
+    </div>
+  </header>
+
+  <!-- ================= SLIDE 1: 4-PANEL SILVER-AGE COMIC ================= -->
+  <section class="act-panel active" id="act1">
+    <div class="comic-chapter-bar">
+      <div>
+        <span class="chapter-tag">Slide 1 of 4 · Click Panels to Reveal · Hover Characters to Interact!</span>
+        <div class="chapter-title">How Erwin Schrödinger connected a closed steel box to why electrons live in 3D probability clouds</div>
+      </div>
+      <button class="primary-cta gold-btn" id="nextPanelBtn">Reveal Panel 2 of 4 →</button>
+    </div>
+
+    <div class="comic-book-page">
+      <div class="comic-strip-grid" id="comicGrid">
+        <!-- Column 1 -->
+        <div class="comic-column">
+          <article class="comic-frame revealed" data-panel="0">
+            <div class="comic-caption-top">1. Copenhagen · The Quantum Rule</div>
+            <div class="comic-canvas-box"><canvas id="comic0"></canvas></div>
+            <div class="bubble-stack">
+              <div class="speech-bubble"><strong>Niels Bohr:</strong> "Before you measure an electron, it doesn't sit in one spot—it exists as a wave of all possible locations at once!"</div>
+              <div class="speech-bubble"><strong>Werner:</strong> "No half-measures—until a detector looks, nature keeps every outcome on the table!"</div>
+            </div>
+          </article>
+          <div class="panel-story-card" id="storyCard0">
+            <span class="story-tag">Context · Part 1</span>
+            <p>In the Copenhagen interpretation, an unmeasured quantum particle exists in a <strong>superposition</strong>—all possible states simultaneously—until an observation collapses it to one outcome.</p>
+          </div>
+        </div>
+
+        <!-- Column 2 -->
+        <div class="comic-column">
+          <article class="comic-frame locked" data-panel="1" id="panelCard1">
+            <div style="font-size:2.3rem;">📦</div>
+            <div style="font-weight:900;font-size:1rem;font-family:var(--font-display);letter-spacing:0.03em;">PANEL 2: NOV 1935 · VIENNA</div>
+            <div style="font-size:0.84rem;font-weight:800;color:#0f172a;">Click to reveal Erwin's Sealed Steel Box Setup!</div>
+          </article>
+          <div class="panel-story-card muted-story" id="storyCard1">
+            <span class="story-tag">Context · Part 2</span>
+            <p>Unlock Panel 2 above to reveal this chapter.</p>
+          </div>
+        </div>
+
+        <!-- Column 3 -->
+        <div class="comic-column">
+          <article class="comic-frame locked" data-panel="2" id="panelCard2">
+            <div style="font-size:2.3rem;">🐱</div>
+            <div style="font-weight:900;font-size:1rem;font-family:var(--font-display);letter-spacing:0.03em;">PANEL 3: BOTH EXIST AT ONCE!</div>
+            <div style="font-size:0.84rem;font-weight:800;color:#0f172a;">Click to reveal Simultaneous Alive + Dead Superposition!</div>
+          </article>
+          <div class="panel-story-card muted-story" id="storyCard2">
+            <span class="story-tag">Context · Part 3</span>
+            <p>Unlock Panel 3 above to reveal this chapter.</p>
+          </div>
+        </div>
+
+        <!-- Column 4 -->
+        <div class="comic-column">
+          <article class="comic-frame locked" data-panel="3" id="panelCard3">
+            <div style="font-size:2.3rem;">⚛️</div>
+            <div style="font-weight:900;font-size:1rem;font-family:var(--font-display);letter-spacing:0.03em;">PANEL 4: THE GEN CHEM ORBITAL CLOUD</div>
+            <div style="font-size:0.84rem;font-weight:800;color:#0f172a;">Click to reveal How Repeated Detections Build an Orbital!</div>
+          </article>
+          <div class="panel-story-card muted-story" id="storyCard3">
+            <span class="story-tag">Context · Part 4</span>
+            <p>Unlock Panel 4 above to reveal this chapter.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SLIDE 2: PLAY WITH THE BOX & BUILD THE ORBITAL CLOUD ================= -->
+  <section class="act-panel" id="act2">
+    <div class="comic-chapter-bar">
+      <div>
+        <span class="chapter-tag">Slide 2 of 4 · Direct Manipulation Sandbox</span>
+        <div class="chapter-title">Contrast a classical coin flip (already decided!) vs. quantum superposition (uncertain until opened!)</div>
+      </div>
+      <div class="btn-group">
+        <button type="button" class="primary-cta gold-btn" id="compareCoinBtn" aria-pressed="true">🪙 Baseline Coin Box: On</button>
+        <button type="button" class="primary-cta ok-btn" id="toSlide3Btn">Slide 3: Behind the 1935 Quotes →</button>
+      </div>
+    </div>
+
+    <div class="sandbox-dual-grid compare-three" id="sandboxGrid">
+      <!-- BASELINE CARD: CLASSICAL 50/50 COIN-FLIP BOX (OPEN BY DEFAULT) -->
+      <div class="canvas-card" id="coinCard">
+        <div class="card-top-bar">
+          <span class="card-top-title">Baseline: Classical Coin Flip Box</span>
+          <span class="readout-pill gold" id="coinStatusPill">Covered: Already Heads OR Tails</span>
+        </div>
+
+        <div class="canvas-wrap" id="coinCanvasWrap" title="Click to uncover or re-flip the classical coin">
+          <canvas id="coinSandboxCanvas"></canvas>
+        </div>
+
+        <div class="control-bar">
+          <div class="btn-group">
+            <button type="button" class="mini-cta gold" id="toggleCoinBtn">👀 Uncover Coin</button>
+            <button type="button" class="mini-cta" id="resetCoinBtn">🪙 Cover &amp; Flip</button>
+          </div>
+          <span class="readout-pill gold" id="coinTallyPill">Heads: 0 · Tails: 0</span>
+        </div>
+
+        <div class="callout-box" id="coinNarrationBox">
+          <strong>Classical Ignorance (Not Superposition!):</strong> Watch the coin flip inside the box and land on <em>one definite face</em> before you open the lid. Opening the box merely reveals what it already was!
+        </div>
+      </div>
+
+      <!-- QUANTUM CARD: ERWIN'S CAT IN A BOX (TRIPPY SIMULTANEOUS SUPERPOSITION) -->
+      <div class="canvas-card">
+        <div class="card-top-bar">
+          <span class="card-top-title">1. Erwin's Cat in a Box</span>
+          <span class="readout-pill purple" id="catStatusPill">Closed: Alive + Dead Fused!</span>
+        </div>
+
+        <div class="canvas-wrap" id="catCanvasWrap" title="Click to open or close the steel box">
+          <canvas id="catSandboxCanvas"></canvas>
+        </div>
+
+        <div class="control-bar">
+          <div class="btn-group">
+            <button type="button" class="mini-cta gold" id="toggleCatBoxBtn">🔍 Open the Lid!</button>
+            <button type="button" class="mini-cta" id="resetCatBoxBtn">📦 Close &amp; Re-Roll</button>
+          </div>
+          <span class="readout-pill ok" id="catTallyPill">Alive: 0 · Dead: 0</span>
+        </div>
+
+        <div class="callout-box" id="catNarrationBox">
+          <strong>Quantum Superposition (Genuinely Uncertain!):</strong> Unlike the coin, the cat hasn't secretly picked a side—both <strong>Alive</strong> and <strong>Dead</strong> swirl together in one blurred wavefunction until you open the lid and collapse it!
+        </div>
+      </div>
+
+      <!-- ORBITAL CARD: 1s ORBITAL PROBABILITY CLOUD (EXACT |ψ₁ₛ(r)|² MONTE CARLO SAMPLING) -->
+      <div class="canvas-card">
+        <div class="card-top-bar">
+          <span class="card-top-title">2. Hydrogen 1s Orbital Cloud</span>
+          <span class="readout-pill" id="orbitalCountPill">Detections: 0 (True 1s Density)</span>
+        </div>
+
+        <div class="canvas-wrap" id="orbitalCanvasWrap" title="Click to detect an electron inside the 1s orbital">
+          <canvas id="orbitalSandboxCanvas"></canvas>
+        </div>
+
+        <div class="control-bar">
+          <div class="btn-group">
+            <button type="button" class="mini-cta gold" id="add1Btn">+1 e⁻</button>
+            <button type="button" class="mini-cta purple" id="add10Btn">+10 e⁻</button>
+            <button type="button" class="mini-cta ok" id="add25Btn">+25 e⁻</button>
+            <button type="button" class="mini-cta" id="clearCloudBtn">↺ Clear</button>
+          </div>
+          <span class="readout-pill" id="orbitalStatPill">90% Boundary: r = 2.66 a₀</span>
+        </div>
+
+        <div class="callout-box" id="orbitalNarrationBox">
+          <strong>True Quantum Math — P(r) ∝ r² e<sup>−2r/a₀</sup>:</strong> Before looking, the electron's wavefunction fills the entire 3D sphere at once. Each click samples a true 3D radial point from the hydrogen <strong>1s orbital</strong>—watch <strong>+10</strong> or <strong>+25</strong> detections build the dense core!
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SLIDE 3: BEHIND THE QUOTES (POST-EXPERIENCE) ================= -->
+  <section class="act-panel" id="act3">
+    <div class="comic-chapter-bar">
+      <div>
+        <span class="chapter-tag">Slide 3 of 4 · Historical Backstory (Now That You've Tested It!)</span>
+        <div class="chapter-title">Why Erwin invented the cat—and what Einstein and modern chemistry say about it</div>
+      </div>
+      <button class="primary-cta gold-btn" id="toSlide4Btn">Slide 4: Issue #3.5 Finale &amp; Self-Check →</button>
+    </div>
+
+    <div class="lab-grid">
+      <div class="canvas-card">
+        <div class="canvas-wrap">
+          <canvas id="quoteSceneCanvas"></canvas>
+        </div>
+
+        <div class="compare-pills">
+          <button class="cmp-pill active" data-q="0">
+            <span>1. Erwin Schrödinger (1935)</span>
+            <span class="sub">"Quite Ridiculous Cases"</span>
+          </button>
+          <button class="cmp-pill" data-q="1">
+            <span>2. Albert Einstein (1935)</span>
+            <span class="sub">The Gunpowder Barrel Letter</span>
+          </button>
+          <button class="cmp-pill" data-q="2">
+            <span>3. Gen Chem Resolution ✓</span>
+            <span class="sub">Why Orbitals Stay Waves</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="narrative-card">
+        <div class="big-concept-banner">
+          <strong>The Surprising Plot Twist:</strong> Students often think Schrödinger invented the cat to prove cats are half-dead. In fact, he invented it to argue the <em>opposite</em>—to show how bizarre quantum superposition looks when scaled up from tiny electrons to an everyday cat!
+        </div>
+
+        <div>
+          <div class="kicker" id="qKicker">Historical Quote 1 · Erwin Schrödinger (Naturwissenschaften, Nov 1935)</div>
+          <h3 class="story-headline" id="qTitle">“One Can Even Set Up Quite Ridiculous Cases…”</h3>
+          <p class="story-body" id="qBody">
+            Erwin wrote that sealing a cat with a single radioactive atom blurs the microscopic wave of the atom with the macroscopic cat until someone opens the box. He meant this as a <strong>critique</strong>—asking how nature draws the line between fuzzy quantum waves and the single-outcome world we see.
+          </p>
+        </div>
+
+        <div class="callout-box" id="qCallout">
+          <strong>Key Takeaway:</strong><br>
+          Schrödinger never put a real cat in a box—his thought experiment forced physicists to explain how quantum superpositions become single measured outcomes.
+        </div>
+
+        <!-- Animated Cast Strip Callback -->
+        <div class="lab-cast-strip">
+          <div class="lab-cast-header">1935 Quantum Debate · Hover Characters to Interact!</div>
+          <div class="lab-cast-canvas-box"><canvas id="debateCastCanvas"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SLIDE 4: ISSUE #3.5 FINALE & 3-QUESTION SELF-CHECK ================= -->
+  <section class="act-panel" id="act4">
+    <div class="comic-chapter-bar">
+      <div>
+        <span class="chapter-tag">Slide 4 of 4 · Issue #3.5 Complete · Study Takeaway</span>
+        <div class="chapter-title">Four Big Ideas From Schrödinger's Cat &amp; Quantum Orbitals</div>
+      </div>
+      <button class="primary-cta ok-btn" id="replayAllBtn">↺ Replay Issue #3.5 From Slide 1</button>
+    </div>
+
+    <div class="summary-comic-sheet">
+      <div class="summary-masthead">
+        <h2>SPECIAL ISSUE #3.5 FINALE · SUPERPOSITION &amp; THE 1s ORBITAL CLOUD</h2>
+        <span style="background:#facc15;color:#060911;font-family:var(--font-display);font-size:0.78rem;padding:0.18rem 0.55rem;border:2px solid #060911;">GEN CHEM · QUANTUM MODELS</span>
+      </div>
+
+      <div class="summary-cards-grid">
+        <article class="sum-card">
+          <span class="sum-card-badge">1. Superposition</span>
+          <h3>Both Exist Simultaneously</h3>
+          <p>Before measurement, a quantum system does not alternate between states—all possibilities exist <strong>together at the same time</strong> in one combined wavefunction.</p>
+        </article>
+
+        <article class="sum-card">
+          <span class="sum-card-badge">2. Measurement</span>
+          <h3>Observation Picks One Outcome</h3>
+          <p>Opening the steel box—or firing a detector at an atom—forces the system to settle into <strong>one definite result</strong> (Alive OR Dead; one pinpoint spot).</p>
+        </article>
+
+        <article class="sum-card">
+          <span class="sum-card-badge">3. Orbital Clouds</span>
+          <h3>Sampling |ψ|² Builds the Cloud</h3>
+          <p>Each electron detection lands at a single point, but plotting many measurements reveals the smooth 3D probability density of the <strong>atomic orbital</strong>.</p>
+        </article>
+
+        <article class="sum-card">
+          <span class="sum-card-badge">4. Scale Matters</span>
+          <h3>Why Electrons Stay Waves</h3>
+          <p>Large objects like cats constantly interact with air and heat (decoherence), while isolated electrons stay in <strong>orbital superpositions</strong> that form chemical bonds.</p>
+        </article>
+      </div>
+
+      <div class="summary-bottom-bar">
+        <div class="self-check-card" id="selfCheckCard">
+          <div class="sc-header-row">
+            <span class="sc-badge">Quick Self-Check · Test Your Understanding</span>
+            <span class="sc-progress" id="scProgress">Question 1 of 3 · Score: 0/3</span>
+          </div>
+          <div class="sc-question" id="scQuestion"></div>
+          <div class="sc-options" id="scOptions"></div>
+          <div class="sc-feedback-row" id="scFeedback">
+            <span>Pick an answer above to check your understanding!</span>
+          </div>
+        </div>
+        <div class="summary-cast-box">
+          <canvas id="summaryCastCanvas"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const state = {
+    theme: 'dark',
+    act: 1,
+    revealedPanels: 1,
+    compareCoin: true,
+    coinOpen: false,
+    coinHeads: Math.random() < 0.5,
+    coinFlipProgress: 1.0,
+    headsCount: 0,
+    tailsCount: 0,
+    boxOpen: false,
+    catAlive: true,
+    aliveCount: 0,
+    deadCount: 0,
+    electronSamples: [],
+    quoteIdx: 0,
+    animTime: 0
+  };
+
+  const charHotspots = {};
+  const activeHover = {};
+
+  // --- Opening Big Idea Overlay ---
+  const introOverlay = document.getElementById('introOverlay');
+  introOverlay.addEventListener('click', () => introOverlay.classList.add('hidden'));
+
+  // --- Theme Toggle ---
+  const themeBtn = document.getElementById('themeBtn');
+  themeBtn.addEventListener('click', () => {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', state.theme === 'light' ? 'light' : '');
+    themeBtn.textContent = state.theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+  });
+
+  // --- Slide Navigation ---
+  const tabs = document.querySelectorAll('.act-tab');
+  const panels = document.querySelectorAll('.act-panel');
+  function setAct(n) {
+    state.act = n;
+    tabs.forEach(t => t.classList.toggle('active', Number(t.dataset.act) === n));
+    panels.forEach((p, i) => p.classList.toggle('active', i + 1 === n));
+    if (n === 2) {
+      document.getElementById('tab2').classList.add('done');
+      if (!state.coinOpen) state.coinFlipProgress = 0.0;
+    }
+    if (n === 3) document.getElementById('tab3').classList.add('done');
+    if (n === 4) {
+      document.getElementById('tab4').classList.add('done');
+      renderSelfCheck();
+    }
+  }
+  tabs.forEach(t => t.addEventListener('click', () => setAct(Number(t.dataset.act))));
+
+  // ================= SLIDE 1: 4-PANEL ORIGIN COMIC =================
+  const comicPanelsData = [
+    null,
+    {
+      caption: '2. Nov 1935 · Vienna Steel Box',
+      canvasId: 'comic1',
+      speech1: `<strong>Erwin:</strong> "Seal a cat in a steel box with one radioactive atom: if it decays, a hammer breaks a flask; if not, the cat lives!"`,
+      speech2: `<strong>Albert Einstein:</strong> "Before anyone opens the lid, what does your wave equation say is inside?"`,
+      storyTag: 'Context · Part 2',
+      storyHtml: `Schrödinger linked a microscopic <strong>radioactive atom</strong> (50% decayed, 50% intact) to a macroscopic cat inside a sealed box so no outside observer could peek.`
+    },
+    {
+      caption: '3. Inside the Sealed Box · Superposition',
+      canvasId: 'comic2',
+      speech1: `<strong>Erwin:</strong> "While shut, the atom is both decayed AND intact—so in quantum math, Alive and Dead exist simultaneously!"`,
+      speech2: `<strong>Niels Bohr:</strong> "Not alternating back and forth—both states overlap until someone looks!"`,
+      storyTag: 'Context · Part 3',
+      storyHtml: `Quantum <strong>superposition</strong> means both outcomes coexist at the exact same time—until opening the box forces reality to pick one definite state.`
+    },
+    {
+      caption: '4. Gen Chem Payoff · The 1s Electron Cloud',
+      canvasId: 'comic3',
+      speech1: `<strong>Student:</strong> "Yeah, science! So an unmeasured electron fills the whole 1s orbital at once, and each look picks one spot?"`,
+      speech2: `<strong>Erwin:</strong> "Precisely! Plot enough spots and you map the true probability cloud of the atom!"`,
+      storyTag: 'Context · Part 4',
+      storyHtml: `In chemistry, electrons stay in <strong>orbital superpositions</strong> around the nucleus. Measuring an electron pinpoints one spot; sampling many builds the smooth <strong>|ψ|² cloud</strong>.`
+    }
+  ];
+
+  const nextPanelBtn = document.getElementById('nextPanelBtn');
+  const comicCanvases = {};
+
+  function unlockComicPanel(idx) {
+    if (idx !== state.revealedPanels || idx > 3) return;
+    const card = document.getElementById(`panelCard${idx}`);
+    const storyCard = document.getElementById(`storyCard${idx}`);
+    const data = comicPanelsData[idx];
+    card.className = 'comic-frame revealed';
+    card.innerHTML = `
+      <div class="comic-caption-top">${data.caption}</div>
+      <div class="comic-canvas-box"><canvas id="${data.canvasId}"></canvas></div>
+      <div class="bubble-stack">
+        <div class="speech-bubble">${data.speech1}</div>
+        <div class="speech-bubble">${data.speech2}</div>
+      </div>
+    `;
+    storyCard.className = 'panel-story-card';
+    storyCard.innerHTML = `<span class="story-tag">${data.storyTag}</span><p>${data.storyHtml}</p>`;
+
+    comicCanvases[idx] = setupCanvas(data.canvasId);
+    state.revealedPanels++;
+
+    if (state.revealedPanels < 4) {
+      nextPanelBtn.textContent = `Reveal Panel ${state.revealedPanels + 1} of 4 →`;
+    } else {
+      document.getElementById('tab1').classList.add('done');
+      nextPanelBtn.className = 'primary-cta ok-btn';
+      nextPanelBtn.textContent = 'Slide 2: Box & Orbital Sandbox →';
+    }
+  }
+
+  [1, 2, 3].forEach(idx => {
+    document.getElementById(`panelCard${idx}`).addEventListener('click', () => unlockComicPanel(idx));
+  });
+
+  nextPanelBtn.addEventListener('click', () => {
+    if (state.revealedPanels < 4) unlockComicPanel(state.revealedPanels);
+    else setAct(2);
+  });
+
+  // ================= SLIDE 2: BASELINE COIN BOX + CAT BOX + 1s ORBITAL =================
+  const compareCoinBtn = document.getElementById('compareCoinBtn');
+  const sandboxGrid = document.getElementById('sandboxGrid');
+  const coinCard = document.getElementById('coinCard');
+
+  function updateCompareToggleUI() {
+    compareCoinBtn.textContent = state.compareCoin ? '🪙 Baseline Coin Box: On' : '🪙 Baseline Coin Box: Off';
+    compareCoinBtn.setAttribute('aria-pressed', String(state.compareCoin));
+    compareCoinBtn.className = state.compareCoin ? 'primary-cta gold-btn' : 'primary-cta purple-btn';
+    sandboxGrid.classList.toggle('compare-three', state.compareCoin);
+    coinCard.classList.toggle('hidden-card', !state.compareCoin);
+  }
+
+  compareCoinBtn.addEventListener('click', () => {
+    state.compareCoin = !state.compareCoin;
+    updateCompareToggleUI();
+  });
+
+  function updateCoinBoxUI() {
+    const statusPill = document.getElementById('coinStatusPill');
+    const toggleBtn = document.getElementById('toggleCoinBtn');
+    const tallyPill = document.getElementById('coinTallyPill');
+    const narration = document.getElementById('coinNarrationBox');
+
+    tallyPill.textContent = `Heads: ${state.headsCount} · Tails: ${state.tailsCount}`;
+
+    if (!state.coinOpen) {
+      statusPill.textContent = state.coinFlipProgress < 1.0 ? 'Covered: Flipping Inside...' : (state.coinHeads ? 'Covered: Already HEADS!' : 'Covered: Already TAILS!');
+      toggleBtn.textContent = '👀 Uncover Coin';
+      narration.innerHTML = `<strong>Classical Ignorance (Not Superposition!):</strong> Watch the coin flip inside the box and land on <em>one definite face</em> before you open the lid. Opening the box merely reveals what it already was!`;
+    } else {
+      statusPill.textContent = state.coinHeads ? 'Uncovered: WAS HEADS!' : 'Uncovered: WAS TAILS!';
+      toggleBtn.textContent = '🪙 Cover & Flip';
+      narration.innerHTML = state.coinHeads
+        ? `<strong>It Was Already HEADS!</strong> The coin landed Heads-up inside the box before you looked—opening the lid only ended your ignorance, unlike the quantum cat whose outcome isn't chosen until measured.`
+        : `<strong>It Was Already TAILS!</strong> The coin landed Tails-up inside the box before you looked—opening the lid only ended your ignorance, unlike the quantum cat whose outcome isn't chosen until measured.`;
+    }
+  }
+
+  function triggerCoinFlipInsideBox() {
+    state.coinOpen = false;
+    state.coinHeads = Math.random() < 0.5;
+    state.coinFlipProgress = 0.0;
+    updateCoinBoxUI();
+  }
+
+  function toggleCoinBox(forceOpen = null) {
+    const nextState = forceOpen !== null ? forceOpen : !state.coinOpen;
+    if (!nextState) {
+      triggerCoinFlipInsideBox();
+    } else if (!state.coinOpen) {
+      state.coinOpen = true;
+      state.coinFlipProgress = 1.0;
+      if (state.coinHeads) state.headsCount++;
+      else state.tailsCount++;
+      updateCoinBoxUI();
+    }
+  }
+
+  document.getElementById('toggleCoinBtn').addEventListener('click', () => toggleCoinBox());
+  document.getElementById('coinCanvasWrap').addEventListener('click', () => toggleCoinBox());
+  document.getElementById('resetCoinBtn').addEventListener('click', () => toggleCoinBox(false));
+
+  function updateCatBoxUI() {
+    const statusPill = document.getElementById('catStatusPill');
+    const toggleBtn = document.getElementById('toggleCatBoxBtn');
+    const tallyPill = document.getElementById('catTallyPill');
+    const narration = document.getElementById('catNarrationBox');
+
+    tallyPill.textContent = `Alive: ${state.aliveCount} · Dead: ${state.deadCount}`;
+
+    if (!state.boxOpen) {
+      statusPill.textContent = 'Closed: Alive + Dead Fused!';
+      statusPill.className = 'readout-pill purple';
+      toggleBtn.textContent = '🔍 Open the Lid!';
+      narration.innerHTML = `<strong>Quantum Superposition (Genuinely Uncertain!):</strong> Unlike the coin, the cat hasn't secretly picked a side—both <strong>Alive</strong> and <strong>Dead</strong> swirl together in one blurred wavefunction until you open the lid and collapse it!`;
+    } else {
+      statusPill.textContent = state.catAlive ? 'Opened: ALIVE (Collapsed!)' : 'Opened: DEAD (Collapsed!)';
+      statusPill.className = 'readout-pill ok';
+      toggleBtn.textContent = '📦 Close the Lid';
+      narration.innerHTML = state.catAlive
+        ? `<strong>Wavefunction Collapsed to ALIVE!</strong> Opening the box forced the blurred 50/50 superposition to pick one definite outcome. Click <em>Close &amp; Re-Roll</em> to return to superposition!`
+        : `<strong>Wavefunction Collapsed to DEAD!</strong> Opening the box forced the blurred 50/50 superposition to pick one definite outcome. Click <em>Close &amp; Re-Roll</em> to return to superposition!`;
+    }
+  }
+
+  function toggleCatBox(forceOpen = null) {
+    const nextState = forceOpen !== null ? forceOpen : !state.boxOpen;
+    state.boxOpen = nextState;
+    if (state.boxOpen) {
+      state.catAlive = Math.random() < 0.5;
+      if (state.catAlive) state.aliveCount++;
+      else state.deadCount++;
+    }
+    updateCatBoxUI();
+  }
+
+  document.getElementById('toggleCatBoxBtn').addEventListener('click', () => toggleCatBox());
+  document.getElementById('catCanvasWrap').addEventListener('click', () => toggleCatBox());
+  document.getElementById('resetCatBoxBtn').addEventListener('click', () => toggleCatBox(false));
+
+  // Exact 3D Hydrogen 1s Radial Probability Sampling: P(r) = (4 / a0^3) r^2 exp(-2r / a0)
+  function sampleTrue1sElectron() {
+    const peak = Math.exp(-2);
+    let r = 1.0;
+    while (true) {
+      const candidateR = Math.random() * 7.5;
+      const pdf = candidateR * candidateR * Math.exp(-2 * candidateR);
+      if (Math.random() * peak <= pdf) {
+        r = candidateR;
+        break;
+      }
+    }
+    const cosTheta = 2 * Math.random() - 1;
+    const sinTheta = Math.sqrt(Math.max(0, 1 - cosTheta * cosTheta));
+    const phi = Math.random() * Math.PI * 2;
+    const xA0 = r * sinTheta * Math.cos(phi);
+    const yA0 = r * sinTheta * Math.sin(phi);
+    return { xA0, yA0, rA0: r };
+  }
+
+  function addElectrons(count) {
+    for (let i = 0; i < count; i++) {
+      state.electronSamples.push(sampleTrue1sElectron());
+    }
+    updateOrbitalUI();
+  }
+
+  function updateOrbitalUI() {
+    const n = state.electronSamples.length;
+    document.getElementById('orbitalCountPill').textContent =
+      n === 0 ? 'Detections: 0 (Unmeasured Cloud)' : `Detections: ${n} e⁻ Plotted`;
+
+    if (n > 0) {
+      const inside90 = state.electronSamples.filter(s => s.rA0 <= 2.66).length;
+      const pct = Math.round((inside90 / n) * 100);
+      document.getElementById('orbitalStatPill').textContent = `Inside 90% Sphere: ${pct}% (${inside90}/${n})`;
+    } else {
+      document.getElementById('orbitalStatPill').textContent = '90% Boundary: r = 2.66 a₀';
+    }
+  }
+
+  document.getElementById('add1Btn').addEventListener('click', () => addElectrons(1));
+  document.getElementById('add10Btn').addEventListener('click', () => addElectrons(10));
+  document.getElementById('add25Btn').addEventListener('click', () => addElectrons(25));
+  document.getElementById('orbitalCanvasWrap').addEventListener('click', () => addElectrons(1));
+  document.getElementById('clearCloudBtn').addEventListener('click', () => {
+    state.electronSamples = [];
+    updateOrbitalUI();
+  });
+
+  document.getElementById('toSlide3Btn').addEventListener('click', () => setAct(3));
+
+  // ================= SLIDE 3: BEHIND THE QUOTES =================
+  const quotesData = [
+    {
+      kicker: 'Historical Quote 1 · Erwin Schrödinger (Naturwissenschaften, Nov 1935)',
+      title: '“One Can Even Set Up Quite Ridiculous Cases…”',
+      body: `Erwin wrote that sealing a cat with a single radioactive atom blurs the microscopic wave of the atom with the macroscopic cat until someone opens the box. He meant this as a <strong>critique</strong>—asking how nature draws the line between fuzzy quantum waves and the single-outcome world we see.`,
+      callout: `<strong>Key Takeaway:</strong><br>Schrödinger never put a real cat in a box—his thought experiment forced physicists to explain how quantum superpositions become single measured outcomes.`
+    },
+    {
+      kicker: 'Historical Quote 2 · Albert Einstein (Letter to Schrödinger, Aug 1935)',
+      title: '“A Gunpowder Keg Isn’t Half-Exploded Until Someone Looks”',
+      body: `Einstein loved Erwin's thought experiment and wrote back with his own version: an unstable barrel of gunpowder. Neither Einstein nor Schrödinger believed an everyday object stays blurred—they wanted a deeper explanation for why atoms stay wavy while cats and barrels don't.`,
+      callout: `<strong>Historical Context:</strong><br>Their 1935 letters sparked decades of research into <strong>quantum entanglement</strong> and how measurement connects the atomic and everyday worlds.`
+    },
+    {
+      kicker: 'Modern Resolution · Why Chemistry Uses Orbital Superpositions ✓',
+      title: 'Decoherence Separates Tiny Electrons From Giant Cats',
+      body: `Modern quantum physics answered their puzzle: a cat contains ~10²⁷ atoms constantly bumped by air molecules, light, and heat, collapsing any superposition in less than 10⁻²⁰ seconds. An isolated electron in an atom stays coherent—forming the <strong>3D orbital clouds</strong> that drive chemical bonding!`,
+      callout: `<strong>First-Year Chemistry Payoff:</strong><br>Every covalent bond in chemistry relies on electrons existing simultaneously across multi-atom orbital superpositions!`
+    }
+  ];
+
+  const qPills = document.querySelectorAll('.cmp-pill');
+  function selectQuote(idx) {
+    state.quoteIdx = idx;
+    qPills.forEach((p, i) => p.classList.toggle('active', i === idx));
+    const d = quotesData[idx];
+    document.getElementById('qKicker').textContent = d.kicker;
+    document.getElementById('qTitle').textContent = d.title;
+    document.getElementById('qBody').innerHTML = d.body;
+    document.getElementById('qCallout').innerHTML = d.callout;
+  }
+  qPills.forEach((p, idx) => p.addEventListener('click', () => selectQuote(idx)));
+  document.getElementById('toSlide4Btn').addEventListener('click', () => setAct(4));
+
+  // ================= SLIDE 4: INTERACTIVE 3-QUESTION SELF-CHECK =================
+  const selfCheckQuestions = [
+    {
+      q: `1. In Schrödinger's thought experiment, how do the Alive and Dead states behave BEFORE you open the box?`,
+      opts: [
+        `A. The cat rapidly alternates back and forth between alive and dead every millisecond.`,
+        `B. Both Alive and Dead exist simultaneously in one combined superposition until an observation collapses it to one outcome.`,
+        `C. The cat is definitely alive, and only becomes dead if you shake the box.`
+      ],
+      correct: 1,
+      explain: `Spot on! Quantum superposition is simultaneous, not alternating—both possibilities coexist in the wavefunction until a measurement selects one definite outcome.`
+    },
+    {
+      q: `2. When you detect an electron inside a hydrogen 1s orbital 25 times in a row, what happens?`,
+      opts: [
+        `A. Each individual detection pinpoints one spot, and together the 25 spots map out the 3D probability density |ψ₁ₛ|² of the orbital.`,
+        `B. All 25 detections land on the exact same circular ring around the nucleus.`,
+        `C. The electron disappears permanently after the first measurement.`
+      ],
+      correct: 0,
+      explain: `Nailed it! While each single measurement collapses the electron to one exact dot, repeating the experiment builds up the true radial probability distribution P(r) ∝ r²e^(−2r/a₀).`
+    },
+    {
+      q: `3. Why did Erwin Schrödinger invent the cat thought experiment in 1935?`,
+      opts: [
+        `A. To prove that real cats can walk through solid steel walls.`,
+        `B. To highlight the puzzle of how microscopic quantum superpositions transition into the single-outcome everyday world.`,
+        `C. To show that electrons do not have wave properties.`
+      ],
+      correct: 1,
+      explain: `Exactly right! Schrödinger used the cat to spotlight the boundary between isolated microscopic systems (like electrons in orbitals) and giant macroscopic objects.`
+    }
+  ];
+
+  let scIndex = 0;
+  let scSolvedSet = new Set();
+
+  function renderSelfCheck() {
+    const item = selfCheckQuestions[scIndex];
+    const progressEl = document.getElementById('scProgress');
+    const qEl = document.getElementById('scQuestion');
+    const optsEl = document.getElementById('scOptions');
+    const fbEl = document.getElementById('scFeedback');
+    if (!progressEl || !qEl || !optsEl || !fbEl) return;
+
+    progressEl.textContent = `Question ${scIndex + 1} of ${selfCheckQuestions.length} · Score: ${scSolvedSet.size}/${selfCheckQuestions.length}`;
+    qEl.textContent = item.q;
+    const answered = scSolvedSet.has(scIndex);
+
+    optsEl.innerHTML = '';
+    item.opts.forEach((optText, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sc-opt-btn';
+      btn.textContent = optText;
+      if (answered && idx === item.correct) btn.classList.add('correct');
+      btn.addEventListener('click', () => {
+        const allBtns = optsEl.querySelectorAll('.sc-opt-btn');
+        if (idx === item.correct) {
+          scSolvedSet.add(scIndex);
+          allBtns.forEach((b, bIdx) => {
+            b.classList.remove('wrong');
+            if (bIdx === item.correct) b.classList.add('correct');
+          });
+          progressEl.textContent = `Question ${scIndex + 1} of ${selfCheckQuestions.length} · Score: ${scSolvedSet.size}/${selfCheckQuestions.length}`;
+          fbEl.className = 'sc-feedback-row ok';
+          const isLast = scIndex === selfCheckQuestions.length - 1;
+          fbEl.innerHTML = `
+            <span><strong>✓ Correct!</strong> ${item.explain}</span>
+            <button type="button" class="primary-cta ok-btn" id="scNextBtn" style="min-height:36px;padding:0.28rem 0.7rem;font-size:0.78rem;">
+              ${isLast ? '↻ Review Q1' : `Next Question (${scIndex + 2}/3) →`}
+            </button>
+          `;
+          document.getElementById('scNextBtn').addEventListener('click', () => {
+            scIndex = (scIndex + 1) % selfCheckQuestions.length;
+            renderSelfCheck();
+          });
+        } else {
+          btn.classList.add('wrong');
+          fbEl.className = 'sc-feedback-row warn';
+          fbEl.innerHTML = `<span><strong>Not quite—try again!</strong> Remember that superposition means both states coexist simultaneously until measured.</span>`;
+        }
+      });
+      optsEl.appendChild(btn);
+    });
+
+    if (answered) {
+      const isLast = scIndex === selfCheckQuestions.length - 1;
+      fbEl.className = 'sc-feedback-row ok';
+      fbEl.innerHTML = `
+        <span><strong>✓ Completed!</strong> ${item.explain}</span>
+        <button type="button" class="primary-cta ok-btn" id="scNextBtn" style="min-height:36px;padding:0.28rem 0.7rem;font-size:0.78rem;">
+          ${isLast ? '↻ Review Q1' : `Next Question (${scIndex + 2}/3) →`}
+        </button>
+      `;
+      document.getElementById('scNextBtn').addEventListener('click', () => {
+        scIndex = (scIndex + 1) % selfCheckQuestions.length;
+        renderSelfCheck();
+      });
+    } else {
+      fbEl.className = 'sc-feedback-row';
+      fbEl.innerHTML = `<span>Select an option above to verify your understanding.</span>`;
+    }
+  }
+
+  document.getElementById('replayAllBtn').addEventListener('click', () => setAct(1));
+
+  // --- Full Reset ---
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    state.revealedPanels = 1;
+    state.compareCoin = true;
+    state.coinOpen = false;
+    state.coinHeads = Math.random() < 0.5;
+    state.coinFlipProgress = 0.0;
+    state.headsCount = 0;
+    state.tailsCount = 0;
+    state.boxOpen = false;
+    state.aliveCount = 0;
+    state.deadCount = 0;
+    state.electronSamples = [];
+    updateCompareToggleUI();
+    updateCoinBoxUI();
+    updateCatBoxUI();
+    updateOrbitalUI();
+    selectQuote(0);
+    tabs.forEach(t => t.classList.remove('done'));
+    nextPanelBtn.className = 'primary-cta gold-btn';
+    nextPanelBtn.textContent = 'Reveal Panel 2 of 4 →';
+
+    const lockTitles = [
+      null,
+      ['📦', 'PANEL 2: NOV 1935 · VIENNA', `Click to reveal Erwin's Sealed Steel Box Setup!`, 'Context · Part 2', 'Unlock Panel 2 above to reveal this chapter.'],
+      ['🐱', 'PANEL 3: BOTH EXIST AT ONCE!', 'Click to reveal Simultaneous Alive + Dead Superposition!', 'Context · Part 3', 'Unlock Panel 3 above to reveal this chapter.'],
+      ['⚛️', 'PANEL 4: THE GEN CHEM ORBITAL CLOUD', 'Click to reveal How Repeated Detections Build an Orbital!', 'Context · Part 4', 'Unlock Panel 4 above to reveal this chapter.']
+    ];
+    [1, 2, 3].forEach(idx => {
+      const card = document.getElementById(`panelCard${idx}`);
+      const sc = document.getElementById(`storyCard${idx}`);
+      card.className = 'comic-frame locked';
+      card.innerHTML = `<div style="font-size:2.3rem;">${lockTitles[idx][0]}</div><div style="font-weight:900;font-size:1rem;font-family:var(--font-display);letter-spacing:0.03em;">${lockTitles[idx][1]}</div><div style="font-size:0.84rem;font-weight:800;color:#0f172a;">${lockTitles[idx][2]}</div>`;
+      sc.className = 'panel-story-card muted-story';
+      sc.innerHTML = `<span class="story-tag">${lockTitles[idx][3]}</span><p>${lockTitles[idx][4]}</p>`;
+      delete comicCanvases[idx];
+    });
+
+    scIndex = 0;
+    scSolvedSet.clear();
+    renderSelfCheck();
+    setAct(1);
+  });
+
+  // ================= CANVAS RENDERING + SPRITE CACHING + SAFE HOVER BUBBLES =================
+  function setupCanvas(id) {
+    const canvas = document.getElementById(id);
+    if (!canvas) return null;
+    const ctx = canvas.getContext('2d');
+    const resize = () => {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    new ResizeObserver(resize).observe(canvas.parentElement);
+    resize();
+
+    const checkHover = (ev) => {
+      const spots = charHotspots[id];
+      if (!spots || !spots.length) return;
+      const rect = canvas.getBoundingClientRect();
+      const mx = ev.clientX - rect.left;
+      const my = ev.clientY - rect.top;
+      let hit = null;
+      for (const s of spots) {
+        if (Math.hypot(mx - s.x, my - s.y) <= s.r) {
+          hit = s;
+          break;
+        }
+      }
+      activeHover[id] = hit;
+      canvas.style.cursor = hit ? 'pointer' : 'default';
+    };
+    canvas.addEventListener('pointermove', checkHover);
+    canvas.addEventListener('pointerleave', () => {
+      activeHover[id] = null;
+      canvas.style.cursor = 'default';
+    });
+
+    return { canvas, ctx, id };
+  }
+
+  comicCanvases[0] = setupCanvas('comic0');
+  const coinSandboxC = setupCanvas('coinSandboxCanvas');
+  const catSandboxC = setupCanvas('catSandboxCanvas');
+  const orbitalSandboxC = setupCanvas('orbitalSandboxCanvas');
+  const quoteSceneC = setupCanvas('quoteSceneCanvas');
+  const debateCastC = setupCanvas('debateCastCanvas');
+  const summaryCastC = setupCanvas('summaryCastCanvas');
+
+  function fillZipTone(ctx, x, y, w, h, bgColor, dotColor, spacing = 9, radius = 1.2) {
+    ctx.fillStyle = bgColor;
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = dotColor;
+    for (let py = y + spacing * 0.5; py < y + h; py += spacing) {
+      const rowOffset = (Math.floor(py / spacing) % 2) * (spacing * 0.5);
+      for (let px = x + rowOffset; px < x + w; px += spacing) {
+        ctx.beginPath();
+        ctx.arc(px, py, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  function drawComicBurst(ctx, cx, cy, rOuter, rInner, points, fill, stroke, text) {
+    ctx.save();
+    ctx.beginPath();
+    for (let i = 0; i < points * 2; i++) {
+      const r = i % 2 === 0 ? rOuter : rInner;
+      const a = (i * Math.PI) / points;
+      const px = cx + Math.cos(a) * r;
+      const py = cy + Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = stroke;
+    ctx.stroke();
+
+    ctx.fillStyle = stroke;
+    ctx.font = '900 10px Impact, "Arial Black", system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, cx, cy);
+    ctx.restore();
+  }
+
+  // Offscreen sprite cache for the Silver-Age / South-Park comic cast
+  const cartoonHeadCache = {};
+  function getCartoonHead(person) {
+    if (cartoonHeadCache[person]) return cartoonHeadCache[person];
+    const size = 128;
+    const upper = document.createElement('canvas');
+    const jaw = document.createElement('canvas');
+    upper.width = upper.height = jaw.width = jaw.height = size;
+    const u = upper.getContext('2d');
+    const j = jaw.getContext('2d');
+
+    const skinTones = {
+      werner: '#fbd3a8',
+      bohr: '#f6cca2',
+      einstein: '#f7cfa4',
+      schrodinger: '#fde68a',
+      student: '#fed7aa'
+    };
+    const faceFill = skinTones[person] || '#fbd3a8';
+
+    u.save();
+    u.beginPath();
+    u.ellipse(64, 62, 42, 44, 0, Math.PI * 0.88, Math.PI * 2.12);
+    u.lineTo(103, 80);
+    u.lineTo(25, 80);
+    u.closePath();
+    u.fillStyle = faceFill;
+    u.fill();
+    u.lineWidth = 3.5;
+    u.strokeStyle = '#060911';
+    u.stroke();
+    u.restore();
+
+    // Rosy cheeks
+    u.fillStyle = 'rgba(244, 63, 94, 0.25)';
+    u.beginPath(); u.arc(36, 70, 7, 0, Math.PI * 2); u.arc(92, 70, 7, 0, Math.PI * 2); u.fill();
+
+    // Eyes
+    u.fillStyle = '#ffffff';
+    u.strokeStyle = '#060911';
+    u.lineWidth = 2.6;
+    u.beginPath(); u.ellipse(49, 58, 10, 12, -0.1, 0, Math.PI * 2); u.fill(); u.stroke();
+    u.beginPath(); u.ellipse(79, 58, 10, 12, 0.1, 0, Math.PI * 2); u.fill(); u.stroke();
+
+    u.fillStyle = '#060911';
+    u.beginPath(); u.arc(51, 58, 3.3, 0, Math.PI * 2); u.arc(77, 58, 3.3, 0, Math.PI * 2); u.fill();
+
+    if (person === 'werner') {
+      u.fillStyle = '#1e293b';
+      u.strokeStyle = '#060911';
+      u.lineWidth = 2.8;
+      u.beginPath(); u.roundRect(30, 11, 68, 22, 7); u.fill(); u.stroke();
+      u.fillStyle = '#0f172a';
+      u.fillRect(31, 26, 66, 5);
+      u.fillStyle = '#1e293b';
+      u.beginPath(); u.ellipse(64, 33, 52, 7, 0, 0, Math.PI * 2); u.fill(); u.stroke();
+
+      u.strokeStyle = '#060911'; u.lineWidth = 2.6;
+      u.beginPath(); u.arc(49, 58, 12.5, 0, Math.PI * 2); u.stroke();
+      u.beginPath(); u.arc(79, 58, 12.5, 0, Math.PI * 2); u.stroke();
+      u.beginPath(); u.moveTo(61.5, 58); u.lineTo(66.5, 58); u.stroke();
+
+      u.fillStyle = '#334155';
+      u.beginPath();
+      u.moveTo(47, 79); u.quadraticCurveTo(64, 71, 81, 79);
+      u.closePath(); u.fill();
+    } else if (person === 'bohr') {
+      u.fillStyle = '#57361d';
+      u.strokeStyle = '#060911';
+      u.lineWidth = 3;
+      u.beginPath();
+      u.moveTo(22, 52);
+      u.quadraticCurveTo(22, 14, 64, 14);
+      u.quadraticCurveTo(106, 14, 106, 52);
+      u.quadraticCurveTo(84, 30, 64, 30);
+      u.quadraticCurveTo(44, 30, 22, 52);
+      u.fill(); u.stroke();
+    } else if (person === 'einstein') {
+      u.fillStyle = '#f1f5f9';
+      u.strokeStyle = '#060911';
+      u.lineWidth = 2.6;
+      for (let a = Math.PI * 0.92; a <= Math.PI * 2.08; a += 0.28) {
+        u.beginPath();
+        u.arc(64 + Math.cos(a) * 38, 52 + Math.sin(a) * 34, 14, 0, Math.PI * 2);
+        u.fill(); u.stroke();
+      }
+      u.beginPath();
+      u.ellipse(64, 62, 39, 41, 0, Math.PI * 0.88, Math.PI * 2.12);
+      u.lineTo(101, 80); u.lineTo(27, 80); u.closePath();
+      u.fillStyle = faceFill; u.fill();
+
+      u.fillStyle = '#ffffff'; u.strokeStyle = '#060911'; u.lineWidth = 2.6;
+      u.beginPath(); u.ellipse(49, 58, 10, 12, -0.1, 0, Math.PI * 2); u.fill(); u.stroke();
+      u.beginPath(); u.ellipse(79, 58, 10, 12, 0.1, 0, Math.PI * 2); u.fill(); u.stroke();
+      u.fillStyle = '#060911';
+      u.beginPath(); u.arc(51, 58, 3.3, 0, Math.PI * 2); u.arc(77, 58, 3.3, 0, Math.PI * 2); u.fill();
+
+      u.fillStyle = '#e2e8f0';
+      u.strokeStyle = '#060911';
+      u.lineWidth = 2.2;
+      u.beginPath();
+      u.ellipse(64, 77, 20, 7, 0, 0, Math.PI * 2);
+      u.fill(); u.stroke();
+    } else if (person === 'schrodinger') {
+      u.fillStyle = '#78716c';
+      u.strokeStyle = '#060911';
+      u.lineWidth = 2.8;
+      u.beginPath();
+      u.arc(64, 42, 41, Math.PI * 0.98, Math.PI * 2.02);
+      u.quadraticCurveTo(82, 26, 64, 31);
+      u.quadraticCurveTo(46, 26, 23, 42);
+      u.fill(); u.stroke();
+
+      u.strokeStyle = '#060911'; u.lineWidth = 2.6;
+      u.beginPath(); u.arc(49, 58, 12.5, 0, Math.PI * 2); u.stroke();
+      u.beginPath(); u.arc(79, 58, 12.5, 0, Math.PI * 2); u.stroke();
+      u.beginPath(); u.moveTo(61.5, 58); u.lineTo(66.5, 58); u.stroke();
+    } else {
+      u.fillStyle = '#d97706';
+      u.strokeStyle = '#060911';
+      u.lineWidth = 3;
+      u.beginPath();
+      u.arc(64, 42, 42, Math.PI * 0.95, Math.PI * 2.05);
+      u.quadraticCurveTo(78, 26, 64, 32);
+      u.quadraticCurveTo(50, 26, 22, 42);
+      u.fill(); u.stroke();
+    }
+
+    j.save();
+    j.beginPath();
+    j.moveTo(25, 80);
+    j.lineTo(103, 80);
+    j.arc(64, 62, 42, Math.PI * 0.12, Math.PI * 0.88);
+    j.closePath();
+    j.fillStyle = faceFill;
+    j.fill();
+    j.lineWidth = 3.5;
+    j.strokeStyle = '#060911';
+    j.stroke();
+
+    if (person === 'werner') {
+      j.fillStyle = '#334155';
+      j.beginPath();
+      j.moveTo(54, 87); j.lineTo(74, 87); j.lineTo(64, 103);
+      j.closePath(); j.fill();
+    }
+    j.restore();
+
+    cartoonHeadCache[person] = { upper, jaw };
+    return cartoonHeadCache[person];
+  }
+
+  function drawSouthParkCartoon(ctx, x, y, scale, person, outfit, t, phaseOffset = 0, facing = 1, label = '', hoverMood = null) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+
+    let bounceY = -Math.abs(Math.sin(t * 6.2 + phaseOffset)) * 6.5;
+    let jawDrop = (Math.sin(t * 14 + phaseOffset) > 0.1) ? 7.5 : 0;
+
+    if (hoverMood === 'giggle') {
+      bounceY = -Math.abs(Math.sin(t * 18)) * 9.5;
+      jawDrop = (Math.sin(t * 28) > 0) ? 9.5 : 1.5;
+    } else if (hoverMood === 'greet') {
+      bounceY = -Math.abs(Math.sin(t * 10)) * 8;
+      jawDrop = 8.5;
+    } else if (hoverMood === 'grumble') {
+      bounceY = -Math.abs(Math.sin(t * 12)) * 4;
+      jawDrop = (Math.sin(t * 20) > 0.2) ? 6.5 : 0;
+    } else if (hoverMood === 'eureka') {
+      bounceY = -10 - Math.abs(Math.sin(t * 9)) * 5;
+      jawDrop = 9.5;
+    }
+
+    ctx.translate(0, bounceY);
+    ctx.lineWidth = 2.8;
+    ctx.strokeStyle = '#060911';
+
+    ctx.fillStyle = '#060911';
+    ctx.beginPath(); ctx.ellipse(-10, 48, 9, 4, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(10, 48, 9, 4, 0, 0, Math.PI * 2); ctx.fill();
+
+    const coatColors = {
+      werner: '#0f172a',
+      bohr: '#0f766e',
+      einstein: '#4b5563',
+      schrodinger: '#4338ca',
+      student: '#0284c7'
+    };
+    ctx.fillStyle = coatColors[outfit] || '#1e3a8a';
+    ctx.beginPath();
+    ctx.moveTo(-18, 12); ctx.lineTo(18, 12);
+    ctx.lineTo(22, 45); ctx.lineTo(-22, 45);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = outfit === 'werner' ? '#a7f3d0' : '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(-8, 12); ctx.lineTo(0, 23); ctx.lineTo(8, 12);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    if (outfit === 'schrodinger') {
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.moveTo(-7, 13); ctx.lineTo(0, 17); ctx.lineTo(-7, 21);
+      ctx.moveTo(7, 13); ctx.lineTo(0, 17); ctx.lineTo(7, 21);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    } else if (outfit === 'bohr') {
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(-2.5, 16, 5, 18);
+      ctx.strokeRect(-2.5, 16, 5, 18);
+    }
+
+    const handBob = Math.sin(t * 6.2 + phaseOffset) * 2.5;
+    ctx.fillStyle = '#facc15';
+    if (hoverMood === 'greet') {
+      const waveY = -2 + Math.sin(t * 16) * 8;
+      ctx.beginPath(); ctx.arc(-21, 29, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(24, waveY, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (hoverMood === 'eureka') {
+      ctx.beginPath(); ctx.arc(-23, -2, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(23, -2, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.arc(-21, 29 + handBob, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(21, 29 - handBob, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+
+    const head = getCartoonHead(person);
+    const headW = 56, headH = 56;
+    const headTopY = -34;
+
+    ctx.save();
+    ctx.scale(facing, 1);
+
+    if (jawDrop > 0.5) {
+      ctx.fillStyle = '#060911';
+      ctx.fillRect(-16, headTopY + 34, 32, jawDrop + 3);
+    }
+
+    ctx.drawImage(head.upper, -headW / 2, headTopY, headW, headH);
+    ctx.drawImage(head.jaw, -headW / 2, headTopY + jawDrop, headW, headH);
+
+    if (hoverMood === 'giggle') {
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.45)';
+      ctx.beginPath(); ctx.arc(-13, headTopY + 31, 4.5, 0, Math.PI * 2); ctx.arc(13, headTopY + 31, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#060911'; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-11, headTopY + 25); ctx.lineTo(-7, headTopY + 21); ctx.lineTo(-3, headTopY + 25);
+      ctx.moveTo(3, headTopY + 25); ctx.lineTo(7, headTopY + 21); ctx.lineTo(11, headTopY + 25);
+      ctx.stroke();
+    } else if (hoverMood === 'grumble') {
+      ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.moveTo(-13, headTopY + 18); ctx.lineTo(-3, headTopY + 23);
+      ctx.moveTo(13, headTopY + 18); ctx.lineTo(3, headTopY + 23);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.restore();
+
+    if (label) {
+      ctx.save();
+      ctx.font = '900 9.5px system-ui, sans-serif';
+      const tw = ctx.measureText(label).width + 8;
+      ctx.fillStyle = hoverMood ? '#facc15' : '#ffffff';
+      ctx.strokeStyle = '#060911';
+      ctx.lineWidth = 1.8;
+      ctx.fillRect(x - tw / 2, y + 44 * scale, tw, 13);
+      ctx.strokeRect(x - tw / 2, y + 44 * scale, tw, 13);
+      ctx.fillStyle = '#060911';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, x, y + 44 * scale + 6.5);
+      ctx.restore();
+    }
+  }
+
+  function drawQuantumCat(ctx, x, y, scale, mode = 'alive', alpha = 1) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.globalAlpha = alpha;
+
+    if (mode === 'dead') {
+      ctx.rotate(Math.PI);
+    }
+
+    ctx.strokeStyle = '#060911';
+    ctx.lineWidth = 3.8;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(14, 15);
+    ctx.quadraticCurveTo(28, 6, 24, -7);
+    ctx.stroke();
+
+    ctx.fillStyle = mode === 'dead' ? '#94a3b8' : '#f59e0b';
+    ctx.strokeStyle = '#060911';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.ellipse(0, 14, 18, 13, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = '#fef3c7';
+    ctx.beginPath();
+    ctx.ellipse(0, 15, 9, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = mode === 'dead' ? '#94a3b8' : '#f59e0b';
+    ctx.beginPath();
+    ctx.arc(0, -6, 14.5, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(-12, -13); ctx.lineTo(-15, -26); ctx.lineTo(-4, -17);
+    ctx.moveTo(12, -13); ctx.lineTo(15, -26); ctx.lineTo(4, -17);
+    ctx.fill(); ctx.stroke();
+
+    if (mode === 'dead') {
+      ctx.strokeStyle = '#060911';
+      ctx.lineWidth = 2.4;
+      [-5.5, 5.5].forEach(ex => {
+        ctx.beginPath();
+        ctx.moveTo(ex - 3, -9); ctx.lineTo(ex + 3, -3);
+        ctx.moveTo(ex + 3, -9); ctx.lineTo(ex - 3, -3);
+        ctx.stroke();
+      });
+    } else {
+      ctx.fillStyle = '#10b981';
+      ctx.beginPath();
+      ctx.arc(-5.5, -7, 3.2, 0, Math.PI * 2);
+      ctx.arc(5.5, -7, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#060911';
+      ctx.beginPath();
+      ctx.arc(-5.5, -7, 1.3, 0, Math.PI * 2);
+      ctx.arc(5.5, -7, 1.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = '#fb7185';
+    ctx.beginPath(); ctx.arc(0, -2, 2.2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#060911';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-19, -3); ctx.lineTo(-8, -2);
+    ctx.moveTo(-18, 1); ctx.lineTo(-8, 0);
+    ctx.moveTo(19, -3); ctx.lineTo(8, -2);
+    ctx.moveTo(18, 1); ctx.lineTo(8, 0);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  // Trippy Superposition Cat: Alive + Dead blurred into each other & spinning simultaneously!
+  function drawTrippySuperpositionCat(ctx, cx, cy, baseScale, t) {
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    // 1. Swirling psychedelic interference rings
+    for (let i = 5; i >= 1; i--) {
+      const rr = (14 + i * 11) * baseScale + Math.sin(t * 4.5 + i) * 3;
+      const hue = (t * 95 + i * 58) % 360;
+      ctx.save();
+      ctx.rotate(t * (i % 2 === 0 ? 1.45 : -1.45) + i * 0.6);
+      ctx.strokeStyle = `hsla(${hue}, 92%, 64%, ${0.24 + (5 - i) * 0.06})`;
+      ctx.lineWidth = 2.6 * baseScale;
+      ctx.setLineDash([8 * baseScale, 6 * baseScale]);
+      ctx.beginPath();
+      ctx.arc(0, 0, rr, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 2. Orbiting ghostly afterimage echoes blurred directly into one another (both states always present!)
+    const orbitR = 13 * baseScale;
+    const spinAngle = t * 2.4;
+    const echoes = 5;
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let e = echoes - 1; e >= 0; e--) {
+      const lag = e * 0.24;
+      const a = spinAngle - lag;
+      const fade = e === 0 ? 0.85 : (0.28 / e);
+      const wobble = 1 + Math.sin(t * 6.5 - lag * 2) * 0.08;
+
+      // Alive cat trail
+      ctx.save();
+      ctx.translate(Math.cos(a) * orbitR, Math.sin(a * 1.3) * (orbitR * 0.65));
+      ctx.rotate(Math.sin(t * 2.8 - lag) * 0.44 + (e * 0.09));
+      drawQuantumCat(ctx, 0, 0, baseScale * wobble, 'alive', fade);
+      ctx.restore();
+
+      // Dead cat trail (opposite phase, fused in the exact same space)
+      ctx.save();
+      ctx.translate(Math.cos(a + Math.PI) * orbitR, Math.sin((a + Math.PI) * 1.3) * (orbitR * 0.65));
+      ctx.rotate(-Math.sin(t * 2.8 - lag) * 0.44 - (e * 0.09));
+      drawQuantumCat(ctx, 0, 0, baseScale * wobble, 'dead', fade);
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // 3. Crisp dual core silhouettes locked in counter-spin so both faces stay recognizable while fused
+    const coreR = 9.5 * baseScale;
+    ctx.save();
+    ctx.translate(Math.cos(spinAngle) * coreR, Math.sin(spinAngle) * coreR * 0.55);
+    ctx.rotate(Math.sin(t * 3.1) * 0.34);
+    drawQuantumCat(ctx, 0, 0, baseScale * 0.96, 'alive', 0.78);
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(Math.cos(spinAngle + Math.PI) * coreR, Math.sin(spinAngle + Math.PI) * coreR * 0.55);
+    ctx.rotate(-Math.sin(t * 3.1) * 0.34);
+    drawQuantumCat(ctx, 0, 0, baseScale * 0.96, 'dead', 0.78);
+    ctx.restore();
+
+    // 4. Orbiting quantum phase sparkles
+    for (let s = 0; s < 6; s++) {
+      const sa = t * 3.8 + (s * Math.PI * 2) / 6;
+      const sr = (34 + Math.sin(t * 5 + s) * 6) * baseScale;
+      ctx.fillStyle = s % 2 === 0 ? '#34d399' : '#c084fc';
+      ctx.beginPath();
+      ctx.arc(Math.cos(sa) * sr, Math.sin(sa) * sr * 0.72, 2.6 * baseScale, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  function drawClassicalCoin(ctx, cx, cy, r, isHeads) {
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    const grad = ctx.createRadialGradient(-r * 0.3, -r * 0.3, 2, 0, 0, r);
+    grad.addColorStop(0, '#fef08a');
+    grad.addColorStop(0.65, '#facc15');
+    grad.addColorStop(1, '#ca8a04');
+
+    ctx.fillStyle = grad;
+    ctx.strokeStyle = '#060911';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = '#854d0e';
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.78, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#060911';
+    ctx.font = `900 ${Math.round(r * 0.72)}px Impact, "Arial Black", system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(isHeads ? 'H' : 'T', 0, 1);
+
+    ctx.restore();
+  }
+
+  function drawSpinningCoin3D(ctx, cx, cy, r, phase, finalIsHeads, settled) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    const scaleY = settled ? 1.0 : Math.max(0.14, Math.abs(Math.cos(phase)));
+    const showingHeads = settled ? finalIsHeads : (Math.cos(phase) >= 0);
+
+    if (!settled) {
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.38)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.arc(0, 0, r + 5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    ctx.scale(1, scaleY);
+    drawClassicalCoin(ctx, 0, 0, r, showingHeads);
+    ctx.restore();
+  }
+
+  function drawHoverReactionBubble(ctx, w, spot) {
+    if (!spot) return;
+    ctx.save();
+    ctx.font = '900 10.5px system-ui, sans-serif';
+    const text = spot.line;
+    const padX = 10;
+    const padY = 6;
+    const lineHeight = 13.5;
+    const maxBubbleW = Math.max(120, w - 16);
+    const maxTextW = maxBubbleW - padX * 2;
+
+    const words = text.split(' ');
+    let lines = [];
+    if (ctx.measureText(text).width <= maxTextW) {
+      lines = [text];
+    } else {
+      let bestSplit = -1;
+      let bestMaxW = Infinity;
+      for (let i = 1; i < words.length; i++) {
+        const l1 = words.slice(0, i).join(' ');
+        const l2 = words.slice(i).join(' ');
+        const m = Math.max(ctx.measureText(l1).width, ctx.measureText(l2).width);
+        if (m <= maxTextW && m < bestMaxW) {
+          bestMaxW = m;
+          bestSplit = i;
+        }
+      }
+      if (bestSplit !== -1) {
+        lines = [words.slice(0, bestSplit).join(' '), words.slice(bestSplit).join(' ')];
+      } else {
+        let cur = '';
+        for (const word of words) {
+          const test = cur ? cur + ' ' + word : word;
+          if (ctx.measureText(test).width > maxTextW && cur) {
+            lines.push(cur);
+            cur = word;
+          } else {
+            cur = test;
+          }
+        }
+        if (cur) lines.push(cur);
+      }
+    }
+
+    const widestLine = Math.max(...lines.map(l => ctx.measureText(l).width));
+    const bw = Math.min(maxBubbleW, widestLine + padX * 2);
+    const bh = padY * 2 + lines.length * lineHeight;
+    const bx = Math.max(8, Math.min(w - bw - 8, spot.x - bw / 2));
+    const by = Math.max(8, spot.y - 46 - bh);
+
+    ctx.fillStyle = spot.mood === 'grumble' ? '#fecdd3' : (spot.mood === 'giggle' ? '#fef08a' : '#ffffff');
+    ctx.strokeStyle = '#060911';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, bw, bh, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    const tipX = Math.max(bx + 12, Math.min(bx + bw - 12, spot.x));
+    ctx.beginPath();
+    ctx.moveTo(tipX - 5, by + bh - 0.5);
+    ctx.lineTo(tipX + 5, by + bh - 0.5);
+    ctx.lineTo(tipX, by + bh + 6.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = spot.mood === 'grumble' ? '#fecdd3' : (spot.mood === 'giggle' ? '#fef08a' : '#ffffff');
+    ctx.fillRect(tipX - 4, by + bh - 2, 8, 3);
+
+    ctx.fillStyle = '#060911';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    lines.forEach((line, idx) => {
+      const ly = by + padY + lineHeight * (idx + 0.5);
+      ctx.fillText(line, bx + bw / 2, ly);
+    });
+    ctx.restore();
+  }
+
+  // ================= SLIDE 1 RENDERER: 4-PANEL COMIC STRIP =================
+  function drawComicPanels(t) {
+    if (comicCanvases[0]) {
+      const { canvas, ctx, id } = comicCanvases[0];
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      if (w && h) {
+        fillZipTone(ctx, 0, 0, w, h, '#bae6fd', 'rgba(2, 132, 199, 0.24)', 9, 1.2);
+        drawComicBurst(ctx, w * 0.5, 34, 24, 11, 9, '#facc15', '#060911', '|ψ|²');
+
+        const spots = [
+          { x: w * 0.25, y: h - 54, r: 35, key: 'bohr', mood: 'greet', line: `👋 "Before you look, the wave covers all spots at once!"` },
+          { x: w * 0.75, y: h - 54, r: 35, key: 'werner', mood: 'eureka', line: `🎩 "Say my name—Uncertainty! Observation picks one result!"` }
+        ];
+        charHotspots[id] = spots;
+        const hov = activeHover[id];
+
+        drawSouthParkCartoon(ctx, spots[0].x, spots[0].y, 0.83, 'bohr', 'bohr', t, 0.0, 1, 'Niels Bohr', hov && hov.key === 'bohr' ? hov.mood : null);
+        drawSouthParkCartoon(ctx, spots[1].x, spots[1].y, 0.83, 'werner', 'werner', t, 2.2, -1, 'Werner', hov && hov.key === 'werner' ? hov.mood : null);
+        drawHoverReactionBubble(ctx, w, hov);
+      }
+    }
+
+    if (comicCanvases[1]) {
+      const { canvas, ctx, id } = comicCanvases[1];
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      if (w && h) {
+        fillZipTone(ctx, 0, 0, w, h, '#fef08a', 'rgba(217, 119, 6, 0.24)', 9, 1.2);
+        const bx = w * 0.36, bw = w * 0.28;
+        ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#060911'; ctx.lineWidth = 2.4;
+        ctx.fillRect(bx, 14, bw, 36); ctx.strokeRect(bx, 14, bw, 36);
+        ctx.fillStyle = '#060911'; ctx.font = '900 10px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText('☢️ 50/50 BOX', bx + bw * 0.5, 35);
+
+        const spots = [
+          { x: w * 0.25, y: h - 54, r: 35, key: 'erwin', mood: 'eureka', line: `✨ "1 radioactive atom + 1 cat inside a steel box!"` },
+          { x: w * 0.75, y: h - 54, r: 35, key: 'einstein', mood: 'giggle', line: `😄 "Nobody can peek inside until the lid opens!"` }
+        ];
+        charHotspots[id] = spots;
+        const hov = activeHover[id];
+
+        drawSouthParkCartoon(ctx, spots[0].x, spots[0].y, 0.83, 'schrodinger', 'schrodinger', t, 0.5, 1, 'Erwin', hov && hov.key === 'erwin' ? hov.mood : null);
+        drawSouthParkCartoon(ctx, spots[1].x, spots[1].y, 0.83, 'einstein', 'einstein', t, 2.5, -1, 'Einstein', hov && hov.key === 'einstein' ? hov.mood : null);
+        drawHoverReactionBubble(ctx, w, hov);
+      }
+    }
+
+    if (comicCanvases[2]) {
+      const { canvas, ctx, id } = comicCanvases[2];
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      if (w && h) {
+        fillZipTone(ctx, 0, 0, w, h, '#1e1b4b', 'rgba(192, 132, 252, 0.24)', 9, 1.2);
+        drawTrippySuperpositionCat(ctx, w * 0.5, 42, 0.66, t);
+
+        const spots = [
+          { x: w * 0.25, y: h - 54, r: 35, key: 'erwin', mood: 'grumble', line: `😤 "Both Alive AND Dead exist at the exact same time!"` },
+          { x: w * 0.75, y: h - 54, r: 35, key: 'bohr', mood: 'greet', line: `👋 "Not alternating—overlapped until you look!"` }
+        ];
+        charHotspots[id] = spots;
+        const hov = activeHover[id];
+
+        drawSouthParkCartoon(ctx, spots[0].x, spots[0].y, 0.83, 'schrodinger', 'schrodinger', t, 0.2, 1, 'Erwin', hov && hov.key === 'erwin' ? hov.mood : null);
+        drawSouthParkCartoon(ctx, spots[1].x, spots[1].y, 0.83, 'bohr', 'bohr', t, 2.1, -1, 'Niels Bohr', hov && hov.key === 'bohr' ? hov.mood : null);
+        drawHoverReactionBubble(ctx, w, hov);
+      }
+    }
+
+    if (comicCanvases[3]) {
+      const { canvas, ctx, id } = comicCanvases[3];
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      if (w && h) {
+        fillZipTone(ctx, 0, 0, w, h, '#a7f3d0', 'rgba(5, 150, 105, 0.24)', 9, 1.2);
+        const mx = w * 0.5, my = 32;
+        const g = ctx.createRadialGradient(mx, my, 2, mx, my, 22);
+        g.addColorStop(0, 'rgba(3, 105, 161, 0.95)');
+        g.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(mx, my, 22, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#060911'; ctx.font = '900 10px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText('1s Cloud', mx, my + 24);
+
+        const spots = [
+          { x: w * 0.25, y: h - 54, r: 35, key: 'student', mood: 'greet', line: `🙋 "Yeah, science! Each detection finds 1 dot in the 1s cloud!"` },
+          { x: w * 0.75, y: h - 54, r: 35, key: 'erwin', mood: 'eureka', line: `✨ "Yes! Try +1, +10, or +25 electrons on Slide 2!"` }
+        ];
+        charHotspots[id] = spots;
+        const hov = activeHover[id];
+
+        drawSouthParkCartoon(ctx, spots[0].x, spots[0].y, 0.83, 'student', 'student', t, 0.4, 1, 'Chem Student', hov && hov.key === 'student' ? hov.mood : null);
+        drawSouthParkCartoon(ctx, spots[1].x, spots[1].y, 0.83, 'schrodinger', 'schrodinger', t, 2.0, -1, 'Erwin', hov && hov.key === 'erwin' ? hov.mood : null);
+        drawHoverReactionBubble(ctx, w, hov);
+      }
+    }
+  }
+
+  // ================= SLIDE 2 RENDERER: CLASSICAL COIN BOX + QUANTUM CAT BOX + 1s ORBITAL =================
+  function drawCoinSandbox(dt) {
+    if (!state.compareCoin || !coinSandboxC) return;
+    const { canvas, ctx } = coinSandboxC;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+
+    if (!state.coinOpen && state.coinFlipProgress < 1.0) {
+      state.coinFlipProgress = Math.min(1.0, state.coinFlipProgress + dt * 0.95);
+      if (state.coinFlipProgress >= 1.0) updateCoinBoxUI();
+    }
+
+    fillZipTone(ctx, 0, 0, w, h, '#1e293b', 'rgba(250, 204, 21, 0.12)', 10, 1.2);
+
+    const boxW = Math.min(w * 0.74, 320);
+    const boxH = Math.min(h * 0.56, 165);
+    const bx = (w - boxW) / 2;
+    const by = h - boxH - 26;
+    const cx = bx + boxW * 0.5;
+    const cy = by + boxH * 0.58;
+
+    ctx.fillStyle = state.coinOpen ? '#fefce8' : '#0f172a';
+    ctx.strokeStyle = '#060911';
+    ctx.lineWidth = 3.5;
+    ctx.fillRect(bx, by, boxW, boxH);
+    ctx.strokeRect(bx, by, boxW, boxH);
+
+    if (!state.coinOpen) {
+      const p = state.coinFlipProgress;
+      const isFlipping = p < 1.0;
+      const bounceArc = isFlipping ? Math.sin(p * Math.PI) * (boxH * 0.28) : 0;
+      const targetPhase = state.coinHeads ? Math.PI * 6 : Math.PI * 7;
+      const easeOut = 1 - Math.pow(1 - p, 2.4);
+      const phase = easeOut * targetPhase;
+
+      // Dashed cutaway window frame showing the interior of the closed box so students see the settled coin
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([5, 4]);
+      ctx.strokeRect(bx + 10, by + 10, boxW - 20, boxH - 20);
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 28, 24 - bounceArc * 0.15, 5.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      drawSpinningCoin3D(ctx, cx, cy + 8 - bounceArc, 27, phase, state.coinHeads, !isFlipping);
+
+      if (isFlipping) {
+        ctx.fillStyle = '#facc15';
+        ctx.font = '900 11.5px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText('FLIPPING INSIDE CLOSED BOX...', cx, by + 23);
+      } else {
+        ctx.fillStyle = '#facc15';
+        ctx.font = '900 11.5px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText(
+          state.coinHeads ? 'ALREADY DETERMINED: LANDED HEADS!' : 'ALREADY DETERMINED: LANDED TAILS!',
+          cx,
+          by + 23
+        );
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '700 10.5px system-ui';
+        ctx.fillText('Lid is still closed—open it to reveal what was already set!', cx, by + boxH - 11);
+      }
+    } else {
+      drawClassicalCoin(ctx, cx, cy + 6, 32, state.coinHeads);
+      ctx.fillStyle = '#a16207';
+      ctx.font = '900 13px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText(
+        state.coinHeads ? 'IT WAS HEADS ALL ALONG!' : 'IT WAS TAILS ALL ALONG!',
+        cx,
+        by + 24
+      );
+    }
+
+    ctx.save();
+    ctx.translate(bx, by);
+    if (state.coinOpen) ctx.rotate(-0.38);
+    ctx.fillStyle = '#eab308';
+    ctx.strokeStyle = '#060911';
+    ctx.lineWidth = 3;
+    ctx.fillRect(-4, -14, boxW + 8, 15);
+    ctx.strokeRect(-4, -14, boxW + 8, 15);
+    ctx.restore();
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '800 11px system-ui';
+    ctx.textAlign = 'center';
+    ctx.fillText(
+      state.coinOpen
+        ? 'Click box or "Cover & Flip" to toss a new coin inside'
+        : 'Click box or "Uncover Coin" to see what it landed on',
+      w * 0.5,
+      h - 8
+    );
+  }
+
+  function drawCatSandbox(t) {
+    if (!catSandboxC) return;
+    const { canvas, ctx } = catSandboxC;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+
+    fillZipTone(ctx, 0, 0, w, h, '#0f172a', 'rgba(148, 163, 184, 0.12)', 10, 1.2);
+
+    const boxW = Math.min(w * 0.74, 340);
+    const boxH = Math.min(h * 0.56, 165);
+    const bx = (w - boxW) / 2;
+    const by = h - boxH - 26;
+    const cx = bx + boxW * 0.5;
+    const cy = by + boxH * 0.56;
+
+    ctx.fillStyle = state.boxOpen ? '#fffbeb' : '#1e293b';
+    ctx.strokeStyle = '#060911';
+    ctx.lineWidth = 3.5;
+    ctx.fillRect(bx, by, boxW, boxH);
+    ctx.strokeRect(bx, by, boxW, boxH);
+
+    if (!state.boxOpen) {
+      ctx.save();
+      const aura = ctx.createRadialGradient(cx, cy, 6, cx, cy, boxW * 0.48);
+      aura.addColorStop(0, 'rgba(192, 132, 252, 0.36)');
+      aura.addColorStop(0.55, 'rgba(56, 189, 248, 0.14)');
+      aura.addColorStop(1, 'rgba(15, 23, 42, 0.02)');
+      ctx.fillStyle = aura;
+      ctx.fillRect(bx + 2, by + 2, boxW - 4, boxH - 4);
+
+      drawTrippySuperpositionCat(ctx, cx, cy + 6, 1.02, t);
+
+      ctx.fillStyle = '#e879f9';
+      ctx.font = '900 11.5px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText('UNCERTAIN UNTIL OPENED: ALIVE + DEAD FUSED', cx, by + 20);
+      ctx.restore();
+    } else {
+      drawQuantumCat(ctx, cx, cy, 1.24, state.catAlive ? 'alive' : 'dead', 1.0);
+      ctx.fillStyle = state.catAlive ? '#047857' : '#b91c1c';
+      ctx.font = '900 13.5px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText(
+        state.catAlive ? 'COLLAPSED TO 1 REALITY: ALIVE!' : 'COLLAPSED TO 1 REALITY: DEAD!',
+        cx,
+        by + 24
+      );
+    }
+
+    ctx.save();
+    ctx.translate(bx, by);
+    if (state.boxOpen) {
+      ctx.rotate(-0.38);
+    }
+    ctx.fillStyle = '#94a3b8';
+    ctx.strokeStyle = '#060911';
+    ctx.lineWidth = 3;
+    ctx.fillRect(-4, -14, boxW + 8, 15);
+    ctx.strokeRect(-4, -14, boxW + 8, 15);
+    ctx.restore();
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '800 11px system-ui';
+    ctx.textAlign = 'center';
+    ctx.fillText(
+      state.boxOpen
+        ? 'Click box or "Close & Re-Roll" to return to superposition'
+        : 'Click box or "Open the Lid!" to collapse the superposition',
+      w * 0.5,
+      h - 8
+    );
+  }
+
+  function drawOrbitalSandbox(t) {
+    if (!orbitalSandboxC) return;
+    const { canvas, ctx } = orbitalSandboxC;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+
+    ctx.fillStyle = '#050811';
+    ctx.fillRect(0, 0, w, h);
+
+    const cx = w * 0.5;
+    const cy = h * 0.49;
+    const pxPerA0 = Math.min(w, h) * 0.135;
+    const r90Px = 2.66 * pxPerA0;
+    const rPeakPx = 1.0 * pxPerA0;
+
+    const n = state.electronSamples.length;
+    const cloudAlpha = n === 0 ? 0.92 : Math.max(0.22, 0.78 - n * 0.008);
+    const maxGlowR = 4.2 * pxPerA0;
+
+    const grad = ctx.createRadialGradient(cx, cy, 1, cx, cy, maxGlowR);
+    grad.addColorStop(0, `rgba(56, 189, 248, ${cloudAlpha})`);
+    grad.addColorStop(0.24, `rgba(14, 165, 233, ${cloudAlpha * 0.62})`);
+    grad.addColorStop(0.63, `rgba(56, 189, 248, ${cloudAlpha * 0.18})`);
+    grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, maxGlowR, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.42)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    ctx.arc(cx, cy, r90Px, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(52, 211, 153, 0.35)';
+    ctx.beginPath();
+    ctx.arc(cx, cy, rPeakPx, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '700 9.5px system-ui';
+    ctx.textAlign = 'left';
+    ctx.fillText('90% boundary (2.66 a₀)', cx + r90Px * 0.72, cy - r90Px * 0.72);
+    ctx.fillStyle = '#34d399';
+    ctx.fillText('Peak r = 1 a₀', cx + rPeakPx + 4, cy - 4);
+
+    state.electronSamples.forEach((pt, idx) => {
+      const px = cx + pt.xA0 * pxPerA0;
+      const py = cy + pt.yA0 * pxPerA0;
+      const isLatest = idx === n - 1;
+
+      if (isLatest) {
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.35)';
+        ctx.beginPath();
+        ctx.arc(px, py, 9 + Math.sin(t * 8) * 1.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#facc15';
+        ctx.strokeStyle = '#060911';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(px, py, 4.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+        ctx.beginPath();
+        ctx.arc(px, py, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
+
+    ctx.fillStyle = '#fb7185';
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '800 11px system-ui';
+    ctx.textAlign = 'center';
+    ctx.fillText(
+      n === 0
+        ? 'Unmeasured 1s Wavefunction: Click +1, +10, or +25 e⁻ to Sample Positions'
+        : `Plotted ${n} True 1s Detections (Gold = Latest Hit · White = Previous Hits)`,
+      w * 0.5,
+      h - 8
+    );
+  }
+
+  // ================= SLIDE 3 RENDERER: BEHIND THE QUOTES =================
+  function drawSingleGunpowderBarrel(ctx, x, y, scale, mode, alpha = 1) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.globalAlpha = alpha;
+
+    const bw = 54, bh = 68;
+    if (mode === 'intact') {
+      ctx.fillStyle = '#92400e';
+      ctx.strokeStyle = '#060911';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.roundRect(-bw / 2, -bh / 2, bw, bh, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = '#451a03';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-11, -bh / 2 + 2); ctx.lineTo(-11, bh / 2 - 2);
+      ctx.moveTo(11, -bh / 2 + 2); ctx.lineTo(11, bh / 2 - 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#facc15';
+      ctx.strokeStyle = '#060911';
+      ctx.lineWidth = 2.2;
+      ctx.fillRect(-bw / 2 - 1, -bh / 2 + 11, bw + 2, 7);
+      ctx.strokeRect(-bw / 2 - 1, -bh / 2 + 11, bw + 2, 7);
+      ctx.fillRect(-bw / 2 - 1, bh / 2 - 18, bw + 2, 7);
+      ctx.strokeRect(-bw / 2 - 1, bh / 2 - 18, bw + 2, 7);
+
+      ctx.strokeStyle = '#060911';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(0, -bh / 2);
+      ctx.quadraticCurveTo(10, -bh / 2 - 12, 18, -bh / 2 - 8);
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 10px Impact, "Arial Black", system-ui';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('POWDER', 0, 2);
+    } else {
+      const points = 12;
+      ctx.beginPath();
+      for (let i = 0; i < points * 2; i++) {
+        const r = i % 2 === 0 ? 46 : 23;
+        const a = (i * Math.PI) / points;
+        const px = Math.cos(a) * r;
+        const py = Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fillStyle = '#f97316';
+      ctx.fill();
+      ctx.lineWidth = 2.6;
+      ctx.strokeStyle = '#060911';
+      ctx.stroke();
+
+      ctx.beginPath();
+      for (let i = 0; i < points * 2; i++) {
+        const r = i % 2 === 0 ? 29 : 13;
+        const a = (i * Math.PI) / points + 0.25;
+        const px = Math.cos(a) * r;
+        const py = Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fillStyle = '#fef08a';
+      ctx.fill();
+
+      [[-28, -24, -0.7], [30, -20, 0.8], [-26, 25, 0.6], [28, 24, -0.75]].forEach(([sx, sy, rot]) => {
+        ctx.save();
+        ctx.translate(sx, sy);
+        ctx.rotate(rot);
+        ctx.fillStyle = '#78350f';
+        ctx.strokeStyle = '#060911';
+        ctx.lineWidth = 2;
+        ctx.fillRect(-10, -3.5, 20, 7);
+        ctx.strokeRect(-10, -3.5, 20, 7);
+        ctx.restore();
+      });
+
+      ctx.fillStyle = '#060911';
+      ctx.font = '900 11px Impact, "Arial Black", system-ui';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('BOOM!', 0, 1);
+    }
+
+    ctx.restore();
+  }
+
+  // Clear Side-by-Side Quantum Dichotomy: Unexploded Keg <-> Exploded Blast linked by a shared wavefunction!
+  function drawTrippyGunpowderSuperposition(ctx, cx, cy, baseScale, t) {
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    const spreadX = 56 * baseScale;
+    const leftX = -spreadX;
+    const rightX = spreadX;
+    const bobLeft = Math.sin(t * 3.2) * 4 * baseScale;
+    const bobRight = -Math.sin(t * 3.2) * 4 * baseScale;
+
+    // 1. Connecting wavefunction between the two clearly separated states
+    ctx.save();
+    const waveGrad = ctx.createLinearGradient(leftX, 0, rightX, 0);
+    waveGrad.addColorStop(0, 'rgba(250, 204, 21, 0.8)');
+    waveGrad.addColorStop(0.5, 'rgba(192, 132, 252, 0.95)');
+    waveGrad.addColorStop(1, 'rgba(249, 115, 22, 0.8)');
+    ctx.strokeStyle = waveGrad;
+    ctx.lineWidth = 3 * baseScale;
+    ctx.beginPath();
+    const startX = leftX + 24 * baseScale;
+    const endX = rightX - 24 * baseScale;
+    for (let px = startX; px <= endX; px += 3) {
+      const norm = (px - startX) / Math.max(1, endX - startX);
+      const env = Math.sin(norm * Math.PI);
+      const py = Math.sin(norm * Math.PI * 4 - t * 6.5) * 11 * baseScale * env;
+      if (px === startX) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // Central "+" badge representing simultaneous superposition (|Unexploded⟩ + |Exploded⟩)
+    ctx.fillStyle = '#c084fc';
+    ctx.strokeStyle = '#060911';
+    ctx.lineWidth = 2.2 * baseScale;
+    ctx.beginPath();
+    ctx.arc(0, 0, 12 * baseScale, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#060911';
+    ctx.font = `900 ${Math.round(14 * baseScale)}px Impact, "Arial Black", system-ui`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('+', 0, 1);
+    ctx.restore();
+
+    // 2. Left State: Clearly readable UNEXPLODED barrel with subtle quantum aura
+    ctx.save();
+    ctx.translate(leftX, bobLeft);
+    const leftHalo = ctx.createRadialGradient(0, 0, 6 * baseScale, 0, 0, 48 * baseScale);
+    leftHalo.addColorStop(0, 'rgba(250, 204, 21, 0.34)');
+    leftHalo.addColorStop(1, 'rgba(250, 204, 21, 0)');
+    ctx.fillStyle = leftHalo;
+    ctx.beginPath();
+    ctx.arc(0, 0, 48 * baseScale, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.rotate(Math.sin(t * 2.8) * 0.07);
+    drawSingleGunpowderBarrel(ctx, 0, 0, baseScale * 0.96, 'intact', 1.0);
+    ctx.restore();
+
+    ctx.fillStyle = '#fde047';
+    ctx.font = `900 ${Math.round(9.5 * baseScale)}px system-ui`;
+    ctx.textAlign = 'center';
+    ctx.fillText('UNEXPLODED', leftX, 46 * baseScale);
+
+    // 3. Right State: Clearly readable EXPLODED blast + flying staves with subtle quantum aura
+    ctx.save();
+    ctx.translate(rightX, bobRight);
+    const rightHalo = ctx.createRadialGradient(0, 0, 6 * baseScale, 0, 0, 50 * baseScale);
+    rightHalo.addColorStop(0, 'rgba(249, 115, 22, 0.38)');
+    rightHalo.addColorStop(1, 'rgba(249, 115, 22, 0)');
+    ctx.fillStyle = rightHalo;
+    ctx.beginPath();
+    ctx.arc(0, 0, 50 * baseScale, 0, Math.PI * 2);
+    ctx.fill();
+
+    const blastPulse = 1 + Math.sin(t * 6.0) * 0.05;
+    drawSingleGunpowderBarrel(ctx, 0, 0, baseScale * 0.94 * blastPulse, 'exploded', 1.0);
+    ctx.restore();
+
+    ctx.fillStyle = '#fb923c';
+    ctx.font = `900 ${Math.round(9.5 * baseScale)}px system-ui`;
+    ctx.textAlign = 'center';
+    ctx.fillText('EXPLODED', rightX, 46 * baseScale);
+
+    ctx.restore();
+  }
+
+  function drawQuoteScene(t) {
+    if (!quoteSceneC) return;
+    const { canvas, ctx, id } = quoteSceneC;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+
+    if (state.quoteIdx === 0) {
+      fillZipTone(ctx, 0, 0, w, h, '#1e1b4b', 'rgba(192, 132, 252, 0.2)', 9, 1.2);
+      const spots = [
+        { x: w * 0.28, y: h - 62, r: 44, key: 'erwin', mood: 'grumble', line: `😤 Erwin: "A half-dead cat sounds ridiculous—that's the whole point!"` }
+      ];
+      charHotspots[id] = spots;
+      const hov = activeHover[id];
+      drawSouthParkCartoon(ctx, spots[0].x, spots[0].y, 1.05, 'schrodinger', 'schrodinger', t, 0.2, 1, 'Erwin Schrödinger (1935)', hov ? hov.mood : null);
+
+      drawTrippySuperpositionCat(ctx, w * 0.71, h * 0.43, 1.08, t);
+
+      ctx.fillStyle = '#facc15'; ctx.font = '900 12px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText('ALIVE + DEAD FUSED IN ONE WAVE?', w * 0.71, h * 0.80);
+      ctx.fillStyle = '#cbd5e1'; ctx.font = '700 10.5px system-ui';
+      ctx.fillText('Schrödinger called this macro-blur "ridiculous"', w * 0.71, h * 0.89);
+      drawHoverReactionBubble(ctx, w, hov);
+    } else if (state.quoteIdx === 1) {
+      fillZipTone(ctx, 0, 0, w, h, '#0f172a', 'rgba(56, 189, 248, 0.2)', 9, 1.2);
+      const spots = [
+        { x: w * 0.20, y: h - 62, r: 44, key: 'einstein', mood: 'eureka', line: `✨ Einstein: "A real barrel of gunpowder isn't half-exploded!"` }
+      ];
+      charHotspots[id] = spots;
+      const hov = activeHover[id];
+      drawSouthParkCartoon(ctx, spots[0].x, spots[0].y, 1.02, 'einstein', 'einstein', t, 0.4, 1, 'Albert Einstein (1935)', hov ? hov.mood : null);
+
+      const barrelScale = Math.min(1.02, Math.max(0.74, (w * 0.56) / 225));
+      drawTrippyGunpowderSuperposition(ctx, w * 0.67, h * 0.41, barrelScale, t);
+
+      ctx.fillStyle = '#facc15'; ctx.font = '900 11.5px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText('UNEXPLODED + EXPLODED AT ONCE?!', w * 0.67, h * 0.81);
+      ctx.fillStyle = '#cbd5e1'; ctx.font = '700 10.5px system-ui';
+      ctx.fillText(`Einstein's 1935 letter: "Impossible for a real keg!"`, w * 0.67, h * 0.90);
+      drawHoverReactionBubble(ctx, w, hov);
+    } else {
+      fillZipTone(ctx, 0, 0, w, h, '#0f172a', 'rgba(52, 211, 153, 0.16)', 9, 1.2);
+      charHotspots[id] = [];
+
+      const lx = w * 0.26, ly = h * 0.43;
+      drawQuantumCat(ctx, lx, ly, 1.05, 'alive', 1.0);
+      for (let b = 0; b < 7; b++) {
+        const ba = t * 3.2 + (b * Math.PI * 2) / 7;
+        const dist = 42 - ((t * 28 + b * 9) % 22);
+        const bx = lx + Math.cos(ba) * dist;
+        const by = ly + Math.sin(ba) * dist;
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(bx, by, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#34d399'; ctx.font = '900 12px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText('Cat (~10²⁷ atoms)', lx, h * 0.74);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '700 10.5px system-ui';
+      ctx.fillText('Bumped by air & heat → 1 definite state!', lx, h * 0.83);
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
+      ctx.beginPath(); ctx.moveTo(w * 0.5, 22); ctx.lineTo(w * 0.5, h - 22); ctx.stroke();
+      ctx.setLineDash([]);
+
+      const rx = w * 0.74, ry = h * 0.43;
+      const pulseR = 50 + Math.sin(t * 3.6) * 5;
+      const g = ctx.createRadialGradient(rx, ry, 4, rx, ry, pulseR);
+      g.addColorStop(0, 'rgba(56, 189, 248, 0.95)');
+      g.addColorStop(0.55, 'rgba(192, 132, 252, 0.35)');
+      g.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(rx, ry, pulseR, 0, Math.PI * 2); ctx.fill();
+
+      for (let wv = 0; wv < 3; wv++) {
+        const wr = ((t * 22 + wv * 16) % 48) + 8;
+        ctx.strokeStyle = `rgba(56, 189, 248, ${0.65 * (1 - wr / 56)})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(rx, ry, wr, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = '#fb7185'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(rx, ry, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = '#38bdf8'; ctx.font = '900 12px system-ui';
+      ctx.fillText('Electron in 1s Orbital', rx, h * 0.74);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '700 10.5px system-ui';
+      ctx.fillText('Stays a wave cloud → Chemical bonds!', rx, h * 0.83);
+    }
+
+    if (debateCastC) {
+      const { canvas: dc, ctx: dctx, id: did } = debateCastC;
+      const dw = dc.clientWidth, dh = dc.clientHeight;
+      if (dw && dh) {
+        fillZipTone(dctx, 0, 0, dw, dh, '#f3e8ff', 'rgba(126, 34, 206, 0.2)', 8, 1.15);
+        const spots = [
+          { x: dw * 0.24, y: dh - 44, r: 30, key: 'erwin', mood: 'grumble', line: `😤 Erwin: "My cat was meant to question macroscopic superpositions!"` },
+          { x: dw * 0.52, y: dh - 44, r: 30, key: 'einstein', mood: 'greet', line: `👋 Einstein: "Same as my gunpowder keg—real objects pick one state!"` },
+          { x: dw * 0.80, y: dh - 44, r: 30, key: 'bohr', mood: 'eureka', line: `🎩 Bohr: "And isolated electrons stay in orbital clouds!"` }
+        ];
+        charHotspots[did] = spots;
+        const hov = activeHover[did];
+        drawSouthParkCartoon(dctx, spots[0].x, spots[0].y, 0.68, 'schrodinger', 'schrodinger', t, 0.2, 1, 'Erwin', hov && hov.key === 'erwin' ? hov.mood : null);
+        drawSouthParkCartoon(dctx, spots[1].x, spots[1].y, 0.68, 'einstein', 'einstein', t, 1.8, -1, 'Einstein', hov && hov.key === 'einstein' ? hov.mood : null);
+        drawSouthParkCartoon(dctx, spots[2].x, spots[2].y, 0.68, 'bohr', 'bohr', t, 3.1, -1, 'Niels Bohr', hov && hov.key === 'bohr' ? hov.mood : null);
+        drawHoverReactionBubble(dctx, dw, hov);
+      }
+    }
+  }
+
+  // ================= SLIDE 4 RENDERER: FINALE CAST STRIP =================
+  function drawSummaryCast(t) {
+    if (!summaryCastC) return;
+    const { canvas, ctx, id } = summaryCastC;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+
+    fillZipTone(ctx, 0, 0, w, h, '#fef08a', 'rgba(217, 119, 6, 0.2)', 8, 1.15);
+    const spots = [
+      { x: w * 0.16, y: h - 44, r: 28, key: 'erwin', mood: 'eureka', line: `✨ Erwin: "Both states coexist until you open the box!"` },
+      { x: w * 0.39, y: h - 44, r: 28, key: 'einstein', mood: 'greet', line: `👋 Einstein: "Giant cats decohere; tiny electrons stay waves!"` },
+      { x: w * 0.62, y: h - 44, r: 28, key: 'bohr', mood: 'giggle', line: `😄 Bohr: "Each look finds 1 dot; many dots build the cloud!"` },
+      { x: w * 0.85, y: h - 44, r: 28, key: 'student', mood: 'eureka', line: `🙋 Student: "1s orbitals are 3D probability clouds!"` }
+    ];
+    charHotspots[id] = spots;
+    const hov = activeHover[id];
+
+    drawSouthParkCartoon(ctx, spots[0].x, spots[0].y, 0.68, 'schrodinger', 'schrodinger', t, 0.0, 1, 'Erwin', hov && hov.key === 'erwin' ? hov.mood : null);
+    drawSouthParkCartoon(ctx, spots[1].x, spots[1].y, 0.68, 'einstein', 'einstein', t, 1.4, -1, 'Einstein', hov && hov.key === 'einstein' ? hov.mood : null);
+    drawSouthParkCartoon(ctx, spots[2].x, spots[2].y, 0.68, 'bohr', 'bohr', t, 2.8, -1, 'Bohr', hov && hov.key === 'bohr' ? hov.mood : null);
+    drawSouthParkCartoon(ctx, spots[3].x, spots[3].y, 0.68, 'student', 'student', t, 4.1, -1, 'Student', hov && hov.key === 'student' ? hov.mood : null);
+    drawHoverReactionBubble(ctx, w, hov);
+  }
+
+  let lastTs = 0;
+  function loop(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
+    lastTs = ts;
+    state.animTime += dt;
+
+    if (state.act === 1) drawComicPanels(state.animTime);
+    else if (state.act === 2) {
+      drawCoinSandbox(dt);
+      drawCatSandbox(state.animTime);
+      drawOrbitalSandbox(state.animTime);
+    } else if (state.act === 3) drawQuoteScene(state.animTime);
+    else if (state.act === 4) drawSummaryCast(state.animTime);
+
+    requestAnimationFrame(loop);
+  }
+
+  updateCompareToggleUI();
+  updateCoinBoxUI();
+  updateCatBoxUI();
+  updateOrbitalUI();
+  selectQuote(0);
+  renderSelfCheck();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
