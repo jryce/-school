@@ -1,0 +1,3082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Erwin Schrödinger: From 1D Waves to 3D Quantum Orbitals</title>
+<style>
+  :root {
+    --bg-app: #070b14;
+    --bg-panel: #101729;
+    --bg-card: #17213a;
+    --bg-elevated: #212f52;
+    --border: #475569;
+    --text-main: #ffffff;
+    --text-muted: #e2e8f0;
+    --text-dim: #cbd5e1;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.2);
+    --accent-border: #38bdf8;
+    --gold: #facc15;
+    --gold-bg: rgba(250, 204, 21, 0.2);
+    --gold-border: #facc15;
+    --ok: #34d399;
+    --ok-bg: rgba(52, 211, 153, 0.2);
+    --ok-border: #34d399;
+    --warn: #fb7185;
+    --warn-bg: rgba(251, 113, 133, 0.2);
+    --warn-border: #fb7185;
+    --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-eq: "Outfit", ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+    --font-display: Impact, "Arial Black", "Trebuchet MS", system-ui, sans-serif;
+    --comic-ink: #060911;
+  }
+
+  [data-theme="light"] {
+    --bg-app: #f3eedf;
+    --bg-panel: #ffffff;
+    --bg-card: #f8f4e8;
+    --bg-elevated: #ebe4d1;
+    --border: #0f172a;
+    --text-main: #060911;
+    --text-muted: #1e293b;
+    --text-dim: #334155;
+    --accent: #0369a1;
+    --accent-bg: rgba(3, 105, 161, 0.14);
+    --accent-border: #0369a1;
+    --gold: #a16207;
+    --gold-bg: rgba(250, 204, 21, 0.35);
+    --gold-border: #a16207;
+    --ok: #047857;
+    --ok-bg: rgba(4, 120, 87, 0.14);
+    --ok-border: #047857;
+    --warn: #b91c1c;
+    --warn-bg: rgba(185, 28, 28, 0.14);
+    --warn-border: #b91c1c;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-ui);
+    background-color: var(--bg-app);
+    background-image: radial-gradient(rgba(148, 163, 184, 0.09) 1px, transparent 1px);
+    background-size: 9px 9px;
+    color: var(--text-main);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.6rem;
+    transition: background 0.25s, color 0.25s;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 1200px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  /* ================= TOP NAVIGATION BAR (5 SLIDES) ================= */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    background: var(--bg-panel);
+    border: 3px solid var(--comic-ink);
+    box-shadow: 4px 4px 0 var(--comic-ink);
+    border-radius: 12px;
+    padding: 0.42rem 0.65rem;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 0.42rem; }
+  .issue-badge {
+    background: #38bdf8;
+    color: #060911;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    padding: 0.16rem 0.44rem;
+    border: 2px solid #060911;
+    box-shadow: 2px 2px 0 #060911;
+    text-transform: uppercase;
+  }
+  .brand-title { font-family: var(--font-display); font-weight: 900; font-size: 0.98rem; letter-spacing: 0.03em; }
+  .brand-sub {
+    font-size: 0.7rem; color: var(--text-main); font-weight: 800;
+    background: var(--bg-card); padding: 0.14rem 0.44rem;
+    border-radius: 99px; border: 1.5px solid var(--border);
+  }
+
+  .act-tabs { display: flex; gap: 0.28rem; flex-wrap: wrap; }
+  .act-tab {
+    min-height: 44px; padding: 0.25rem 0.58rem;
+    border-radius: 9px; border: 2px solid var(--comic-ink);
+    box-shadow: 2px 2px 0 var(--comic-ink);
+    background: var(--bg-card); color: var(--text-main);
+    font-family: var(--font-ui); font-weight: 800; font-size: 0.75rem; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    transition: transform 0.15s, background 0.2s;
+  }
+  .act-tab:hover { transform: translateY(-1px); }
+  .act-tab.active { background: #38bdf8; color: #060911; }
+  .act-tab.done .step-badge { background: #34d399; color: #060911; }
+  .step-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--bg-elevated); color: var(--text-main); font-size: 0.68rem; font-weight: 900;
+    border: 1.5px solid #060911;
+  }
+  .act-tab.active .step-badge { background: #060911; color: #facc15; }
+
+  .util-btns { display: flex; gap: 0.28rem; }
+  .util-btn {
+    min-height: 44px; min-width: 44px; padding: 0.25rem 0.55rem;
+    border-radius: 9px; border: 2px solid var(--comic-ink);
+    box-shadow: 2px 2px 0 var(--comic-ink);
+    background: var(--bg-card); color: var(--text-main);
+    font-family: var(--font-ui); font-size: 0.76rem; font-weight: 800; cursor: pointer;
+  }
+  .util-btn:hover { transform: translateY(-1px); }
+
+  .act-panel { display: none; flex-direction: column; gap: 0.7rem; animation: fadeIn 0.25s ease; }
+  .act-panel.active { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Chapter Banner shared across all 5 Slides */
+  .comic-chapter-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--bg-panel);
+    border: 3px solid var(--comic-ink);
+    box-shadow: 4px 4px 0 var(--comic-ink);
+    border-radius: 12px; padding: 0.55rem 0.85rem; gap: 0.6rem; flex-wrap: wrap;
+  }
+  .chapter-tag {
+    display: inline-block;
+    background: #facc15; color: #060911;
+    border: 2px solid #060911;
+    font-family: var(--font-display); font-size: 0.72rem; font-weight: 900;
+    padding: 0.12rem 0.48rem; text-transform: uppercase; letter-spacing: 0.05em;
+    margin-bottom: 0.2rem;
+  }
+  .chapter-title { font-family: var(--font-ui); font-size: 1rem; font-weight: 900; color: var(--text-main); }
+
+  .primary-cta {
+    min-height: 46px; padding: 0.5rem 1.05rem;
+    border-radius: 10px; border: 2.5px solid #060911;
+    background: #38bdf8; color: #060911;
+    font-family: var(--font-ui); font-weight: 900; font-size: 0.88rem; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+    box-shadow: 3px 3px 0 #060911;
+    transition: transform 0.15s, filter 0.2s;
+  }
+  .primary-cta:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #060911; }
+  .primary-cta.ok-btn { background: #34d399; color: #060911; }
+  .primary-cta.gold-btn { background: #facc15; color: #060911; }
+
+  /* ================= SLIDE 1: 4-PANEL SILVER-AGE COMIC BOOK ================= */
+  .comic-book-page {
+    background-color: #f6f0de;
+    background-image: radial-gradient(rgba(15, 23, 42, 0.07) 1px, transparent 1px);
+    background-size: 9px 9px;
+    border: 4px solid #060911;
+    border-radius: 14px;
+    padding: 0.7rem;
+    box-shadow: 6px 6px 0 #060911;
+  }
+  .comic-strip-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.65rem;
+    align-items: stretch;
+  }
+  .comic-column {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+  .comic-frame {
+    background: #ffffff;
+    color: #060911;
+    border: 3.5px solid #060911;
+    box-shadow: 4px 4px 0 #060911;
+    padding: 0.45rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.42rem;
+    flex: 1;
+    position: relative;
+    transition: transform 0.2s;
+  }
+  .comic-frame.revealed {
+    animation: popFrame 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .comic-frame.locked {
+    cursor: pointer;
+    background-color: #fffbeb;
+    background-image: radial-gradient(rgba(220, 38, 38, 0.1) 1.2px, transparent 1.2px);
+    background-size: 8px 8px;
+    align-items: center;
+    justify-content: center;
+    min-height: 315px;
+    text-align: center;
+    padding: 1rem;
+  }
+  .comic-frame.locked:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 #dc2626;
+  }
+  @keyframes popFrame {
+    from { opacity: 0; transform: scale(0.95) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .comic-caption-top {
+    background: #facc15;
+    color: #060911;
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 900;
+    padding: 0.24rem 0.48rem;
+    border: 2.5px solid #060911;
+    box-shadow: 2px 2px 0 #060911;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .comic-canvas-box {
+    width: 100%;
+    height: 195px;
+    border: 3px solid #060911;
+    background: #38bdf8;
+    position: relative;
+  }
+  .comic-canvas-box canvas { width: 100%; height: 100%; display: block; }
+
+  .bubble-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.38rem;
+    flex: 1;
+    justify-content: center;
+  }
+  .speech-bubble {
+    background: #ffffff;
+    color: #060911;
+    border: 2.5px solid #060911;
+    border-radius: 12px;
+    padding: 0.45rem 0.55rem;
+    font-family: var(--font-ui);
+    font-size: 0.81rem;
+    font-weight: 700;
+    line-height: 1.3;
+    box-shadow: 2.5px 2.5px 0 #060911;
+    position: relative;
+  }
+  .speech-bubble strong { color: #b91c1c; font-weight: 900; text-transform: uppercase; letter-spacing: 0.02em; }
+
+  .panel-story-card {
+    background: var(--bg-panel);
+    color: var(--text-main);
+    border: 2.5px solid var(--comic-ink);
+    box-shadow: 3px 3px 0 var(--comic-ink);
+    border-radius: 10px;
+    padding: 0.55rem 0.68rem;
+    font-size: 0.8rem;
+    line-height: 1.38;
+  }
+  .panel-story-card.muted-story {
+    opacity: 0.78;
+    font-style: italic;
+  }
+  .story-tag {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    margin-bottom: 0.18rem;
+  }
+  .panel-story-card p { color: var(--text-muted); }
+  .panel-story-card strong { color: var(--text-main); }
+
+  /* ================= SHARED LAB GRIDS & CARDS (SLIDES 2, 3, 4) ================= */
+  .lab-grid {
+    display: grid;
+    grid-template-columns: 1.32fr 1fr;
+    gap: 0.75rem;
+  }
+  .canvas-card {
+    background: var(--bg-panel);
+    border: 3px solid var(--comic-ink);
+    box-shadow: 4px 4px 0 var(--comic-ink);
+    border-radius: 14px; padding: 0.7rem;
+    display: flex; flex-direction: column; gap: 0.55rem;
+  }
+  .canvas-wrap {
+    width: 100%; height: clamp(280px, 44dvh, 390px);
+    border-radius: 10px; overflow: hidden; background: #050811;
+    border: 2.5px solid var(--comic-ink);
+  }
+  .canvas-wrap canvas { width: 100%; height: 100%; display: block; }
+
+  .narrative-card {
+    background: var(--bg-panel);
+    border: 3px solid var(--comic-ink);
+    box-shadow: 4px 4px 0 var(--comic-ink);
+    border-radius: 14px; padding: 0.85rem;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 0.6rem;
+  }
+  .kicker { font-family: var(--font-display); font-size: 0.75rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gold); }
+  .story-headline { font-family: var(--font-ui); font-size: 1.15rem; font-weight: 900; line-height: 1.25; margin: 0.18rem 0 0.35rem; color: var(--text-main); }
+  .story-body { font-size: 0.87rem; line-height: 1.45; color: var(--text-muted); }
+  .story-body strong { color: var(--text-main); }
+
+  .callout-box {
+    background: var(--bg-card);
+    border: 2px solid var(--comic-ink);
+    border-radius: 10px;
+    padding: 0.62rem 0.76rem;
+    font-size: 0.82rem;
+    line-height: 1.43;
+    color: var(--text-main);
+  }
+  .callout-box strong { color: var(--accent); }
+
+  .big-concept-banner {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(250, 204, 21, 0.12));
+    border: 2px solid var(--accent-border);
+    border-radius: 10px;
+    padding: 0.55rem 0.75rem;
+    font-size: 0.82rem;
+    line-height: 1.4;
+    color: var(--text-main);
+  }
+  .big-concept-banner strong { color: var(--gold); }
+
+  /* Controls for Slide 2 (1D -> 3D Wave Orbitals) */
+  .orbital-pills {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.42rem;
+  }
+  .orb-btn {
+    min-height: 52px; padding: 0.35rem 0.4rem;
+    border-radius: 10px; border: 2px solid var(--comic-ink);
+    box-shadow: 2px 2px 0 var(--comic-ink);
+    background: var(--bg-card); color: var(--text-main);
+    font-family: var(--font-ui); cursor: pointer; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 0.1rem;
+    font-weight: 900; font-size: 0.82rem;
+  }
+  .orb-btn.active { background: #38bdf8; color: #060911; }
+  .orb-btn .sub { font-size: 0.69rem; color: var(--text-dim); font-weight: 700; }
+  .orb-btn.active .sub { color: #060911; }
+
+  .view-toggle-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.45rem;
+  }
+  .view-btn {
+    min-height: 44px; padding: 0.35rem 0.6rem;
+    border-radius: 9px; border: 2px solid var(--comic-ink);
+    box-shadow: 2px 2px 0 var(--comic-ink);
+    background: var(--bg-card); color: var(--text-main);
+    font-family: var(--font-ui); font-size: 0.8rem; font-weight: 800; cursor: pointer;
+  }
+  .view-btn.active { background: #facc15; color: #060911; }
+
+  /* Controls for Slide 3 (Misconception Buster) */
+  .model-pills {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.45rem;
+  }
+  .model-pill {
+    min-height: 52px; padding: 0.4rem 0.5rem;
+    border-radius: 10px; border: 2px solid var(--comic-ink);
+    box-shadow: 2px 2px 0 var(--comic-ink);
+    background: var(--bg-card); color: var(--text-main);
+    font-family: var(--font-ui); font-size: 0.8rem; font-weight: 800; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; gap: 0.15rem;
+  }
+  .model-pill.active { background: #34d399; color: #060911; }
+  .model-pill .sub { font-size: 0.7rem; color: var(--text-dim); font-weight: 700; }
+  .model-pill.active .sub { color: #060911; }
+
+  /* Controls for Slide 4 (Everyday Chemistry Ramifications Lab) */
+  .ram-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.42rem;
+  }
+  .ram-btn {
+    min-height: 52px; padding: 0.35rem 0.4rem;
+    border-radius: 10px; border: 2px solid var(--comic-ink);
+    box-shadow: 2px 2px 0 var(--comic-ink);
+    background: var(--bg-card); color: var(--text-main);
+    font-family: var(--font-ui); font-size: 0.79rem; font-weight: 900;
+    cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; gap: 0.12rem;
+  }
+  .ram-btn.active { background: #facc15; color: #060911; }
+  .ram-btn .sub { font-size: 0.68rem; font-weight: 700; color: var(--text-dim); }
+  .ram-btn.active .sub { color: #060911; }
+
+  .control-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    background: var(--bg-card);
+    border: 2px solid var(--comic-ink);
+    border-radius: 10px;
+    padding: 0.45rem 0.68rem;
+    flex-wrap: wrap;
+  }
+  .control-bar label { font-size: 0.8rem; font-weight: 800; white-space: nowrap; color: var(--text-main); }
+  .control-bar input[type="range"] { flex: 1; min-width: 110px; accent-color: var(--accent); min-height: 32px; cursor: pointer; }
+  .readout-pill {
+    font-family: var(--font-eq); font-size: 0.81rem; font-weight: 900;
+    min-width: 132px; padding: 0.22rem 0.52rem;
+    border-radius: 6px; background: var(--accent-bg); border: 1.5px solid var(--accent-border);
+    text-align: center; color: var(--accent); font-variant-numeric: tabular-nums;
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .readout-pill.ok {
+    background: var(--ok-bg);
+    border-color: var(--ok-border);
+    color: var(--ok);
+  }
+  .readout-pill.warn {
+    background: var(--warn-bg);
+    border-color: var(--warn-border);
+    color: var(--warn);
+  }
+
+  .snap-chips {
+    display: flex;
+    gap: 0.3rem;
+    flex-wrap: wrap;
+  }
+  .snap-chip {
+    min-height: 34px;
+    padding: 0.18rem 0.48rem;
+    border-radius: 7px;
+    border: 1.8px solid var(--comic-ink);
+    background: var(--bg-elevated);
+    color: var(--text-main);
+    font-family: var(--font-eq);
+    font-size: 0.74rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .snap-chip:hover { background: #34d399; color: #060911; }
+
+  .lab-cast-strip {
+    background-color: #f6f0de;
+    background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px);
+    background-size: 8px 8px;
+    border: 3px solid #060911;
+    box-shadow: 3px 3px 0 #060911;
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .lab-cast-header {
+    background: #38bdf8;
+    color: #060911;
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    padding: 0.2rem 0.55rem;
+    border-bottom: 2.5px solid #060911;
+    text-transform: uppercase;
+  }
+  .lab-cast-canvas-box {
+    width: 100%;
+    height: 112px;
+    position: relative;
+  }
+  .lab-cast-canvas-box canvas { width: 100%; height: 100%; display: block; }
+
+  /* ================= SLIDE 5: ISSUE #2 SUMMARY & 3-QUESTION SELF-CHECK ================= */
+  .summary-comic-sheet {
+    background-color: #f6f0de;
+    background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px);
+    background-size: 9px 9px;
+    border: 4px solid #060911;
+    box-shadow: 6px 6px 0 #060911;
+    border-radius: 14px;
+    padding: 0.85rem;
+    color: #060911;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .summary-masthead {
+    background: #0284c7;
+    color: #ffffff;
+    border: 3px solid #060911;
+    box-shadow: 4px 4px 0 #060911;
+    padding: 0.5rem 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .summary-masthead h2 {
+    font-family: var(--font-display);
+    font-size: 1.22rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-shadow: 2px 2px 0 #060911;
+  }
+  .summary-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.65rem;
+  }
+  .sum-card {
+    background: #ffffff;
+    border: 3px solid #060911;
+    box-shadow: 4px 4px 0 #060911;
+    padding: 0.65rem 0.7rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .sum-card-badge {
+    align-self: flex-start;
+    background: #facc15;
+    color: #060911;
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 900;
+    padding: 0.14rem 0.45rem;
+    border: 2px solid #060911;
+    text-transform: uppercase;
+  }
+  .sum-card h3 {
+    font-family: var(--font-ui);
+    font-size: 0.95rem;
+    font-weight: 900;
+    color: #060911;
+    line-height: 1.25;
+  }
+  .sum-card p {
+    font-size: 0.81rem;
+    line-height: 1.4;
+    color: #1e293b;
+    font-weight: 600;
+  }
+  .summary-bottom-bar {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 0.75rem;
+    align-items: center;
+    background: #ffffff;
+    border: 3px solid #060911;
+    box-shadow: 4px 4px 0 #060911;
+    padding: 0.65rem 0.85rem;
+  }
+  .summary-cast-box {
+    width: 100%;
+    height: 112px;
+    border: 2.5px solid #060911;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .summary-cast-box canvas { width: 100%; height: 100%; display: block; }
+
+  .self-check-card {
+    background: #ffffff;
+    border: 3px solid #060911;
+    box-shadow: 4px 4px 0 #060911;
+    border-radius: 10px;
+    padding: 0.72rem 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+  .sc-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .sc-badge {
+    background: #0284c7;
+    color: #ffffff;
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    padding: 0.16rem 0.5rem;
+    border: 2px solid #060911;
+    text-transform: uppercase;
+  }
+  .sc-progress {
+    font-family: var(--font-eq);
+    font-size: 0.78rem;
+    font-weight: 900;
+    color: #0f172a;
+    background: #fef08a;
+    padding: 0.14rem 0.5rem;
+    border-radius: 99px;
+    border: 1.5px solid #060911;
+  }
+  .sc-question {
+    font-size: 0.91rem;
+    font-weight: 800;
+    color: #060911;
+    line-height: 1.38;
+  }
+  .sc-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.45rem;
+  }
+  .sc-opt-btn {
+    min-height: 46px;
+    padding: 0.42rem 0.58rem;
+    border-radius: 8px;
+    border: 2px solid #060911;
+    box-shadow: 2px 2px 0 #060911;
+    background: #f8fafc;
+    color: #060911;
+    font-family: var(--font-ui);
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.12s, background 0.15s;
+  }
+  .sc-opt-btn:hover:not(:disabled) {
+    background: #e0f2fe;
+    transform: translateY(-1px);
+  }
+  .sc-opt-btn.correct {
+    background: #bbf7d0;
+    border-color: #047857;
+    color: #064e3b;
+    font-weight: 800;
+  }
+  .sc-opt-btn.wrong {
+    background: #fecdd3;
+    border-color: #b91c1c;
+    color: #7f1d1d;
+  }
+  .sc-feedback-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    background: #f1f5f9;
+    border: 2px solid #060911;
+    border-radius: 8px;
+    padding: 0.45rem 0.65rem;
+    font-size: 0.81rem;
+    line-height: 1.38;
+    color: #0f172a;
+  }
+  .sc-feedback-row.ok { background: #dcfce7; border-color: #047857; }
+  .sc-feedback-row.warn { background: #ffe4e6; border-color: #b91c1c; }
+
+  /* Dismissible Opening Big Idea Overlay */
+  .intro-overlay {
+    position: fixed; inset: 0;
+    background: rgba(5, 8, 17, 0.86);
+    backdrop-filter: blur(5px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 1rem; z-index: 50; cursor: pointer; overflow-y: auto;
+  }
+  .intro-overlay.hidden { display: none; }
+  .intro-card {
+    max-width: 480px; margin: auto;
+    background: var(--bg-panel);
+    border: 3.5px solid #060911;
+    box-shadow: 6px 6px 0 #38bdf8;
+    border-radius: 16px; padding: 1.2rem 1.35rem;
+    display: flex; flex-direction: column; gap: 0.65rem; text-align: center;
+  }
+  .intro-badge {
+    align-self: center; font-family: var(--font-display); font-size: 0.76rem; font-weight: 900;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    padding: 0.2rem 0.65rem; border-radius: 8px;
+    background: #38bdf8; color: #060911; border: 2px solid #060911;
+  }
+  .intro-card h2 { font-family: var(--font-ui); font-size: 1.36rem; font-weight: 900; line-height: 1.2; color: var(--text-main); }
+  .intro-card p { font-size: 0.89rem; line-height: 1.45; color: var(--text-muted); }
+  .intro-sub { font-size: 0.78rem; color: var(--text-dim); font-weight: 700; }
+
+  @media (max-width: 1020px) {
+    .comic-strip-grid, .summary-cards-grid { grid-template-columns: repeat(2, 1fr); }
+    .lab-grid, .summary-bottom-bar { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    .sc-options, .orbital-pills, .ram-tabs { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 560px) {
+    .comic-strip-grid, .summary-cards-grid, .model-pills, .sc-options { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Opening "Big Idea" Overlay -->
+<div class="intro-overlay" id="introOverlay" role="dialog" aria-label="Big Idea">
+  <div class="intro-card">
+    <span class="intro-badge">Issue #2 · The Big Idea · 1926</span>
+    <h2>Atoms Are Built From 3D Electron Standing Waves</h2>
+    <p><strong>Louis de Broglie</strong> showed electrons are standing waves on a flat ring. <strong>Erwin Schrödinger</strong> expanded that wave into 3D space—creating the <strong>s, p, d, f orbitals</strong> that explain the periodic table, chemical bonds, and color.</p>
+    <button class="primary-cta gold-btn" type="button">Explore Schrödinger &amp; 3D Orbitals →</button>
+    <span class="intro-sub">Tap anywhere to start</span>
+  </div>
+</div>
+
+<div class="app-shell">
+  <!-- Top Navigation Bar (5 Focused Slides) -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="issue-badge">Issue #2</span>
+      <span class="brand-title">Schrödinger &amp; 3D Orbitals</span>
+      <span class="brand-sub">Gen Chem</span>
+    </div>
+
+    <nav class="act-tabs" aria-label="Activity Slides">
+      <button class="act-tab active" data-act="1" id="tab1"><span class="step-badge">1</span> Origin Comic</button>
+      <button class="act-tab" data-act="2" id="tab2"><span class="step-badge">2</span> 1D Ring → 3D Orbitals</button>
+      <button class="act-tab" data-act="3" id="tab3"><span class="step-badge">3</span> Orbital Myth-Buster</button>
+      <button class="act-tab" data-act="4" id="tab4"><span class="step-badge">4</span> Everyday Chem Lab</button>
+      <button class="act-tab" data-act="5" id="tab5"><span class="step-badge">5</span> Issue #2 Finale</button>
+    </nav>
+
+    <div class="util-btns">
+      <button class="util-btn" id="resetBtn" title="Reset Activity">↻ Reset</button>
+      <button class="util-btn" id="themeBtn" title="Toggle Theme">☀️ Light</button>
+    </div>
+  </header>
+
+  <!-- ================= SLIDE 1: 4-PANEL SILVER-AGE COMIC ================= -->
+  <section class="act-panel active" id="act1">
+    <div class="comic-chapter-bar">
+      <div>
+        <span class="chapter-tag">Slide 1 of 5 · Click Panels to Reveal · Hover Characters to Interact!</span>
+        <div class="chapter-title">How Erwin Schrödinger turned de Broglie's 1D ring into 3D atomic orbitals</div>
+      </div>
+      <button class="primary-cta gold-btn" id="nextPanelBtn">Reveal Panel 2 of 4 →</button>
+    </div>
+
+    <div class="comic-book-page">
+      <div class="comic-strip-grid" id="comicGrid">
+        <!-- Column 1 -->
+        <div class="comic-column">
+          <article class="comic-frame revealed" data-panel="0">
+            <div class="comic-caption-top">1. Nov 1925 · Zurich Seminar</div>
+            <div class="comic-canvas-box"><canvas id="comic0"></canvas></div>
+            <div class="bubble-stack">
+              <div class="speech-bubble"><strong>Debye:</strong> "Erwin! de Broglie says electrons are waves—so where is the wave equation?!"</div>
+              <div class="speech-bubble"><strong>Erwin:</strong> "A flat hula-hoop wave only works for hydrogen! Real atoms vibrate in 3D!"</div>
+            </div>
+          </article>
+          <div class="panel-story-card" id="storyCard0">
+            <span class="story-tag">Context · Part 1</span>
+            <p>de Broglie's <strong>1D standing ring</strong> explained hydrogen, but failed for multi-electron atoms. Physicist <strong>Peter Debye</strong> challenged Schrödinger to find the true 3D wave equation.</p>
+          </div>
+        </div>
+
+        <!-- Column 2 -->
+        <div class="comic-column">
+          <article class="comic-frame locked" data-panel="1" id="panelCard1">
+            <div style="font-size:2.3rem;">🏔️</div>
+            <div style="font-weight:900;font-size:1rem;font-family:var(--font-display);letter-spacing:0.03em;">PANEL 2: CHRISTMAS 1925</div>
+            <div style="font-size:0.84rem;font-weight:800;color:#0f172a;">Click to reveal the Swiss Alps Breakthrough!</div>
+          </article>
+          <div class="panel-story-card muted-story" id="storyCard1">
+            <span class="story-tag">Context · Part 2</span>
+            <p>Unlock Panel 2 above to reveal this chapter.</p>
+          </div>
+        </div>
+
+        <!-- Column 3 -->
+        <div class="comic-column">
+          <article class="comic-frame locked" data-panel="2" id="panelCard2">
+            <div style="font-size:2.3rem;">🎲</div>
+            <div style="font-weight:900;font-size:1rem;font-family:var(--font-display);letter-spacing:0.03em;">PANEL 3: SUMMER 1926</div>
+            <div style="font-size:0.84rem;font-weight:800;color:#0f172a;">Click to reveal Max Born's Probability Cloud!</div>
+          </article>
+          <div class="panel-story-card muted-story" id="storyCard2">
+            <span class="story-tag">Context · Part 3</span>
+            <p>Unlock Panel 3 above to reveal this chapter.</p>
+          </div>
+        </div>
+
+        <!-- Column 4 -->
+        <div class="comic-column">
+          <article class="comic-frame locked" data-panel="3" id="panelCard3">
+            <div style="font-size:2.3rem;">🐱</div>
+            <div style="font-weight:900;font-size:1rem;font-family:var(--font-display);letter-spacing:0.03em;">PANEL 4: 1933–1935</div>
+            <div style="font-size:0.84rem;font-weight:800;color:#0f172a;">Click to reveal Quantum Chemistry &amp; The Cat!</div>
+          </article>
+          <div class="panel-story-card muted-story" id="storyCard3">
+            <span class="story-tag">Context · Part 4</span>
+            <p>Unlock Panel 4 above to reveal this chapter.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SLIDE 2: FROM 1D STANDING WAVES TO 3D ORBITALS ================= -->
+  <section class="act-panel" id="act2">
+    <div class="comic-chapter-bar">
+      <div>
+        <span class="chapter-tag">Slide 2 of 5 · What Is an Orbital?</span>
+        <div class="chapter-title">Drag de Broglie's standing wave to see why only whole waves fit—then explore 3D orbitals</div>
+      </div>
+      <button class="primary-cta ok-btn" id="toSlide3Btn">Slide 3: Bust the #1 Orbital Myth →</button>
+    </div>
+
+    <div class="lab-grid">
+      <div class="canvas-card">
+        <div class="canvas-wrap">
+          <canvas id="orbitalCanvas"></canvas>
+        </div>
+
+        <div class="orbital-pills">
+          <button class="orb-btn active" data-orb="ring1d">
+            <span>⭕ de Broglie 1D</span>
+            <span class="sub">Drag Ring Radius!</span>
+          </button>
+          <button class="orb-btn" data-orb="1s">
+            <span>🔵 1s Orbital</span>
+            <span class="sub">Small 3D Sphere</span>
+          </button>
+          <button class="orb-btn" data-orb="2s">
+            <span>🎯 2s Orbital</span>
+            <span class="sub">Larger 3D Sphere</span>
+          </button>
+          <button class="orb-btn" data-orb="2p">
+            <span>⏳ 2p Orbital</span>
+            <span class="sub">3D Plump Lobes</span>
+          </button>
+        </div>
+
+        <!-- Dynamic Contextual Sub-Control Bar (1D Radius Slider vs. 3D Exterior/Cutaway Toggle) -->
+        <div class="control-bar" id="orbRingBar">
+          <label for="ringWaveSlider">Drag Ring Size:</label>
+          <input type="range" id="ringWaveSlider" min="1.0" max="4.3" step="0.02" value="1.0">
+          <span class="readout-pill ok" id="ringWaveReadout">n = 1 · Standing ✓</span>
+          <div class="snap-chips">
+            <button type="button" class="snap-chip" data-n="1">n=1</button>
+            <button type="button" class="snap-chip" data-n="2">n=2</button>
+            <button type="button" class="snap-chip" data-n="3">n=3</button>
+            <button type="button" class="snap-chip" data-n="4">n=4</button>
+          </div>
+        </div>
+
+        <div class="view-toggle-row" id="orb3dViewBar" style="display:none;">
+          <button class="view-btn active" data-view="surface" id="viewSurfaceBtn">🌐 Classic 3D Orbital Shape</button>
+          <button class="view-btn" data-view="cutaway" id="viewCutawayBtn">🔪 Cutaway: Look Inside (+ / −)</button>
+        </div>
+      </div>
+
+      <div class="narrative-card">
+        <div class="big-concept-banner">
+          <strong>Big Concept — What Is an Orbital?</strong> Unlike a flat circular planet orbit, an <strong>orbital</strong> is the <strong>3D region of space</strong> around a nucleus where an electron's standing wave lives (the 90% probability boundary). Because electrons are waves, they take distinct 3D shapes—spheres (<em>s</em>), dumbbells (<em>p</em>), and clovers (<em>d</em>).
+        </div>
+
+        <div>
+          <div class="kicker" id="orbKicker">Step 1 · de Broglie's 1D Standing Wave Sandbox</div>
+          <h3 class="story-headline" id="orbTitle">Drag the Ring Out: Whole Waves Fit (Green), Messes Cancel (Red)!</h3>
+          <p class="story-body" id="orbBody">
+            Drag the <strong>Ring Size slider</strong> (or drag directly on the canvas ring!). At <strong>n = 1</strong>, one full wavelength fits cleanly around the first energy level in <strong>green</strong>. As you drag outward between levels, the wave ends collide out of sync—turning <strong>red</strong> as it cancels itself out—until you hit <strong>n = 2, 3, or 4</strong>!
+          </p>
+        </div>
+
+        <div class="callout-box" id="orbCallout">
+          <strong>From 1D Rings to 3D Orbitals:</strong><br>
+          de Broglie's ring explains why only specific energy levels exist, while Schrödinger's 3D wave equation shows those waves fill <strong>3D space</strong>. Click <strong>1s, 2s, and 2p</strong> to compare their true sizes, shapes, and internal wave phases!
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SLIDE 3: BUSTING THE #1 ORBITAL MISCONCEPTION ================= -->
+  <section class="act-panel" id="act3">
+    <div class="comic-chapter-bar">
+      <div>
+        <span class="chapter-tag">Slide 3 of 5 · Target the #1 Misconception</span>
+        <div class="chapter-title">Does an electron in a 2p orbital fly in a figure-8 racetrack?</div>
+      </div>
+      <button class="primary-cta ok-btn" id="toSlide4Btn">Slide 4: Everyday Chemistry Ramifications →</button>
+    </div>
+
+    <div class="lab-grid">
+      <div class="canvas-card">
+        <div class="canvas-wrap">
+          <canvas id="mythCanvas"></canvas>
+        </div>
+
+        <div class="model-pills">
+          <button class="model-pill active" data-myth="bohr">
+            <span>1. Bohr Planet Track</span>
+            <span class="sub">Flat Circle (1913)</span>
+          </button>
+          <button class="model-pill" data-myth="figure8">
+            <span>2. Figure-8 Racetrack</span>
+            <span class="sub">#1 Student Myth!</span>
+          </button>
+          <button class="model-pill" data-myth="standing">
+            <span>3. 3D Standing Wave</span>
+            <span class="sub">Schrödinger Reality ✓</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="narrative-card">
+        <div>
+          <div class="kicker" id="mythKicker">Model 1 · Bohr's Flat Orbit (Incomplete)</div>
+          <h3 class="story-headline" id="mythTitle">An Orbital Is NOT a Fixed Planet Track</h3>
+          <p class="story-body" id="mythBody">
+            In Bohr's model, electrons circle the nucleus like miniature planets on fixed tracks. That picture works for 1-electron hydrogen, but fails completely once electrons repel each other in multi-electron atoms. <strong>Click Model 2 and Model 3</strong> below to test how a 2p orbital actually works!
+          </p>
+        </div>
+
+        <div class="callout-box" id="mythCallout">
+          <strong>The Big Idea for General Chemistry:</strong><br>
+          An <strong>orbital</strong> is not a physical container or a racetrack—it is a <strong>3D map of probability</strong> created by a standing electron wave. Wherever the wave has a <strong>node</strong> (like the plane slicing right through the nucleus of a 2p orbital), the electron is <strong>never found there</strong>—yet it exists on both sides of the node simultaneously!
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SLIDE 4: EVERYDAY CHEMISTRY RAMIFICATIONS LAB ================= -->
+  <section class="act-panel" id="act4">
+    <div class="comic-chapter-bar">
+      <div>
+        <span class="chapter-tag">Slide 4 of 5 · Why Schrödinger Matters in Everyday Life</span>
+        <div class="chapter-title">Four ways 3D electron standing waves shape the world around you</div>
+      </div>
+      <button class="primary-cta gold-btn" id="toSlide5Btn">Slide 5: Issue #2 Finale &amp; Self-Check →</button>
+    </div>
+
+    <div class="lab-grid">
+      <div class="canvas-card">
+        <div class="ram-tabs">
+          <button class="ram-btn active" data-ram="ptable">
+            <span>1. Periodic Table</span>
+            <span class="sub">2 · 8 · 18 · 32 Rows</span>
+          </button>
+          <button class="ram-btn" data-ram="bonds">
+            <span>2. 3D Molecules</span>
+            <span class="sub">Bent Water (104.5°)</span>
+          </button>
+          <button class="ram-btn" data-ram="color">
+            <span>3. Neon &amp; Fireworks</span>
+            <span class="sub">Quantum Jumps</span>
+          </button>
+          <button class="ram-btn" data-ram="chips">
+            <span>4. Silicon Chips</span>
+            <span class="sub">Smartphones &amp; LEDs</span>
+          </button>
+        </div>
+
+        <div class="canvas-wrap" style="height: clamp(265px, 40dvh, 355px);">
+          <canvas id="ramCanvas"></canvas>
+        </div>
+
+        <div class="control-bar">
+          <label for="ramSlider" id="ramSliderLabel">Electrons Added:</label>
+          <input type="range" id="ramSlider" min="1" max="18" step="1" value="10">
+          <span class="readout-pill" id="ramReadout">10 e⁻ (Neon)</span>
+        </div>
+      </div>
+
+      <div class="narrative-card">
+        <div>
+          <div class="kicker" id="ramKicker">Ramification 1 of 4 · Architecture of the Elements</div>
+          <h3 class="story-headline" id="ramTitle">Why the Periodic Table Has 2, 8, 18, and 32 Columns</h3>
+          <p class="story-body" id="ramBody">
+            Schrödinger's wave math allows only specific 3D orbital shapes per shell: <strong>1 s-orbital</strong> (holds 2 e⁻), <strong>3 p-orbitals</strong> (holds 6 e⁻), and <strong>5 d-orbitals</strong> (holds 10 e⁻). Slide the electron count to watch those exact standing-wave slots generate the noble gases (2, 10, 18) and the entire periodic table!
+          </p>
+        </div>
+
+        <div class="callout-box" id="ramCallout">
+          <strong>Everyday Chemistry Payoff:</strong><br>
+          Noble gases like <strong>Helium (2 e⁻)</strong> and <strong>Neon (10 e⁻)</strong> are unreactive because their 3D standing-wave shells are completely full, whereas <strong>Sodium (11 e⁻)</strong> has one lonely outer 3s wave ready to react instantly with water!
+        </div>
+
+        <!-- Animated Cast Strip Callback -->
+        <div class="lab-cast-strip">
+          <div class="lab-cast-header" id="ramCastHeader">Quantum Crew · Hover Characters to Interact!</div>
+          <div class="lab-cast-canvas-box"><canvas id="ramCastCanvas"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SLIDE 5: ISSUE #2 FINALE & SELF-CHECK ================= -->
+  <section class="act-panel" id="act5">
+    <div class="comic-chapter-bar">
+      <div>
+        <span class="chapter-tag">Slide 5 of 5 · Issue #2 Complete · Study Takeaway</span>
+        <div class="chapter-title">Four Big Ideas From Schrödinger &amp; 3D Quantum Orbitals</div>
+      </div>
+      <button class="primary-cta ok-btn" id="replayAllBtn">↺ Replay Issue #2 From Slide 1</button>
+    </div>
+
+    <div class="summary-comic-sheet">
+      <div class="summary-masthead">
+        <h2>ISSUE #2 FINALE · 3D ELECTRON WAVES &amp; EVERYDAY CHEMISTRY</h2>
+        <span style="background:#facc15;color:#060911;font-family:var(--font-display);font-size:0.78rem;padding:0.18rem 0.55rem;border:2px solid #060911;">GEN CHEM · QUANTUM ORBITALS</span>
+      </div>
+
+      <div class="summary-cards-grid">
+        <article class="sum-card">
+          <span class="sum-card-badge">1. 1D → 3D Leap</span>
+          <h3>From Flat Rings to 3D Orbitals</h3>
+          <p>Schrödinger expanded de Broglie's flat 1D circular wave into 3D space around the nucleus—producing spherical (<em>s</em>), dumbbell (<em>p</em>), and clover (<em>d</em>) standing waves.</p>
+        </article>
+
+        <article class="sum-card">
+          <span class="sum-card-badge">2. Probability Clouds</span>
+          <h3>Orbitals Are Maps, Not Tracks</h3>
+          <p>Max Born showed that Schrödinger's wave gives the probability of finding an electron. Nodes are zero-probability surfaces—electrons don't zip in figure-8 racetracks.</p>
+        </article>
+
+        <article class="sum-card">
+          <span class="sum-card-badge">3. Periodic Table</span>
+          <h3>Wave Shapes Build the Elements</h3>
+          <p>Counting how many electrons fit into <em>s</em> (2), <em>p</em> (6), and <em>d</em> (10) standing-wave slots directly creates the rows, blocks, and chemical reactivity of the periodic table.</p>
+        </article>
+
+        <article class="sum-card">
+          <span class="sum-card-badge">4. Everyday World</span>
+          <h3>Bonds, Colors &amp; Microchips</h3>
+          <p>Overlapping 3D orbitals give water and DNA their 3D shapes, quantum jumps create neon signs and fireworks, and merged silicon orbitals power every smartphone.</p>
+        </article>
+      </div>
+
+      <div class="summary-bottom-bar">
+        <div class="self-check-card" id="selfCheckCard">
+          <div class="sc-header-row">
+            <span class="sc-badge">Quick Self-Check · Test Your Understanding</span>
+            <span class="sc-progress" id="scProgress">Question 1 of 3 · Score: 0/3</span>
+          </div>
+          <div class="sc-question" id="scQuestion"></div>
+          <div class="sc-options" id="scOptions"></div>
+          <div class="sc-feedback-row" id="scFeedback">
+            <span>Pick an answer above to check your understanding!</span>
+          </div>
+        </div>
+        <div class="summary-cast-box">
+          <canvas id="summaryCastCanvas"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const state = {
+    theme: 'dark',
+    act: 1,
+    revealedPanels: 1,
+    orbital: 'ring1d',
+    ringWaves: 1.0,
+    orbView: 'surface',
+    mythModel: 'bohr',
+    ramMode: 'ptable',
+    ramVal: 10,
+    chipPhotonPulse: 0,
+    animTime: 0
+  };
+
+  const charHotspots = {};
+  const activeHover = {};
+
+  const introOverlay = document.getElementById('introOverlay');
+  introOverlay.addEventListener('click', () => introOverlay.classList.add('hidden'));
+
+  const themeBtn = document.getElementById('themeBtn');
+  themeBtn.addEventListener('click', () => {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', state.theme === 'light' ? 'light' : '');
+    themeBtn.textContent = state.theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+  });
+
+  const tabs = document.querySelectorAll('.act-tab');
+  const panels = document.querySelectorAll('.act-panel');
+  function setAct(n) {
+    state.act = n;
+    tabs.forEach(t => t.classList.toggle('active', Number(t.dataset.act) === n));
+    panels.forEach((p, i) => p.classList.toggle('active', i + 1 === n));
+    if (n === 2) document.getElementById('tab2').classList.add('done');
+    if (n === 3) document.getElementById('tab3').classList.add('done');
+    if (n === 4) document.getElementById('tab4').classList.add('done');
+    if (n === 5) {
+      document.getElementById('tab5').classList.add('done');
+      renderSelfCheck();
+    }
+  }
+  tabs.forEach(t => t.addEventListener('click', () => setAct(Number(t.dataset.act))));
+
+  // ================= SLIDE 1: 4-PANEL ORIGIN COMIC =================
+  const comicPanelsData = [
+    null,
+    {
+      caption: '2. Dec 1925 · Swiss Alps Cabin',
+      canvasId: 'comic1',
+      speech1: `<strong>Erwin:</strong> "I have it! Replacing de Broglie's flat ring with a 3D standing wave around the nucleus produces s, p, and d orbitals!"`,
+      speech2: `<strong>Louis:</strong> "Magnifique! My 1D ring just grew into a full 3D quantum cloud!"`,
+      storyTag: 'Context · Part 2',
+      storyHtml: `Over Christmas 1925 in Arosa, Switzerland, <strong>Schrödinger</strong> solved the 3D wave equation—naturally generating quantized <strong>3D orbitals (s, p, d, f)</strong> without ad-hoc rules.`
+    },
+    {
+      caption: '3. Summer 1926 · Probability Clouds',
+      canvasId: 'comic2',
+      speech1: `<strong>Erwin:</strong> "Is the electron physically smeared out like jelly across the whole atom?"`,
+      speech2: `<strong>Max Born:</strong> "No! The wave's intensity maps where the electron is MOST LIKELY to land—a 3D probability cloud!"`,
+      storyTag: 'Context · Part 3',
+      storyHtml: `<strong>Max Born</strong> won the Nobel Prize for decoding what Schrödinger's wave means: an <strong>orbital</strong> is a 3D map of <strong>electron probability</strong>, not a solid shell or racetrack.`
+    },
+    {
+      caption: '4. 1933–1935 · Chemistry & The Cat',
+      canvasId: 'comic3',
+      speech1: `<strong>Einstein:</strong> "Your 3D orbitals explain the periodic table and chemical bonds—though quantum randomness still bothers me!"`,
+      speech2: `<strong>Erwin:</strong> "Wait till you hear my thought experiment about a cat in a quantum box!"`,
+      storyTag: 'Context · Part 4',
+      storyHtml: `Schrödinger's 3D wave orbitals unlocked <strong>chemical bonding, molecular geometry, and spectroscopy</strong>—even as Erwin invented his famous <strong>Cat</strong> paradox to debate quantum weirdness.`
+    }
+  ];
+
+  const nextPanelBtn = document.getElementById('nextPanelBtn');
+  const comicCanvases = {};
+
+  function unlockComicPanel(idx) {
+    if (idx !== state.revealedPanels || idx > 3) return;
+    const card = document.getElementById(`panelCard${idx}`);
+    const storyCard = document.getElementById(`storyCard${idx}`);
+    const data = comicPanelsData[idx];
+    card.className = 'comic-frame revealed';
+    card.innerHTML = `
+      <div class="comic-caption-top">${data.caption}</div>
+      <div class="comic-canvas-box"><canvas id="${data.canvasId}"></canvas></div>
+      <div class="bubble-stack">
+        <div class="speech-bubble">${data.speech1}</div>
+        <div class="speech-bubble">${data.speech2}</div>
+      </div>
+    `;
+    storyCard.className = 'panel-story-card';
+    storyCard.innerHTML = `<span class="story-tag">${data.storyTag}</span><p>${data.storyHtml}</p>`;
+
+    comicCanvases[idx] = setupCanvas(data.canvasId);
+    state.revealedPanels++;
+
+    if (state.revealedPanels < 4) {
+      nextPanelBtn.textContent = `Reveal Panel ${state.revealedPanels + 1} of 4 →`;
+    } else {
+      document.getElementById('tab1').classList.add('done');
+      nextPanelBtn.className = 'primary-cta ok-btn';
+      nextPanelBtn.textContent = 'Slide 2: 1D Ring → 3D Orbitals →';
+    }
+  }
+
+  [1, 2, 3].forEach(idx => {
+    document.getElementById(`panelCard${idx}`).addEventListener('click', () => unlockComicPanel(idx));
+  });
+
+  nextPanelBtn.addEventListener('click', () => {
+    if (state.revealedPanels < 4) unlockComicPanel(state.revealedPanels);
+    else setAct(2);
+  });
+
+  // ================= SLIDE 2: DE BROGLIE STANDING WAVES -> 3D ORBITALS =================
+  const orbitalNarratives = {
+    ring1d: {
+      kicker: 'Step 1 · de Broglie\'s 1D Standing Wave Sandbox',
+      title: 'Drag the Ring Out: Whole Waves Fit (Green), Messes Cancel (Red)!',
+      body: `Drag the <strong>Ring Size slider</strong> (or drag directly on the canvas ring!). At <strong>n = 1</strong>, one full wavelength fits cleanly around the first energy level in <strong>green</strong>. As you drag outward between levels, the wave ends collide out of sync—turning <strong>red</strong> as it cancels itself out—until you hit <strong>n = 2, 3, or 4</strong>!`,
+      callout: `<strong>From 1D Rings to 3D Orbitals:</strong><br>de Broglie's ring explains why only specific energy levels exist, while Schrödinger's 3D wave equation shows those waves fill <strong>3D space</strong>. Click <strong>1s, 2s, and 2p</strong> to compare their true sizes, shapes, and internal wave phases!`
+    },
+    '1s': {
+      kicker: '3D Orbital · 1s (n = 1, l = 0 · Smallest Sphere)',
+      title: '1s Orbital: Compact 3D Sphere With One Uniform Wave Phase',
+      body: `In 3D space around the nucleus, the lowest-energy standing wave is a <strong>compact sphere (1s)</strong>—much smaller than 2s! From the outside it looks like a smooth fuzzy ball; click <strong>Cutaway: Look Inside</strong> to slice it open.`,
+      callout: `<strong>What Does Wave Phase (+) Mean? (Not Electric Charge!):</strong><br>Like a jump rope vibrating up (+) or down (−), <strong>wave phase</strong> describes the wave's vibration direction—<strong>not</strong> positive or negative electric charge (the electron is always negatively charged!). A 1s orbital vibrates in one single phase (+) throughout, with zero internal nodes.`
+    },
+    '2s': {
+      kicker: '3D Orbital · 2s (n = 2, l = 0 · Larger Nested Sphere)',
+      title: '2s Orbital: Larger 3D Sphere With Two Opposite Wave Phases Inside!',
+      body: `At n = 2, the <strong>2s orbital</strong> is much larger than 1s. From the outside it still looks like a simple sphere—click <strong>Cutaway: Look Inside</strong> to see how its inner core and outer shell vibrate in opposite <strong>wave phases (+ and −)</strong>!`,
+      callout: `<strong>Why Chemists Care About Wave Phases (+ / −):</strong><br>Think of <strong>+ and − wave phases</strong> as wave crests and troughs (<strong>NOT electric charge!</strong>). Whenever a wave flips from <strong>+ (blue)</strong> to <strong>− (rose)</strong>, it must cross <strong>zero</strong>—creating a spherical <strong>node</strong> where the electron is never found.`
+    },
+    '2p': {
+      kicker: '3D Orbital · 2p (n = 2, l = 1 · Plump Dumbbell Lobes)',
+      title: '2p Orbital: Two Opposite-Phase Lobes (+ / −) Split by a Nodal Plane',
+      body: `At n = 2, a standing wave can also form two plump, rounded lobes meeting right at the nucleus (<strong>2p</strong>). One lobe vibrates in <strong>+ phase (blue)</strong> while the other vibrates in <strong>− phase (rose)</strong>—like two halves of a vibrating jump rope.`,
+      callout: `<strong>Why Phases (+ / −) Matter in Chemistry (Not Electric Charge!):</strong><br>The <strong>+ and − signs</strong> are <strong>wave phases</strong> (crest vs. trough), not electric charges. First, flipping from + to − creates the flat <strong>nodal plane</strong> at the nucleus (0 probability). Second, when two atoms bond, <strong>matching phases (+ with +)</strong> reinforce to form a bond, while <strong>opposite phases (+ with −)</strong> cancel out!`
+    }
+  };
+
+  const orbBtns = document.querySelectorAll('.orb-btn');
+  const orbRingBar = document.getElementById('orbRingBar');
+  const orb3dViewBar = document.getElementById('orb3dViewBar');
+  const ringWaveSlider = document.getElementById('ringWaveSlider');
+  const ringWaveReadout = document.getElementById('ringWaveReadout');
+  const viewSurfaceBtn = document.getElementById('viewSurfaceBtn');
+  const viewCutawayBtn = document.getElementById('viewCutawayBtn');
+
+  function updateRingWaveState(rawVal) {
+    let wv = Math.max(1.0, Math.min(4.3, rawVal));
+    const nearest = Math.round(wv);
+    if (nearest >= 1 && nearest <= 4 && Math.abs(wv - nearest) < 0.065) {
+      wv = nearest;
+    }
+    state.ringWaves = wv;
+    ringWaveSlider.value = wv.toFixed(2);
+    const isStanding = nearest >= 1 && nearest <= 4 && Math.abs(wv - nearest) < 0.065;
+    if (isStanding) {
+      ringWaveReadout.textContent = `n = ${nearest} · Standing ✓`;
+      ringWaveReadout.className = 'readout-pill ok';
+    } else {
+      ringWaveReadout.textContent = `${wv.toFixed(2)} λ · Messy ✕`;
+      ringWaveReadout.className = 'readout-pill warn';
+    }
+  }
+
+  function selectOrbital(orbKey) {
+    state.orbital = orbKey;
+    orbBtns.forEach(b => b.classList.toggle('active', b.dataset.orb === orbKey));
+    const d = orbitalNarratives[orbKey];
+    document.getElementById('orbKicker').textContent = d.kicker;
+    document.getElementById('orbTitle').textContent = d.title;
+    document.getElementById('orbBody').innerHTML = d.body;
+    document.getElementById('orbCallout').innerHTML = d.callout;
+
+    if (orbKey === 'ring1d') {
+      orbRingBar.style.display = 'flex';
+      orb3dViewBar.style.display = 'none';
+    } else {
+      orbRingBar.style.display = 'none';
+      orb3dViewBar.style.display = 'grid';
+    }
+  }
+
+  orbBtns.forEach(b => b.addEventListener('click', () => selectOrbital(b.dataset.orb)));
+  ringWaveSlider.addEventListener('input', () => updateRingWaveState(parseFloat(ringWaveSlider.value)));
+  document.querySelectorAll('.snap-chip').forEach(chip => {
+    chip.addEventListener('click', () => updateRingWaveState(Number(chip.dataset.n)));
+  });
+
+  viewSurfaceBtn.addEventListener('click', () => {
+    state.orbView = 'surface';
+    viewSurfaceBtn.classList.add('active');
+    viewCutawayBtn.classList.remove('active');
+  });
+  viewCutawayBtn.addEventListener('click', () => {
+    state.orbView = 'cutaway';
+    viewCutawayBtn.classList.add('active');
+    viewSurfaceBtn.classList.remove('active');
+  });
+  document.getElementById('toSlide3Btn').addEventListener('click', () => setAct(3));
+
+  // Direct canvas drag for de Broglie standing-wave ring on Slide 2
+  const orbCanvasEl = document.getElementById('orbitalCanvas');
+  let draggingRing = false;
+  function handleRingPointer(ev) {
+    if (state.orbital !== 'ring1d') return;
+    const rect = orbCanvasEl.getBoundingClientRect();
+    const cx = rect.width * 0.5;
+    const cy = rect.height * 0.53;
+    const px = ev.clientX - rect.left;
+    const py = ev.clientY - rect.top;
+    const dist = Math.hypot(px - cx, py - cy);
+    const minR = Math.min(rect.width, rect.height) * 0.14;
+    const maxR = Math.min(rect.width, rect.height) * 0.37;
+    const frac = Math.max(0, Math.min(1, (dist - minR) / Math.max(1, maxR - minR)));
+    updateRingWaveState(1.0 + frac * 3.25);
+  }
+  orbCanvasEl.addEventListener('pointerdown', (ev) => {
+    if (state.orbital !== 'ring1d') return;
+    draggingRing = true;
+    orbCanvasEl.setPointerCapture(ev.pointerId);
+    handleRingPointer(ev);
+  });
+  orbCanvasEl.addEventListener('pointermove', (ev) => {
+    if (!draggingRing) return;
+    handleRingPointer(ev);
+  });
+  const stopRingDrag = () => { draggingRing = false; };
+  orbCanvasEl.addEventListener('pointerup', stopRingDrag);
+  orbCanvasEl.addEventListener('pointercancel', stopRingDrag);
+  orbCanvasEl.addEventListener('lostpointercapture', stopRingDrag);
+
+  // ================= SLIDE 3: BUSTING THE #1 ORBITAL MISCONCEPTION =================
+  const mythNarratives = {
+    bohr: {
+      kicker: 'Model 1 · Bohr Planet Track (Incomplete)',
+      title: 'An Orbital Is NOT a Fixed Planet Track',
+      body: `In Bohr's 1913 model, electrons circle the nucleus like miniature planets on fixed tracks. That picture works for 1-electron hydrogen, but fails completely once electrons repel each other in multi-electron atoms. <strong>Click Model 2 and Model 3</strong> below to test how a 2p orbital actually works!`,
+      callout: `<strong>Why Bohr Broke Down:</strong><br>Flat planetary rings cannot explain why carbon forms four 3D bonds or why transition metals have bright colors. Electrons aren't tiny marbles rolling along wire hoops.`
+    },
+    figure8: {
+      kicker: 'Model 2 · The #1 Student Misconception',
+      title: 'Electrons Do NOT Fly in Figure-8 Racetracks!',
+      body: `When textbooks draw a dumbbell-shaped <strong>2p orbital</strong>, students almost always imagine a tiny electron ball zooming in a figure-8 loop—crossing right through the nucleus! <strong>False!</strong> If an electron crossed the center, it would violate the nodal plane where probability is zero.`,
+      callout: `<strong>Why the Figure-8 Track Is Impossible:</strong><br>The flat plane slicing through the nucleus of a 2p orbital is a <strong>node (probability = 0)</strong>. The electron never travels along a figure-8 highway through the center.`
+    },
+    standing: {
+      kicker: 'Model 3 · Schrödinger 3D Standing Wave ✓',
+      title: 'A 3D Standing Wave Existing on Both Sides of the Node',
+      body: `Just like a vibrating drumhead has two halves oscillating at once separated by a still line, a single electron in a <strong>2p orbital</strong> is a 3D standing wave occupying <strong>both lobes simultaneously</strong>—with zero probability at the central nodal plane!`,
+      callout: `<strong>The Big Idea for General Chemistry:</strong><br>An <strong>orbital</strong> is a <strong>3D map of electron probability</strong>—not a hollow glass container and not a racetrack. When measured, the electron appears as a localized flash inside the lobes, never on the node.`
+    }
+  };
+
+  const mythPills = document.querySelectorAll('.model-pill');
+  function selectMythModel(mKey) {
+    state.mythModel = mKey;
+    mythPills.forEach(p => p.classList.toggle('active', p.dataset.myth === mKey));
+    const d = mythNarratives[mKey];
+    document.getElementById('mythKicker').textContent = d.kicker;
+    document.getElementById('mythTitle').textContent = d.title;
+    document.getElementById('mythBody').innerHTML = d.body;
+    document.getElementById('mythCallout').innerHTML = d.callout;
+  }
+  mythPills.forEach(p => p.addEventListener('click', () => selectMythModel(p.dataset.myth)));
+  document.getElementById('toSlide4Btn').addEventListener('click', () => setAct(4));
+
+  // ================= SLIDE 4: EVERYDAY CHEMISTRY RAMIFICATIONS LAB =================
+  const ramNarratives = {
+    ptable: {
+      kicker: 'Ramification 1 of 4 · Architecture of the Elements',
+      title: 'Why the Periodic Table Has 2, 8, 18, and 32 Columns',
+      body: `Schrödinger's wave math allows only specific 3D orbital shapes per shell: <strong>1 s-orbital</strong> (holds 2 e⁻), <strong>3 p-orbitals</strong> (holds 6 e⁻), and <strong>5 d-orbitals</strong> (holds 10 e⁻). Drag the slider to add electrons (1 → 18) and watch those exact standing-wave slots build the periodic table!`,
+      callout: `<strong>Everyday Chemistry Payoff:</strong><br>Noble gases like <strong>Helium (2 e⁻)</strong> and <strong>Neon (10 e⁻)</strong> are unreactive because their 3D standing-wave shells are completely full, whereas <strong>Sodium (11 e⁻)</strong> has one lonely outer 3s wave ready to react instantly with water!`,
+      label: 'Electrons Added (Z):',
+      min: 1, max: 18, step: 1, def: 10
+    },
+    bonds: {
+      kicker: 'Ramification 2 of 4 · 3D Molecular Geometry',
+      title: 'Why Water Is Bent (104.5°) and Life Has 3D Shape',
+      body: `If atoms were flat Bohr circles, molecules would be flat 2D pancakes. Instead, directional <strong>3D p-orbitals</strong> overlap at specific angles in space—giving <strong>H₂O its 104.5° bent shape</strong> and polar charge! Drag the slider to vary orbital overlap &amp; bond angle.`,
+      callout: `<strong>Everyday Chemistry Payoff:</strong><br>Because water's 3D orbitals make it bent and polar, ice floats on liquid water, salt dissolves in oceans, and proteins &amp; DNA fold into the 3D lock-and-key shapes of life!`,
+      label: 'H–O–H Bond Angle:',
+      min: 90, max: 180, step: 1, def: 105
+    },
+    color: {
+      kicker: 'Ramification 3 of 4 · Spectroscopy, Neon Signs & Fireworks',
+      title: 'Quantum Jumps Create Exact Colors of Light',
+      body: `Because only discrete 3D standing-wave orbitals can exist, an electron dropping from a higher wave orbital to a lower one releases a photon with an <strong>exact energy and color</strong>. Slide the orbital jump size to see red, green, and violet light!`,
+      callout: `<strong>Everyday Chemistry Payoff:</strong><br>Every element has a unique barcode of 3D orbital energies—giving us <strong>crimson strontium fireworks, glowing red neon signs, LED bulbs</strong>, and the ability to read the chemistry of distant stars!`,
+      label: 'Orbital Energy Drop:',
+      min: 1, max: 3, step: 1, def: 2
+    },
+    chips: {
+      kicker: 'Ramification 4 of 4 · Semiconductors & Smartphones',
+      title: 'How Billions of Silicon Orbitals Become a Microchip',
+      body: `One isolated silicon atom has sharp, separate energy levels with a wide gap—electrons stay trapped in the <strong>Valence Band</strong>. Pack <strong>billions of silicon atoms</strong> into a crystal and their 3D orbitals widen into bands, narrowing the gap so gentle heat or voltage kicks electrons across into the <strong>Conduction Band</strong>!`,
+      callout: `<strong>Why the Two Bands Don't Touch (The Big Idea!):</strong><br>If the bands touched, silicon would be an uncontrollable metal wire (always ON). If the gap were huge, it would be an insulator like glass (always OFF). That narrow <strong>1.1 eV quantum gap</strong> lets transistors flip between <strong>OFF (0)</strong> and <strong>ON (1)</strong>—click the canvas to zap electrons across the gap!`,
+      label: 'Crystal Packing:',
+      min: 1, max: 100, step: 1, def: 85
+    }
+  };
+
+  const ramBtns = document.querySelectorAll('.ram-btn');
+  const ramSlider = document.getElementById('ramSlider');
+  const ramSliderLabel = document.getElementById('ramSliderLabel');
+  const ramReadout = document.getElementById('ramReadout');
+
+  const elemSymbols = ['', 'H', 'He', 'Li', 'Be', 'B', 'C', 'N', 'O', 'F', 'Ne', 'Na', 'Mg', 'Al', 'Si', 'P', 'S', 'Cl', 'Ar'];
+
+  function syncRamReadout() {
+    const v = Number(state.ramVal);
+    if (state.ramMode === 'ptable') {
+      const sym = elemSymbols[v] || 'Ne';
+      ramReadout.textContent = `${v} e⁻ (${sym})`;
+    } else if (state.ramMode === 'bonds') {
+      ramReadout.textContent = v === 105 ? `104.5° (Real H₂O)` : `${v}°`;
+    } else if (state.ramMode === 'color') {
+      const jumps = ['', '3p → 2s (Red 656 nm)', '4p → 2s (Cyan 486 nm)', '5p → 2s (Violet 410 nm)'];
+      ramReadout.textContent = jumps[v] || jumps[2];
+    } else {
+      ramReadout.textContent = v < 30 ? 'Insulator-Like (Wide Gap)' : (v < 70 ? 'Orbitals Merging...' : '1.1 eV Semiconductor ✓');
+    }
+  }
+
+  function selectRamMode(mode) {
+    state.ramMode = mode;
+    ramBtns.forEach(b => b.classList.toggle('active', b.dataset.ram === mode));
+    const d = ramNarratives[mode];
+    document.getElementById('ramKicker').textContent = d.kicker;
+    document.getElementById('ramTitle').textContent = d.title;
+    document.getElementById('ramBody').innerHTML = d.body;
+    document.getElementById('ramCallout').innerHTML = d.callout;
+    ramSliderLabel.textContent = d.label;
+    ramSlider.min = String(d.min);
+    ramSlider.max = String(d.max);
+    ramSlider.step = String(d.step);
+    state.ramVal = d.def;
+    ramSlider.value = String(d.def);
+    syncRamReadout();
+  }
+
+  ramBtns.forEach(b => b.addEventListener('click', () => selectRamMode(b.dataset.ram)));
+  ramSlider.addEventListener('input', () => {
+    state.ramVal = parseFloat(ramSlider.value);
+    syncRamReadout();
+  });
+  document.getElementById('toSlide5Btn').addEventListener('click', () => setAct(5));
+
+  // ================= SLIDE 5: INTERACTIVE 3-QUESTION SELF-CHECK =================
+  const selfCheckQuestions = [
+    {
+      q: `1. How did Erwin Schrödinger build directly on Louis de Broglie's 1924 discovery?`,
+      opts: [
+        `A. He proved electrons have zero mass and travel at the speed of light.`,
+        `B. He expanded de Broglie's flat 1D circular wave into 3D standing waves (s, p, d orbitals) around the nucleus.`,
+        `C. He showed that electrons orbit in flat concentric tracks like planets.`
+      ],
+      correct: 1,
+      explain: `Spot on! de Broglie wrapped a standing wave around a 1D ring; Schrödinger solved the 3D wave equation around a nucleus, producing the s, p, d, and f orbitals.`
+    },
+    {
+      q: `2. In a dumbbell-shaped 2p orbital, what happens at the flat nodal plane passing through the nucleus?`,
+      opts: [
+        `A. The electron zips back and forth through the nucleus in a figure-8 racetrack.`,
+        `B. The electron probability is zero at the node, while the standing wave exists on both sides.`,
+        `C. All electrons in the atom get trapped permanently inside the nucleus.`
+      ],
+      correct: 1,
+      explain: `Nailed it! A node is a surface of zero wave amplitude (zero probability). A 2p electron does not fly in a figure-8 loop—it is a 3D standing wave occupying both lobes at once.`
+    },
+    {
+      q: `3. Why does the periodic table have row blocks of 2, 6, and 10 elements (s, p, and d blocks)?`,
+      opts: [
+        `A. Only 1 s-orbital (2 e⁻), 3 p-orbitals (6 e⁻), and 5 d-orbitals (10 e⁻) can form as 3D standing waves.`,
+        `B. Atoms physically grow square corners once they collect more than 8 protons.`,
+        `C. Mendeleev picked those numbers randomly before quantum mechanics existed.`
+      ],
+      correct: 0,
+      explain: `Exactly right! The allowed 3D standing-wave solutions to Schrödinger's equation (1 s, 3 p, 5 d orbitals, each holding 2 electrons) directly create the 2-, 6-, and 10-element blocks of the periodic table!`
+    }
+  ];
+
+  let scIndex = 0;
+  let scSolvedSet = new Set();
+
+  function renderSelfCheck() {
+    const item = selfCheckQuestions[scIndex];
+    const progressEl = document.getElementById('scProgress');
+    const qEl = document.getElementById('scQuestion');
+    const optsEl = document.getElementById('scOptions');
+    const fbEl = document.getElementById('scFeedback');
+    if (!progressEl || !qEl || !optsEl || !fbEl) return;
+
+    progressEl.textContent = `Question ${scIndex + 1} of ${selfCheckQuestions.length} · Score: ${scSolvedSet.size}/${selfCheckQuestions.length}`;
+    qEl.textContent = item.q;
+    const answered = scSolvedSet.has(scIndex);
+
+    optsEl.innerHTML = '';
+    item.opts.forEach((optText, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sc-opt-btn';
+      btn.textContent = optText;
+      if (answered && idx === item.correct) btn.classList.add('correct');
+      btn.addEventListener('click', () => {
+        const allBtns = optsEl.querySelectorAll('.sc-opt-btn');
+        if (idx === item.correct) {
+          scSolvedSet.add(scIndex);
+          allBtns.forEach((b, bIdx) => {
+            b.classList.remove('wrong');
+            if (bIdx === item.correct) b.classList.add('correct');
+          });
+          progressEl.textContent = `Question ${scIndex + 1} of ${selfCheckQuestions.length} · Score: ${scSolvedSet.size}/${selfCheckQuestions.length}`;
+          fbEl.className = 'sc-feedback-row ok';
+          const isLast = scIndex === selfCheckQuestions.length - 1;
+          fbEl.innerHTML = `
+            <span><strong>✓ Correct!</strong> ${item.explain}</span>
+            <button type="button" class="primary-cta ok-btn" id="scNextBtn" style="min-height:36px;padding:0.28rem 0.7rem;font-size:0.78rem;">
+              ${isLast ? '↻ Review Q1' : `Next Question (${scIndex + 2}/3) →`}
+            </button>
+          `;
+          document.getElementById('scNextBtn').addEventListener('click', () => {
+            scIndex = (scIndex + 1) % selfCheckQuestions.length;
+            renderSelfCheck();
+          });
+        } else {
+          btn.classList.add('wrong');
+          fbEl.className = 'sc-feedback-row warn';
+          fbEl.innerHTML = `<span><strong>Not quite—try again!</strong> Think about 3D standing waves, nodes, and probability clouds.</span>`;
+        }
+      });
+      optsEl.appendChild(btn);
+    });
+
+    if (answered) {
+      const isLast = scIndex === selfCheckQuestions.length - 1;
+      fbEl.className = 'sc-feedback-row ok';
+      fbEl.innerHTML = `
+        <span><strong>✓ Completed!</strong> ${item.explain}</span>
+        <button type="button" class="primary-cta ok-btn" id="scNextBtn" style="min-height:36px;padding:0.28rem 0.7rem;font-size:0.78rem;">
+          ${isLast ? '↻ Review Q1' : `Next Question (${scIndex + 2}/3) →`}
+        </button>
+      `;
+      document.getElementById('scNextBtn').addEventListener('click', () => {
+        scIndex = (scIndex + 1) % selfCheckQuestions.length;
+        renderSelfCheck();
+      });
+    } else {
+      fbEl.className = 'sc-feedback-row';
+      fbEl.innerHTML = `<span>Select an option above to verify your understanding.</span>`;
+    }
+  }
+
+  document.getElementById('replayAllBtn').addEventListener('click', () => setAct(1));
+
+  // Reset
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    state.revealedPanels = 1;
+    updateRingWaveState(1.0);
+    selectOrbital('ring1d');
+    state.orbView = 'surface';
+    viewSurfaceBtn.classList.add('active');
+    viewCutawayBtn.classList.remove('active');
+    selectMythModel('bohr');
+    selectRamMode('ptable');
+    tabs.forEach(t => t.classList.remove('done'));
+    nextPanelBtn.className = 'primary-cta gold-btn';
+    nextPanelBtn.textContent = 'Reveal Panel 2 of 4 →';
+
+    const lockTitles = [
+      null,
+      ['🏔️', 'PANEL 2: CHRISTMAS 1925', 'Click to reveal the Swiss Alps Breakthrough!', 'Context · Part 2', 'Unlock Panel 2 above to reveal this chapter.'],
+      ['🎲', 'PANEL 3: SUMMER 1926', `Click to reveal Max Born's Probability Cloud!`, 'Context · Part 3', 'Unlock Panel 3 above to reveal this chapter.'],
+      ['🐱', 'PANEL 4: 1933–1935', 'Click to reveal Quantum Chemistry & The Cat!', 'Context · Part 4', 'Unlock Panel 4 above to reveal this chapter.']
+    ];
+    [1, 2, 3].forEach(idx => {
+      const card = document.getElementById(`panelCard${idx}`);
+      const sc = document.getElementById(`storyCard${idx}`);
+      card.className = 'comic-frame locked';
+      card.innerHTML = `<div style="font-size:2.3rem;">${lockTitles[idx][0]}</div><div style="font-weight:900;font-size:1rem;font-family:var(--font-display);letter-spacing:0.03em;">${lockTitles[idx][1]}</div><div style="font-size:0.84rem;font-weight:800;color:#0f172a;">${lockTitles[idx][2]}</div>`;
+      sc.className = 'panel-story-card muted-story';
+      sc.innerHTML = `<span class="story-tag">${lockTitles[idx][3]}</span><p>${lockTitles[idx][4]}</p>`;
+      delete comicCanvases[idx];
+    });
+
+    scIndex = 0;
+    scSolvedSet.clear();
+    renderSelfCheck();
+    setAct(1);
+  });
+
+  // ================= CANVAS RENDERING + SPRITE CACHING + SAFE BUBBLES =================
+  function setupCanvas(id) {
+    const canvas = document.getElementById(id);
+    if (!canvas) return null;
+    const ctx = canvas.getContext('2d');
+    const resize = () => {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    new ResizeObserver(resize).observe(canvas.parentElement);
+    resize();
+
+    const checkHover = (ev) => {
+      const spots = charHotspots[id];
+      if (!spots || !spots.length) return;
+      const rect = canvas.getBoundingClientRect();
+      const mx = ev.clientX - rect.left;
+      const my = ev.clientY - rect.top;
+      let hit = null;
+      for (const s of spots) {
+        if (Math.hypot(mx - s.x, my - s.y) <= s.r) {
+          hit = s;
+          break;
+        }
+      }
+      activeHover[id] = hit;
+      canvas.style.cursor = hit ? 'pointer' : 'default';
+    };
+    canvas.addEventListener('pointermove', checkHover);
+    canvas.addEventListener('pointerdown', (ev) => {
+      checkHover(ev);
+      if (id === 'ramCanvas' && state.ramMode === 'chips') {
+        state.chipPhotonPulse = 1.0;
+      }
+    });
+    canvas.addEventListener('pointerleave', () => {
+      activeHover[id] = null;
+      canvas.style.cursor = 'default';
+    });
+
+    return { canvas, ctx, id };
+  }
+
+  comicCanvases[0] = setupCanvas('comic0');
+  const orbC = setupCanvas('orbitalCanvas');
+  const mythC = setupCanvas('mythCanvas');
+  const ramC = setupCanvas('ramCanvas');
+  const ramCastC = setupCanvas('ramCastCanvas');
+  const summaryCastC = setupCanvas('summaryCastCanvas');
+
+  function fillZipTone(ctx, x, y, w, h, bgColor, dotColor, spacing = 9, radius = 1.2) {
+    ctx.fillStyle = bgColor;
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = dotColor;
+    for (let py = y + spacing * 0.5; py < y + h; py += spacing) {
+      const rowOffset = (Math.floor(py / spacing) % 2) * (spacing * 0.5);
+      for (let px = x + rowOffset; px < x + w; px += spacing) {
+        ctx.beginPath();
+        ctx.arc(px, py, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  function drawComicBurst(ctx, cx, cy, rOuter, rInner, points, fill, stroke, text) {
+    ctx.save();
+    ctx.beginPath();
+    for (let i = 0; i < points * 2; i++) {
+      const r = i % 2 === 0 ? rOuter : rInner;
+      const a = (i * Math.PI) / points;
+      const px = cx + Math.cos(a) * r;
+      const py = cy + Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = stroke;
+    ctx.stroke();
+
+    ctx.fillStyle = stroke;
+    ctx.font = '900 10px Impact, "Arial Black", system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, cx, cy);
+    ctx.restore();
+  }
+
+  // Offscreen sprite cache for reusable South-Park-style character heads (60 fps performance rule)
+  const cartoonHeadCache = {};
+  function getCartoonHead(person) {
+    if (cartoonHeadCache[person]) return cartoonHeadCache[person];
+    const size = 128;
+    const upper = document.createElement('canvas');
+    const jaw = document.createElement('canvas');
+    upper.width = upper.height = jaw.width = jaw.height = size;
+    const u = upper.getContext('2d');
+    const j = jaw.getContext('2d');
+
+    const skinTones = {
+      einstein: '#f8d5a3',
+      debye: '#f5c798',
+      born: '#f7cfa4',
+      schrodinger: '#fde68a',
+      louis: '#fbd3a8',
+      cat: '#94a3b8'
+    };
+    const faceFill = skinTones[person] || '#fbd3a8';
+
+    u.save();
+    u.beginPath();
+    u.ellipse(64, 62, 42, 44, 0, Math.PI * 0.88, Math.PI * 2.12);
+    u.lineTo(103, 80);
+    u.lineTo(25, 80);
+    u.closePath();
+    u.fillStyle = faceFill;
+    u.fill();
+    u.lineWidth = 3.5;
+    u.strokeStyle = '#060911';
+    u.stroke();
+    u.restore();
+
+    if (person === 'cat') {
+      u.fillStyle = '#94a3b8';
+      u.strokeStyle = '#060911';
+      u.lineWidth = 3;
+      u.beginPath(); u.moveTo(26, 40); u.lineTo(24, 10); u.lineTo(50, 26); u.closePath(); u.fill(); u.stroke();
+      u.beginPath(); u.moveTo(102, 40); u.lineTo(104, 10); u.lineTo(78, 26); u.closePath(); u.fill(); u.stroke();
+
+      u.fillStyle = '#facc15';
+      u.beginPath(); u.ellipse(49, 58, 10, 11, 0, 0, Math.PI * 2); u.fill(); u.stroke();
+      u.beginPath(); u.ellipse(79, 58, 10, 11, 0, 0, Math.PI * 2); u.fill(); u.stroke();
+      u.fillStyle = '#060911';
+      u.beginPath(); u.ellipse(49, 58, 2.5, 8, 0, 0, Math.PI * 2); u.ellipse(79, 58, 2.5, 8, 0, 0, Math.PI * 2); u.fill();
+
+      u.fillStyle = '#fb7185';
+      u.beginPath(); u.moveTo(59, 70); u.lineTo(69, 70); u.lineTo(64, 76); u.closePath(); u.fill(); u.stroke();
+      u.lineWidth = 2;
+      u.beginPath();
+      u.moveTo(14, 68); u.lineTo(38, 72); u.moveTo(14, 76); u.lineTo(38, 76);
+      u.moveTo(114, 68); u.lineTo(90, 72); u.moveTo(114, 76); u.lineTo(90, 76);
+      u.stroke();
+    } else {
+      u.fillStyle = 'rgba(244, 63, 94, 0.25)';
+      u.beginPath(); u.arc(36, 70, 7, 0, Math.PI * 2); u.arc(92, 70, 7, 0, Math.PI * 2); u.fill();
+
+      u.fillStyle = '#ffffff';
+      u.strokeStyle = '#060911';
+      u.lineWidth = 2.6;
+      u.beginPath(); u.ellipse(49, 58, 10, 12, -0.1, 0, Math.PI * 2); u.fill(); u.stroke();
+      u.beginPath(); u.ellipse(79, 58, 10, 12, 0.1, 0, Math.PI * 2); u.fill(); u.stroke();
+
+      u.fillStyle = '#060911';
+      u.beginPath(); u.arc(51, 58, 3.3, 0, Math.PI * 2); u.arc(77, 58, 3.3, 0, Math.PI * 2); u.fill();
+    }
+
+    if (person === 'schrodinger') {
+      u.fillStyle = '#78716c';
+      u.strokeStyle = '#060911';
+      u.lineWidth = 2.8;
+      u.beginPath();
+      u.arc(64, 42, 41, Math.PI * 0.98, Math.PI * 2.02);
+      u.quadraticCurveTo(82, 26, 64, 31);
+      u.quadraticCurveTo(46, 26, 23, 42);
+      u.fill();
+      u.stroke();
+
+      u.strokeStyle = '#060911'; u.lineWidth = 2.6;
+      u.beginPath(); u.arc(49, 58, 12.5, 0, Math.PI * 2); u.stroke();
+      u.beginPath(); u.arc(79, 58, 12.5, 0, Math.PI * 2); u.stroke();
+      u.beginPath(); u.moveTo(61.5, 58); u.lineTo(66.5, 58); u.stroke();
+    } else if (person === 'louis') {
+      u.fillStyle = '#291d12';
+      u.strokeStyle = '#060911';
+      u.lineWidth = 3;
+      u.beginPath();
+      u.moveTo(22, 54);
+      u.quadraticCurveTo(22, 14, 64, 14);
+      u.quadraticCurveTo(106, 14, 106, 54);
+      u.quadraticCurveTo(92, 32, 66, 32);
+      u.lineTo(54, 40);
+      u.quadraticCurveTo(36, 32, 22, 54);
+      u.closePath();
+      u.fill();
+      u.stroke();
+
+      u.fillStyle = '#291d12';
+      u.beginPath();
+      u.moveTo(47, 79);
+      u.quadraticCurveTo(64, 71, 81, 79);
+      u.closePath();
+      u.fill();
+    } else if (person === 'debye') {
+      u.fillStyle = '#64748b';
+      u.strokeStyle = '#060911';
+      u.lineWidth = 3;
+      u.beginPath();
+      u.arc(64, 45, 41, Math.PI * 1.02, Math.PI * 1.98);
+      u.quadraticCurveTo(64, 28, 23, 45);
+      u.fill();
+      u.stroke();
+
+      u.fillStyle = '#475569';
+      u.beginPath();
+      u.moveTo(46, 79);
+      u.quadraticCurveTo(64, 71, 82, 79);
+      u.closePath();
+      u.fill();
+    } else if (person === 'born') {
+      u.fillStyle = '#cbd5e1';
+      u.strokeStyle = '#060911';
+      u.lineWidth = 3;
+      u.beginPath();
+      u.arc(64, 44, 41, Math.PI, 0);
+      u.quadraticCurveTo(94, 28, 64, 28);
+      u.quadraticCurveTo(34, 28, 23, 44);
+      u.fill();
+      u.stroke();
+
+      u.fillStyle = '#94a3b8';
+      u.beginPath();
+      u.moveTo(45, 79);
+      u.quadraticCurveTo(64, 70, 83, 79);
+      u.closePath();
+      u.fill();
+    } else if (person === 'einstein') {
+      u.fillStyle = '#f1f5f9';
+      u.strokeStyle = '#060911';
+      u.lineWidth = 2.8;
+      const tufts = [
+        [22, 48, 15], [26, 28, 16], [44, 17, 16], [64, 13, 17],
+        [84, 17, 16], [102, 28, 16], [106, 48, 15]
+      ];
+      tufts.forEach(([tx, ty, tr]) => {
+        u.beginPath(); u.arc(tx, ty, tr, 0, Math.PI * 2); u.fill(); u.stroke();
+      });
+
+      u.fillStyle = '#ffffff';
+      u.strokeStyle = '#060911';
+      u.lineWidth = 2.2;
+      u.beginPath();
+      u.moveTo(43, 80);
+      u.quadraticCurveTo(64, 70, 85, 80);
+      u.closePath();
+      u.fill();
+      u.stroke();
+    }
+
+    j.save();
+    j.beginPath();
+    j.moveTo(25, 80);
+    j.lineTo(103, 80);
+    j.arc(64, 62, 42, Math.PI * 0.12, Math.PI * 0.88);
+    j.closePath();
+    j.fillStyle = faceFill;
+    j.fill();
+    j.lineWidth = 3.5;
+    j.strokeStyle = '#060911';
+    j.stroke();
+    j.restore();
+
+    cartoonHeadCache[person] = { upper, jaw };
+    return cartoonHeadCache[person];
+  }
+
+  function drawSouthParkCartoon(ctx, x, y, scale, person, outfit, t, phaseOffset = 0, facing = 1, label = '', hoverMood = null) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+
+    let bounceY = -Math.abs(Math.sin(t * 6.2 + phaseOffset)) * 6.5;
+    let jawDrop = (Math.sin(t * 14 + phaseOffset) > 0.1) ? 7.5 : 0;
+
+    if (hoverMood === 'giggle') {
+      bounceY = -Math.abs(Math.sin(t * 18)) * 9.5;
+      jawDrop = (Math.sin(t * 28) > 0) ? 9.5 : 1.5;
+    } else if (hoverMood === 'greet') {
+      bounceY = -Math.abs(Math.sin(t * 10)) * 8;
+      jawDrop = 8.5;
+    } else if (hoverMood === 'grumble') {
+      bounceY = -Math.abs(Math.sin(t * 12)) * 4;
+      jawDrop = (Math.sin(t * 20) > 0.2) ? 6.5 : 0;
+    } else if (hoverMood === 'eureka') {
+      bounceY = -10 - Math.abs(Math.sin(t * 9)) * 5;
+      jawDrop = 9.5;
+    }
+
+    ctx.translate(0, bounceY);
+    ctx.lineWidth = 2.8;
+    ctx.strokeStyle = '#060911';
+
+    ctx.fillStyle = '#060911';
+    ctx.beginPath(); ctx.ellipse(-10, 48, 9, 4, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(10, 48, 9, 4, 0, 0, Math.PI * 2); ctx.fill();
+
+    const coatColors = {
+      schrodinger: '#4338ca',
+      debye: '#0f766e',
+      born: '#7c2d12',
+      einstein: '#475569',
+      normal: '#1e3a8a',
+      cat: '#64748b'
+    };
+    ctx.fillStyle = coatColors[outfit] || '#1e3a8a';
+    ctx.beginPath();
+    ctx.moveTo(-18, 12);
+    ctx.lineTo(18, 12);
+    ctx.lineTo(22, 45);
+    ctx.lineTo(-22, 45);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    if (outfit === 'cat') {
+      ctx.strokeStyle = '#060911'; ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(18, 38);
+      ctx.quadraticCurveTo(32, 24 + Math.sin(t * 8) * 8, 30, 10);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(-8, 12); ctx.lineTo(0, 23); ctx.lineTo(8, 12);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      if (outfit === 'schrodinger') {
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.moveTo(-7, 13); ctx.lineTo(0, 17); ctx.lineTo(-7, 21);
+        ctx.moveTo(7, 13); ctx.lineTo(0, 17); ctx.lineTo(7, 21);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+      } else if (outfit !== 'einstein') {
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(-2.5, 16, 5, 18);
+        ctx.strokeRect(-2.5, 16, 5, 18);
+      }
+    }
+
+    const handBob = Math.sin(t * 6.2 + phaseOffset) * 2.5;
+    ctx.fillStyle = outfit === 'cat' ? '#cbd5e1' : '#facc15';
+    if (hoverMood === 'greet') {
+      const waveY = -2 + Math.sin(t * 16) * 8;
+      ctx.beginPath(); ctx.arc(-21, 29, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(24, waveY, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (hoverMood === 'eureka') {
+      ctx.beginPath(); ctx.arc(-23, -2, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(23, -2, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.arc(-21, 29 + handBob, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(21, 29 - handBob, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+
+    const head = getCartoonHead(person);
+    const headW = 56, headH = 56;
+    const headTopY = -34;
+
+    ctx.save();
+    ctx.scale(facing, 1);
+
+    if (jawDrop > 0.5) {
+      ctx.fillStyle = '#060911';
+      ctx.fillRect(-16, headTopY + 34, 32, jawDrop + 3);
+    }
+
+    ctx.drawImage(head.upper, -headW / 2, headTopY, headW, headH);
+    ctx.drawImage(head.jaw, -headW / 2, headTopY + jawDrop, headW, headH);
+
+    if (hoverMood === 'giggle' && person !== 'cat') {
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.45)';
+      ctx.beginPath(); ctx.arc(-13, headTopY + 31, 4.5, 0, Math.PI * 2); ctx.arc(13, headTopY + 31, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#060911'; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-11, headTopY + 25); ctx.lineTo(-7, headTopY + 21); ctx.lineTo(-3, headTopY + 25);
+      ctx.moveTo(3, headTopY + 25); ctx.lineTo(7, headTopY + 21); ctx.lineTo(11, headTopY + 25);
+      ctx.stroke();
+    } else if (hoverMood === 'grumble' && person !== 'cat') {
+      ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.moveTo(-13, headTopY + 18); ctx.lineTo(-3, headTopY + 23);
+      ctx.moveTo(13, headTopY + 18); ctx.lineTo(3, headTopY + 23);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.restore();
+
+    if (label) {
+      ctx.save();
+      ctx.font = '900 9.5px system-ui, sans-serif';
+      const tw = ctx.measureText(label).width + 8;
+      ctx.fillStyle = hoverMood ? '#facc15' : '#ffffff';
+      ctx.strokeStyle = '#060911';
+      ctx.lineWidth = 1.8;
+      ctx.fillRect(x - tw / 2, y + 44 * scale, tw, 13);
+      ctx.strokeRect(x - tw / 2, y + 44 * scale, tw, 13);
+      ctx.fillStyle = '#060911';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, x, y + 44 * scale + 6.5);
+      ctx.restore();
+    }
+  }
+
+  function drawHoverReactionBubble(ctx, w, spot) {
+    if (!spot) return;
+    ctx.save();
+    ctx.font = '900 10.5px system-ui, sans-serif';
+    const text = spot.line;
+    const padX = 10;
+    const padY = 6;
+    const lineHeight = 13.5;
+    const maxBubbleW = Math.max(120, w - 16);
+    const maxTextW = maxBubbleW - padX * 2;
+
+    const words = text.split(' ');
+    let lines = [];
+    if (ctx.measureText(text).width <= maxTextW) {
+      lines = [text];
+    } else {
+      let bestSplit = -1;
+      let bestMaxW = Infinity;
+      for (let i = 1; i < words.length; i++) {
+        const l1 = words.slice(0, i).join(' ');
+        const l2 = words.slice(i).join(' ');
+        const m = Math.max(ctx.measureText(l1).width, ctx.measureText(l2).width);
+        if (m <= maxTextW && m < bestMaxW) {
+          bestMaxW = m;
+          bestSplit = i;
+        }
+      }
+      if (bestSplit !== -1) {
+        lines = [words.slice(0, bestSplit).join(' '), words.slice(bestSplit).join(' ')];
+      } else {
+        let cur = '';
+        for (const word of words) {
+          const test = cur ? cur + ' ' + word : word;
+          if (ctx.measureText(test).width > maxTextW && cur) {
+            lines.push(cur);
+            cur = word;
+          } else {
+            cur = test;
+          }
+        }
+        if (cur) lines.push(cur);
+      }
+    }
+
+    const widestLine = Math.max(...lines.map(l => ctx.measureText(l).width));
+    const bw = Math.min(maxBubbleW, widestLine + padX * 2);
+    const bh = padY * 2 + lines.length * lineHeight;
+    const bx = Math.max(8, Math.min(w - bw - 8, spot.x - bw / 2));
+    const by = Math.max(8, spot.y - 44 - bh);
+
+    ctx.fillStyle = spot.mood === 'grumble' ? '#fecdd3' : (spot.mood === 'giggle' ? '#fef08a' : '#ffffff');
+    ctx.strokeStyle = '#060911';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, bw, bh, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    const tipX = Math.max(bx + 12, Math.min(bx + bw - 12, spot.x));
+    ctx.beginPath();
+    ctx.moveTo(tipX - 5, by + bh - 0.5);
+    ctx.lineTo(tipX + 5, by + bh - 0.5);
+    ctx.lineTo(tipX, by + bh + 6.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = spot.mood === 'grumble' ? '#fecdd3' : (spot.mood === 'giggle' ? '#fef08a' : '#ffffff');
+    ctx.fillRect(tipX - 4, by + bh - 2, 8, 3);
+
+    ctx.fillStyle = '#060911';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    lines.forEach((line, idx) => {
+      const ly = by + padY + lineHeight * (idx + 0.5);
+      ctx.fillText(line, bx + bw / 2, ly);
+    });
+    ctx.restore();
+  }
+
+  function drawComicPanels(t) {
+    if (comicCanvases[0]) {
+      const { canvas, ctx, id } = comicCanvases[0];
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      if (w && h) {
+        fillZipTone(ctx, 0, 0, w, h, '#bae6fd', 'rgba(2, 132, 199, 0.25)', 9, 1.2);
+        const bx = w * 0.28, bw = w * 0.44;
+        ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#060911'; ctx.lineWidth = 2.5;
+        ctx.fillRect(bx, 12, bw, 52); ctx.strokeRect(bx, 12, bw, 52);
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(bx + bw * 0.3, 38, 13, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#38bdf8'; ctx.font = '900 13px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText('→ 3D ?', bx + bw * 0.72, 42);
+
+        const spots = [
+          { x: w * 0.25, y: h - 54, r: 35, key: 'debye', mood: 'grumble', line: `😤 "A wave without a wave equation is half-baked, Erwin!"` },
+          { x: w * 0.75, y: h - 54, r: 35, key: 'erwin', mood: 'eureka', line: `💡 "Challenge accepted! Time to solve it in 3D!"` }
+        ];
+        charHotspots[id] = spots;
+        const hov = activeHover[id];
+
+        drawSouthParkCartoon(ctx, spots[0].x, spots[0].y, 0.83, 'debye', 'debye', t, 0.0, 1, 'P. Debye', hov && hov.key === 'debye' ? hov.mood : null);
+        drawSouthParkCartoon(ctx, spots[1].x, spots[1].y, 0.83, 'schrodinger', 'schrodinger', t, 2.2, -1, 'Erwin', hov && hov.key === 'erwin' ? hov.mood : null);
+        drawHoverReactionBubble(ctx, w, hov);
+      }
+    }
+
+    if (comicCanvases[1]) {
+      const { canvas, ctx, id } = comicCanvases[1];
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      if (w && h) {
+        fillZipTone(ctx, 0, 0, w, h, '#fef08a', 'rgba(217, 119, 6, 0.24)', 9, 1.2);
+        ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#060911'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(w * 0.32, 62); ctx.lineTo(w * 0.5, 14); ctx.lineTo(w * 0.68, 62); ctx.closePath(); ctx.fill(); ctx.stroke();
+        drawComicBurst(ctx, w * 0.5, 42, 22, 10, 9, '#38bdf8', '#060911', '3D WAVE!');
+
+        const spots = [
+          { x: w * 0.25, y: h - 54, r: 35, key: 'erwin', mood: 'eureka', line: `✨ "3D standing waves give s, p, and d orbitals automatically!"` },
+          { x: w * 0.75, y: h - 54, r: 35, key: 'louis', mood: 'greet', line: `👋 "Bravo Erwin! My 1D ring grew into 3D clouds!"` }
+        ];
+        charHotspots[id] = spots;
+        const hov = activeHover[id];
+
+        drawSouthParkCartoon(ctx, spots[0].x, spots[0].y, 0.83, 'schrodinger', 'schrodinger', t, 0.5, 1, 'Erwin', hov && hov.key === 'erwin' ? hov.mood : null);
+        drawSouthParkCartoon(ctx, spots[1].x, spots[1].y, 0.83, 'louis', 'normal', t, 2.5, -1, 'de Broglie', hov && hov.key === 'louis' ? hov.mood : null);
+        drawHoverReactionBubble(ctx, w, hov);
+      }
+    }
+
+    if (comicCanvases[2]) {
+      const { canvas, ctx, id } = comicCanvases[2];
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      if (w && h) {
+        fillZipTone(ctx, 0, 0, w, h, '#fbcfe8', 'rgba(219, 39, 119, 0.2)', 9, 1.2);
+        const cx = w * 0.5, cy = 36;
+        for (let i = 0; i < 28; i++) {
+          const ang = (i * 2.399) + t * 0.6;
+          const rad = (i % 7) * 3.5;
+          ctx.fillStyle = '#0284c7';
+          ctx.beginPath(); ctx.arc(cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad, 2.2, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(cx, cy, 3.5, 0, Math.PI * 2); ctx.fill();
+
+        const spots = [
+          { x: w * 0.25, y: h - 54, r: 35, key: 'erwin', mood: 'grumble', line: `🧐 "Wait—is the electron smeared out like pudding?!"` },
+          { x: w * 0.75, y: h - 54, r: 35, key: 'born', mood: 'giggle', line: `😄 "Haha no! It's a probability map of where e⁻ lands!"` }
+        ];
+        charHotspots[id] = spots;
+        const hov = activeHover[id];
+
+        drawSouthParkCartoon(ctx, spots[0].x, spots[0].y, 0.83, 'schrodinger', 'schrodinger', t, 0.2, 1, 'Erwin', hov && hov.key === 'erwin' ? hov.mood : null);
+        drawSouthParkCartoon(ctx, spots[1].x, spots[1].y, 0.83, 'born', 'born', t, 2.1, -1, 'Max Born', hov && hov.key === 'born' ? hov.mood : null);
+        drawHoverReactionBubble(ctx, w, hov);
+      }
+    }
+
+    if (comicCanvases[3]) {
+      const { canvas, ctx, id } = comicCanvases[3];
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      if (w && h) {
+        fillZipTone(ctx, 0, 0, w, h, '#bbf7d0', 'rgba(5, 150, 105, 0.2)', 9, 1.2);
+        const mx = w * 0.5, my = 32;
+        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#060911'; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.arc(mx, my, 18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#060911'; ctx.font = '900 9px Impact, "Arial Black", system-ui'; ctx.textAlign = 'center';
+        ctx.fillText('NOBEL', mx, my - 3);
+        ctx.fillText('1933', mx, my + 8);
+
+        const spots = [
+          { x: w * 0.19, y: h - 54, r: 31, key: 'einstein', mood: 'greet', line: `👋 "Your 3D orbitals explain the whole periodic table!"` },
+          { x: w * 0.50, y: h - 54, r: 31, key: 'erwin', mood: 'eureka', line: `✨ "Chemistry is 3D standing-wave geometry!"` },
+          { x: w * 0.81, y: h - 54, r: 31, key: 'cat', mood: 'giggle', line: `😺 "Meow! Keep that quantum box open, please!"` }
+        ];
+        charHotspots[id] = spots;
+        const hov = activeHover[id];
+
+        drawSouthParkCartoon(ctx, spots[0].x, spots[0].y, 0.75, 'einstein', 'einstein', t, 0.3, 1, 'Einstein', hov && hov.key === 'einstein' ? hov.mood : null);
+        drawSouthParkCartoon(ctx, spots[1].x, spots[1].y, 0.75, 'schrodinger', 'schrodinger', t, 1.8, -1, 'Erwin', hov && hov.key === 'erwin' ? hov.mood : null);
+        drawSouthParkCartoon(ctx, spots[2].x, spots[2].y, 0.75, 'cat', 'cat', t, 3.2, -1, 'The Cat', hov && hov.key === 'cat' ? hov.mood : null);
+        drawHoverReactionBubble(ctx, w, hov);
+      }
+    }
+  }
+
+  // Helper to draw a textbook-accurate 3D 2p orbital lobe:
+  // Plump, rounded outer balloon pinching sharply to a vertex at the nucleus (cx, cy)
+  function drawTeardropLobe(ctx, cx, cy, dirX, len, maxHalfW, fillGrad, strokeCol, isDashed = false) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.bezierCurveTo(
+      cx + dirX * len * 0.16, cy - maxHalfW * 0.58,
+      cx + dirX * len * 0.56, cy - maxHalfW * 1.14,
+      cx + dirX * len * 0.88, cy - maxHalfW * 0.86
+    );
+    ctx.bezierCurveTo(
+      cx + dirX * len * 1.06, cy - maxHalfW * 0.58,
+      cx + dirX * len * 1.06, cy + maxHalfW * 0.58,
+      cx + dirX * len * 0.88, cy + maxHalfW * 0.86
+    );
+    ctx.bezierCurveTo(
+      cx + dirX * len * 0.56, cy + maxHalfW * 1.14,
+      cx + dirX * len * 0.16, cy + maxHalfW * 0.58,
+      cx, cy
+    );
+    ctx.closePath();
+    if (isDashed) ctx.setLineDash([5, 4]);
+    ctx.fillStyle = fillGrad;
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = strokeCol;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // ================= SLIDE 2 RENDERER: INTERACTIVE DE BROGLIE RING + CLASSIC/CUTAWAY 3D ORBITALS =================
+  function drawOrbital(t) {
+    const { canvas, ctx } = orbC;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+
+    ctx.fillStyle = '#050811';
+    ctx.fillRect(0, 0, w, h);
+    const cx = w * 0.5, cy = h * 0.53;
+
+    if (state.orbital === 'ring1d') {
+      const waves = state.ringWaves;
+      const nearest = Math.round(waves);
+      const isStanding = nearest >= 1 && nearest <= 4 && Math.abs(waves - nearest) < 0.065;
+      const minR = Math.min(w, h) * 0.14;
+      const maxR = Math.min(w, h) * 0.37;
+      const frac = (waves - 1.0) / 3.25;
+      const baseR = minR + frac * (maxR - minR);
+
+      // Subtle guide rings for n = 1, 2, 3, 4 energy levels
+      [1, 2, 3, 4].forEach(nLevel => {
+        const gFrac = (nLevel - 1.0) / 3.25;
+        const gr = minR + gFrac * (maxR - minR);
+        ctx.save();
+        ctx.strokeStyle = (isStanding && nearest === nLevel)
+          ? 'rgba(52, 211, 153, 0.5)'
+          : 'rgba(148, 163, 184, 0.22)';
+        ctx.lineWidth = (isStanding && nearest === nLevel) ? 2 : 1.2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(cx, cy, gr, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = (isStanding && nearest === nLevel) ? '#34d399' : '#94a3b8';
+        ctx.font = '800 10px system-ui';
+        ctx.textAlign = 'left';
+        ctx.fillText(`n=${nLevel}`, cx + gr + 5, cy - 3);
+      });
+
+      const waveColor = isStanding ? '#34d399' : '#fb7185';
+      const glowColor = isStanding ? 'rgba(52, 211, 153, 0.22)' : 'rgba(251, 113, 133, 0.22)';
+      const amp = Math.min(18, baseR * 0.22);
+
+      // Soft standing/clashing aura
+      ctx.strokeStyle = glowColor;
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      const steps = 220;
+      for (let i = 0; i <= steps; i++) {
+        const u = i / steps;
+        const theta = u * Math.PI * 2;
+        const waveVal = isStanding
+          ? Math.sin(nearest * theta) * Math.cos(t * 4.5)
+          : Math.sin(waves * theta - t * 5.2);
+        const r = baseR + waveVal * amp;
+        const px = cx + Math.cos(theta) * r;
+        const py = cy + Math.sin(theta) * r;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Main crisp wave curve
+      ctx.strokeStyle = waveColor;
+      ctx.lineWidth = 3.4;
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const u = i / steps;
+        const theta = u * Math.PI * 2;
+        const waveVal = isStanding
+          ? Math.sin(nearest * theta) * Math.cos(t * 4.5)
+          : Math.sin(waves * theta - t * 5.2);
+        const r = baseR + waveVal * amp;
+        const px = cx + Math.cos(theta) * r;
+        const py = cy + Math.sin(theta) * r;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Show seam mismatch vs. seamless lock at theta = 0 (right side of ring)
+      const startX = cx + baseR;
+      const startY = cy;
+      const endTheta = Math.PI * 2;
+      const endWaveVal = isStanding
+        ? 0
+        : Math.sin(waves * endTheta - t * 5.2);
+      const endX = cx + (baseR + endWaveVal * amp);
+      const endY = cy;
+
+      if (!isStanding) {
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(startX, startY);
+        ctx.lineTo(endX, endY);
+        ctx.stroke();
+
+        ctx.fillStyle = '#fb7185';
+        ctx.beginPath();
+        ctx.arc(endX, endY, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = '#34d399';
+        ctx.beginPath();
+        ctx.arc(startX, startY, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#060911';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      // Nucleus
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Top status headline
+      ctx.fillStyle = waveColor;
+      ctx.font = '800 13px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText(
+        isStanding
+          ? `✓ Standing Wave Locked at n = ${nearest} (${nearest} Whole Wavelength${nearest > 1 ? 's' : ''} Fit!)`
+          : `✕ Destructive Interference (${waves.toFixed(2)} Wavelengths — Ends Clash & Cancel!)`,
+        cx,
+        25
+      );
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '700 11px system-ui';
+      ctx.fillText('Tip: Drag the ring outward or use the slider below to test n = 1, 2, 3, 4', cx, h - 11);
+      return;
+    }
+
+    // Shared scale for 1s vs 2s so 1s is noticeably smaller than 2s!
+    const r1s = Math.min(w, h) * 0.165;
+    const r2s = Math.min(w, h) * 0.345;
+
+    if (state.orbital === '1s') {
+      // Faint ghost outline of 2s for immediate size comparison
+      ctx.save();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, r2s, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '700 10.5px system-ui';
+      ctx.textAlign = 'left';
+      ctx.fillText('2s size (for scale)', cx + r2s * 0.72, cy - r2s * 0.72);
+      ctx.restore();
+
+      const pulse = 1 + 0.03 * Math.sin(t * 4.5);
+      const rad = r1s * pulse;
+
+      if (state.orbView === 'surface') {
+        // Classic 3D shaded sphere (90% boundary surface)
+        const g = ctx.createRadialGradient(cx - rad * 0.32, cy - rad * 0.32, rad * 0.08, cx, cy, rad);
+        g.addColorStop(0, '#bae6fd');
+        g.addColorStop(0.45, '#38bdf8');
+        g.addColorStop(0.88, '#0284c7');
+        g.addColorStop(1, '#0c4a6e');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#7dd3fc';
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+
+        // Subtle 3D latitude/longitude meridian curves
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rad, rad * 0.32, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = '800 13px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText('1s Orbital (Classic 3D Boundary): Compact Sphere (Much Smaller Than 2s)', cx, 25);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '700 11px system-ui';
+        ctx.fillText('Click "Cutaway: Look Inside" below to slice open the 3D wave', cx, h - 11);
+      } else {
+        // Cutaway cross-section showing continuous internal density gradient + nucleus
+        const g = ctx.createRadialGradient(cx, cy, 3, cx, cy, rad);
+        g.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+        g.addColorStop(0.28, 'rgba(56, 189, 248, 0.85)');
+        g.addColorStop(0.7, 'rgba(2, 132, 199, 0.42)');
+        g.addColorStop(1, 'rgba(2, 132, 199, 0.08)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([5, 3]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#fb7185';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#facc15';
+        ctx.font = '800 13px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText('1s Cutaway: Single (+) Wave Phase — Densest at Nucleus, Fading Outward', cx, 25);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '700 11px system-ui';
+        ctx.fillText('0 internal nodes · Uniform wave phase (+) throughout (not electric charge)', cx, h - 11);
+      }
+    } else if (state.orbital === '2s') {
+      const pulse = 1 + 0.025 * Math.sin(t * 4.2);
+      const rad = r2s * pulse;
+      const nodeR = rad * 0.48;
+      const coreR = rad * 0.34;
+
+      if (state.orbView === 'surface') {
+        // Classic 3D spherical exterior (larger than 1s)
+        const g = ctx.createRadialGradient(cx - rad * 0.32, cy - rad * 0.32, rad * 0.1, cx, cy, rad);
+        g.addColorStop(0, '#bae6fd');
+        g.addColorStop(0.45, '#38bdf8');
+        g.addColorStop(0.88, '#0284c7');
+        g.addColorStop(1, '#0c4a6e');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#7dd3fc';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // 3D equator ring
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rad, rad * 0.3, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Faint dashed hint of 1s inside
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(cx, cy, r1s, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = '800 13px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText('2s Orbital (Classic 3D Boundary): Larger Sphere (Dashed = 1s Size)', cx, 25);
+        ctx.fillStyle = '#facc15';
+        ctx.font = '700 11px system-ui';
+        ctx.fillText('Looks uniform outside—click "Cutaway: Look Inside" to see its hidden inner shell!', cx, h - 11);
+      } else {
+        // Cutaway view: reveals nested + core, spherical node (0 probability), and - outer shell!
+        const osc = Math.sin(t * 4.2);
+        const outerPlus = osc >= 0;
+
+        // Outer shell
+        const outerGrad = ctx.createRadialGradient(cx, cy, nodeR, cx, cy, rad);
+        if (outerPlus) {
+          outerGrad.addColorStop(0, 'rgba(56, 189, 248, 0.12)');
+          outerGrad.addColorStop(0.55, 'rgba(56, 189, 248, 0.65)');
+          outerGrad.addColorStop(1, 'rgba(56, 189, 248, 0.15)');
+        } else {
+          outerGrad.addColorStop(0, 'rgba(251, 113, 133, 0.12)');
+          outerGrad.addColorStop(0.55, 'rgba(251, 113, 133, 0.65)');
+          outerGrad.addColorStop(1, 'rgba(251, 113, 133, 0.15)');
+        }
+        ctx.fillStyle = outerGrad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = outerPlus ? '#38bdf8' : '#fb7185';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        // Dark zero-probability gap around the spherical node
+        ctx.fillStyle = '#050811';
+        ctx.beginPath();
+        ctx.arc(cx, cy, nodeR + 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Spherical node dashed ring
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.arc(cx, cy, nodeR, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Inner core (opposite phase to outer shell!)
+        const innerGrad = ctx.createRadialGradient(cx, cy, 2, cx, cy, coreR);
+        if (!outerPlus) {
+          innerGrad.addColorStop(0, 'rgba(186, 230, 253, 0.95)');
+          innerGrad.addColorStop(1, 'rgba(56, 189, 248, 0.5)');
+        } else {
+          innerGrad.addColorStop(0, 'rgba(254, 205, 211, 0.95)');
+          innerGrad.addColorStop(1, 'rgba(251, 113, 133, 0.5)');
+        }
+        ctx.fillStyle = innerGrad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Nucleus
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Phase & Node annotations
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 13px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText(outerPlus ? '+ phase' : '− phase', cx, cy - (nodeR + rad) * 0.5 + 4);
+        ctx.fillText(!outerPlus ? '+' : '−', cx, cy - coreR * 0.52 + 3);
+
+        ctx.fillStyle = '#facc15';
+        ctx.font = '800 11px system-ui';
+        ctx.textAlign = 'left';
+        ctx.fillText('← Spherical Node (0 e⁻ density)', cx + nodeR + 6, cy - nodeR * 0.35);
+
+        ctx.textAlign = 'center';
+        ctx.font = '800 13px system-ui';
+        ctx.fillText('2s Cutaway: Inner Core & Outer Shell Vibrate Out of Phase Across a Node!', cx, 25);
+      }
+    } else {
+      // 2p Orbital: Textbook-accurate plump rounded lobes meeting at a sharp nodal pinch at the nucleus!
+      const pulse = 1 + 0.03 * Math.sin(t * 4.5);
+      const lobeLen = Math.min(w * 0.28, 134) * pulse;
+      const lobeHalfW = Math.min(h * 0.26, 86) * pulse;
+
+      if (state.orbView === 'surface') {
+        // Left 3D shaded lobe (+ wave phase, blue)
+        const gLeft = ctx.createRadialGradient(
+          cx - lobeLen * 0.66, cy - lobeHalfW * 0.26, 6,
+          cx - lobeLen * 0.58, cy, lobeLen * 0.72
+        );
+        gLeft.addColorStop(0, '#bae6fd');
+        gLeft.addColorStop(0.5, '#38bdf8');
+        gLeft.addColorStop(1, '#0369a1');
+        drawTeardropLobe(ctx, cx, cy, -1, lobeLen, lobeHalfW, gLeft, '#7dd3fc', false);
+
+        // Right 3D shaded lobe (- wave phase, rose)
+        const gRight = ctx.createRadialGradient(
+          cx + lobeLen * 0.54, cy - lobeHalfW * 0.26, 6,
+          cx + lobeLen * 0.58, cy, lobeLen * 0.72
+        );
+        gRight.addColorStop(0, '#fecdd3');
+        gRight.addColorStop(0.5, '#fb7185');
+        gRight.addColorStop(1, '#9f1239');
+        drawTeardropLobe(ctx, cx, cy, 1, lobeLen, lobeHalfW, gRight, '#fda4af', false);
+
+        // Phase signs + sublabels inside lobes
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 18px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText('+', cx - lobeLen * 0.62, cy + 2);
+        ctx.fillText('−', cx + lobeLen * 0.62, cy + 2);
+        ctx.font = '800 9.5px system-ui';
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        ctx.fillText('+ phase', cx - lobeLen * 0.62, cy + 17);
+        ctx.fillText('− phase', cx + lobeLen * 0.62, cy + 17);
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = '800 13px system-ui';
+        ctx.fillText('2p Orbital: Two Plump Lobes With Opposite Wave Phases (+ and −)', cx, 24);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '700 10.5px system-ui';
+        ctx.fillText('Note: + and − show wave phase (crest vs. trough), NOT electric charge!', cx, 40);
+      } else {
+        // Cutaway cross-section of 2p lobes showing internal wave concentration + nodal plane
+        const gLeftCut = ctx.createRadialGradient(
+          cx - lobeLen * 0.62, cy, 4,
+          cx - lobeLen * 0.58, cy, lobeLen * 0.68
+        );
+        gLeftCut.addColorStop(0, 'rgba(186, 230, 253, 0.95)');
+        gLeftCut.addColorStop(0.55, 'rgba(56, 189, 248, 0.58)');
+        gLeftCut.addColorStop(1, 'rgba(2, 132, 199, 0.14)');
+        drawTeardropLobe(ctx, cx, cy, -1, lobeLen, lobeHalfW, gLeftCut, '#38bdf8', true);
+
+        const gRightCut = ctx.createRadialGradient(
+          cx + lobeLen * 0.62, cy, 4,
+          cx + lobeLen * 0.58, cy, lobeLen * 0.68
+        );
+        gRightCut.addColorStop(0, 'rgba(254, 205, 211, 0.95)');
+        gRightCut.addColorStop(0.55, 'rgba(251, 113, 133, 0.58)');
+        gRightCut.addColorStop(1, 'rgba(190, 18, 60, 0.14)');
+        drawTeardropLobe(ctx, cx, cy, 1, lobeLen, lobeHalfW, gRightCut, '#fb7185', true);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 16px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText('+', cx - lobeLen * 0.62, cy + 5);
+        ctx.fillText('−', cx + lobeLen * 0.62, cy + 5);
+
+        ctx.fillStyle = '#facc15';
+        ctx.font = '800 13px system-ui';
+        ctx.fillText('2p Cutaway: Wave Density Peaks Inside Each Lobe, Drops to 0 at Nucleus', cx, 24);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '700 10.5px system-ui';
+        ctx.fillText('Matching wave phases (+ with +) form bonds; opposite phases cancel!', cx, 40);
+      }
+
+      // Central nodal plane + nucleus
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(cx, 50);
+      ctx.lineTo(cx, h - 22);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#facc15';
+      ctx.font = '800 11px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText('Planar Node (Probability = 0)', cx, h - 10);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#060911';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+  }
+
+  const cloudDots = Array.from({ length: 120 }, (_, i) => {
+    const u1 = ((i * 73 + 19) % 100) / 100;
+    const ang = i * 2.39996;
+    return { u1, ang };
+  });
+
+  function drawMyth(t) {
+    const { canvas, ctx } = mythC;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+
+    ctx.fillStyle = '#050811'; ctx.fillRect(0, 0, w, h);
+    const cx = w * 0.5, cy = h * 0.53;
+
+    if (state.mythModel === 'bohr') {
+      const r = Math.min(w, h) * 0.28;
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+
+      const ang = t * 2.2;
+      const ex = cx + Math.cos(ang) * r, ey = cy + Math.sin(ang) * r;
+      ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(ex, ey, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = '#facc15'; ctx.font = '800 13px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText('Bohr Model (1913): Fixed Planetary Track — Fails for Multi-Electron Atoms', cx, 26);
+    } else if (state.mythModel === 'figure8') {
+      const scaleX = Math.min(w * 0.34, 155);
+      const scaleY = Math.min(h * 0.26, 85);
+      ctx.strokeStyle = 'rgba(251, 113, 133, 0.6)'; ctx.lineWidth = 2.5; ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      for (let a = 0; a <= Math.PI * 2 + 0.05; a += 0.05) {
+        const px = cx + Math.sin(a) * scaleX;
+        const py = cy + Math.sin(a * 2) * scaleY * 0.55;
+        if (a === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+
+      const a = t * 2.4;
+      const px = cx + Math.sin(a) * scaleX;
+      const py = cy + Math.sin(a * 2) * scaleY * 0.55;
+      ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.arc(px, py, 9, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fb7185'; ctx.font = '800 13px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText('❌ MYTH: Electrons Do NOT Race Through the Nucleus in a Figure-8 Loop!', cx, 26);
+    } else {
+      const lobeLen = Math.min(w * 0.28, 132);
+      const lobeHalfW = Math.min(h * 0.25, 82);
+
+      const gL = ctx.createRadialGradient(cx - lobeLen * 0.6, cy, 4, cx - lobeLen * 0.55, cy, lobeLen * 0.7);
+      gL.addColorStop(0, 'rgba(52, 211, 153, 0.58)');
+      gL.addColorStop(1, 'rgba(52, 211, 153, 0.08)');
+      drawTeardropLobe(ctx, cx, cy, -1, lobeLen, lobeHalfW, gL, 'rgba(52, 211, 153, 0.75)', false);
+
+      const gR = ctx.createRadialGradient(cx + lobeLen * 0.6, cy, 4, cx + lobeLen * 0.55, cy, lobeLen * 0.7);
+      gR.addColorStop(0, 'rgba(52, 211, 153, 0.58)');
+      gR.addColorStop(1, 'rgba(52, 211, 153, 0.08)');
+      drawTeardropLobe(ctx, cx, cy, 1, lobeLen, lobeHalfW, gR, 'rgba(52, 211, 153, 0.75)', false);
+
+      const flashIdx = Math.floor(t * 2.2);
+      const side = flashIdx % 2 === 0 ? -1 : 1;
+      const d = cloudDots[flashIdx % cloudDots.length];
+      const fx = cx + side * lobeLen * 0.62 + Math.cos(d.ang) * lobeLen * 0.2;
+      const fy = cy + Math.sin(d.ang) * lobeHalfW * 0.45;
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(fx, fy, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(fx, fy, 11, 0, Math.PI * 2); ctx.stroke();
+
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.4; ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.moveTo(cx, 44); ctx.lineTo(cx, h - 22); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#facc15'; ctx.font = '800 11px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText('Nodal Plane: Probability = 0 (Electron Never Crosses Here)', cx, h - 10);
+
+      ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.arc(cx, cy, 6.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#34d399'; ctx.font = '800 13px system-ui';
+      ctx.fillText('✓ REALITY: Standing Wave Fills Both Lobes; Detections Flash Inside Lobes', cx, 26);
+    }
+  }
+
+  function drawRamifications(t) {
+    const { canvas, ctx } = ramC;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+
+    ctx.fillStyle = '#050811'; ctx.fillRect(0, 0, w, h);
+    const val = Number(state.ramVal);
+
+    if (state.ramMode === 'ptable') {
+      ctx.fillStyle = '#facc15'; ctx.font = '800 12.5px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText('3D Standing-Wave Orbital Boxes → Exact Periodic Table Rows (2, 8, 18)', w * 0.5, 24);
+
+      const shells = [
+        { label: 'Shell 1 (1s = 2 e⁻)', cap: 2, y: 58, color: '#38bdf8' },
+        { label: 'Shell 2 (2s + 2p = 8 e⁻)', cap: 8, y: 118, color: '#34d399' },
+        { label: 'Shell 3 (3s + 3p = 8 e⁻)', cap: 8, y: 178, color: '#facc15' }
+      ];
+
+      let rem = val;
+      shells.forEach(sh => {
+        const filled = Math.max(0, Math.min(sh.cap, rem));
+        rem -= filled;
+        const boxW = 28, gap = 6;
+        const totalW = sh.cap * (boxW + gap) - gap;
+        const startX = w * 0.5 - totalW * 0.5;
+
+        ctx.fillStyle = '#e2e8f0'; ctx.font = '800 11px system-ui'; ctx.textAlign = 'left';
+        ctx.fillText(`${sh.label}  [${filled}/${sh.cap}]`, startX, sh.y - 8);
+
+        for (let i = 0; i < sh.cap; i++) {
+          const bx = startX + i * (boxW + gap);
+          const isFilled = i < filled;
+          ctx.fillStyle = isFilled ? sh.color : '#1e293b';
+          ctx.strokeStyle = isFilled ? '#ffffff' : '#475569';
+          ctx.lineWidth = 1.8;
+          ctx.fillRect(bx, sh.y, boxW, 26);
+          ctx.strokeRect(bx, sh.y, boxW, 26);
+          if (isFilled) {
+            ctx.fillStyle = '#060911'; ctx.font = '900 12px system-ui'; ctx.textAlign = 'center';
+            ctx.fillText(i % 2 === 0 ? '↑' : '↓', bx + boxW * 0.5, sh.y + 17);
+          }
+        }
+      });
+
+      const isNoble = val === 2 || val === 10 || val === 18;
+      ctx.fillStyle = isNoble ? '#34d399' : '#38bdf8';
+      ctx.font = '800 12px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText(
+        isNoble
+          ? `★ Full Standing-Wave Shell (${elemSymbols[val]}) → Unreactive Noble Gas!`
+          : `Element ${elemSymbols[val]} (${val} e⁻): Outer incomplete standing waves drive chemical bonding!`,
+        w * 0.5,
+        h - 16
+      );
+    } else if (state.ramMode === 'bonds') {
+      const cx = w * 0.5, cy = h * 0.44;
+      const rad = (val * Math.PI) / 180;
+      const halfAng = rad * 0.5;
+      const armLen = Math.min(w, h) * 0.28;
+
+      ctx.fillStyle = '#38bdf8'; ctx.font = '800 12.5px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText('3D p-Orbital Overlap Shapes Water (H₂O) at 104.5°', cx, 24);
+
+      [-1, 1].forEach(side => {
+        const ang = Math.PI * 0.5 + side * halfAng;
+        const hx = cx + Math.cos(ang) * armLen;
+        const hy = cy + Math.sin(ang) * armLen;
+
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)'; ctx.lineWidth = 14; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(hx, hy); ctx.stroke();
+
+        ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(hx, hy, 14, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#060911'; ctx.font = '900 11px system-ui';
+        ctx.fillText('H', hx, hy + 4);
+      });
+
+      ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.arc(cx, cy, 22, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.font = '900 12px system-ui';
+      ctx.fillText('O', cx, cy + 4);
+
+      ctx.fillStyle = val === 105 ? '#34d399' : '#facc15';
+      ctx.font = '800 12px system-ui';
+      ctx.fillText(
+        val === 105
+          ? '✓ Real Water (104.5°): Bent 3D shape makes water polar—so ice floats & life thrives!'
+          : `Test Angle: ${val}° (Slide to 105° for real H₂O geometry!)`,
+        cx,
+        h - 16
+      );
+    } else if (state.ramMode === 'color') {
+      const cx = w * 0.34, cy = h * 0.54;
+      const radii = [26, 48, 70, 92];
+      const targetLevel = Math.min(3, Math.max(1, Math.round(val)));
+      const colors = ['', '#fb7185', '#38bdf8', '#c084fc'];
+      const names = ['', 'Red Photon (656 nm · Strontium Fireworks)', 'Cyan Photon (486 nm · Hydrogen Lamp)', 'Violet Photon (410 nm · High-Energy Jump)'];
+
+      ctx.fillStyle = '#facc15'; ctx.font = '800 12.5px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText('Electrons Jumping Between 3D Wave Orbitals Emit Pure Colors', w * 0.5, 24);
+
+      radii.forEach((r, idx) => {
+        ctx.strokeStyle = idx === targetLevel ? colors[targetLevel] : 'rgba(148, 163, 184, 0.35)';
+        ctx.lineWidth = idx === targetLevel ? 2.5 : 1.5;
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+      });
+
+      ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI * 2); ctx.fill();
+
+      const prog = (t * 0.9) % 1;
+      const startX = cx + radii[0];
+      const waveX = startX + prog * (w * 0.52);
+      ctx.strokeStyle = colors[targetLevel]; ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      for (let dx = -28; dx <= 28; dx += 2) {
+        const px = waveX + dx;
+        const py = cy + Math.sin(dx * (0.22 + targetLevel * 0.08)) * 12;
+        if (dx === -28) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = colors[targetLevel]; ctx.font = '800 12px system-ui';
+      ctx.fillText(names[targetLevel], w * 0.5, h - 16);
+    } else {
+      const pack = val / 100;
+      if (state.chipPhotonPulse > 0) {
+        state.chipPhotonPulse = Math.max(0, state.chipPhotonPulse - 0.018);
+      }
+      ctx.fillStyle = '#38bdf8'; ctx.font = '800 12.5px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText('Silicon Band Gap: Why a Controlled Gap Between Bands Makes a Microchip!', w * 0.5, 24);
+
+      const count = Math.max(1, Math.round(1 + pack * 14));
+      const spread = 8 + pack * 30;
+      const bandW = Math.min(w * 0.38, 205);
+      const bx = w * 0.09;
+
+      const condCenterY = h * 0.33;
+      const valCenterY = h * 0.69;
+      const condTop = condCenterY - spread * 0.5;
+      const condBot = condCenterY + spread * 0.5;
+      const valTop = valCenterY - spread * 0.5;
+      const valBot = valCenterY + spread * 0.5;
+
+      // Subtle shaded band envelopes so students see each band as a region of allowed states
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.10)';
+      ctx.fillRect(bx, condTop - 3, bandW, spread + 6);
+      ctx.fillStyle = 'rgba(52, 211, 153, 0.10)';
+      ctx.fillRect(bx, valTop - 3, bandW, spread + 6);
+
+      // Draw individual merged atomic orbital levels inside each band
+      for (let i = 0; i < count; i++) {
+        const frac = count === 1 ? 0.5 : i / (count - 1);
+        const yVal = valTop + frac * spread;
+        const yCond = condTop + frac * spread;
+        ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(bx, yVal); ctx.lineTo(bx + bandW, yVal); ctx.stroke();
+        ctx.strokeStyle = '#38bdf8';
+        ctx.beginPath(); ctx.moveTo(bx, yCond); ctx.lineTo(bx + bandW, yCond); ctx.stroke();
+      }
+
+      // Highlight the Forbidden Band Gap in the middle!
+      const gapTop = condBot + 5;
+      const gapBot = valTop - 5;
+      const gapMidY = (gapTop + gapBot) * 0.5;
+      ctx.save();
+      ctx.strokeStyle = pack > 0.65 ? 'rgba(250, 204, 21, 0.65)' : 'rgba(251, 113, 133, 0.65)';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([4, 4]);
+      ctx.strokeRect(bx, gapTop, bandW, Math.max(12, gapBot - gapTop));
+      ctx.restore();
+
+      // Double-headed arrow showing band gap narrowing as silicon atoms pack together
+      const arrowX = bx + bandW * 0.16;
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(arrowX, gapTop + 2);
+      ctx.lineTo(arrowX, gapBot - 2);
+      ctx.stroke();
+
+      const gapEv = (3.4 - pack * 2.3).toFixed(1);
+      ctx.fillStyle = '#facc15';
+      ctx.font = '800 10.5px system-ui';
+      ctx.textAlign = 'left';
+      ctx.fillText(
+        pack > 0.65
+          ? `↕ Narrow Gap (${gapEv} eV) — Switchable!`
+          : `↕ Wide Gap (${gapEv} eV) — Too Wide!`,
+        arrowX + 7,
+        gapMidY + 3.5
+      );
+
+      // Animate Valence Electrons (trapped below) & Excitement/Conduction Hopping across the gap!
+      const canHop = pack > 0.65;
+      const numValenceDots = 4;
+      for (let d = 0; d < numValenceDots; d++) {
+        const vx = bx + bandW * (0.22 + d * 0.18) + Math.sin(t * 2.2 + d) * 6;
+        const vy = valTop + spread * (0.25 + (d % 2) * 0.5);
+        ctx.fillStyle = '#34d399';
+        ctx.beginPath();
+        ctx.arc(vx, vy, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Electron attempting / succeeding in jumping across the gap when energized!
+      const cycle = (t * 0.55) % 1;
+      const jumpX = bx + bandW * 0.78;
+      if (canHop) {
+        // Upward excitation arrow + hopping electron + flowing conduction electrons!
+        const hopProg = state.chipPhotonPulse > 0 ? (1 - state.chipPhotonPulse) : cycle;
+        const ey = valTop - hopProg * (valTop - condBot);
+
+        // Upward energy kick arrow
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.75)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(jumpX, valTop - 2);
+        ctx.lineTo(jumpX, condBot + 4);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(jumpX - 4, condBot + 9);
+        ctx.lineTo(jumpX, condBot + 3);
+        ctx.lineTo(jumpX + 4, condBot + 9);
+        ctx.stroke();
+
+        // Hopping electron
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(jumpX, ey, 5.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#060911';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        // Free electrons flowing horizontally through the Conduction Band (electric current!)
+        for (let c = 0; c < 3; c++) {
+          const flowU = (t * 0.45 + c * 0.33) % 1;
+          const cxDot = bx + 10 + flowU * (bandW - 20);
+          const cyDot = condTop + spread * (0.25 + c * 0.25);
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(cxDot, cyDot, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#0284c7';
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        }
+      } else {
+        // Wide gap: electron tries to jump halfway and falls back!
+        const bounce = Math.sin(cycle * Math.PI) * ((valTop - gapMidY) * 0.75);
+        ctx.fillStyle = '#fb7185';
+        ctx.beginPath();
+        ctx.arc(jumpX, valTop - bounce, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Right-hand explanatory labels + Transistor ON/OFF logic badge
+      const labelX = bx + bandW + 14;
+      ctx.fillStyle = '#38bdf8'; ctx.font = '800 11.5px system-ui'; ctx.textAlign = 'left';
+      ctx.fillText('Conduction Band (Free e⁻ flow = ON / 1)', labelX, condCenterY - 3);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '700 10px system-ui';
+      ctx.fillText('Empty highway until voltage kicks e⁻ up!', labelX, condCenterY + 11);
+
+      ctx.fillStyle = '#facc15'; ctx.font = '800 11px system-ui';
+      ctx.fillText('← Forbidden Band Gap (Why They Don\'t Touch!)', labelX, gapMidY - 2);
+      ctx.fillStyle = '#cbd5e1'; ctx.font = '700 9.8px system-ui';
+      ctx.fillText('No gap = always ON wire · Huge gap = dead insulator', labelX, gapMidY + 11);
+
+      ctx.fillStyle = '#34d399'; ctx.font = '800 11.5px system-ui';
+      ctx.fillText('Valence Band (Bonded e⁻ held = OFF / 0)', labelX, valCenterY - 3);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '700 10px system-ui';
+      ctx.fillText('3D orbitals overlap to form this lower band', labelX, valCenterY + 11);
+
+      ctx.fillStyle = pack > 0.65 ? '#34d399' : '#facc15';
+      ctx.font = '800 11.5px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText(
+        pack > 0.65
+          ? '✓ Controlled Gap = Switchable Current (1s & 0s) → Microchips! (Click canvas to pulse voltage)'
+          : 'Slide Crystal Packing up to merge orbitals & shrink the gap into a switchable semiconductor!',
+        w * 0.5,
+        h - 14
+      );
+    }
+
+    if (ramCastC) {
+      const { canvas: rc, ctx: rctx, id: rid } = ramCastC;
+      const rw = rc.clientWidth, rh = rc.clientHeight;
+      if (rw && rh) {
+        fillZipTone(rctx, 0, 0, rw, rh, '#e0f2fe', 'rgba(2, 132, 199, 0.22)', 8, 1.15);
+        const spots = [
+          { x: rw * 0.22, y: rh - 44, r: 30, key: 'erwin', mood: 'eureka', line: `✨ Erwin: "3D standing waves build the whole periodic table!"` },
+          { x: rw * 0.52, y: rh - 44, r: 30, key: 'born', mood: 'greet', line: `👋 Born: "Probability clouds explain every chemical bond!"` },
+          { x: rw * 0.82, y: rh - 44, r: 30, key: 'cat', mood: 'giggle', line: `😺 Cat: "Even your smartphone runs on silicon orbitals!"` }
+        ];
+        charHotspots[rid] = spots;
+        const hov = activeHover[rid];
+        drawSouthParkCartoon(rctx, spots[0].x, spots[0].y, 0.68, 'schrodinger', 'schrodinger', t, 0.2, 1, 'Erwin', hov && hov.key === 'erwin' ? hov.mood : null);
+        drawSouthParkCartoon(rctx, spots[1].x, spots[1].y, 0.68, 'born', 'born', t, 1.8, -1, 'Max Born', hov && hov.key === 'born' ? hov.mood : null);
+        drawSouthParkCartoon(rctx, spots[2].x, spots[2].y, 0.68, 'cat', 'cat', t, 3.1, -1, 'The Cat', hov && hov.key === 'cat' ? hov.mood : null);
+        drawHoverReactionBubble(rctx, rw, hov);
+      }
+    }
+  }
+
+  function drawSummaryCast(t) {
+    if (!summaryCastC) return;
+    const { canvas, ctx, id } = summaryCastC;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+
+    fillZipTone(ctx, 0, 0, w, h, '#fef08a', 'rgba(217, 119, 6, 0.2)', 8, 1.15);
+    const spots = [
+      { x: w * 0.16, y: h - 44, r: 28, key: 'louis', mood: 'greet', line: `👋 Louis: "My 1D ring started it all!"` },
+      { x: w * 0.39, y: h - 44, r: 28, key: 'erwin', mood: 'eureka', line: `✨ Erwin: "3D standing waves = orbitals!"` },
+      { x: w * 0.62, y: h - 44, r: 28, key: 'born', mood: 'giggle', line: `😄 Born: "Probability clouds rule!"` },
+      { x: w * 0.85, y: h - 44, r: 28, key: 'cat', mood: 'giggle', line: `😺 Cat: "Purr-fect quantum chemistry!"` }
+    ];
+    charHotspots[id] = spots;
+    const hov = activeHover[id];
+
+    drawSouthParkCartoon(ctx, spots[0].x, spots[0].y, 0.68, 'louis', 'normal', t, 0.0, 1, 'de Broglie', hov && hov.key === 'louis' ? hov.mood : null);
+    drawSouthParkCartoon(ctx, spots[1].x, spots[1].y, 0.68, 'schrodinger', 'schrodinger', t, 1.4, -1, 'Erwin', hov && hov.key === 'erwin' ? hov.mood : null);
+    drawSouthParkCartoon(ctx, spots[2].x, spots[2].y, 0.68, 'born', 'born', t, 2.8, -1, 'Max Born', hov && hov.key === 'born' ? hov.mood : null);
+    drawSouthParkCartoon(ctx, spots[3].x, spots[3].y, 0.68, 'cat', 'cat', t, 4.1, -1, 'The Cat', hov && hov.key === 'cat' ? hov.mood : null);
+    drawHoverReactionBubble(ctx, w, hov);
+  }
+
+  let lastTs = 0;
+  function loop(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
+    lastTs = ts;
+    state.animTime += dt;
+
+    if (state.act === 1) drawComicPanels(state.animTime);
+    else if (state.act === 2) drawOrbital(state.animTime);
+    else if (state.act === 3) drawMyth(state.animTime);
+    else if (state.act === 4) drawRamifications(state.animTime);
+    else if (state.act === 5) drawSummaryCast(state.animTime);
+
+    requestAnimationFrame(loop);
+  }
+
+  updateRingWaveState(1.0);
+  syncRamReadout();
+  renderSelfCheck();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
