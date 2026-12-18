@@ -1,0 +1,3661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D Atomic Orbital Modeler — First-Year Chemistry Edition (v10.4)</title>
+<style>
+  :root {
+    --bg-app: #060a14;
+    --bg-panel: #0c1324;
+    --bg-card: #131c33;
+    --bg-card-hover: #1b2746;
+    --border: rgba(148, 163, 184, 0.16);
+    --border-strong: rgba(148, 163, 184, 0.34);
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --text-dim: #64748b;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.14);
+    --node-accent: #22d3ee;
+    --node-bg: rgba(34, 211, 238, 0.16);
+    --s-color: #38bdf8;
+    --p-color: #f472b6;
+    --d-color: #fbbf24;
+    --f-color: #a78bfa;
+    --n1-color: #38bdf8;
+    --n2-color: #34d399;
+    --n3-color: #fbbf24;
+    --n4-color: #f472b6;
+    --n5-color: #a78bfa;
+    --n6-color: #fb7185;
+    --n7-color: #2dd4bf;
+    --success: #34d399;
+    --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-eq: "Outfit", ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+  }
+  [data-theme="light"] {
+    --bg-app: #edf2f7;
+    --bg-panel: #ffffff;
+    --bg-card: #f8fafc;
+    --bg-card-hover: #e2e8f0;
+    --border: rgba(15, 23, 42, 0.12);
+    --border-strong: rgba(15, 23, 42, 0.26);
+    --text-main: #0f172a;
+    --text-muted: #475569;
+    --text-dim: #64748b;
+    --accent: #0284c7;
+    --accent-bg: rgba(2, 132, 199, 0.1);
+    --node-accent: #0891b2;
+    --node-bg: rgba(8, 145, 178, 0.12);
+    --s-color: #0284c7;
+    --p-color: #db2777;
+    --d-color: #d97706;
+    --f-color: #7c3aed;
+    --n1-color: #0284c7;
+    --n2-color: #059669;
+    --n3-color: #d97706;
+    --n4-color: #db2777;
+    --n5-color: #7c3aed;
+    --n6-color: #e11d48;
+    --n7-color: #0d9488;
+    --success: #059669;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-ui);
+    background: var(--bg-app);
+    color: var(--text-main);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  /* Crisp Single-Line Top Bar */
+  header.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.34rem 0.75rem;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    z-index: 10;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .brand-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+  }
+  .brand h1 {
+    font-size: 0.92rem;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+  }
+  .brand-sub {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    display: none;
+  }
+  @media (min-width: 1180px) {
+    .brand-sub { display: inline; }
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    flex-wrap: wrap;
+  }
+  .pill-btn {
+    min-height: 29px;
+    padding: 0.2rem 0.52rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.26rem;
+    transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+    position: relative;
+    white-space: nowrap;
+  }
+  .pill-btn::after { content: ""; position: absolute; inset: -7px; }
+  .pill-btn:hover { background: var(--bg-card-hover); border-color: var(--border-strong); }
+  .pill-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .pill-btn.active { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+  .pill-btn.nodal-active {
+    background: var(--node-bg);
+    border-color: var(--node-accent);
+    color: var(--node-accent);
+    box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.28);
+  }
+  .pill-btn.phase-active {
+    background: rgba(244, 114, 182, 0.16);
+    border-color: #f472b6;
+    color: #f472b6;
+  }
+  [data-theme="light"] .pill-btn.phase-active {
+    background: rgba(219, 39, 119, 0.12);
+    border-color: #db2777;
+    color: #db2777;
+  }
+
+  /* Full-Width Maximized Workspace */
+  .workspace {
+    flex: 1;
+    width: 100%;
+    max-width: 1840px;
+    margin: 0 auto;
+    padding: 0.42rem 0.6rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(350px, 405px);
+    gap: 0.55rem;
+    align-items: stretch;
+  }
+  @media (max-width: 960px) {
+    .workspace { grid-template-columns: 1fr; }
+  }
+
+  /* Left 3D Stage Card — Dominant Hero Viewport */
+  .stage-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.28);
+  }
+  .canvas-wrap {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    min-height: clamp(500px, 72dvh, 780px);
+    background:
+      radial-gradient(circle at 50% 48%, rgba(30, 58, 118, 0.46) 0%, rgba(10, 17, 36, 0.92) 56%, #050811 100%);
+    touch-action: none;
+    cursor: grab;
+  }
+  [data-theme="light"] .canvas-wrap {
+    background:
+      radial-gradient(circle at 50% 48%, #ffffff 0%, #e2e8f0 64%, #cbd5e1 100%);
+  }
+  .canvas-wrap:active { cursor: grabbing; }
+  canvas#glCanvas, canvas#hudCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  canvas#hudCanvas { pointer-events: none; }
+
+  .canvas-hud-top {
+    position: absolute;
+    top: 0.55rem;
+    left: 0.55rem;
+    right: 0.55rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    pointer-events: none;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+    z-index: 2;
+  }
+  .hud-badge {
+    background: rgba(12, 19, 36, 0.78);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    color: #f8fafc;
+    padding: 0.28rem 0.58rem;
+    border-radius: 9px;
+    font-size: 0.74rem;
+    line-height: 1.25;
+    pointer-events: auto;
+  }
+  [data-theme="light"] .hud-badge {
+    background: rgba(255, 255, 255, 0.86);
+    color: #0f172a;
+    border-color: rgba(15, 23, 42, 0.16);
+  }
+  .hud-stats {
+    font-family: var(--font-eq);
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    gap: 0.65rem;
+    align-items: center;
+  }
+  .hud-stat strong { font-size: 0.88rem; color: var(--accent); }
+
+  /* Quick Atom Builder Strip (Top-Right Floating on Canvas) */
+  .preset-cluster {
+    display: flex;
+    gap: 0.28rem;
+    align-items: center;
+    pointer-events: auto;
+    flex-wrap: wrap;
+  }
+  .preset-chip {
+    min-height: 28px;
+    padding: 0.16rem 0.52rem;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: rgba(12, 19, 36, 0.78);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #f8fafc;
+    font-family: var(--font-eq);
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.15s, transform 0.12s;
+    position: relative;
+  }
+  .preset-chip::after { content: ""; position: absolute; inset: -7px; }
+  [data-theme="light"] .preset-chip {
+    background: rgba(255, 255, 255, 0.88);
+    color: #0f172a;
+    border-color: rgba(15, 23, 42, 0.2);
+  }
+  .preset-chip:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
+  .preset-chip.active {
+    background: rgba(56, 189, 248, 0.22);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Non-Blocking Pickup & Play Welcome Toast inside Canvas */
+  .welcome-toast {
+    position: absolute;
+    bottom: 3.35rem;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: min(520px, calc(100% - 1.2rem));
+    background: rgba(12, 19, 36, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(56, 189, 248, 0.42);
+    border-radius: 12px;
+    padding: 0.55rem 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    z-index: 4;
+    cursor: pointer;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  [data-theme="light"] .welcome-toast {
+    background: rgba(255, 255, 255, 0.94);
+    border-color: rgba(2, 132, 199, 0.45);
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+  }
+  .welcome-toast.hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-50%) translateY(8px);
+  }
+  .welcome-icon {
+    font-size: 1.35rem;
+    flex-shrink: 0;
+  }
+  .welcome-copy {
+    font-size: 0.77rem;
+    line-height: 1.35;
+    color: var(--text-main);
+  }
+  .welcome-copy strong {
+    color: var(--accent);
+    display: block;
+    font-size: 0.8rem;
+    margin-bottom: 0.08rem;
+  }
+  .welcome-dismiss {
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 0.24rem 0.55rem;
+    border-radius: 999px;
+    border: 1px solid var(--accent);
+    background: var(--accent-bg);
+    color: var(--accent);
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .canvas-hud-bottom {
+    position: absolute;
+    bottom: 0.55rem;
+    left: 0.55rem;
+    right: 0.55rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    pointer-events: none;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+    z-index: 2;
+  }
+  .legend-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.26rem;
+    pointer-events: auto;
+  }
+  .color-legend {
+    display: flex;
+    gap: 0.48rem;
+    flex-wrap: wrap;
+    font-size: 0.69rem;
+    font-weight: 700;
+    background: rgba(12, 19, 36, 0.78);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    padding: 0.24rem 0.5rem;
+    border-radius: 8px;
+    color: #f1f5f9;
+  }
+  [data-theme="light"] .color-legend {
+    background: rgba(255, 255, 255, 0.88);
+    color: #0f172a;
+    border-color: rgba(15, 23, 42, 0.16);
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.24rem;
+  }
+  .legend-swatch {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .legend-plane-swatch {
+    width: 11px;
+    height: 9px;
+    border-radius: 2px;
+    border: 1.5px solid #22d3ee;
+    background: rgba(34, 211, 238, 0.26);
+    display: inline-block;
+  }
+  [data-theme="light"] .legend-plane-swatch {
+    border-color: #0891b2;
+    background: rgba(8, 145, 178, 0.2);
+  }
+  .legend-grad-bar {
+    width: 20px;
+    height: 7px;
+    border-radius: 4px;
+    display: inline-block;
+  }
+  .axis-legend {
+    display: inline-flex;
+    align-self: flex-start;
+    gap: 0.52rem;
+    font-size: 0.68rem;
+    font-weight: 800;
+    background: rgba(12, 19, 36, 0.76);
+    backdrop-filter: blur(8px);
+    padding: 0.2rem 0.48rem;
+    border-radius: 7px;
+    color: #e2e8f0;
+  }
+  [data-theme="light"] .axis-legend {
+    background: rgba(255, 255, 255, 0.86);
+    color: #1e293b;
+  }
+  .cam-cluster {
+    display: flex;
+    gap: 0.26rem;
+    pointer-events: auto;
+    align-items: center;
+  }
+  .cam-btn {
+    min-width: 30px;
+    min-height: 30px;
+    padding: 0 0.44rem;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.26);
+    background: rgba(12, 19, 36, 0.8);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #f8fafc;
+    font-size: 0.71rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: var(--font-eq);
+    font-variant-numeric: tabular-nums;
+    position: relative;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .cam-btn::after { content: ""; position: absolute; inset: -6px; }
+  [data-theme="light"] .cam-btn {
+    background: rgba(255, 255, 255, 0.9);
+    color: #0f172a;
+    border-color: rgba(15, 23, 42, 0.18);
+  }
+  .cam-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Streamlined Compact Chemistry Caption Bar */
+  .stage-footer {
+    padding: 0.42rem 0.58rem;
+    background: var(--bg-card);
+    border-top: 1px solid var(--border);
+  }
+  .explainer-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-left: 3.5px solid var(--accent);
+    border-radius: 9px;
+    padding: 0.44rem 0.65rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.26rem;
+  }
+  .explainer-card.nodal-focus { border-left-color: var(--node-accent); }
+  .explainer-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+  .explainer-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.38rem;
+    flex-wrap: wrap;
+  }
+  .explainer-badge {
+    font-size: 0.63rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.1rem 0.38rem;
+    border-radius: 5px;
+    background: var(--accent-bg);
+    color: var(--accent);
+    border: 1px solid rgba(56, 189, 248, 0.32);
+  }
+  .explainer-card.nodal-focus .explainer-badge {
+    background: var(--node-bg);
+    color: var(--node-accent);
+    border-color: rgba(34, 211, 238, 0.4);
+  }
+  .explainer-title {
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--text-main);
+  }
+  .exp-right-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.28rem;
+    flex-wrap: wrap;
+  }
+  .qn-pill-row {
+    display: flex;
+    gap: 0.22rem;
+    flex-wrap: wrap;
+  }
+  .qn-chip {
+    font-family: var(--font-eq);
+    font-size: 0.66rem;
+    font-weight: 800;
+    padding: 0.08rem 0.36rem;
+    border-radius: 5px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    font-variant-numeric: tabular-nums;
+  }
+  .more-note-btn {
+    min-height: 22px;
+    padding: 0.08rem 0.42rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-card);
+    color: var(--accent);
+    font-size: 0.66rem;
+    font-weight: 800;
+    cursor: pointer;
+    position: relative;
+  }
+  .more-note-btn::after { content: ""; position: absolute; inset: -8px; }
+  .more-note-btn:hover { background: var(--accent-bg); }
+
+  .explainer-body {
+    font-size: 0.78rem;
+    line-height: 1.38;
+    color: var(--text-main);
+  }
+  .explainer-body strong { color: var(--accent); }
+  .explainer-card.nodal-focus .explainer-body strong { color: var(--node-accent); }
+
+  .explainer-callouts {
+    display: none;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.34rem;
+    margin-top: 0.14rem;
+  }
+  .explainer-callouts.open {
+    display: grid;
+  }
+  @media (max-width: 640px) {
+    .explainer-callouts { grid-template-columns: 1fr; }
+  }
+  .callout-pill {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 0.3rem 0.48rem;
+    font-size: 0.72rem;
+    line-height: 1.32;
+    color: var(--text-muted);
+  }
+  .callout-pill strong {
+    display: block;
+    font-size: 0.63rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.06rem;
+  }
+  .callout-pill.key-takeaway strong { color: var(--success); }
+  .callout-pill.try-next strong { color: var(--accent); }
+
+  /* Right Control Deck — Horizontally Lean Rail */
+  .control-deck {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 0.48rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.36rem;
+    min-width: 0;
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.24);
+  }
+
+  /* Section 1 (Top): Cutaway & Opacity Controls */
+  .xray-bar {
+    display: flex;
+    gap: 0.24rem;
+    flex-wrap: wrap;
+    padding: 0.3rem 0.42rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .micro-label {
+    font-size: 0.62rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+  }
+  .xray-btns {
+    display: flex;
+    gap: 0.2rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .mini-btn {
+    min-height: 25px;
+    padding: 0.12rem 0.4rem;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg-panel);
+    color: var(--text-main);
+    font-size: 0.68rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+    position: relative;
+  }
+  .mini-btn::after { content: ""; position: absolute; inset: -7px; }
+  .mini-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .mini-btn.active {
+    background: var(--accent-bg);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .mini-btn.cutaway-active {
+    background: rgba(244, 114, 182, 0.16);
+    border-color: #f472b6;
+    color: #f472b6;
+  }
+  [data-theme="light"] .mini-btn.cutaway-active {
+    background: rgba(219, 39, 119, 0.12);
+    border-color: #db2777;
+    color: #db2777;
+  }
+
+  /* Section 2 (Centerpiece): Lean Energy Ladder Container */
+  .ladder-note {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.62rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    padding: 0 0.18rem;
+  }
+  .shell-expand-btn {
+    min-height: 22px;
+    padding: 0.08rem 0.44rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-card);
+    color: var(--accent);
+    font-size: 0.64rem;
+    font-weight: 800;
+    cursor: pointer;
+    text-transform: none;
+    letter-spacing: 0;
+    position: relative;
+  }
+  .shell-expand-btn::after { content: ""; position: absolute; inset: -8px; }
+  .shell-expand-btn:hover { background: var(--accent-bg); }
+
+  .ladder-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.24rem;
+    max-height: clamp(320px, 52dvh, 520px);
+    overflow-y: auto;
+    padding-right: 0.12rem;
+  }
+
+  /* Lean Subshell Row */
+  .subshell-row {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.28rem;
+    padding: 0.26rem 0.36rem;
+    border-radius: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .subshell-row.has-active { border-color: var(--border-strong); }
+  .subshell-row.focused {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  .sub-tag {
+    font-family: var(--font-eq);
+    font-weight: 900;
+    font-size: 0.83rem;
+    display: flex;
+    align-items: center;
+    gap: 0.24rem;
+    cursor: pointer;
+    user-select: none;
+  }
+  .sub-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* Individual Orbital Toggle Pills inside Lean Row */
+  .orbital-pills {
+    display: flex;
+    align-items: center;
+    gap: 0.18rem;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .orb-toggle {
+    min-width: 26px;
+    height: 24px;
+    padding: 0 0.24rem;
+    border-radius: 5px;
+    border: 1.5px solid var(--border-strong);
+    background: var(--bg-panel);
+    color: var(--text-muted);
+    font-family: var(--font-eq);
+    font-size: 0.65rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.14rem;
+    cursor: pointer;
+    transition: transform 0.1s, border-color 0.15s, background 0.15s, color 0.15s;
+    position: relative;
+  }
+  .orb-toggle::after { content: ""; position: absolute; inset: -7px; }
+  .orb-toggle:hover {
+    border-color: var(--accent);
+    color: var(--text-main);
+    transform: translateY(-1px);
+  }
+  .orb-toggle.on { color: var(--text-main); }
+  .spin-tag {
+    font-size: 0.61rem;
+    letter-spacing: -1.5px;
+    opacity: 0.92;
+  }
+
+  /* Lean Row Controls */
+  .row-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.18rem;
+    flex-shrink: 0;
+  }
+  .all-btn {
+    min-width: 34px;
+    height: 24px;
+    padding: 0 0.26rem;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: var(--bg-panel);
+    color: var(--text-main);
+    font-size: 0.64rem;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+    position: relative;
+  }
+  .all-btn::after { content: ""; position: absolute; inset: -7px; }
+  .all-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .alpha-pill {
+    min-width: 44px;
+    height: 24px;
+    padding: 0 0.24rem;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: var(--bg-panel);
+    color: var(--text-main);
+    font-family: var(--font-eq);
+    font-size: 0.63rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.12rem;
+    position: relative;
+  }
+  .alpha-pill::after { content: ""; position: absolute; inset: -7px; }
+  .alpha-pill[data-mode="solid"] { border-color: var(--accent); color: var(--accent); }
+  .alpha-pill[data-mode="ghost"] { border-style: dashed; color: var(--text-muted); }
+  .alpha-pill[data-mode="hidden"] { opacity: 0.5; color: var(--text-dim); }
+
+  /* Section 3 (Lower): Secondary Aufbau Builder + Collapsible Path Drawer */
+  .aufbau-bar {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.34rem 0.46rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.26rem;
+  }
+  .aufbau-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.32rem;
+    flex-wrap: wrap;
+  }
+  .element-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.34rem;
+    min-width: 0;
+  }
+  .el-symbol {
+    min-width: 30px;
+    height: 27px;
+    padding: 0 0.28rem;
+    border-radius: 6px;
+    background: var(--accent-bg);
+    border: 1.5px solid var(--accent);
+    color: var(--accent);
+    font-family: var(--font-eq);
+    font-weight: 900;
+    font-size: 0.82rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .el-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .el-name {
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: var(--text-main);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .el-sub {
+    font-size: 0.64rem;
+    color: var(--text-muted);
+    font-family: var(--font-eq);
+  }
+  .stepper-btns {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+  }
+  .step-btn {
+    min-height: 25px;
+    padding: 0.12rem 0.4rem;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-panel);
+    color: var(--text-main);
+    font-family: var(--font-eq);
+    font-size: 0.68rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+    position: relative;
+  }
+  .step-btn::after { content: ""; position: absolute; inset: -7px; }
+  .step-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-bg);
+  }
+  .step-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .step-btn.play-btn {
+    background: var(--accent-bg);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .step-btn.play-btn.playing {
+    background: rgba(251, 191, 36, 0.18);
+    border-color: #fbbf24;
+    color: #fbbf24;
+  }
+
+  .aufbau-subrow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.3rem;
+    padding-top: 0.22rem;
+    border-top: 1px dashed var(--border);
+  }
+  .why-btn {
+    min-height: 22px;
+    padding: 0.08rem 0.38rem;
+    border-radius: 5px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-panel);
+    color: var(--text-main);
+    font-size: 0.65rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    position: relative;
+  }
+  .why-btn::after { content: ""; position: absolute; inset: -8px; }
+  .why-btn:hover, .why-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-bg);
+  }
+  .diag-strip {
+    display: flex;
+    align-items: center;
+    gap: 0.16rem;
+    overflow-x: auto;
+    padding: 0.12rem 0;
+    scrollbar-width: thin;
+  }
+  .diag-node {
+    flex-shrink: 0;
+    padding: 0.1rem 0.32rem;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: var(--bg-panel);
+    color: var(--text-muted);
+    font-family: var(--font-eq);
+    font-size: 0.64rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .diag-node:hover { border-color: var(--accent); color: var(--text-main); }
+  .diag-node.filled {
+    background: rgba(52, 211, 153, 0.14);
+    border-color: rgba(52, 211, 153, 0.45);
+    color: var(--text-main);
+  }
+  .diag-node.current {
+    background: var(--accent-bg);
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .diag-arrow { color: var(--text-dim); font-size: 0.58rem; flex-shrink: 0; }
+  .orb-toggle.just-added {
+    box-shadow: 0 0 0 2px #fbbf24, 0 0 10px rgba(251, 191, 36, 0.55);
+    transform: scale(1.06);
+  }
+  .why-drawer {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 0.42rem 0.52rem;
+    display: none;
+    flex-direction: column;
+    gap: 0.28rem;
+    font-size: 0.71rem;
+    line-height: 1.34;
+  }
+  .why-drawer.open { display: flex; }
+  .why-rule-grid { display: grid; grid-template-columns: 1fr; gap: 0.25rem; }
+  .why-rule-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.3rem 0.42rem;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .why-rule-item:hover { border-color: var(--accent); }
+  .why-rule-item strong {
+    display: block;
+    color: var(--accent);
+    font-size: 0.68rem;
+    margin-bottom: 0.05rem;
+  }
+
+  /* Active Orbitals & Electron Configuration Summary */
+  .config-strip {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.32rem 0.48rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+  .config-line {
+    font-family: var(--font-eq);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-main);
+    word-break: break-word;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+
+  /* === LAYERED MULTI-MODE DECK STYLES (v9.7.0) === */
+  .mode-bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 4px;
+  }
+  .mode-tab {
+    min-height: 34px;
+    padding: 4px 4px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.68rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: center;
+  }
+  .mode-tab:hover {
+    color: var(--text-main);
+    background: rgba(148, 163, 184, 0.1);
+  }
+  .mode-tab.active {
+    background: var(--accent, #38bdf8);
+    color: #06101d;
+    border-color: transparent;
+    box-shadow: 0 2px 8px rgba(56, 189, 248, 0.28);
+  }
+  .mode-pane {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .mode-pane.active {
+    display: flex;
+  }
+  .deck-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .deck-card-title {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .recipe-box {
+    font-size: 0.75rem;
+    line-height: 1.42;
+    color: var(--text-main);
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .quiz-opt-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+  .quiz-opt {
+    min-height: 44px;
+    padding: 7px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-panel);
+    color: var(--text-main);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+  .quiz-opt:hover:not(:disabled) {
+    border-color: #38bdf8;
+  }
+  .quiz-opt.correct {
+    background: rgba(34, 197, 94, 0.2);
+    border-color: #22c55e;
+    color: #4ade80;
+  }
+  .quiz-opt.wrong {
+    background: rgba(239, 68, 68, 0.18);
+    border-color: #ef4444;
+    color: #f87171;
+  }
+  .quiz-feedback {
+    font-size: 0.76rem;
+    line-height: 1.4;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    min-height: 44px;
+  }
+
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-dot"></span>
+    <h1>3D Atomic Orbital Modeler</h1>
+    <span class="brand-sub">90% Probability Boundary Surfaces</span>
+  </div>
+  <div class="top-actions">
+    <button class="pill-btn" id="nodalPlanesBtn" type="button" aria-pressed="false" title="Toggle translucent 3D angular nodal planes & cones (surfaces of zero electron probability passing through the nucleus)">
+      💠 Nodal Planes
+    </button>
+    <button class="pill-btn" id="phaseBtn" type="button" aria-pressed="false" title="Color opposite wavefunction signs (+ / − lobes) across nodal surfaces">
+      ± Wave Phase
+    </button>
+    <button class="pill-btn active" id="colorModeBtn" type="button" title="Switch color coding between Orbital Shape (s, p, d, f) and Energy Level Gradient (n = 1..7)">
+      🎨 Color: Type
+    </button>
+    <button class="pill-btn active" id="orderModeBtn" type="button" title="Switch ladder order between Energy Order and Shell Order">
+      ⚡ Order: Energy
+    </button>
+    <button class="pill-btn" id="autoSpinBtn" type="button" aria-pressed="false" title="Toggle gentle 3D rotation (Shortcut: Space)">
+      ⏸ Spin
+    </button>
+    <button class="pill-btn" id="resetBtn" type="button" title="Clear all electrons to bare nucleus">↻ Clear</button>
+    <button class="pill-btn" id="themeBtn" type="button" title="Switch Dark / Light theme">☀️ Light</button>
+  </div>
+</header>
+
+<main class="workspace">
+  <!-- Left: Maximized Interactive 3D WebGL Stage + Compact Chemistry Caption -->
+  <section class="stage-card" aria-label="3D Orbital Visualizer">
+    <div class="canvas-wrap" id="canvasWrap">
+      <canvas id="glCanvas"></canvas>
+      <canvas id="hudCanvas"></canvas>
+
+      <div class="canvas-hud-top">
+        <div class="hud-badge hud-stats">
+          <div class="hud-stat">Active Orbitals: <strong id="hudOrbCount">1</strong></div>
+          <div class="hud-stat">Electrons: <strong id="hudElectronReadout">1 e⁻</strong></div>
+        </div>
+        <div class="preset-cluster" aria-label="Sample Atom Presets">
+          <button class="preset-chip active" type="button" data-preset="H" title="Hydrogen (Z=1, 1s¹)">H (Z=1)</button>
+          <button class="preset-chip" type="button" data-preset="C" title="Carbon (Z=6, 1s² 2s² 2p²)">C (Z=6)</button>
+          <button class="preset-chip" type="button" data-preset="Ne" title="Neon Full Shell (Z=10, 1s² 2s² 2p⁶)">Ne (Z=10)</button>
+          <button class="preset-chip" type="button" data-preset="Fe" title="Iron (Z=26, [Ar] 4s² 3d⁶)">Fe (Z=26)</button>
+          <button class="preset-chip" type="button" data-preset="Xe" title="Xenon Full Shells through 5p⁶ (Z=54)">Xe (Z=54)</button>
+        </div>
+      </div>
+
+      <!-- Non-Blocking Pickup-and-Play Floating Welcome Toast -->
+      <div class="welcome-toast" id="welcomeToast" role="status">
+        <div class="welcome-icon">⚛️</div>
+        <div class="welcome-copy">
+          <strong>Drag to rotate in 3D · Scroll to zoom</strong>
+          An orbital is a 90% electron probability cloud. Try clicking <b>C (Z=6)</b> above or toggling <b>💠 Nodal Planes</b>.
+        </div>
+        <button type="button" class="welcome-dismiss" id="dismissToastBtn">Got it</button>
+      </div>
+
+      <div class="canvas-hud-bottom">
+        <div class="legend-stack">
+          <div class="color-legend" id="colorLegend"></div>
+          <div class="axis-legend">
+            <span style="color:#f87171">― X</span>
+            <span style="color:#4ade80">― Y</span>
+            <span style="color:#60a5fa">― Z</span>
+          </div>
+        </div>
+        <div class="cam-cluster">
+          <button class="cam-btn" type="button" id="viewFrontBtn" title="Front XY View">XY</button>
+          <button class="cam-btn" type="button" id="viewTopBtn" title="Top XZ View">XZ</button>
+          <button class="cam-btn" type="button" id="viewIsoBtn" title="3D Isometric View">3D</button>
+          <button class="cam-btn" type="button" id="zoomOutBtn" title="Zoom Out (down to 14%)">−</button>
+          <button class="cam-btn" type="button" id="fitViewBtn" title="Auto-Fit Zoom to Active Shells">Fit <span id="zoomReadout">100%</span></button>
+          <button class="cam-btn" type="button" id="zoomInBtn" title="Zoom In">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage-footer">
+      <div class="explainer-card" id="explainerCard" aria-live="polite">
+        <div class="explainer-top">
+          <div class="explainer-title-wrap">
+            <span class="explainer-badge" id="expBadge">s Subshell · Spherical</span>
+            <h3 class="explainer-title" id="expTitle">1s Orbital — Ground-State Spherical Cloud</h3>
+          </div>
+          <div class="exp-right-meta">
+            <div class="qn-pill-row" id="expQnPills">
+              <span class="qn-chip">n = 1</span>
+              <span class="qn-chip">ℓ = 0 (s)</span>
+              <span class="qn-chip">mℓ = 0</span>
+              <span class="qn-chip">Cap: 2 e⁻</span>
+            </div>
+            <button type="button" class="more-note-btn" id="toggleDetailsBtn" aria-expanded="false">More ▾</button>
+          </div>
+        </div>
+        <div class="explainer-body" id="expBody">
+          A single spherical probability cloud centered directly on the nucleus. There is no "orbit" path—instead, this surface encloses the 3D region where the electron is found 90% of the time.
+        </div>
+        <div class="explainer-callouts" id="expCallouts">
+          <div class="callout-pill key-takeaway">
+            <strong>💡 Key Chemistry Concept</strong>
+            <span id="expTakeaway">Because a sphere looks identical from every angle, an s subshell has only 1 orientation (mℓ = 0) and holds at most 2 electrons.</span>
+          </div>
+          <div class="callout-pill try-next">
+            <strong>🧪 Try Next</strong>
+            <span id="expTryNext">Toggle <strong>2p</strong> or <strong>3d</strong> on the right and click <strong>💠 Nodal Planes</strong> in the top bar to see the zero-probability walls slicing through the nucleus!</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Right: Horizontally Lean Orbital Ladder First, Compact Aufbau Builder Below -->
+  <aside class="control-deck" aria-label="Orbital Energy Ladder and Exit Ticket">
+    <nav class="mode-bar" aria-label="Learning Mode Selector">
+      <button type="button" class="mode-tab active" data-app-mode="full">⚛️ Full Atom</button>
+      <button type="button" class="mode-tab" data-app-mode="quiz">🎯 Exit Ticket (8)</button>
+    </nav>
+
+    <div id="modeFullAtom" class="mode-pane active">
+    <!-- Top: Cutaway Cross-Section Slicer -->
+    <div class="xray-bar">
+      <span class="micro-label">Cross-Section:</span>
+      <div class="xray-btns">
+        <button class="mini-btn" type="button" id="cutawayBtn" aria-pressed="false" title="Slice the atom cleanly in half down to the nucleus (Shortcut: C)">🔪 Cutaway: Off</button>
+        <button class="mini-btn" type="button" id="cutPlaneBtn" style="display:none" title="Switch cutaway slice plane between Vertical YZ (x ≤ 0) and Equatorial XZ (y ≤ 0)">Plane: Vertical</button>
+      </div>
+    </div>
+
+    <div class="ladder-note">
+      <span id="ladderTopNote">▲ Highest Energy</span>
+      <button type="button" class="shell-expand-btn" id="toggleHighShellsBtn" aria-expanded="false">+ Show 5s–7p Shells</button>
+    </div>
+
+    <!-- Centerpiece: Lean Orbital Toggle Ladder -->
+    <div class="ladder-wrap" id="ladderContainer"></div>
+
+    <!-- Lower: Secondary Aufbau Electron Stepper & Filling Guide -->
+    <div class="aufbau-bar">
+      <div class="aufbau-top">
+        <div class="element-badge">
+          <div class="el-symbol" id="elSymbol">H</div>
+          <div class="el-info">
+            <div class="el-name" id="elName">Hydrogen (Z = 1)</div>
+            <div class="el-sub" id="elHint">Aufbau Stepper (← / → keys)</div>
+          </div>
+        </div>
+        <div class="stepper-btns">
+          <button class="step-btn" type="button" id="subElectronBtn" title="Remove 1 electron following reverse Aufbau order (Shortcut: ←)">−1 e⁻</button>
+          <button class="step-btn" type="button" id="addElectronBtn" title="Add 1 electron to the proper orbital following Aufbau & Hund's Rule (Shortcut: →)">+1 e⁻</button>
+          <button class="step-btn play-btn" type="button" id="autoFillBtn" title="Animate Aufbau electron filling step-by-step in 3D">▶ Auto-Fill</button>
+        </div>
+      </div>
+
+      <div class="aufbau-subrow">
+        <span class="micro-label" style="font-size:0.61rem;">Aufbau (n + ℓ):</span>
+        <button class="why-btn" type="button" id="whyOrderBtn" aria-expanded="false">📖 Why This Order?</button>
+      </div>
+
+      <div class="diag-strip" id="diagStrip" title="Click any subshell in the Aufbau filling sequence to fill up to that subshell"></div>
+
+      <div class="why-drawer" id="whyDrawer">
+        <div style="color:var(--text-main);font-weight:700;">
+          Four quantum rules govern filling order (click a rule to load a live 3D example):
+        </div>
+        <div class="why-rule-grid">
+          <div class="why-rule-item" data-demo="aufbau">
+            <strong>1. Aufbau Principle (Lowest Energy First)</strong>
+            Electrons enter the lowest-energy subshell available first (1s → 2s → 2p...) to maximize attraction to the positive nucleus.
+          </div>
+          <div class="why-rule-item" data-demo="penetration">
+            <strong>2. (n + ℓ) Rule &amp; Penetration (4s before 3d)</strong>
+            Subshells fill by increasing <em>n + ℓ</em>. Because spherical <strong>4s</strong> penetrates closer to the nucleus than <strong>3d</strong>, 4s has slightly lower energy and fills first!
+          </div>
+          <div class="why-rule-item" data-demo="hund">
+            <strong>3. Hund's Rule (Spread Out First)</strong>
+            In equal-energy orbitals (like 2px, 2py, 2pz), electrons occupy separate empty orbitals with parallel spins (↑) before pairing up, reducing repulsion.
+          </div>
+          <div class="why-rule-item" data-demo="pauli">
+            <strong>4. Pauli Exclusion (Max 2 per Orbital ↑↓)</strong>
+            Each 3D orbital holds at most 2 electrons with opposite spins (m<sub>s</sub> = +½ and −½) so no two electrons share all 4 quantum numbers.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="config-strip">
+      <span class="micro-label" id="configHeaderLabel">Electron Configuration (Aufbau Ground State)</span>
+      <div class="config-line" id="configOutput">1s¹ (1 e⁻ in 1 orbital)</div>
+    </div>
+    </div><!-- /#modeFullAtom -->
+
+    <!-- MODE 4: EXIT TICKET (8 ORBITALS) -->
+    <div id="modeExitTicket" class="mode-pane">
+      <div class="deck-card">
+        <div class="deck-card-title">
+          <span id="quizProgressLabel">Question 1 of 8 · Mystery 3D Orbital</span>
+          <strong id="quizScoreBadge" style="color:#4ade80;">Score: 0 / 8</strong>
+        </div>
+        <div style="font-size:0.76rem;color:var(--text-muted);">
+          Rotate the 3D orbital on the left (labels hidden!) and identify its orbital subshell shape (<strong>s</strong>, <strong>p</strong>, <strong>d</strong>, or <strong>f</strong>):
+        </div>
+        <div class="quiz-opt-grid" id="quizOptionsGrid"></div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button type="button" class="mini-btn" id="quizClueBtn">💡 Show Clue</button>
+          <button type="button" class="mini-btn" id="quizAxesBtn">📐 Toggle Axes</button>
+          <button type="button" class="step-btn play-btn" id="quizNextBtn" style="margin-left:auto;display:none;">Next Orbital →</button>
+        </div>
+        <div class="quiz-feedback" id="quizFeedbackBox">
+          Inspect the 3D lobes and nodal surfaces, then classify the orbital shape as <strong>s</strong>, <strong>p</strong>, <strong>d</strong>, or <strong>f</strong>.
+        </div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<script>
+(() => {
+  const SUBSHELL_SPECS = [
+    { id: "1s", n: 1, l: 0, type: "s", labels: ["1s"], shortLabels: ["1s"], mlVals: ["0"], energyRank: 1 },
+    { id: "2s", n: 2, l: 0, type: "s", labels: ["2s"], shortLabels: ["2s"], mlVals: ["0"], energyRank: 2 },
+    { id: "2p", n: 2, l: 1, type: "p", labels: ["px", "py", "pz"], shortLabels: ["px", "py", "pz"], mlVals: ["−1", "+1", "0"], energyRank: 3 },
+    { id: "3s", n: 3, l: 0, type: "s", labels: ["3s"], shortLabels: ["3s"], mlVals: ["0"], energyRank: 4 },
+    { id: "3p", n: 3, l: 1, type: "p", labels: ["px", "py", "pz"], shortLabels: ["px", "py", "pz"], mlVals: ["−1", "+1", "0"], energyRank: 5 },
+    { id: "4s", n: 4, l: 0, type: "s", labels: ["4s"], shortLabels: ["4s"], mlVals: ["0"], energyRank: 6 },
+    { id: "3d", n: 3, l: 2, type: "d", labels: ["dxy", "dxz", "dyz", "dx²-y²", "dz²"], shortLabels: ["xy", "xz", "yz", "x²-y²", "z²"], mlVals: ["−2", "−1", "+1", "+2", "0"], energyRank: 7 },
+    { id: "4p", n: 4, l: 1, type: "p", labels: ["px", "py", "pz"], shortLabels: ["px", "py", "pz"], mlVals: ["−1", "+1", "0"], energyRank: 8 },
+    { id: "5s", n: 5, l: 0, type: "s", labels: ["5s"], shortLabels: ["5s"], mlVals: ["0"], energyRank: 9 },
+    { id: "4d", n: 4, l: 2, type: "d", labels: ["dxy", "dxz", "dyz", "dx²-y²", "dz²"], shortLabels: ["xy", "xz", "yz", "x²-y²", "z²"], mlVals: ["−2", "−1", "+1", "+2", "0"], energyRank: 10 },
+    { id: "5p", n: 5, l: 1, type: "p", labels: ["px", "py", "pz"], shortLabels: ["px", "py", "pz"], mlVals: ["−1", "+1", "0"], energyRank: 11 },
+    { id: "6s", n: 6, l: 0, type: "s", labels: ["6s"], shortLabels: ["6s"], mlVals: ["0"], energyRank: 12 },
+    { id: "4f", n: 4, l: 3, type: "f", labels: ["fz³", "fxz²", "fyz²", "fz(x²-y²)", "fxyz", "fx(x²-3y²)", "fy(3x²-y²)"], shortLabels: ["z³", "xz²", "yz²", "z(x²-y²)", "xyz", "x(x²-3y²)", "y(3x²-y²)"], mlVals: ["0", "−1", "+1", "−2", "+2", "−3", "+3"], energyRank: 13 },
+    { id: "5d", n: 5, l: 2, type: "d", labels: ["dxy", "dxz", "dyz", "dx²-y²", "dz²"], shortLabels: ["xy", "xz", "yz", "x²-y²", "z²"], mlVals: ["−2", "−1", "+1", "+2", "0"], energyRank: 14 },
+    { id: "6p", n: 6, l: 1, type: "p", labels: ["px", "py", "pz"], shortLabels: ["px", "py", "pz"], mlVals: ["−1", "+1", "0"], energyRank: 15 },
+    { id: "7s", n: 7, l: 0, type: "s", labels: ["7s"], shortLabels: ["7s"], mlVals: ["0"], energyRank: 16 },
+    { id: "5f", n: 5, l: 3, type: "f", labels: ["fz³", "fxz²", "fyz²", "fz(x²-y²)", "fxyz", "fx(x²-3y²)", "fy(3x²-y²)"], shortLabels: ["z³", "xz²", "yz²", "z(x²-y²)", "xyz", "x(x²-3y²)", "y(3x²-y²)"], mlVals: ["0", "−1", "+1", "−2", "+2", "−3", "+3"], energyRank: 17 },
+    { id: "6d", n: 6, l: 2, type: "d", labels: ["dxy", "dxz", "dyz", "dx²-y²", "dz²"], shortLabels: ["xy", "xz", "yz", "x²-y²", "z²"], mlVals: ["−2", "−1", "+1", "+2", "0"], energyRank: 18 },
+    { id: "7p", n: 7, l: 1, type: "p", labels: ["px", "py", "pz"], shortLabels: ["px", "py", "pz"], mlVals: ["−1", "+1", "0"], energyRank: 19 }
+  ];
+
+  const NODAL_SURFACES = {
+    s: [
+      { kind: "none", summary: "0 angular nodal planes (spherical symmetry)" }
+    ],
+    p: [
+      { kind: "plane", summary: "1 nodal plane: YZ plane (x = 0)", surfaces: [{ type: "plane", n: [1, 0, 0], label: "YZ plane (x = 0)" }] },
+      { kind: "plane", summary: "1 nodal plane: XZ plane (y = 0)", surfaces: [{ type: "plane", n: [0, 1, 0], label: "XZ plane (y = 0)" }] },
+      { kind: "plane", summary: "1 nodal plane: XY plane (z = 0)", surfaces: [{ type: "plane", n: [0, 0, 1], label: "XY plane (z = 0)" }] }
+    ],
+    d: [
+      {
+        kind: "plane",
+        summary: "2 perpendicular nodal planes: XZ (y = 0) & YZ (x = 0)",
+        surfaces: [
+          { type: "plane", n: [0, 1, 0], label: "XZ plane (y = 0)" },
+          { type: "plane", n: [1, 0, 0], label: "YZ plane (x = 0)" }
+        ]
+      },
+      {
+        kind: "plane",
+        summary: "2 perpendicular nodal planes: XY (z = 0) & YZ (x = 0)",
+        surfaces: [
+          { type: "plane", n: [0, 0, 1], label: "XY plane (z = 0)" },
+          { type: "plane", n: [1, 0, 0], label: "YZ plane (x = 0)" }
+        ]
+      },
+      {
+        kind: "plane",
+        summary: "2 perpendicular nodal planes: XY (z = 0) & XZ (y = 0)",
+        surfaces: [
+          { type: "plane", n: [0, 0, 1], label: "XY plane (z = 0)" },
+          { type: "plane", n: [0, 1, 0], label: "XZ plane (y = 0)" }
+        ]
+      },
+      {
+        kind: "plane",
+        summary: "2 diagonal nodal planes: x = y and x = −y",
+        surfaces: [
+          { type: "plane", n: [Math.SQRT1_2, -Math.SQRT1_2, 0], label: "x = y plane" },
+          { type: "plane", n: [Math.SQRT1_2, Math.SQRT1_2, 0], label: "x = −y plane" }
+        ]
+      },
+      {
+        kind: "cone",
+        summary: "2 conical nodal surfaces at θ = 54.7° & 125.3° (3cos²θ − 1 = 0)",
+        surfaces: [
+          { type: "cone", halfAngle: Math.acos(1 / Math.sqrt(3)), label: "Nodal double-cone (54.7°)" }
+        ]
+      }
+    ],
+    f: [
+      {
+        kind: "mixed",
+        summary: "3 angular nodes: XY plane (z = 0) + double-cone at θ = 39.2° & 140.8°",
+        surfaces: [
+          { type: "plane", n: [0, 0, 1], label: "XY plane (z = 0)" },
+          { type: "cone", halfAngle: Math.acos(Math.sqrt(0.6)), label: "Nodal double-cone (39.2°)" }
+        ]
+      },
+      {
+        kind: "mixed",
+        summary: "3 angular nodes: YZ plane (x = 0) + double-cone at θ = 63.4° & 116.6°",
+        surfaces: [
+          { type: "plane", n: [1, 0, 0], label: "YZ plane (x = 0)" },
+          { type: "cone", halfAngle: Math.acos(Math.sqrt(0.2)), label: "Nodal double-cone (63.4°)" }
+        ]
+      },
+      {
+        kind: "mixed",
+        summary: "3 angular nodes: XZ plane (y = 0) + double-cone at θ = 63.4° & 116.6°",
+        surfaces: [
+          { type: "plane", n: [0, 1, 0], label: "XZ plane (y = 0)" },
+          { type: "cone", halfAngle: Math.acos(Math.sqrt(0.2)), label: "Nodal double-cone (63.4°)" }
+        ]
+      },
+      {
+        kind: "plane",
+        summary: "3 nodal planes: XY (z = 0) + diagonal planes x = y & x = −y",
+        surfaces: [
+          { type: "plane", n: [0, 0, 1], label: "XY plane (z = 0)" },
+          { type: "plane", n: [Math.SQRT1_2, -Math.SQRT1_2, 0], label: "x = y plane" },
+          { type: "plane", n: [Math.SQRT1_2, Math.SQRT1_2, 0], label: "x = −y plane" }
+        ]
+      },
+      {
+        kind: "plane",
+        summary: "3 orthogonal nodal planes: XY (z = 0), XZ (y = 0), and YZ (x = 0)",
+        surfaces: [
+          { type: "plane", n: [0, 0, 1], label: "XY plane (z = 0)" },
+          { type: "plane", n: [0, 1, 0], label: "XZ plane (y = 0)" },
+          { type: "plane", n: [1, 0, 0], label: "YZ plane (x = 0)" }
+        ]
+      },
+      {
+        kind: "plane",
+        summary: "3 vertical nodal planes spaced 60° apart through the Z-axis",
+        surfaces: [
+          { type: "plane", n: [1, 0, 0], label: "x = 0 plane" },
+          { type: "plane", n: [0.5, Math.sqrt(3) * 0.5, 0], label: "60° plane" },
+          { type: "plane", n: [0.5, -Math.sqrt(3) * 0.5, 0], label: "120° plane" }
+        ]
+      },
+      {
+        kind: "plane",
+        summary: "3 vertical nodal planes spaced 60° apart through the Z-axis",
+        surfaces: [
+          { type: "plane", n: [0, 1, 0], label: "y = 0 plane" },
+          { type: "plane", n: [Math.sqrt(3) * 0.5, 0.5, 0], label: "30° plane" },
+          { type: "plane", n: [-Math.sqrt(3) * 0.5, 0.5, 0], label: "150° plane" }
+        ]
+      }
+    ]
+  };
+
+  const ELEMENTS = [
+    null,
+    ["H","Hydrogen"],["He","Helium"],["Li","Lithium"],["Be","Beryllium"],["B","Boron"],["C","Carbon"],["N","Nitrogen"],["O","Oxygen"],["F","Fluorine"],["Ne","Neon"],
+    ["Na","Sodium"],["Mg","Magnesium"],["Al","Aluminum"],["Si","Silicon"],["P","Phosphorus"],["S","Sulfur"],["Cl","Chlorine"],["Ar","Argon"],
+    ["K","Potassium"],["Ca","Calcium"],["Sc","Scandium"],["Ti","Titanium"],["V","Vanadium"],["Cr","Chromium"],["Mn","Manganese"],["Fe","Iron"],["Co","Cobalt"],["Ni","Nickel"],["Cu","Copper"],["Zn","Zinc"],
+    ["Ga","Gallium"],["Ge","Germanium"],["As","Arsenic"],["Se","Selenium"],["Br","Bromine"],["Kr","Krypton"],
+    ["Rb","Rubidium"],["Sr","Strontium"],["Y","Yttrium"],["Zr","Zirconium"],["Nb","Niobium"],["Mo","Molybdenum"],["Tc","Technetium"],["Ru","Ruthenium"],["Rh","Rhodium"],["Pd","Palladium"],["Ag","Silver"],["Cd","Cadmium"],
+    ["In","Indium"],["Sn","Tin"],["Sb","Antimony"],["Te","Tellurium"],["I","Iodine"],["Xe","Xenon"],
+    ["Cs","Cesium"],["Ba","Barium"],["La","Lanthanum"],["Ce","Cerium"],["Pr","Praseodymium"],["Nd","Neodymium"],["Pm","Promethium"],["Sm","Samarium"],["Eu","Europium"],["Gd","Gadolinium"],["Tb","Terbium"],["Dy","Dysprosium"],["Ho","Holmium"],["Er","Erbium"],["Tm","Thulium"],["Yb","Ytterbium"],["Lu","Lutetium"],
+    ["Hf","Hafnium"],["Ta","Tantalum"],["W","Tungsten"],["Re","Rhenium"],["Os","Osmium"],["Ir","Iridium"],["Pt","Platinum"],["Au","Gold"],["Hg","Mercury"],
+    ["Tl","Thallium"],["Pb","Lead"],["Bi","Bismuth"],["Po","Polonium"],["At","Astatine"],["Rn","Radon"],
+    ["Fr","Francium"],["Ra","Radium"],["Ac","Actinium"],["Th","Thorium"],["Pa","Protactinium"],["U","Uranium"],["Np","Neptunium"],["Pu","Plutonium"],["Am","Americium"],["Cm","Curium"],["Bk","Berkelium"],["Cf","Californium"],["Es","Einsteinium"],["Fm","Fermium"],["Md","Mendelevium"],["No","Nobelium"],["Lr","Lawrencium"],
+    ["Rf","Rutherfordium"],["Db","Dubnium"],["Sg","Seaborgium"],["Bh","Bohrium"],["Hs","Hassium"],["Mt","Meitnerium"],["Ds","Darmstadtium"],["Rg","Roentgenium"],["Cn","Copernicium"],
+    ["Nh","Nihonium"],["Fl","Flerovium"],["Mc","Moscovium"],["Lv","Livermorium"],["Ts","Tennessine"],["Og","Oganesson"]
+  ];
+
+  const AUFBAU_STEPS = [];
+  [...SUBSHELL_SPECS].sort((a, b) => a.energyRank - b.energyRank).forEach(sub => {
+    for (let pass = 1; pass <= 2; pass++) {
+      for (let orbIdx = 0; orbIdx < sub.labels.length; orbIdx++) {
+        AUFBAU_STEPS.push({ subId: sub.id, orbIdx, spinCount: pass });
+      }
+    }
+  });
+
+  const TYPE_PALETTE = {
+    s: { hex: "#38bdf8", lightHex: "#0284c7", rgb: [56 / 255, 189 / 255, 248 / 255], label: "s (Sphere)" },
+    p: { hex: "#f472b6", lightHex: "#db2777", rgb: [244 / 255, 114 / 255, 182 / 255], label: "p (Dumbbell)" },
+    d: { hex: "#fbbf24", lightHex: "#d97706", rgb: [251 / 255, 191 / 255, 36 / 255], label: "d (Clover / dz²)" },
+    f: { hex: "#a78bfa", lightHex: "#7c3aed", rgb: [167 / 255, 139 / 255, 250 / 255], label: "f (Multi-Lobe)" }
+  };
+
+  const LEVEL_SUBSHELL_GRADIENTS = {
+    1: {
+      baseHex: "#38bdf8", lightBase: "#0284c7", label: "n=1",
+      s: { hex: "#38bdf8", lightHex: "#0284c7" }
+    },
+    2: {
+      baseHex: "#34d399", lightBase: "#059669", label: "n=2",
+      s: { hex: "#6ee7b7", lightHex: "#10b981" },
+      p: { hex: "#059669", lightHex: "#047857" }
+    },
+    3: {
+      baseHex: "#fbbf24", lightBase: "#d97706", label: "n=3",
+      s: { hex: "#fde047", lightHex: "#eab308" },
+      p: { hex: "#f59e0b", lightHex: "#d97706" },
+      d: { hex: "#ea580c", lightHex: "#c2410c" }
+    },
+    4: {
+      baseHex: "#f472b6", lightBase: "#db2777", label: "n=4",
+      s: { hex: "#f9a8d4", lightHex: "#ec4899" },
+      p: { hex: "#ec4899", lightHex: "#db2777" },
+      d: { hex: "#db2777", lightHex: "#be185d" },
+      f: { hex: "#9d174d", lightHex: "#831843" }
+    },
+    5: {
+      baseHex: "#a78bfa", lightBase: "#7c3aed", label: "n=5",
+      s: { hex: "#ddd6fe", lightHex: "#8b5cf6" },
+      p: { hex: "#a78bfa", lightHex: "#7c3aed" },
+      d: { hex: "#7c3aed", lightHex: "#6d28d9" },
+      f: { hex: "#5b21b6", lightHex: "#4c1d95" }
+    },
+    6: {
+      baseHex: "#fb7185", lightBase: "#e11d48", label: "n=6",
+      s: { hex: "#fecdd3", lightHex: "#f43f5e" },
+      p: { hex: "#fb7185", lightHex: "#e11d48" },
+      d: { hex: "#be123c", lightHex: "#9f1239" }
+    },
+    7: {
+      baseHex: "#2dd4bf", lightBase: "#0d9488", label: "n=7",
+      s: { hex: "#99f6e4", lightHex: "#14b8a6" },
+      p: { hex: "#0d9488", lightHex: "#0f766e" }
+    }
+  };
+
+  function hexToRgbNorm(hex) {
+    const clean = hex.replace("#", "");
+    const r = parseInt(clean.slice(0, 2), 16) / 255;
+    const g = parseInt(clean.slice(2, 4), 16) / 255;
+    const b = parseInt(clean.slice(4, 6), 16) / 255;
+    return [r, g, b];
+  }
+
+  function getSubshellOuterRadius(sub) {
+    const baseUnit = 46.0;
+    const shellScale = Math.pow(sub.n, 1.42);
+    const lPenetrationFactor = sub.type === "s" ? 1.00
+      : sub.type === "p" ? 0.94
+      : sub.type === "d" ? 0.87
+      : 0.80;
+    return baseUnit * shellScale * lPenetrationFactor;
+  }
+
+  function matIdentity() {
+    return [1, 0, 0,  0, 1, 0,  0, 0, 1];
+  }
+  function matMul(A, B) {
+    const out = new Array(9);
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 3; c++) {
+        out[r * 3 + c] = A[r * 3 + 0] * B[0 * 3 + c] + A[r * 3 + 1] * B[1 * 3 + c] + A[r * 3 + 2] * B[2 * 3 + c];
+      }
+    }
+    return out;
+  }
+  function matRotX(a) {
+    const c = Math.cos(a), s = Math.sin(a);
+    return [1, 0, 0,  0, c, -s,  0, s, c];
+  }
+  function matRotY(a) {
+    const c = Math.cos(a), s = Math.sin(a);
+    return [c, 0, s,  0, 1, 0,  -s, 0, c];
+  }
+  function initialIsoMatrix() {
+    return matMul(matRotX(0.42), matRotY(-0.68));
+  }
+
+  // Smooth orthonormal interpolation for 3x3 rotation matrices
+  function lerpRotMatrix(A, B, t) {
+    const M = new Array(9);
+    for (let i = 0; i < 9; i++) M[i] = A[i] + (B[i] - A[i]) * t;
+    // Gram-Schmidt orthonormalization on rows
+    let r0 = [M[0], M[1], M[2]];
+    let len0 = Math.hypot(r0[0], r0[1], r0[2]) || 1;
+    r0 = r0.map(v => v / len0);
+
+    let r1 = [M[3], M[4], M[5]];
+    const dot01 = r0[0] * r1[0] + r0[1] * r1[1] + r0[2] * r1[2];
+    r1 = [r1[0] - dot01 * r0[0], r1[1] - dot01 * r0[1], r1[2] - dot01 * r0[2]];
+    let len1 = Math.hypot(r1[0], r1[1], r1[2]) || 1;
+    r1 = r1.map(v => v / len1);
+
+    const r2 = [
+      r0[1] * r1[2] - r0[2] * r1[1],
+      r0[2] * r1[0] - r0[0] * r1[2],
+      r0[0] * r1[1] - r0[1] * r1[0]
+    ];
+    return [r0[0], r0[1], r0[2], r1[0], r1[1], r1[2], r2[0], r2[1], r2[2]];
+  }
+
+  const MIN_ZOOM = 0.14;
+  const MAX_ZOOM = 3.2;
+
+  const state = {
+    subshells: SUBSHELL_SPECS.map(spec => ({
+      ...spec,
+      electrons: new Array(spec.labels.length).fill(0),
+      visMode: "solid"
+    })),
+    aufbauZ: 1,
+    lastAdded: { subId: "1s", orbIdx: 0, time: 0 },
+    autoFillTimer: null,
+    showNodalPlanes: false,
+    showPhase: false,
+    showHighShells: false,
+    colorMode: "type",
+    orderMode: "energy",
+    focusedId: "1s",
+    xrayPreset: "solid",
+    cutaway: false,
+    cutPlane: "x",
+    rotMat: initialIsoMatrix(),
+    targetRotMat: null,
+    zoom: 1.0,
+    targetZoom: 1.0,
+    autoSpin: false,
+    theme: "dark",
+    appMode: "full",
+    showAxes: true,
+    quizDeck: [],
+    quizIdx: 0,
+    quizScore: 0,
+    quizAnswered: false,
+    quizClueShown: false
+  };
+
+  state.subshells[0].electrons[0] = 1; // Starts at Hydrogen (Z=1, 1s¹)
+
+  const canvasWrap = document.getElementById("canvasWrap");
+  const glCanvas = document.getElementById("glCanvas");
+  const hudCanvas = document.getElementById("hudCanvas");
+  const hudCtx = hudCanvas.getContext("2d");
+  const ladderContainer = document.getElementById("ladderContainer");
+  const configOutput = document.getElementById("configOutput");
+  const configHeaderLabel = document.getElementById("configHeaderLabel");
+  const hudOrbCount = document.getElementById("hudOrbCount");
+  const hudElectronReadout = document.getElementById("hudElectronReadout");
+  const nodalPlanesBtn = document.getElementById("nodalPlanesBtn");
+  const phaseBtn = document.getElementById("phaseBtn");
+  const colorModeBtn = document.getElementById("colorModeBtn");
+  const orderModeBtn = document.getElementById("orderModeBtn");
+  const ladderTopNote = document.getElementById("ladderTopNote");
+  const toggleHighShellsBtn = document.getElementById("toggleHighShellsBtn");
+  const colorLegend = document.getElementById("colorLegend");
+  const zoomReadout = document.getElementById("zoomReadout");
+  const cutawayBtn = document.getElementById("cutawayBtn");
+  const cutPlaneBtn = document.getElementById("cutPlaneBtn");
+  const elSymbol = document.getElementById("elSymbol");
+  const elName = document.getElementById("elName");
+  const elHint = document.getElementById("elHint");
+  const addElectronBtn = document.getElementById("addElectronBtn");
+  const subElectronBtn = document.getElementById("subElectronBtn");
+
+  // Welcome Toast (non-blocking)
+  const welcomeToast = document.getElementById("welcomeToast");
+  const dismissToast = () => welcomeToast.classList.add("hidden");
+  welcomeToast.addEventListener("click", dismissToast);
+  document.getElementById("dismissToastBtn").addEventListener("click", dismissToast);
+
+  // Explainer Card Elements
+  const explainerCard = document.getElementById("explainerCard");
+  const expBadge = document.getElementById("expBadge");
+  const expTitle = document.getElementById("expTitle");
+  const expQnPills = document.getElementById("expQnPills");
+  const expBody = document.getElementById("expBody");
+  const expTakeaway = document.getElementById("expTakeaway");
+  const expTryNext = document.getElementById("expTryNext");
+  const expCallouts = document.getElementById("expCallouts");
+  const toggleDetailsBtn = document.getElementById("toggleDetailsBtn");
+
+  toggleDetailsBtn.addEventListener("click", () => {
+    const isOpen = expCallouts.classList.toggle("open");
+    toggleDetailsBtn.setAttribute("aria-expanded", String(isOpen));
+    toggleDetailsBtn.textContent = isOpen ? "Less ▴" : "More ▾";
+  });
+
+  function updateExplainer({ badge, title, pills, body, takeaway, tryNext, nodalFocus }) {
+    explainerCard.classList.toggle("nodal-focus", Boolean(nodalFocus || state.showNodalPlanes));
+    expBadge.textContent = badge;
+    expTitle.textContent = title;
+    if (pills && pills.length) {
+      expQnPills.innerHTML = pills.map(p => `<span class="qn-chip">${p}</span>`).join("");
+      expQnPills.style.display = "flex";
+    } else {
+      expQnPills.style.display = "none";
+    }
+    expBody.innerHTML = body;
+    expTakeaway.innerHTML = takeaway;
+    expTryNext.innerHTML = tryNext;
+  }
+
+  function getSubColorInfo(sub) {
+    if (state.colorMode === "type") {
+      return TYPE_PALETTE[sub.type];
+    }
+    const lvl = LEVEL_SUBSHELL_GRADIENTS[sub.n];
+    const entry = lvl[sub.type] || lvl.s;
+    return {
+      hex: entry.hex,
+      lightHex: entry.lightHex,
+      rgb: hexToRgbNorm(entry.hex)
+    };
+  }
+
+  function renderColorLegend() {
+    const isLight = state.theme === "light";
+    let html = "";
+    if (state.colorMode === "type") {
+      html = ["s", "p", "d", "f"].map(t => {
+        const entry = TYPE_PALETTE[t];
+        const c = isLight ? entry.lightHex : entry.hex;
+        return `<span class="legend-item"><span class="legend-swatch" style="background:${c}"></span>${entry.label}</span>`;
+      }).join("");
+    } else {
+      const chips = [1, 2, 3, 4, 5, 6, 7].map(n => {
+        const lvl = LEVEL_SUBSHELL_GRADIENTS[n];
+        const c1 = isLight ? lvl.s.lightHex : lvl.s.hex;
+        const lastKey = lvl.f ? "f" : lvl.d ? "d" : lvl.p ? "p" : "s";
+        const c2 = isLight ? lvl[lastKey].lightHex : lvl[lastKey].hex;
+        return `<span class="legend-item"><span class="legend-grad-bar" style="background:linear-gradient(90deg, ${c1}, ${c2})"></span>${lvl.label}</span>`;
+      }).join("");
+      html = chips + `<span class="legend-item" style="color:var(--text-muted);font-weight:600">(light s → rich f)</span>`;
+    }
+    if (state.showNodalPlanes) {
+      html += `<span class="legend-item"><span class="legend-plane-swatch"></span>Nodal Surface (ψ = 0)</span>`;
+    }
+    if (state.showPhase) {
+      html += `<span class="legend-item"><span class="legend-swatch" style="background:#38bdf8"></span>+ψ / <span class="legend-swatch" style="background:#fb923c"></span>−ψ Phase</span>`;
+    }
+    colorLegend.innerHTML = html;
+  }
+
+  function explainNodalPlanesOverview() {
+    const activeEntries = [];
+    state.subshells.forEach(s => {
+      if (s.visMode === "hidden") return;
+      s.electrons.forEach((e, idx) => {
+        if (e > 0) activeEntries.push({ sub: s, idx });
+      });
+    });
+
+    const hasAngularNodes = activeEntries.some(item => item.sub.l > 0);
+    const onlySActive = activeEntries.length > 0 && !hasAngularNodes;
+    const focusedSub = state.subshells.find(s => s.id === state.focusedId);
+
+    if (onlySActive) {
+      const maxS = activeEntries[activeEntries.length - 1].sub;
+      const radialNodes = maxS.n - 1;
+      updateExplainer({
+        nodalFocus: true,
+        badge: "💠 Nodal Surfaces · s-Orbital Check (ℓ = 0)",
+        title: `Why You See 0 Flat Nodal Planes on ${maxS.id} (ℓ = 0)`,
+        pills: [`n = ${maxS.n}`, "ℓ = 0 (s)", "0 Planar Nodes", `${radialNodes} Radial Node${radialNodes === 1 ? "" : "s"}`],
+        body: `Because <strong>ℓ = 0</strong> for every <strong>s</strong> orbital, there are <strong>0 flat angular nodal planes</strong> slicing through the nucleus—that's why s orbitals are spheres! (Higher s shells like <strong>2s</strong> or <strong>3s</strong> instead have ${radialNodes} concentric spherical <em>radial</em> node${radialNodes === 1 ? "" : "s"} inside.)`,
+        takeaway: `Quantum rule: <strong>ℓ literally counts the number of angular nodal surfaces</strong> (0 for s, 1 plane for p, 2 planes/cones for d, 3 for f).`,
+        tryNext: `Click any <strong>2p</strong> or <strong>3d</strong> orbital pill on the right while <strong>💠 Nodal Planes</strong> is On to watch translucent zero-probability planes slice right through the nucleus!`
+      });
+      return;
+    }
+
+    if (focusedSub && focusedSub.l > 0) {
+      const activeIdx = focusedSub.electrons.findIndex(e => e > 0);
+      if (activeIdx >= 0) {
+        describeIndividualOrbital(focusedSub, activeIdx);
+        return;
+      }
+    }
+
+    updateExplainer({
+      nodalFocus: true,
+      badge: "💠 Nodal Planes Active · Zero-Probability Surfaces (ψ = 0)",
+      title: "Why Nodal Planes Matter: Standing Waves vs. Tiny Planets",
+      pills: ["ψ = 0 Surfaces", "ℓ = Angular Nodes", "1 Wave = 2 e⁻ Max"],
+      body: `The glowing cyan surfaces mark <strong>angular nodes</strong>—walls or cones passing right through the nucleus where electron probability is <strong>strictly zero</strong>. An electron doesn't "fly" across this wall like a planet on a figure-8 track; it exists simultaneously on both sides as a <strong>3D standing wave</strong>.`,
+      takeaway: `<strong>Three payoffs:</strong> (1) Multiple lobes separated by a nodal plane belong to <em>one</em> orbital (2 e⁻ max total, not per lobe); (2) More nodes = sharper wave curvature &amp; higher energy (<em>2p &gt; 2s</em>); (3) Nodal planes govern how <strong>π bonds</strong> form and resist twisting!`,
+      tryNext: `Toggle a single <strong>2px</strong> or <strong>3dxy</strong> orbital and rotate the atom to see how its nodal plane(s) bisect the lobes cleanly through the nucleus.`
+    });
+  }
+
+  function toggleNodalPlanes() {
+    dismissToast();
+    state.showNodalPlanes = !state.showNodalPlanes;
+    nodalPlanesBtn.classList.toggle("nodal-active", state.showNodalPlanes);
+    nodalPlanesBtn.setAttribute("aria-pressed", String(state.showNodalPlanes));
+    nodalPlanesBtn.textContent = state.showNodalPlanes ? "💠 Nodal Planes: On" : "💠 Nodal Planes";
+  
+  renderColorLegend();
+
+    if (state.showNodalPlanes) {
+      explainNodalPlanesOverview();
+    } else {
+      explainerCard.classList.remove("nodal-focus");
+      updateExplainer({
+        badge: "💠 Nodal Planes Hidden",
+        title: "90% Probability Boundary Surfaces Only",
+        pills: ["Clean Shell View", "Nodal Planes Off"],
+        body: "Translucent zero-probability nodal surfaces are hidden so you can inspect the outer 90% electron probability clouds cleanly.",
+        takeaway: "Remember: even when hidden, every p orbital still has 1 nodal plane, every d orbital has 2 nodal surfaces, and every f orbital has 3.",
+        tryNext: "Click <strong>💠 Nodal Planes</strong> in the top bar anytime to bring back the zero-probability nodal surfaces."
+      });
+    }
+  }
+  nodalPlanesBtn.addEventListener("click", toggleNodalPlanes);
+
+  // =========================================================================
+  // LAYERED MODE: EXIT TICKET (8)
+  // =========================================================================
+function renderLayeredModeWebGL() {
+    const scale = 155;
+    if (state.appMode === "quiz") {
+      const q = state.quizDeck[state.quizIdx];
+      if (!q) return;
+      const col = TYPE_PALETTE[q.subType].rgb;
+      drawMesh(getGpuMesh(q.subType, q.orbIdx), scale, state.showNodalPlanes ? 0.84 : 0.92, col, 0.0);
+      if (state.showNodalPlanes && q.subType !== "s") {
+        const def = NODAL_SURFACES[q.subType][q.orbIdx];
+        if (def && def.surfaces) {
+          const nodeRgb = state.theme === "light" ? [0.03, 0.57, 0.70] : [0.13, 0.83, 0.93];
+          gl.depthMask(false);
+          gl.disable(gl.CULL_FACE);
+          def.surfaces.forEach(surf => drawMesh(getNodalGpuMesh(surf), scale * 1.15, 0.24, nodeRgb, 2.0));
+          gl.depthMask(true);
+        }
+      }
+    }
+  }
+
+  // --- Mode Switching & UI Sync ---
+  const modeTabs = document.querySelectorAll(".mode-tab");
+  const modePanes = {
+    full: document.getElementById("modeFullAtom"),
+    quiz: document.getElementById("modeExitTicket")
+  };
+
+  function setAppMode(newMode) {
+    state.appMode = newMode;
+    stopAutoFill();
+    modeTabs.forEach(btn => btn.classList.toggle("active", btn.dataset.appMode === newMode));
+    Object.entries(modePanes).forEach(([k, el]) => el.classList.toggle("active", k === newMode));
+
+    const presetCluster = document.querySelector(".preset-cluster");
+    if (presetCluster) presetCluster.style.display = newMode === "full" ? "flex" : "none";
+
+    if (newMode === "full") {
+      state.showAxes = true;
+      hudOrbCount.parentElement.style.display = "";
+      hudElectronReadout.parentElement.style.display = "";
+      syncAll();
+      autoFitZoom(true);
+    } else if (newMode === "quiz") {
+      state.targetZoom = 1.05;
+      if (!state.quizDeck.length) startNewExitTicket();
+      else renderQuizQuestion();
+    }
+  }
+
+  modeTabs.forEach(btn => {
+    btn.addEventListener("click", () => {
+      dismissToast();
+      setAppMode(btn.dataset.appMode);
+    });
+  });
+
+  // --- Exit Ticket Mode (8 Diverse s, p, d, f Shapes) ---
+  const QUIZ_CHOICES = [
+    { type: "s", label: "s orbital", sub: "Spherical (ℓ = 0)" },
+    { type: "p", label: "p orbital", sub: "Dumbbell (ℓ = 1)" },
+    { type: "d", label: "d orbital", sub: "Clover / Torus (ℓ = 2)" },
+    { type: "f", label: "f orbital", sub: "Multi-Lobe (ℓ = 3)" }
+  ];
+
+  // Rich pool across s, p, d, and f orientations so every 8-question round offers fresh variety
+  const EXIT_TICKET_POOL = [
+    // s orbitals
+    { id: "1s", subType: "s", orbIdx: 0, specificName: "1s", clue: "Single spherical probability cloud with 0 nodal planes and uniform symmetry from every viewing angle.", explain: "A single sphere with 0 angular nodal planes is an <strong>s orbital</strong>." },
+    { id: "2s", subType: "s", orbIdx: 0, specificName: "2s", clue: "Completely round from every direction—no lobes, no pinch at the nucleus, and 0 planar nodes.", explain: "Every <strong>s orbital</strong> has spherical symmetry (ℓ = 0) with zero flat nodal planes." },
+
+    // p orbitals (all 3 orientations: px, py, pz)
+    { id: "2px", subType: "p", orbIdx: 0, specificName: "2pₓ", clue: "Two equal teardrop lobes aligned back-to-back along the red X-axis, separated by 1 flat nodal plane.", explain: "A two-lobed dumbbell shape bisected by 1 nodal plane is a <strong>p orbital</strong> (specifically pₓ)." },
+    { id: "2py", subType: "p", orbIdx: 1, specificName: "2pᵧ", clue: "Classic dumbbell shape with two equal lobes pointing along the green Y-axis and 1 nodal plane at the origin.", explain: "Two equal lobes meeting at a single nodal plane identify a <strong>p orbital</strong> (specifically pᵧ)." },
+    { id: "2pz", subType: "p", orbIdx: 2, specificName: "2p₂", clue: "Two symmetric lobes aligned vertically along the blue Z-axis, split by the horizontal XY nodal plane.", explain: "A symmetric two-lobe dumbbell along an axis is a <strong>p orbital</strong> (specifically p₂)." },
+
+    // d orbitals (diverse orientations: dxy, dxz, dyz, dx2-y2, dz2)
+    { id: "3dxy", subType: "d", orbIdx: 0, specificName: "3dₓᵧ", clue: "Four equal cloverleaf lobes lying in a single flat plane, sliced by 2 perpendicular nodal planes.", explain: "A four-leaf clover shape with 2 perpendicular nodal planes is a <strong>d orbital</strong> (dₓᵧ)." },
+    { id: "3dxz", subType: "d", orbIdx: 1, specificName: "3dₓ₂", clue: "Four equal clover lobes arranged in the vertical XZ plane, separated by 2 crossing nodal planes.", explain: "Four cloverleaf lobes carved by 2 crossing nodal planes identify a <strong>d orbital</strong> (dₓ₂)." },
+    { id: "3dyz", subType: "d", orbIdx: 2, specificName: "3dᵧ₂", clue: "Four equal clover lobes in the YZ plane—twice as many lobes as a p-dumbbell.", explain: "A four-lobe cloverleaf geometry (ℓ = 2) is the hallmark of a <strong>d orbital</strong> (dᵧ₂)." },
+    { id: "3dx2y2", subType: "d", orbIdx: 3, specificName: "3dₓ²₋ᵧ²", clue: "Four equal clover lobes pointing directly along the red X and green Y axes.", explain: "Four clover lobes aligned along perpendicular axes identify a <strong>d orbital</strong> (dₓ²₋ᵧ²)." },
+    { id: "3dz2", subType: "d", orbIdx: 4, specificName: "3d₂²", clue: "Two main lobes along the blue Z-axis encircled by an equatorial donut (torus) ring around the middle.", explain: "Polar lobes paired with an equatorial torus ring belong to the unique <strong>d orbital</strong> (d₂²)." },
+
+    // f orbitals (diverse multi-lobe orientations: fz3, fxz2, fyz2, fz(x2-y2), fxyz, fx(x2-3y2), fy(3x2-y2))
+    { id: "4fz3", subType: "f", orbIdx: 0, specificName: "4f₂³", clue: "Two polar lobes along the blue Z-axis encircled by TWO parallel donut rings (6 total regions, 3 nodal surfaces).", explain: "Polar lobes with a double-ring belt (3 angular nodes, ℓ = 3) identify an <strong>f orbital</strong>." },
+    { id: "4fxz2", subType: "f", orbIdx: 1, specificName: "4fₓ₂²", clue: "Six distinct lobes arranged in two tiers on either side of a central nodal plane (ℓ = 3).", explain: "A complex 6-lobed geometry carved by 3 angular nodal surfaces is an <strong>f orbital</strong>." },
+    { id: "4fyz2", subType: "f", orbIdx: 2, specificName: "4fᵧ₂²", clue: "Six asymmetric lobes clustered in two mirrored triplets across a flat nodal plane.", explain: "Multi-tiered 6-lobed standing waves (ℓ = 3) belong to the <strong>f orbital</strong> subshell." },
+    { id: "4fz_x2y2", subType: "f", orbIdx: 3, specificName: "4f₂(ₓ²₋ᵧ²)", clue: "Eight lobes stacked in two 4-leaf clover tiers (one tier above the XY plane, one tier below).", explain: "Eight lobes arranged in two stacked clover tiers (3 nodal planes) identify an <strong>f orbital</strong>." },
+    { id: "4fxyz", subType: "f", orbIdx: 4, specificName: "4fₓᵧ₂", clue: "Eight equal lobes pointing into all 8 octants of 3D space (like corners of a cube), split by 3 perpendicular planes.", explain: "An 8-lobed octant rosette carved by XY, XZ, and YZ nodal planes is an <strong>f orbital</strong>." },
+    { id: "4fx_x2_3y2", subType: "f", orbIdx: 5, specificName: "4fₓ(ₓ²₋₃ᵧ²)", clue: "Six planar flower-petal lobes arranged in a 6-fold pinwheel around the blue Z-axis.", explain: "A 6-petal pinwheel bisected by 3 vertical nodal planes (ℓ = 3) is an <strong>f orbital</strong>." },
+    { id: "4fy_3x2_y2", subType: "f", orbIdx: 6, specificName: "4fᵧ(₃ₓ²₋ᵧ²)", clue: "Six equal petals radiating like a 6-leaf rosette in the XY plane, with 3 intersecting nodal planes.", explain: "A 6-lobed rosette with 3 angular nodal planes belongs to an <strong>f orbital</strong>." }
+  ];
+
+  function pickBalancedEightDeck() {
+    // Select 2 items from each of s, p, d, f (8 total, guaranteed variety across all 4 subshell shapes) and shuffle
+    const byType = { s: [], p: [], d: [], f: [] };
+    EXIT_TICKET_POOL.forEach(item => byType[item.subType].push(item));
+    const chosen = [];
+    ["s", "p", "d", "f"].forEach(t => {
+      const pool = [...byType[t]];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      chosen.push(pool[0], pool[1]);
+    });
+    for (let i = chosen.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [chosen[i], chosen[j]] = [chosen[j], chosen[i]];
+    }
+    return chosen;
+  }
+
+  function startNewExitTicket() {
+    state.quizDeck = pickBalancedEightDeck();
+    state.quizIdx = 0;
+    state.quizScore = 0;
+    state.quizAnswered = false;
+    state.quizClueShown = false;
+    renderQuizQuestion();
+  }
+
+  function renderQuizQuestion() {
+    const totalQ = 8;
+    const q = state.quizDeck[state.quizIdx];
+    const progressEl = document.getElementById("quizProgressLabel");
+    const scoreEl = document.getElementById("quizScoreBadge");
+    const gridEl = document.getElementById("quizOptionsGrid");
+    const fbEl = document.getElementById("quizFeedbackBox");
+    const nextBtn = document.getElementById("quizNextBtn");
+    const clueBtn = document.getElementById("quizClueBtn");
+
+    scoreEl.textContent = `Score: ${state.quizScore} / ${totalQ}`;
+    hudOrbCount.textContent = `Q${Math.min(state.quizIdx + 1, totalQ)}/${totalQ}`;
+    hudElectronReadout.textContent = "Hidden Label";
+
+    if (!q) {
+      progressEl.textContent = "Exit Ticket Complete!";
+      gridEl.innerHTML = "";
+      clueBtn.style.display = "none";
+      nextBtn.style.display = "inline-flex";
+      nextBtn.textContent = "↻ New 8-Orbital Set";
+      fbEl.innerHTML = `<strong>Final Score: ${state.quizScore} / ${totalQ} (${Math.round((state.quizScore / totalQ) * 100)}%)</strong> — Great job classifying <strong>s</strong>, <strong>p</strong>, <strong>d</strong>, and <strong>f</strong> orbital shapes in 3D!`;
+      return;
+    }
+
+    progressEl.textContent = `Question ${state.quizIdx + 1} of ${totalQ} · Identify Shape`;
+    clueBtn.style.display = "inline-flex";
+    clueBtn.disabled = false;
+    nextBtn.style.display = "none";
+    fbEl.innerHTML = "Rotate the 3D orbital on the left to count its lobes and nodal surfaces, then pick <strong>s</strong>, <strong>p</strong>, <strong>d</strong>, or <strong>f</strong>.";
+
+    gridEl.innerHTML = QUIZ_CHOICES.map(opt =>
+      `<button type="button" class="quiz-opt" data-qtype="${opt.type}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;">
+        <span style="font-size:0.88rem;font-weight:900;">${opt.label}</span>
+        <small style="font-size:0.65rem;font-weight:600;color:var(--text-muted);">${opt.sub}</small>
+      </button>`
+    ).join("");
+
+    gridEl.querySelectorAll(".quiz-opt").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (state.quizAnswered) return;
+        state.quizAnswered = true;
+        const chosenType = btn.dataset.qtype;
+        const isRight = chosenType === q.subType;
+        if (isRight) state.quizScore += 1;
+        scoreEl.textContent = `Score: ${state.quizScore} / ${totalQ}`;
+
+        gridEl.querySelectorAll(".quiz-opt").forEach(b => {
+          b.disabled = true;
+          if (b.dataset.qtype === q.subType) b.classList.add("correct");
+          else if (b.dataset.qtype === chosenType && !isRight) b.classList.add("wrong");
+        });
+
+        fbEl.innerHTML = isRight
+          ? `✅ <strong>Correct (${q.subType} orbital)!</strong> ${q.explain}`
+          : `❌ <strong>Not quite — that is an ${q.subType} orbital.</strong> ${q.explain}`;
+        nextBtn.style.display = "inline-flex";
+        nextBtn.textContent = state.quizIdx < totalQ - 1 ? "Next Orbital →" : "See Final Score →";
+      });
+    });
+
+    updateExplainer({
+      badge: `Exit Ticket · Question ${state.quizIdx + 1} of ${totalQ}`,
+      title: "Identify the Orbital Subshell Shape (s, p, d, or f)",
+      pills: ["Labels Hidden", "Drag to Rotate 3D"],
+      body: "Look at the overall 3D symmetry and lobe count: <strong>s</strong> is a single sphere (0 nodes), <strong>p</strong> is a 2-lobe dumbbell (1 node), <strong>d</strong> is a 4-lobe clover or Z-lobes + torus ring (2 nodes), and <strong>f</strong> has 6–8 complex lobes (3 nodes).",
+      takeaway: "The angular momentum quantum number ℓ (0 = s, 1 = p, 2 = d, 3 = f) determines both the 3D shape family and the number of angular nodal surfaces.",
+      tryNext: "Click <strong>💡 Show Clue</strong> if you want a hint about the lobes or nodal surfaces before answering."
+    });
+  }
+
+  document.getElementById("quizClueBtn").addEventListener("click", () => {
+    const q = state.quizDeck[state.quizIdx];
+    if (!q || state.quizAnswered) return;
+    document.getElementById("quizFeedbackBox").innerHTML = `💡 <strong>Clue:</strong> ${q.clue}`;
+  });
+
+  document.getElementById("quizAxesBtn").addEventListener("click", () => {
+    state.showAxes = !state.showAxes;
+  });
+
+  document.getElementById("quizNextBtn").addEventListener("click", () => {
+    if (state.quizIdx >= state.quizDeck.length) {
+      startNewExitTicket();
+      return;
+    }
+    state.quizIdx += 1;
+    state.quizAnswered = false;
+    state.quizClueShown = false;
+    renderQuizQuestion();
+  });
+
+
+
+  // Wavefunction Phase (+/-) Toggle
+  phaseBtn.addEventListener("click", () => {
+    dismissToast();
+    state.showPhase = !state.showPhase;
+    phaseBtn.classList.toggle("phase-active", state.showPhase);
+    phaseBtn.setAttribute("aria-pressed", String(state.showPhase));
+    phaseBtn.textContent = state.showPhase ? "± Phase: On" : "± Wave Phase";
+    renderColorLegend();
+    if (state.showPhase) {
+      updateExplainer({
+        badge: "± Wavefunction Sign (ψ > 0 vs. ψ < 0)",
+        title: "Why Lobes Flip Sign Across Every Nodal Surface",
+        pills: ["+ψ = Cool Tint", "−ψ = Warm Tint", "ψ = 0 at Node"],
+        body: "Just like a vibrating guitar string has an upward crest (+) and downward trough (−) separated by a stationary node, an orbital's wavefunction <strong>ψ</strong> flips sign (+ / −) across every nodal plane or cone.",
+        takeaway: "Orbital overlap only forms a bonding molecular orbital when lobes of the <strong>same phase (+ with + or − with −)</strong> overlap constructively!",
+        tryNext: "Inspect a <strong>2p</strong> dumbbell or <strong>3d</strong> clover with both <strong>± Phase: On</strong> and <strong>💠 Nodal Planes: On</strong>."
+      });
+    }
+  });
+
+  // Progressive Disclosure for 5s–7p Shells
+  toggleHighShellsBtn.addEventListener("click", () => {
+    state.showHighShells = !state.showHighShells;
+    toggleHighShellsBtn.setAttribute("aria-expanded", String(state.showHighShells));
+    toggleHighShellsBtn.textContent = state.showHighShells ? "− Hide 5s–7p" : "+ Show 5s–7p Shells";
+    renderLadder();
+  });
+
+  // Apply Aufbau Electron Count Z (0..118)
+  function setAufbauElectronCount(Z) {
+    const clampedZ = Math.max(0, Math.min(118, Z));
+    state.aufbauZ = clampedZ;
+    state.subshells.forEach(s => s.electrons.fill(0));
+
+    let lastStep = null;
+    for (let i = 0; i < clampedZ; i++) {
+      const step = AUFBAU_STEPS[i];
+      const sub = state.subshells.find(s => s.id === step.subId);
+      sub.electrons[step.orbIdx] = step.spinCount;
+      if (sub.visMode === "hidden") sub.visMode = "solid";
+      lastStep = step;
+    }
+    if (lastStep) {
+      state.lastAdded = { subId: lastStep.subId, orbIdx: lastStep.orbIdx, time: performance.now() };
+      const activeSub = state.subshells.find(s => s.id === lastStep.subId);
+      if (activeSub && activeSub.energyRank > 8 && !state.showHighShells) {
+        state.showHighShells = true;
+        toggleHighShellsBtn.setAttribute("aria-expanded", "true");
+        toggleHighShellsBtn.textContent = "− Hide 5s–7p";
+      }
+    } else {
+      state.lastAdded = { subId: null, orbIdx: -1, time: 0 };
+    }
+
+    if (lastStep) {
+      state.focusedId = lastStep.subId;
+      const sub = state.subshells.find(s => s.id === lastStep.subId);
+      const el = ELEMENTS[clampedZ];
+      const orbLabel = sub.labels.length > 1 ? `${sub.n}${sub.labels[lastStep.orbIdx]}` : sub.id;
+      const spinDesc = lastStep.spinCount === 1
+        ? `unpaired spin-up electron (<strong>↑</strong>, m<sub>s</sub> = +½)`
+        : `paired spin-down electron (<strong>↓</strong>, m<sub>s</sub> = −½)`;
+
+      let ruleNote = "";
+      if (lastStep.spinCount === 1 && sub.labels.length > 1 && lastStep.orbIdx > 0) {
+        ruleNote = `<strong>Hund's Rule in Action:</strong> Because all ${sub.labels.length} orbitals in <strong>${sub.id}</strong> have equal energy, this electron enters an empty orbital with parallel spin (↑) rather than pairing up.`;
+      } else if (lastStep.spinCount === 2) {
+        ruleNote = `<strong>Pauli Exclusion Principle:</strong> Every orbital in <strong>${sub.id}</strong> already holds one electron, so this electron pairs up with opposite spin (↑↓).`;
+      } else if (sub.id === "4s" || sub.id === "5s" || sub.id === "6s" || sub.id === "7s") {
+        ruleNote = `<strong>Aufbau Penetration Rule:</strong> Even though <strong>${sub.id}</strong> has a larger average radius than <strong>${sub.n - 1}d</strong>, its spherical cloud penetrates closer to the nucleus—giving it slightly lower energy so it fills first!`;
+      } else if (sub.type === "d" || sub.type === "f") {
+        ruleNote = `<strong>Inner-Shell Filling:</strong> Now that the outer s-subshell is full, electrons fill the inner <strong>${sub.id}</strong> subshell—which sits spatially <em>inside</em> the outer s-sphere!`;
+      } else {
+        ruleNote = `<strong>Aufbau Principle:</strong> Electrons occupy the lowest-energy available orbital first before moving up the energy ladder.`;
+      }
+
+      const nodalHint = state.showNodalPlanes
+        ? ` (${NODAL_SURFACES[sub.type][sub.type === "s" ? 0 : lastStep.orbIdx].summary}.)`
+        : "";
+
+      updateExplainer({
+        badge: `Z = ${clampedZ} · ${el[1]} (${el[0]})`,
+        title: `Added Electron #${clampedZ} → ${orbLabel} (${lastStep.spinCount === 1 ? "↑" : "↑↓"})`,
+        pills: [`n = ${sub.n}`, `ℓ = ${sub.l} (${sub.type})`, `mℓ = ${sub.mlVals[lastStep.orbIdx]}`, `Nodes: ${sub.l} angular`],
+        body: `Electron #${clampedZ} enters <strong>${orbLabel}</strong> as an ${spinDesc}. ${ruleNote}${nodalHint}`,
+        takeaway: `Notice the orbital box pill on the right now shows <strong>${lastStep.spinCount === 1 ? "↑" : "↑↓"}</strong>—each box holds up to 2 spin-paired electrons.`,
+        tryNext: clampedZ < 118
+          ? `Click <strong>+1 e⁻</strong> again to build <strong>${ELEMENTS[clampedZ + 1][1]} (Z = ${clampedZ + 1})</strong>, or toggle <strong>💠 Nodal Planes</strong>!`
+          : `You reached Oganesson (Z = 118)—every orbital through 7p⁶ is completely filled!`
+      });
+    } else {
+      updateExplainer({
+        badge: "Bare Nucleus · Z = 0",
+        title: "0 Electrons Active — Central Nucleus Only",
+        pills: ["Protons & Neutrons", "0 e⁻"],
+        body: "All electron probability clouds have been cleared, leaving only the positively charged atomic nucleus at the origin (0, 0, 0).",
+        takeaway: "In a neutral atom, the number of electrons equals the atomic number Z.",
+        tryNext: "Click <strong>+1 e⁻</strong> to place the first electron into the 1s orbital of Hydrogen!"
+      });
+    }
+
+    if (state.xrayPreset === "core") applyPeekInside();
+    else if (state.xrayPreset === "valence") applySpotlightOuter();
+
+    autoFitZoom(false);
+    syncAll();
+  }
+
+  const diagStrip = document.getElementById("diagStrip");
+  const autoFillBtn = document.getElementById("autoFillBtn");
+  const whyOrderBtn = document.getElementById("whyOrderBtn");
+  const whyDrawer = document.getElementById("whyDrawer");
+
+  function stopAutoFill() {
+    if (state.autoFillTimer) {
+      clearInterval(state.autoFillTimer);
+      state.autoFillTimer = null;
+    }
+    autoFillBtn.classList.remove("playing");
+    autoFillBtn.textContent = "▶ Auto-Fill";
+  }
+
+  function renderDiagStrip() {
+    const energySorted = [...SUBSHELL_SPECS].sort((a, b) => a.energyRank - b.energyRank);
+    diagStrip.innerHTML = energySorted.map((spec, i) => {
+      const sub = state.subshells.find(s => s.id === spec.id);
+      const eSum = sub.electrons.reduce((a, b) => a + b, 0);
+      const maxE = spec.labels.length * 2;
+      const isCurrent = state.focusedId === spec.id && eSum > 0;
+      const isFilled = eSum === maxE;
+      const cls = "diag-node" + (isCurrent ? " current" : isFilled ? " filled" : "");
+      const nlVal = spec.n + spec.l;
+      const arrow = i < energySorted.length - 1 ? `<span class="diag-arrow">→</span>` : "";
+      return `<button type="button" class="${cls}" data-diag-sub="${spec.id}" title="${spec.id} (n=${spec.n}, ℓ=${spec.l}, n+ℓ=${nlVal}) · Click to fill through ${spec.id}">${spec.id}${eSum > 0 ? toSup(eSum) : ""}</button>${arrow}`;
+    }).join("");
+
+    diagStrip.querySelectorAll(".diag-node").forEach(btn => {
+      btn.addEventListener("click", () => {
+        dismissToast();
+        stopAutoFill();
+        clearPresetChips();
+        const targetId = btn.dataset.diagSub;
+        let lastIdx = -1;
+        AUFBAU_STEPS.forEach((st, idx) => {
+          if (st.subId === targetId) lastIdx = idx;
+        });
+        if (lastIdx >= 0) {
+          setAufbauElectronCount(lastIdx + 1);
+          autoFitZoom(true);
+        }
+      });
+    });
+
+    const activeNode = diagStrip.querySelector(".diag-node.current");
+    if (activeNode) {
+      activeNode.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+    }
+  }
+
+  whyOrderBtn.addEventListener("click", () => {
+    const open = whyDrawer.classList.toggle("open");
+    whyOrderBtn.classList.toggle("active", open);
+    whyOrderBtn.setAttribute("aria-expanded", String(open));
+  });
+
+  whyDrawer.querySelectorAll(".why-rule-item").forEach(card => {
+    card.addEventListener("click", () => {
+      dismissToast();
+      stopAutoFill();
+      clearPresetChips();
+      const demo = card.dataset.demo;
+      if (demo === "aufbau") {
+        setAufbauElectronCount(3);
+        state.subshells.forEach(s => { if (s.visMode !== "hidden") s.visMode = "solid"; });
+        autoFitZoom(true);
+        updateExplainer({
+          badge: "Rule 1 · Aufbau Principle (Lithium, Z = 3)",
+          title: "Why Lithium's 3rd Electron Enters 2s Instead of 2p",
+          pills: ["1s² Core", "2s¹ Valence", "n + ℓ = 2"],
+          body: "With <strong>1s²</strong> completely full, the 3rd electron must enter the n = 2 shell. Between <strong>2s</strong> (0 angular nodes, n + ℓ = 2) and <strong>2p</strong> (1 nodal plane, n + ℓ = 3), 2s has lower energy because s-electrons penetrate closer to the nucleus without an angular node forcing probability away from r = 0.",
+          takeaway: "More angular nodes (higher ℓ) raise orbital energy within the same shell (2s < 2p < 3d).",
+          tryNext: "Click <strong>+1 e⁻</strong> twice to reach Boron (Z = 5), where the 5th electron enters the first <strong>2p</strong> dumbbell!"
+        });
+      } else if (demo === "penetration") {
+        setAufbauElectronCount(21);
+        state.subshells.forEach(s => { if (s.visMode !== "hidden") s.visMode = "solid"; });
+        autoFitZoom(true);
+        updateExplainer({
+          badge: "Rule 2 · (n + ℓ) & Penetration (Scandium, Z = 21)",
+          title: "Why 4s Fills Before 3d—Even Though 3d Is Closer In!",
+          pills: ["4s: 0 nodal planes", "3d: 2 nodal surfaces", "Scandium [Ar] 4s² 3d¹"],
+          body: "Look at the 3D view: the gold <strong>3d</strong> clover sits tucked <em>inside</em> the ghosted blue <strong>4s</strong> sphere! Yet <strong>4s</strong> (n + ℓ = 4) fills before <strong>3d</strong> (n + ℓ = 5) because 3d has <strong>2 angular nodal surfaces</strong> forcing probability away from the nucleus, whereas 4s penetrates right into the core.",
+          takeaway: "Nodal surfaces explain energy ordering: higher ℓ means more angular nodes and less nuclear penetration.",
+          tryNext: "Turn on <strong>💠 Nodal Planes</strong> to see the two nodal surfaces slicing through Scandium's 3d orbital!"
+        });
+      } else if (demo === "hund") {
+        setAufbauElectronCount(7);
+        state.subshells.forEach(s => { if (s.visMode !== "hidden") s.visMode = "solid"; });
+        autoFitZoom(true);
+        updateExplainer({
+          badge: "Rule 3 · Hund's Rule (Nitrogen, Z = 7)",
+          title: "Nitrogen (1s² 2s² 2p³) — One Electron in Each 2p Orbital",
+          pills: ["2px¹ ↑", "2py¹ ↑", "2pz¹ ↑", "3 Unpaired e⁻"],
+          body: "Look at the <strong>2p</strong> row on the right: <strong>px ↑</strong>, <strong>py ↑</strong>, and <strong>pz ↑</strong> each hold 1 electron with parallel spin. By occupying perpendicular X, Y, and Z dumbbells, the three electrons stay as far apart as possible.",
+          takeaway: "Never pair electrons in degenerate orbitals until every orbital in that subshell has at least one electron.",
+          tryNext: "Click <strong>+1 e⁻</strong> once to see Oxygen (Z = 8) forced to pair up in <strong>2px ↑↓</strong>!"
+        });
+      } else if (demo === "pauli") {
+        setAufbauElectronCount(8);
+        state.subshells.forEach(s => { if (s.visMode !== "hidden") s.visMode = "solid"; });
+        autoFitZoom(true);
+        updateExplainer({
+          badge: "Rule 4 · Pauli Exclusion Principle (Oxygen, Z = 8)",
+          title: "Oxygen (1s² 2s² 2p⁴) — Opposite Spins (↑↓) Required to Pair",
+          pills: ["2px² ↑↓", "ms = +½ & −½", "Max 2 e⁻/Orbital"],
+          body: "Because 2px, 2py, and 2pz each already contain one electron in Nitrogen, Oxygen's 8th electron must share the <strong>2px</strong> dumbbell—and it must flip to spin-down (<strong>↓</strong>, m<sub>s</sub> = −½) so its 4 quantum numbers differ from its partner.",
+          takeaway: "Each 3D orbital shape is strictly capped at 2 spin-paired electrons (↑↓).",
+          tryNext: "Click <strong>▶ Auto-Fill</strong> to watch electrons cascade through the 3D shells automatically!"
+        });
+      }
+      syncAll();
+    });
+  });
+
+  autoFillBtn.addEventListener("click", () => {
+    dismissToast();
+    if (state.autoFillTimer) {
+      stopAutoFill();
+      return;
+    }
+    clearPresetChips();
+    let cur = getTotalElectrons();
+    if (cur >= 54 || state.aufbauZ === null) {
+      setAufbauElectronCount(0);
+    }
+    // Keep solid shading by default
+    autoFillBtn.classList.add("playing");
+    autoFillBtn.textContent = "⏸ Pause";
+
+    state.autoFillTimer = setInterval(() => {
+      const nextZ = getTotalElectrons() + 1;
+      if (nextZ > 54) {
+        stopAutoFill();
+        return;
+      }
+      setAufbauElectronCount(nextZ);
+    }, 680);
+  });
+
+  addElectronBtn.addEventListener("click", () => {
+    dismissToast();
+    stopAutoFill();
+    clearPresetChips();
+    setAufbauElectronCount(getTotalElectrons() + 1);
+  });
+
+  subElectronBtn.addEventListener("click", () => {
+    dismissToast();
+    stopAutoFill();
+    clearPresetChips();
+    setAufbauElectronCount(getTotalElectrons() - 1);
+  });
+
+  colorModeBtn.addEventListener("click", () => {
+    state.colorMode = state.colorMode === "type" ? "level" : "type";
+    if (state.colorMode === "type") {
+      colorModeBtn.textContent = "🎨 Color: Type";
+      updateExplainer({
+        badge: "Color Mode · Angular Momentum (ℓ)",
+        title: "Colored by Orbital Shape (s, p, d, f)",
+        pills: ["s = Blue", "p = Pink", "d = Gold", "f = Violet"],
+        body: "Every <strong>s</strong> sphere is blue, every <strong>p</strong> dumbbell is pink, every <strong>d</strong> clover is gold, and every <strong>f</strong> orbital is violet—keeping orbital geometry consistent across all 7 principal shells.",
+        takeaway: "Both lobes of a p-orbital (or all 4 lobes of a d-clover) share one color because they belong to a single electron wave function.",
+        tryNext: "Switch back to <strong>Energy Level</strong> anytime to distinguish shells n = 1 through n = 7 by color."
+      });
+    } else {
+      colorModeBtn.textContent = "🎨 Color: Level";
+      updateExplainer({
+        badge: "Color Mode · Principal Shell (n = 1..7)",
+        title: "Colored by Energy Level (n) with Subshell Gradient",
+        pills: ["n=1 Blue", "n=2 Green", "n=3 Gold", "n=4 Pink", "n=5 Violet"],
+        body: "Each main shell <strong>n</strong> has its own color family, shifting smoothly from a bright tint for <strong>s</strong> to a deeper shade for <strong>p → d → f</strong> so subshells inside the same shell stay visually distinct.",
+        takeaway: "When sliced open in Cutaway mode, energy-level coloring makes concentric shells (n = 1, 2, 3, 4, 5) read like tree rings!",
+        tryNext: "Click <strong>Xe (Z=54)</strong> or <strong>🔪 Cutaway</strong> to see the concentric n = 1..5 shell rings clearly."
+      });
+    }
+    renderColorLegend();
+    renderLadder();
+  });
+
+  document.getElementById("themeBtn").addEventListener("click", (e) => {
+    state.theme = state.theme === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", state.theme);
+    e.currentTarget.textContent = state.theme === "dark" ? "☀️ Light" : "🌙 Dark";
+    renderColorLegend();
+    renderLadder();
+  });
+
+  orderModeBtn.addEventListener("click", () => {
+    state.orderMode = state.orderMode === "energy" ? "shell" : "energy";
+    if (state.orderMode === "energy") {
+      orderModeBtn.textContent = "⚡ Order: Energy";
+      ladderTopNote.textContent = "▲ Highest Energy";
+      updateExplainer({
+        badge: "Ladder Order · Aufbau Energy",
+        title: "Sorted by Subshell Filling Energy (1s → 7p)",
+        pills: ["(n + ℓ) Rule", "4s before 3d", "5s before 4d"],
+        body: "Subshells are arranged from lowest energy at the bottom (<strong>1s</strong>) to highest at the top. Notice that <strong>4s</strong> sits below <strong>3d</strong>, and <strong>5s</strong> sits below <strong>4d</strong>, because s-orbitals penetrate closer to the nucleus.",
+        takeaway: "Filling order (energy) is different from spatial size (average radius, governed mainly by n)!",
+        tryNext: "Toggle <strong>Order: Shell</strong> to group subshells by physical distance from the nucleus."
+      });
+    } else {
+      orderModeBtn.textContent = "🧅 Order: Shell";
+      ladderTopNote.textContent = "▲ Outermost Shell";
+      updateExplainer({
+        badge: "Ladder Order · Principal Quantum Number (n)",
+        title: "Sorted by Principal Shell (n = 1 → 7)",
+        pills: ["n = 1..7", "Radial Size Order"],
+        body: "Subshells are grouped strictly by principal quantum number <strong>n</strong>, which determines the overall spatial size of the electron cloud.",
+        takeaway: "Each shell n allows n subshell types: n=1 has only s; n=2 has s, p; n=3 has s, p, d; n=4 has s, p, d, f.",
+        tryNext: "Compare <strong>4d</strong> vs <strong>5s</strong> in 3D—notice 4d sits physically inside the n = 5 shell!"
+      });
+    }
+    renderLadder();
+  });
+
+  function toggleAutoSpin() {
+    state.autoSpin = !state.autoSpin;
+    const btn = document.getElementById("autoSpinBtn");
+    btn.textContent = state.autoSpin ? "🔄 Spin: On" : "⏸ Spin";
+    btn.classList.toggle("active", state.autoSpin);
+    btn.setAttribute("aria-pressed", String(state.autoSpin));
+  }
+  document.getElementById("autoSpinBtn").addEventListener("click", toggleAutoSpin);
+
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    stopAutoFill();
+    clearPresetChips();
+    state.xrayPreset = "solid";
+    state.subshells.forEach(s => { s.visMode = "solid"; });
+    updateXrayButtons();
+    setAufbauElectronCount(0);
+    state.targetZoom = 1.0;
+  });
+
+  // Cutaway Slicer + Plane Selector
+  function updateCutawayUI() {
+    cutawayBtn.classList.toggle("cutaway-active", state.cutaway);
+    cutawayBtn.setAttribute("aria-pressed", String(state.cutaway));
+    cutawayBtn.textContent = state.cutaway ? "🔪 Cutaway: On" : "🔪 Cutaway: Off";
+    cutPlaneBtn.style.display = state.cutaway ? "inline-flex" : "none";
+    cutPlaneBtn.textContent = state.cutPlane === "x" ? "Plane: Vertical" : "Plane: Equatorial";
+  }
+
+  function toggleCutaway() {
+    dismissToast();
+    state.cutaway = !state.cutaway;
+    updateCutawayUI();
+    if (state.cutaway) {
+      state.targetRotMat = state.cutPlane === "x"
+        ? matMul(matRotX(0.36), matRotY(-1.05))
+        : matMul(matRotX(0.68), matRotY(-0.55));
+      updateExplainer({
+        badge: "Cross-Section Slicer Active",
+        title: state.cutPlane === "x"
+          ? "Half Cutaway — Vertical Slice (x ≤ 0 Kept)"
+          : "Half Cutaway — Equatorial Slice (y ≤ 0 Kept)",
+        pills: [state.cutPlane === "x" ? "YZ Cut Plane (x = 0)" : "XZ Cut Plane (y = 0)", "Core Visible"],
+        body: "Half of every probability cloud is sliced away right down to the central nucleus, exposing the hollow interior cavities and nested shells even in Solid shading.",
+        takeaway: "Outer shells do NOT push inner shells away—inner shells remain nested deep inside the outer probability clouds!",
+        tryNext: "Click <strong>Plane: Vertical / Equatorial</strong> next to Cutaway to slice horizontally across the equator (great for inspecting the dz² torus ring!)."
+      });
+    } else {
+      updateExplainer({
+        badge: "Full 360° Boundary View",
+        title: "Restored Complete 3D Probability Surfaces",
+        pills: ["Full 3D Shells", "90% Boundary"],
+        body: "All active orbitals are now rendered as complete closed 3D boundary surfaces.",
+        takeaway: "Use Cutaway or Peek Inside whenever a large outer s-sphere encloses inner p, d, or f orbitals.",
+        tryNext: "Try clicking <strong>Fe (Z=26)</strong> or <strong>Xe (Z=54)</strong> at top-right, then toggle <strong>🔪 Cutaway</strong>."
+      });
+    }
+  }
+  cutawayBtn.addEventListener("click", toggleCutaway);
+
+  cutPlaneBtn.addEventListener("click", () => {
+    state.cutPlane = state.cutPlane === "x" ? "y" : "x";
+    updateCutawayUI();
+    if (state.cutPlane === "x") {
+      state.targetRotMat = matMul(matRotX(0.36), matRotY(-1.05));
+      updateExplainer({
+        badge: "Cutaway Plane · Vertical YZ (x = 0)",
+        title: "Vertical Cross-Section Through the Nucleus",
+        pills: ["YZ Plane (x = 0)", "x ≤ 0 Kept"],
+        body: "Slicing along the vertical <strong>YZ plane (x = 0)</strong> exposes polar lobes along the Z-axis and shows how nested spherical s-shells surround inner d-clovers.",
+        takeaway: "Look for the bright cross-section rim line where each shell intersects the cut plane.",
+        tryNext: "Switch back to <strong>Equatorial</strong> to slice across the horizontal XZ plane."
+      });
+    } else {
+      state.targetRotMat = matMul(matRotX(0.68), matRotY(-0.55));
+      updateExplainer({
+        badge: "Cutaway Plane · Equatorial XZ (y = 0)",
+        title: "Equatorial Cross-Section Through the Nucleus",
+        pills: ["XZ Plane (y = 0)", "y ≤ 0 Kept"],
+        body: "Slicing horizontally along the <strong>XZ equatorial plane (y = 0)</strong> cuts right through the donut-shaped torus ring of <strong>dz²</strong> and planar clover nodes.",
+        takeaway: "Notice how nodal planes pass directly through the nucleus where electron probability drops to zero.",
+        tryNext: "Turn on <strong>3dz²</strong> or <strong>4dz²</strong> with Equatorial Cutaway to see the torus ring in cross-section!"
+      });
+    }
+  });
+
+  function computeIdealZoom() {
+    let maxRadius = 60;
+    state.subshells.forEach(s => {
+      if (s.electrons.some(e => e > 0) && s.visMode !== "hidden") {
+        maxRadius = Math.max(maxRadius, getSubshellOuterRadius(s));
+      }
+    });
+    return Math.min(1.15, Math.max(MIN_ZOOM, 178 / maxRadius));
+  }
+
+  function autoFitZoom(force) {
+    const ideal = computeIdealZoom();
+    if (force || ideal < state.targetZoom) {
+      state.targetZoom = ideal;
+    }
+  }
+
+  document.getElementById("viewFrontBtn").addEventListener("click", () => {
+    state.targetRotMat = matIdentity();
+    state.autoSpin = false;
+    document.getElementById("autoSpinBtn").textContent = "⏸ Spin";
+    document.getElementById("autoSpinBtn").classList.remove("active");
+  });
+  document.getElementById("viewTopBtn").addEventListener("click", () => {
+    state.targetRotMat = matRotX(Math.PI / 2);
+    state.autoSpin = false;
+    document.getElementById("autoSpinBtn").textContent = "⏸ Spin";
+    document.getElementById("autoSpinBtn").classList.remove("active");
+  });
+  document.getElementById("viewIsoBtn").addEventListener("click", () => {
+    state.targetRotMat = state.cutaway
+      ? (state.cutPlane === "x" ? matMul(matRotX(0.36), matRotY(-1.05)) : matMul(matRotX(0.68), matRotY(-0.55)))
+      : initialIsoMatrix();
+    state.targetZoom = computeIdealZoom();
+  });
+  document.getElementById("fitViewBtn").addEventListener("click", () => {
+    state.targetZoom = computeIdealZoom();
+  });
+  document.getElementById("zoomInBtn").addEventListener("click", () => {
+    state.targetZoom = Math.min(MAX_ZOOM, state.targetZoom * 1.25);
+  });
+  document.getElementById("zoomOutBtn").addEventListener("click", () => {
+    state.targetZoom = Math.max(MIN_ZOOM, state.targetZoom / 1.25);
+  });
+
+  // Sample Atom Presets
+  const ATOM_PRESETS = {
+    H: {
+      Z: 1,
+      xray: "solid",
+      badge: "Preset · Hydrogen (Z = 1)",
+      title: "Hydrogen (H · 1s¹) — Ground State",
+      pills: ["n = 1", "ℓ = 0 (s)", "mℓ = 0", "0 Nodal Planes"],
+      body: "Hydrogen's single electron occupies the spherical <strong>1s</strong> orbital. Because <strong>ℓ = 0</strong>, it has <strong>0 angular nodal planes</strong>—yielding complete spherical symmetry around the proton.",
+      takeaway: "Every neutral atom's electron configuration starts by filling this exact 1s orbital first.",
+      tryNext: "Click <strong>+1 e⁻</strong> below the ladder to step from Hydrogen → Helium → Lithium → Carbon (Z = 6), or toggle <strong>💠 Nodal Planes</strong>!"
+    },
+    C: {
+      Z: 6,
+      xray: "solid",
+      badge: "Preset · Carbon (Z = 6)",
+      title: "Carbon (C · 1s² 2s² 2p²) — Hund's Rule & Nodal Planes",
+      pills: ["n = 2 Valence", "2px¹ 2py¹", "1 Node per p-Orbital"],
+      body: "Carbon's first 4 electrons fill <strong>1s²</strong> and <strong>2s²</strong>. By <strong>Hund's Rule</strong>, the remaining two 2p electrons occupy separate perpendicular dumbbells (<strong>2px¹</strong> and <strong>2py¹</strong>), each bisected by its own flat nodal plane through the nucleus.",
+      takeaway: "Keeping electrons in separate perpendicular p-orbitals minimizes electron-electron repulsion—minimizing electron-electron repulsion!",
+      tryNext: "Click <strong>💠 Nodal Planes</strong> in the top bar to see the perpendicular YZ and XZ nodal planes slicing Carbon's 2p orbitals!"
+    },
+    Ne: {
+      Z: 10,
+      xray: "solid",
+      badge: "Preset · Neon Noble Gas (Z = 10)",
+      title: "Neon (Ne · 1s² 2s² 2p⁶) — Closed Octet",
+      pills: ["Full n = 2 Shell", "8 Valence e⁻", "10 e⁻ Total"],
+      body: "All three 2p orbitals (<strong>2px, 2py, 2pz</strong>) are completely paired (2p⁶), surrounding the nested <strong>1s²</strong> and <strong>2s²</strong> core spheres in a balanced 3D cloud.",
+      takeaway: "A filled s²p⁶ valence shell (an octet) creates a spherically symmetric charge distribution with unusually high stability.",
+      tryNext: "Click <strong>+1 e⁻</strong> to see Sodium (Z = 11) start a brand-new <strong>3s¹</strong> outer shell!"
+    },
+    Fe: {
+      Z: 26,
+      xray: "solid",
+      badge: "Preset · Iron Transition Metal (Z = 26)",
+      title: "Iron (Fe · [Ar] 4s² 3d⁶) — Why 4s Loses Electrons First",
+      pills: ["4s² Outer Sphere", "3d⁶ Inner Clovers", "26 e⁻ Total"],
+      body: "Notice the dramatic size contrast: <strong>4s</strong> (blue sphere) extends farther out than <strong>3d</strong> (gold clovers). Even though 4s filled before 3d, 4s electrons are the outermost valence electrons—which is why Fe forms <strong>Fe²⁺</strong> by losing 4s² first!",
+      takeaway: "Filling order (4s before 3d) is governed by energy; ionization order (4s lost before 3d) is governed by radial distance!",
+      tryNext: "Toggle <strong>🔪 Cutaway</strong> to slice Iron in half and see the 3d clovers tucked inside the 4s sphere."
+    },
+    Xe: {
+      Z: 54,
+      xray: "solid",
+      autoCutaway: true,
+      badge: "Preset · Xenon Noble Gas (Z = 54)",
+      title: "Xenon (Xe · [Kr] 5s² 4d¹⁰ 5p⁶) — Cutaway Cross-Section",
+      pills: ["5 Nested Shells", "4d inside 5s/5p", "54 e⁻ Total"],
+      body: "Sliced open in <strong>Half Cutaway</strong>! Look at the cross-section: the gold <strong>4d¹⁰</strong> subshell sits tucked completely inside the blue <strong>5s²</strong> sphere and pink <strong>5p⁶</strong> dumbbells, while <strong>3d¹⁰</strong> nests inside <strong>4s²/4p⁶</strong>.",
+      takeaway: "Principal quantum number n governs average radius—so n = 4 orbitals (4d) always reside inside n = 5 orbitals (5s, 5p).",
+      tryNext: "Switch top-bar <strong>Color: Type</strong> to <strong>Color: Level</strong> to see each shell (n = 1..5) in its own distinct color ring!"
+    }
+  };
+
+  function clearPresetChips() {
+    document.querySelectorAll(".preset-chip").forEach(c => c.classList.remove("active"));
+  }
+
+  document.querySelectorAll(".preset-chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      dismissToast();
+      stopAutoFill();
+      const key = chip.dataset.preset;
+      const preset = ATOM_PRESETS[key];
+      if (!preset) return;
+      clearPresetChips();
+      chip.classList.add("active");
+
+      setAufbauElectronCount(preset.Z);
+
+      if (preset.autoCutaway && !state.cutaway) {
+        state.cutaway = true;
+        state.cutPlane = "x";
+        updateCutawayUI();
+        state.targetRotMat = matMul(matRotX(0.36), matRotY(-1.05));
+      }
+
+      if (preset.xray === "core" && !state.cutaway) {
+        applyPeekInside();
+        state.xrayPreset = "core";
+      } else {
+        state.subshells.forEach(s => { s.visMode = "solid"; });
+        state.xrayPreset = "solid";
+      }
+      updateXrayButtons();
+      autoFitZoom(true);
+      updateExplainer(preset);
+      syncAll();
+    });
+  });
+
+  function updateXrayButtons() {}
+  function applyPeekInside() { return 1; }
+  function applySpotlightOuter() { return 1; }
+
+  function describeIndividualOrbital(sub, idx) {
+    const label = sub.labels[idx];
+    const eCount = sub.electrons[idx];
+    const fullName = sub.labels.length > 1 ? `${sub.n}${label}` : sub.id;
+    const capPill = `Cap: 2 e⁻ (${eCount > 0 ? eCount + " active" : "0 active"})`;
+    const nodeInfo = NODAL_SURFACES[sub.type][sub.type === "s" ? 0 : idx];
+
+    if (sub.type === "s") {
+      const radialNodes = sub.n - 1;
+      updateExplainer({
+        badge: `s Orbital · 0 Angular Nodal Planes (n = ${sub.n})`,
+        title: `${sub.id} Orbital — Spherically Symmetric Cloud`,
+        pills: [`n = ${sub.n}`, "ℓ = 0 (s)", "0 Nodal Planes", capPill],
+        body: `The <strong>${sub.id}</strong> orbital is a sphere centered on the nucleus with <strong>0 flat angular nodal planes</strong> (because ℓ = 0). Higher shells expand outward and introduce <strong>${radialNodes} concentric spherical radial node${radialNodes === 1 ? "" : "s"}</strong> inside.`,
+        takeaway: `Because ℓ = 0 gives 0 angular nodal planes, an s-subshell looks identical from every angle—so it has only 1 orientation (mℓ = 0) and holds at most 2 electrons.`,
+        tryNext: state.showNodalPlanes
+          ? `Now toggle any <strong>2p</strong> or <strong>3d</strong> orbital on the right to contrast 0 nodal planes against 1 or 2 zero-probability nodal surfaces!`
+          : `Click <strong>💠 Nodal Planes</strong> in the top bar and toggle a <strong>2p</strong> orbital to see how a nodal plane bisects a dumbbell!`
+      });
+    } else if (sub.type === "p") {
+      const axis = idx === 0 ? "X-axis (red)" : idx === 1 ? "Y-axis (green)" : "Z-axis (blue)";
+      const planeName = idx === 0 ? "YZ plane (x = 0)" : idx === 1 ? "XZ plane (y = 0)" : "XY plane (z = 0)";
+      updateExplainer({
+        badge: `p Orbital · 1 Nodal Plane (n = ${sub.n})`,
+        title: `${fullName} Orbital — Bisected by the ${planeName}`,
+        pills: [`n = ${sub.n}`, "ℓ = 1 (p)", `1 Nodal Plane`, capPill],
+        body: `Two teardrop lobes along the <strong>${axis}</strong>, separated by <strong>1 flat nodal plane (${planeName})</strong> passing straight through the nucleus where electron probability is <strong>zero</strong>. Instead of flying across that wall like a tiny planet, the electron exists across both lobes as a single <strong>3D standing wave</strong>.`,
+        takeaway: `<strong>Misconception check:</strong> Even though the nodal plane splits ${fullName} into two lobes, both lobes form ONE orbital (2 e⁻ max total—NOT 2 per lobe!). This nodal plane is also why <strong>π bonds</strong> cannot twist freely.`,
+        tryNext: state.showNodalPlanes
+          ? `Rotate the 3D view to look edge-on down the glowing <strong>${planeName}</strong>—or turn on <strong>3dxy</strong> to see 2 perpendicular nodal planes intersect!`
+          : `Click <strong>💠 Nodal Planes</strong> in the top bar to render the glowing <strong>${planeName}</strong> slicing right through the nucleus!`
+      });
+    } else if (sub.type === "d") {
+      if (idx === 4) {
+        updateExplainer({
+          badge: `d Orbital · 2 Conical Nodal Surfaces (n = ${sub.n})`,
+          title: `${fullName} Orbital — Axial Lobes + Torus Separated by Nodal Cones`,
+          pills: [`n = ${sub.n}`, "ℓ = 2 (d)", "2 Nodal Cones", capPill],
+          body: `Two primary lobes along <strong>+Z and −Z</strong> encircled by an equatorial torus ring in the XY plane. Because <strong>ℓ = 2</strong>, it still has <strong>2 angular nodal surfaces</strong>—here shaped as a <strong>double-cone</strong> (at θ = 54.7° and 125.3° from the Z-axis) separating the ring from the polar lobes!`,
+          takeaway: `Whether shaped as 2 flat planes (dxy, dxz, dyz, dx²−y²) or a double-cone (dz²), every d-orbital has <strong>ℓ = 2 angular nodes</strong> and holds at most 2 electrons.`,
+          tryNext: state.showNodalPlanes
+            ? `Rotate ${fullName} to see the cyan double-cone nest right in the gap between the Z-axis lobes and the XY donut ring!`
+            : `Click <strong>💠 Nodal Planes</strong> in the top bar to reveal the 54.7° double-cone node separating the torus ring from the Z lobes!`
+        });
+      } else {
+        const planeDesc = idx === 0 ? "between the X and Y axes (XY plane)"
+          : idx === 1 ? "between the X and Z axes (XZ plane)"
+          : idx === 2 ? "between the Y and Z axes (YZ plane)"
+          : "directly along the X and Y axes";
+        updateExplainer({
+          badge: `d Orbital · 2 Nodal Planes (n = ${sub.n})`,
+          title: `${fullName} Orbital — ${nodeInfo.summary}`,
+          pills: [`n = ${sub.n}`, "ℓ = 2 (d)", "2 Nodal Planes", capPill],
+          body: `Four clover lobes lying <strong>${planeDesc}</strong>, carved out by <strong>${nodeInfo.summary}</strong> intersecting at the nucleus. Having <strong>ℓ = 2</strong> nodal planes gives the wave sharper curvature and higher energy than s or p orbitals in the same shell.`,
+          takeaway: `All 4 lobes separated by these two crossing nodal planes belong to <strong>ONE ${fullName} orbital</strong> (2 electrons max total).`,
+          tryNext: state.showNodalPlanes
+            ? `Click <strong>3dz²</strong> (the 5th pill in ${sub.id}) to see how ℓ = 2 can also form a nodal double-cone!`
+            : `Click <strong>💠 Nodal Planes</strong> in the top bar to visualize the two crossing zero-probability walls slicing ${fullName} into four lobes!`
+        });
+      }
+    } else {
+      updateExplainer({
+        badge: `f Orbital · 3 Angular Nodal Surfaces (n = ${sub.n})`,
+        title: `${fullName} Orbital — ${nodeInfo.summary}`,
+        pills: [`n = ${sub.n}`, "ℓ = 3 (f)", "3 Nodal Surfaces", capPill],
+        body: `Because <strong>ℓ = 3</strong>, every <strong>f</strong> orbital is bisected by <strong>3 angular nodal surfaces</strong> (${nodeInfo.summary}) passing through the nucleus, dividing the standing wave into 6 to 8 lobes.`,
+        takeaway: `Notice the universal pattern: <strong>ℓ = number of angular nodal surfaces</strong> (s = 0, p = 1, d = 2, f = 3), while each orbital still holds at most 2 spin-paired electrons.`,
+        tryNext: state.showNodalPlanes
+          ? `Try clicking <strong>fxyz</strong> vs <strong>fz³</strong> in the ${sub.id} row to compare 3 orthogonal planes against a plane + double-cone!`
+          : `Click <strong>💠 Nodal Planes</strong> in the top bar to see all 3 zero-probability nodal surfaces intersecting at the nucleus!`
+      });
+    }
+  }
+
+  function renderLadder() {
+    let list = [...state.subshells];
+    if (!state.showHighShells) {
+      list = list.filter(s => s.energyRank <= 8 || s.electrons.some(e => e > 0));
+    }
+    if (state.orderMode === "energy") {
+      list.sort((a, b) => b.energyRank - a.energyRank);
+    } else {
+      const typeOrder = { s: 1, p: 2, d: 3, f: 4 };
+      list.sort((a, b) => (b.n - a.n) || (typeOrder[b.type] - typeOrder[a.type]));
+    }
+
+    const isLight = state.theme === "light";
+    ladderContainer.innerHTML = "";
+    list.forEach(sub => {
+      const anyOn = sub.electrons.some(e => e > 0);
+      const allOn = sub.electrons.every(e => e > 0);
+      const colorInfo = getSubColorInfo(sub);
+      const activeHex = isLight ? colorInfo.lightHex : colorInfo.hex;
+
+      const row = document.createElement("div");
+      row.className = "subshell-row" + (anyOn ? " has-active" : "") + (state.focusedId === sub.id ? " focused" : "");
+
+      const tag = document.createElement("div");
+      tag.className = "sub-tag";
+      tag.title = `Inspect ${sub.id} subshell (n=${sub.n}, ℓ=${sub.l}, ${sub.l} angular nodal surface${sub.l === 1 ? "" : "s"})`;
+      tag.innerHTML = `<span class="sub-dot" style="background:${activeHex}"></span><span>${sub.id}</span>`;
+      tag.addEventListener("click", () => {
+        state.focusedId = sub.id;
+        const totalE = sub.electrons.reduce((a, b) => a + b, 0);
+        updateExplainer({
+          badge: `${sub.id} Subshell · n = ${sub.n}, ℓ = ${sub.l}`,
+          title: `${sub.id} Subshell (${sub.labels.length} Orbital${sub.labels.length > 1 ? "s" : ""}, ${sub.l} Angular Node${sub.l === 1 ? "" : "s"}/Orbital)`,
+          pills: [`n = ${sub.n}`, `ℓ = ${sub.l} (${sub.type})`, `${sub.l} Nodal Surface${sub.l === 1 ? "" : "s"}`, `${totalE} / ${sub.labels.length * 2} e⁻`],
+          body: `The <strong>${sub.id}</strong> subshell has <strong>2ℓ + 1 = ${sub.labels.length}</strong> spatial orientation${sub.labels.length > 1 ? "s" : ""}, and each orbital has <strong>ℓ = ${sub.l}</strong> angular nodal surface${sub.l === 1 ? "" : "s"} passing through the nucleus.`,
+          takeaway: `Maximum subshell electron capacity follows 2(2ℓ + 1): s = 2, p = 6, d = 10, f = 14.`,
+          tryNext: `Click individual orbital pills to inspect each nodal surface, or toggle <strong>💠 Nodal Planes</strong> in the top bar.`
+        });
+        renderLadder();
+      });
+
+      const pillsWrap = document.createElement("div");
+      pillsWrap.className = "orbital-pills";
+      sub.labels.forEach((lbl, idx) => {
+        const shortLbl = sub.shortLabels ? sub.shortLabels[idx] : lbl;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const eCount = sub.electrons[idx];
+        const isOn = eCount > 0;
+        const isRecent = isOn && state.lastAdded && state.lastAdded.subId === sub.id && state.lastAdded.orbIdx === idx && (performance.now() - state.lastAdded.time < 1800);
+        btn.className = "orb-toggle" + (isOn ? " on" : "") + (isRecent ? " just-added" : "");
+        if (isOn) {
+          btn.style.borderColor = activeHex;
+          btn.style.backgroundColor = activeHex + (isLight ? "24" : "33");
+        }
+        const spinHtml = eCount === 1 ? `<span class="spin-tag">↑</span>` : eCount === 2 ? `<span class="spin-tag">↑↓</span>` : "";
+        btn.innerHTML = `<span>${shortLbl}</span>${spinHtml}`;
+        btn.title = `Toggle ${sub.n}${lbl} 3D orbital (${eCount} e⁻)`;
+        btn.addEventListener("click", () => {
+          dismissToast();
+          stopAutoFill();
+          clearPresetChips();
+          state.aufbauZ = null;
+          sub.electrons[idx] = isOn ? 0 : 2;
+          state.focusedId = sub.id;
+          if (sub.electrons[idx] > 0 && sub.visMode === "hidden") sub.visMode = "solid";
+          if (sub.electrons[idx] > 0) {
+            describeIndividualOrbital(sub, idx);
+            autoFitZoom(false);
+          }
+          syncAll();
+        });
+        pillsWrap.appendChild(btn);
+      });
+
+      const ctrlWrap = document.createElement("div");
+      ctrlWrap.className = "row-controls";
+
+      const allBtn = document.createElement("button");
+      allBtn.type = "button";
+      allBtn.className = "all-btn";
+      allBtn.textContent = allOn ? "None" : "All";
+      allBtn.title = allOn
+        ? `Turn off ${sub.id}`
+        : (sub.labels.length > 1 ? `Turn on all ${sub.labels.length} ${sub.id} orbitals` : `Turn on ${sub.id}`);
+      allBtn.addEventListener("click", () => {
+        dismissToast();
+        stopAutoFill();
+        clearPresetChips();
+        state.aufbauZ = null;
+        const target = allOn ? 0 : 2;
+        sub.electrons.fill(target);
+        state.focusedId = sub.id;
+        if (target > 0 && sub.visMode === "hidden") sub.visMode = "solid";
+        if (target > 0) {
+          autoFitZoom(false);
+          if (sub.labels.length === 1) {
+            describeIndividualOrbital(sub, 0);
+          } else {
+            updateExplainer({
+              badge: `Full Subshell · ${sub.id}${toSup(sub.labels.length * 2)}`,
+              title: `All ${sub.labels.length} ${sub.id} Orbitals Combined (${sub.labels.length * 2} e⁻ Max)`,
+              pills: [`n = ${sub.n}`, `ℓ = ${sub.l} (${sub.type})`, `${sub.labels.length} Orbitals`],
+              body: sub.type === "p"
+                ? `Combining <strong>px + py + pz</strong> fills 3D space symmetrically along all three perpendicular axes (X, Y, and Z), with mutually perpendicular XY, XZ, and YZ nodal planes.`
+                : sub.type === "d"
+                ? `All 5 <strong>${sub.id}</strong> orientations (4 four-leaf clovers + dz²) pack together into a balanced 3D subshell.`
+                : `All 7 <strong>${sub.id}</strong> orientations combined around the nucleus.`,
+              takeaway: `Unsöld's Theorem: A completely filled (or half-filled) subshell always creates a spherically symmetric total electron density!`,
+              tryNext: `Toggle <strong>🔪 Cutaway</strong> to slice this filled ${sub.id} subshell open and inspect its interior.`
+            });
+          }
+        }
+        syncAll();
+      });
+      ctrlWrap.appendChild(allBtn);
+
+      const alphaBtn = document.createElement("button");
+      alphaBtn.type = "button";
+      alphaBtn.className = "alpha-pill";
+      alphaBtn.dataset.mode = sub.visMode;
+      alphaBtn.title = "Cycle visibility: Solid (90%) → Ghost (22%) → Off";
+      alphaBtn.textContent = sub.visMode === "solid" ? "● Solid" : sub.visMode === "ghost" ? "◌ Ghost" : "○ Off";
+      alphaBtn.addEventListener("click", () => {
+        const order = ["solid", "ghost", "hidden"];
+        sub.visMode = order[(order.indexOf(sub.visMode) + 1) % order.length];
+        state.xrayPreset = "custom";
+        updateXrayButtons();
+        renderLadder();
+      });
+
+      ctrlWrap.appendChild(alphaBtn);
+
+      row.appendChild(tag);
+      row.appendChild(pillsWrap);
+      row.appendChild(ctrlWrap);
+      ladderContainer.appendChild(row);
+    });
+  }
+
+  const SUPERSCRIPTS = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
+  function toSup(num) {
+    return String(num).split("").map(ch => SUPERSCRIPTS[ch] || ch).join("");
+  }
+
+  function getTotalElectrons() {
+    let total = 0;
+    state.subshells.forEach(s => {
+      s.electrons.forEach(e => { total += e; });
+    });
+    return total;
+  }
+
+  function updateReadouts() {
+    let activeOrbitals = 0;
+    let totalElectrons = 0;
+    const summaryParts = [];
+    const ordered = [...state.subshells].sort((a, b) => a.energyRank - b.energyRank);
+    ordered.forEach(s => {
+      const orbCount = s.electrons.filter(e => e > 0).length;
+      const eSum = s.electrons.reduce((a, b) => a + b, 0);
+      if (orbCount > 0) {
+        activeOrbitals += orbCount;
+        totalElectrons += eSum;
+        summaryParts.push(`${s.id}${toSup(eSum)}`);
+      }
+    });
+
+    hudOrbCount.textContent = activeOrbitals;
+    hudElectronReadout.textContent = `${totalElectrons} e⁻`;
+
+    if (state.aufbauZ !== null && state.aufbauZ >= 1 && state.aufbauZ <= 118) {
+      const el = ELEMENTS[state.aufbauZ];
+      elSymbol.textContent = el[0];
+      elName.textContent = `${el[1]} (Z = ${state.aufbauZ})`;
+      elHint.textContent = "Aufbau Ground State · ← / → keys";
+      configHeaderLabel.textContent = `Ground-State Electron Configuration (${el[1]})`;
+    } else if (totalElectrons === 0) {
+      elSymbol.textContent = "Z=0";
+      elName.textContent = "Bare Nucleus (0 e⁻)";
+      elHint.textContent = "Click +1 e⁻ to build Hydrogen";
+      configHeaderLabel.textContent = "Electron Configuration";
+    } else {
+      elSymbol.textContent = "Custom";
+      elName.textContent = `Custom (${totalElectrons} e⁻)`;
+      elHint.textContent = "Click +1 e⁻ to snap to Aufbau";
+      configHeaderLabel.textContent = "Active Subshell Occupancy (Custom)";
+    }
+
+    subElectronBtn.disabled = totalElectrons <= 0;
+    addElectronBtn.disabled = totalElectrons >= 118;
+
+    configOutput.textContent = summaryParts.length
+      ? `${summaryParts.join(" ")}  (${totalElectrons} e⁻ in ${activeOrbitals} orbital${activeOrbitals === 1 ? "" : "s"})`
+      : "None selected (0 e⁻)";
+  }
+
+  function syncAll() {
+    updateReadouts();
+    renderDiagStrip();
+    renderLadder();
+  }
+
+  // Keyboard shortcuts for effortless live lecturing & exploration
+  window.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+    if (e.key === "ArrowRight" || e.key === "=" || e.key === "+") {
+      e.preventDefault();
+      dismissToast();
+      stopAutoFill();
+      clearPresetChips();
+      setAufbauElectronCount(getTotalElectrons() + 1);
+    } else if (e.key === "ArrowLeft" || e.key === "-" || e.key === "_") {
+      e.preventDefault();
+      dismissToast();
+      stopAutoFill();
+      clearPresetChips();
+      setAufbauElectronCount(getTotalElectrons() - 1);
+    } else if (e.key === "n" || e.key === "N") {
+      toggleNodalPlanes();
+    } else if (e.key === "c" || e.key === "C") {
+      toggleCutaway();
+    } else if (e.key === "p" || e.key === "P") {
+      phaseBtn.click();
+    } else if (e.code === "Space" && document.activeElement === document.body) {
+      e.preventDefault();
+      toggleAutoSpin();
+    }
+  });
+
+  // =========================================================================
+  // QUANTUM-MECHANICALLY ACCURATE REAL SPHERICAL HARMONICS + NODAL SURFACES
+  // =========================================================================
+  const gl = glCanvas.getContext("webgl", { antialias: true, alpha: true, premultipliedAlpha: false });
+
+  const VS_SRC = `
+    attribute vec3 aPos;
+    attribute vec3 aNorm;
+    attribute float aPhase;
+
+    uniform mat3 uRot;
+    uniform float uScale;
+    uniform float uZoom;
+    uniform vec2 uViewport;
+    uniform float uFocalPx;
+
+    varying vec3 vNorm;
+    varying vec3 vLocalPos;
+    varying vec3 vAtomPos;
+    varying float vPhase;
+
+    void main() {
+      vec3 atomPos = aPos * uScale;
+      vec3 pos = uRot * atomPos;
+      vec3 norm = normalize(uRot * aNorm);
+      vNorm = norm;
+      vLocalPos = aPos;
+      vAtomPos = atomPos;
+      vPhase = aPhase;
+
+      float camDist = 920.0;
+      float denom = max(140.0, camDist + pos.z);
+      float pxScale = (uFocalPx * uZoom) / denom;
+      float ndcX = (pos.x * pxScale) / (uViewport.x * 0.5);
+      float ndcY = (pos.y * pxScale) / (uViewport.y * 0.5);
+      float ndcZ = clamp(pos.z / 2400.0, -0.98, 0.98);
+      gl_Position = vec4(ndcX, ndcY, ndcZ, 1.0);
+    }
+  `;
+
+  const FS_SRC = `
+    precision mediump float;
+
+    varying vec3 vNorm;
+    varying vec3 vLocalPos;
+    varying vec3 vAtomPos;
+    varying float vPhase;
+
+    uniform vec3 uColor;
+    uniform float uAlpha;
+    uniform float uShaderMode; // 0 = orbital, 1 = nucleus, 2 = nodal surface
+    uniform float uCutMode;
+    uniform float uPulseBoost;
+    uniform float uPhaseMode;
+
+    void main() {
+      if (uShaderMode < 0.5 || uShaderMode > 1.5) {
+        if (uCutMode > 0.5 && uCutMode < 1.5 && vAtomPos.x > 0.0) {
+          discard;
+        }
+        if (uCutMode > 1.5 && vAtomPos.y > 0.0) {
+          discard;
+        }
+      }
+
+      if (uShaderMode > 0.5 && uShaderMode < 1.5) {
+        vec3 n = normalize(vNorm);
+        if (!gl_FrontFacing) n = -n;
+        float centerGlow = pow(max(0.0, -n.z), 1.4);
+        vec3 col = mix(vec3(0.98, 0.72, 0.12), vec3(1.0, 1.0, 1.0), centerGlow);
+        gl_FragColor = vec4(col, 1.0);
+        return;
+      }
+
+      if (uShaderMode > 1.5) {
+        vec3 n = normalize(vNorm);
+        if (!gl_FrontFacing) n = -n;
+        float rNorm = clamp(length(vLocalPos), 0.0, 1.0);
+        float edgeGlow = smoothstep(0.84, 1.0, rNorm);
+        float fresnel = pow(1.0 - abs(n.z), 1.6);
+        vec3 baseNodeCol = uColor;
+        vec3 rimCol = mix(baseNodeCol, vec3(1.0), 0.65);
+        vec3 finalNodeCol = mix(baseNodeCol, rimCol, max(edgeGlow * 0.85, fresnel * 0.45));
+        float finalAlpha = uAlpha * (1.0 - smoothstep(0.96, 1.0, rNorm) * 0.35) + edgeGlow * 0.24;
+        gl_FragColor = vec4(finalNodeCol, clamp(finalAlpha, 0.0, 0.85));
+        return;
+      }
+
+      vec3 n = normalize(vNorm);
+      bool isInteriorWall = !gl_FrontFacing;
+      if (isInteriorWall) n = -n;
+
+      vec3 keyDir = normalize(vec3(-0.42, 0.74, -0.52));
+      vec3 fillDir = normalize(vec3(0.55, -0.35, -0.45));
+      vec3 viewDir = vec3(0.0, 0.0, -1.0);
+      vec3 halfVec = normalize(keyDir + viewDir);
+
+      float keyDiff = max(dot(n, keyDir), 0.0);
+      float fillDiff = max(dot(n, fillDir), 0.0) * 0.24;
+      float spec = pow(max(dot(n, halfVec), 0.0), 34.0) * 0.34;
+      float rim = pow(1.0 - max(dot(n, viewDir), 0.0), 2.3) * 0.26;
+
+      float rDist = length(vLocalPos);
+      float nodeAO = smoothstep(0.02, 0.32, rDist) * 0.30 + 0.70;
+
+      vec3 baseAlbedo = uColor;
+      if (uPhaseMode > 0.5) {
+        vec3 posPhaseCol = vec3(0.22, 0.74, 0.98);
+        vec3 negPhaseCol = vec3(0.98, 0.57, 0.24);
+        vec3 phaseTint = vPhase >= 0.0 ? posPhaseCol : negPhaseCol;
+        baseAlbedo = mix(uColor, phaseTint, 0.72);
+      }
+
+      float interiorShade = isInteriorWall ? 0.76 : 1.0;
+      vec3 litCol = baseAlbedo * nodeAO * interiorShade * (0.36 + keyDiff * 0.64 + fillDiff)
+                  + vec3(1.0) * (spec * (isInteriorWall ? 0.35 : 1.0) + rim * 0.42);
+
+      if (uCutMode > 0.5) {
+        float sliceCoord = (uCutMode < 1.5) ? abs(vAtomPos.x) : abs(vAtomPos.y);
+        float cutEdge = 1.0 - smoothstep(0.0, 2.4, sliceCoord);
+        litCol = mix(litCol, mix(baseAlbedo, vec3(1.0), 0.58), cutEdge * 0.78);
+      }
+
+      litCol += vec3(0.32, 0.28, 0.12) * uPulseBoost;
+      gl_FragColor = vec4(clamp(litCol, 0.0, 1.0), uAlpha);
+    }
+  `;
+
+  function compileShader(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    return sh;
+  }
+
+  let prog = null;
+  let locs = {};
+  if (gl) {
+    prog = gl.createProgram();
+    gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, VS_SRC));
+    gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, FS_SRC));
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+
+    locs = {
+      aPos: gl.getAttribLocation(prog, "aPos"),
+      aNorm: gl.getAttribLocation(prog, "aNorm"),
+      aPhase: gl.getAttribLocation(prog, "aPhase"),
+      uRot: gl.getUniformLocation(prog, "uRot"),
+      uScale: gl.getUniformLocation(prog, "uScale"),
+      uZoom: gl.getUniformLocation(prog, "uZoom"),
+      uViewport: gl.getUniformLocation(prog, "uViewport"),
+      uFocalPx: gl.getUniformLocation(prog, "uFocalPx"),
+      uColor: gl.getUniformLocation(prog, "uColor"),
+      uAlpha: gl.getUniformLocation(prog, "uAlpha"),
+      uShaderMode: gl.getUniformLocation(prog, "uShaderMode"),
+      uCutMode: gl.getUniformLocation(prog, "uCutMode"),
+      uPulseBoost: gl.getUniformLocation(prog, "uPulseBoost"),
+      uPhaseMode: gl.getUniformLocation(prog, "uPhaseMode")
+    };
+  }
+
+  function evalRealSphericalHarmonic(type, idx, x, y, z) {
+    if (type === "s") return 1.0;
+    if (type === "p") {
+      if (idx === 0) return x;
+      if (idx === 1) return y;
+      return z;
+    }
+    if (type === "d") {
+      if (idx === 0) return 2.0 * x * y;
+      if (idx === 1) return 2.0 * x * z;
+      if (idx === 2) return 2.0 * y * z;
+      if (idx === 3) return (x * x - y * y);
+      return 0.5 * (3.0 * z * z - 1.0);
+    }
+    if (idx === 0) return 0.5 * z * (5.0 * z * z - 3.0);
+    if (idx === 1) return 0.726184 * x * (5.0 * z * z - 1.0);
+    if (idx === 2) return 0.726184 * y * (5.0 * z * z - 1.0);
+    if (idx === 3) return 2.598076 * z * (x * x - y * y);
+    if (idx === 4) return 5.196152 * x * y * z;
+    if (idx === 5) return x * (x * x - 3.0 * y * y);
+    return y * (3.0 * x * x - y * y);
+  }
+
+  function uploadGpuBuffers(verts, norms, phases, indices) {
+    const posBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+
+    const normBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, normBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(norms), gl.STATIC_DRAW);
+
+    const phaseBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, phaseBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(phases), gl.STATIC_DRAW);
+
+    const idxBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(indices), gl.STATIC_DRAW);
+
+    return { posBuf, normBuf, phaseBuf, idxBuf, count: indices.length };
+  }
+
+  function buildSphericalHarmonicMesh(type, idx, nTheta, nPhi) {
+    const typePeakScale = type === "s" ? 0.78 : 1.00;
+    const shapeGamma = 0.82;
+
+    function surfaceEval(theta, phi) {
+      const st = Math.sin(theta);
+      const ct = Math.cos(theta);
+      const cp = Math.cos(phi);
+      const sp = Math.sin(phi);
+      const ux = st * cp;
+      const uy = st * sp;
+      const uz = ct;
+      const rawY = evalRealSphericalHarmonic(type, idx, ux, uy, uz);
+      const r = typePeakScale * Math.pow(Math.max(0.0, Math.abs(rawY)), shapeGamma);
+      return { pt: [r * ux, r * uy, r * uz], sign: rawY >= 0 ? 1.0 : -1.0 };
+    }
+
+    const verts = [];
+    const norms = [];
+    const phases = [];
+    const indices = [];
+    const eps = 0.0025;
+
+    for (let i = 0; i <= nTheta; i++) {
+      const theta = (i / nTheta) * Math.PI;
+      for (let j = 0; j <= nPhi; j++) {
+        const phi = (j / nPhi) * Math.PI * 2;
+        const ev = surfaceEval(theta, phi);
+        const p = ev.pt;
+        verts.push(p[0], p[1], p[2]);
+        phases.push(ev.sign);
+
+        const thA = Math.max(0.0005, theta - eps);
+        const thB = Math.min(Math.PI - 0.0005, theta + eps);
+        const pThA = surfaceEval(thA, phi).pt;
+        const pThB = surfaceEval(thB, phi).pt;
+        const dTh = [
+          (pThB[0] - pThA[0]) / (thB - thA),
+          (pThB[1] - pThA[1]) / (thB - thA),
+          (pThB[2] - pThA[2]) / (thB - thA)
+        ];
+
+        const pPhA = surfaceEval(theta, phi - eps).pt;
+        const pPhB = surfaceEval(theta, phi + eps).pt;
+        const dPh = [
+          (pPhB[0] - pPhA[0]) / (2 * eps),
+          (pPhB[1] - pPhA[1]) / (2 * eps),
+          (pPhB[2] - pPhA[2]) / (2 * eps)
+        ];
+
+        let nx = dTh[1] * dPh[2] - dTh[2] * dPh[1];
+        let ny = dTh[2] * dPh[0] - dTh[0] * dPh[2];
+        let nz = dTh[0] * dPh[1] - dTh[1] * dPh[0];
+        let nLen = Math.hypot(nx, ny, nz);
+
+        if (nLen < 1e-6) {
+          nx = Math.sin(theta) * Math.cos(phi);
+          ny = Math.sin(theta) * Math.sin(phi);
+          nz = Math.cos(theta);
+          nLen = Math.hypot(nx, ny, nz) || 1;
+        }
+        norms.push(nx / nLen, ny / nLen, nz / nLen);
+      }
+    }
+
+    const stride = nPhi + 1;
+    for (let i = 0; i < nTheta; i++) {
+      for (let j = 0; j < nPhi; j++) {
+        const a = i * stride + j;
+        const b = (i + 1) * stride + j;
+        const c = i * stride + (j + 1);
+        const d = (i + 1) * stride + (j + 1);
+        indices.push(a, c, b, c, d, b);
+      }
+    }
+
+    return uploadGpuBuffers(verts, norms, phases, indices);
+  }
+
+  function buildNodalPlaneDiscMesh(normalVec) {
+    const [nx, ny, nz] = normalVec;
+    const up = Math.abs(nz) < 0.9 ? [0, 0, 1] : [1, 0, 0];
+    let ux = up[1] * nz - up[2] * ny;
+    let uy = up[2] * nx - up[0] * nz;
+    let uz = up[0] * ny - up[1] * nx;
+    const uLen = Math.hypot(ux, uy, uz) || 1;
+    ux /= uLen; uy /= uLen; uz /= uLen;
+
+    const vx = ny * uz - nz * uy;
+    const vy = nz * ux - nx * uz;
+    const vz = nx * uy - ny * ux;
+
+    const segs = 72;
+    const verts = [0, 0, 0];
+    const norms = [nx, ny, nz];
+    const phases = [1.0];
+    const indices = [];
+
+    for (let i = 0; i <= segs; i++) {
+      const a = (i / segs) * Math.PI * 2;
+      const ca = Math.cos(a);
+      const sa = Math.sin(a);
+      verts.push(ca * ux + sa * vx, ca * uy + sa * vy, ca * uz + sa * vz);
+      norms.push(nx, ny, nz);
+      phases.push(1.0);
+    }
+
+    for (let i = 1; i <= segs; i++) {
+      indices.push(0, i, i + 1);
+    }
+
+    return uploadGpuBuffers(verts, norms, phases, indices);
+  }
+
+  function buildNodalDoubleConeMesh(halfAngle) {
+    const verts = [];
+    const norms = [];
+    const phases = [];
+    const indices = [];
+    const nRad = 18;
+    const nPhi = 72;
+
+    const cones = [halfAngle, Math.PI - halfAngle];
+    let baseVertexOffset = 0;
+
+    cones.forEach((theta, cIdx) => {
+      const st = Math.sin(theta);
+      const ct = Math.cos(theta);
+      const signZ = cIdx === 0 ? 1 : -1;
+
+      for (let i = 0; i <= nRad; i++) {
+        const r = i / nRad;
+        for (let j = 0; j <= nPhi; j++) {
+          const phi = (j / nPhi) * Math.PI * 2;
+          const cp = Math.cos(phi);
+          const sp = Math.sin(phi);
+          verts.push(r * st * cp, r * st * sp, r * ct);
+          norms.push(ct * cp, ct * sp, -st * signZ);
+          phases.push(1.0);
+        }
+      }
+
+      const stride = nPhi + 1;
+      for (let i = 0; i < nRad; i++) {
+        for (let j = 0; j < nPhi; j++) {
+          const a = baseVertexOffset + i * stride + j;
+          const b = baseVertexOffset + (i + 1) * stride + j;
+          const c = baseVertexOffset + i * stride + (j + 1);
+          const d = baseVertexOffset + (i + 1) * stride + (j + 1);
+          indices.push(a, c, b, c, d, b);
+        }
+      }
+      baseVertexOffset += (nRad + 1) * stride;
+    });
+
+    return uploadGpuBuffers(verts, norms, phases, indices);
+  }
+
+  const uintExt = gl ? gl.getExtension("OES_element_index_uint") : null;
+  const GPU_MESH_CACHE = {};
+
+  function getGpuMesh(type, idx) {
+    const key = `${type}-${idx}`;
+    if (GPU_MESH_CACHE[key]) return GPU_MESH_CACHE[key];
+
+    const res = uintExt
+      ? (type === "nucleus" ? [28, 36] : type === "s" ? [64, 96] : type === "f" ? [128, 192] : [112, 168])
+      : (type === "nucleus" ? [24, 32] : type === "s" ? [48, 64] : [88, 136]);
+
+    const mesh = buildSphericalHarmonicMesh(type === "nucleus" ? "s" : type, idx, res[0], res[1]);
+    GPU_MESH_CACHE[key] = mesh;
+    return mesh;
+  }
+
+  function getNodalGpuMesh(surfaceDef) {
+    const key = surfaceDef.type === "plane"
+      ? `node-plane-${surfaceDef.n.map(v => v.toFixed(3)).join(",")}`
+      : `node-cone-${surfaceDef.halfAngle.toFixed(4)}`;
+    if (GPU_MESH_CACHE[key]) return GPU_MESH_CACHE[key];
+    const mesh = surfaceDef.type === "plane"
+      ? buildNodalPlaneDiscMesh(surfaceDef.n)
+      : buildNodalDoubleConeMesh(surfaceDef.halfAngle);
+    GPU_MESH_CACHE[key] = mesh;
+    return mesh;
+  }
+
+  let dragging = false;
+  let lastX = 0;
+  let lastY = 0;
+
+  canvasWrap.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button") || e.target.closest(".welcome-toast")) return;
+    dismissToast();
+    state.targetRotMat = null;
+    dragging = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    canvasWrap.setPointerCapture(e.pointerId);
+  });
+
+  canvasWrap.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    const rotStep = matMul(matRotX(dy * 0.009), matRotY(dx * 0.009));
+    state.rotMat = matMul(rotStep, state.rotMat);
+  });
+
+  const endDrag = (e) => {
+    if (!dragging) return;
+    dragging = false;
+    if (e && e.pointerId && canvasWrap.hasPointerCapture(e.pointerId)) {
+      canvasWrap.releasePointerCapture(e.pointerId);
+    }
+  };
+  canvasWrap.addEventListener("pointerup", endDrag);
+  canvasWrap.addEventListener("pointercancel", endDrag);
+  window.addEventListener("blur", () => { dragging = false; });
+
+  canvasWrap.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    dismissToast();
+    const factor = e.deltaY < 0 ? 1.09 : 0.91;
+    state.targetZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, state.targetZoom * factor));
+    state.zoom = state.targetZoom;
+  }, { passive: false });
+
+  let width = 760;
+  let height = 540;
+  let dpr = 1;
+
+  function resizeCanvases() {
+    const rect = canvasWrap.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = Math.max(300, rect.width || canvasWrap.clientWidth || 760);
+    height = Math.max(300, rect.height || canvasWrap.clientHeight || 540);
+
+    glCanvas.width = Math.round(width * dpr);
+    glCanvas.height = Math.round(height * dpr);
+    hudCanvas.width = Math.round(width * dpr);
+    hudCanvas.height = Math.round(height * dpr);
+    if (gl) {
+      gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+    }
+  }
+  if (typeof ResizeObserver !== "undefined") {
+    const ro = new ResizeObserver(resizeCanvases);
+    ro.observe(canvasWrap);
+  }
+  window.addEventListener("resize", resizeCanvases);
+  window.addEventListener("orientationchange", resizeCanvases);
+  resizeCanvases();
+
+  function transformVec(v, m) {
+    return [
+      m[0] * v[0] + m[1] * v[1] + m[2] * v[2],
+      m[3] * v[0] + m[4] * v[1] + m[5] * v[2],
+      m[6] * v[0] + m[7] * v[1] + m[8] * v[2]
+    ];
+  }
+
+  function projectPoint2D(v, cx, cy, focalPx) {
+    const camDist = 920.0;
+    const denom = Math.max(140.0, camDist + v[2]);
+    const scale = (focalPx * state.zoom) / denom;
+    return {
+      sx: cx + v[0] * scale,
+      sy: cy - v[1] * scale
+    };
+  }
+
+  function drawMesh(mesh, scale, alpha, colorRgb, shaderMode, pulseBoost = 0.0) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, mesh.posBuf);
+    gl.enableVertexAttribArray(locs.aPos);
+    gl.vertexAttribPointer(locs.aPos, 3, gl.FLOAT, false, 0, 0);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, mesh.normBuf);
+    gl.enableVertexAttribArray(locs.aNorm);
+    gl.vertexAttribPointer(locs.aNorm, 3, gl.FLOAT, false, 0, 0);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, mesh.phaseBuf);
+    gl.enableVertexAttribArray(locs.aPhase);
+    gl.vertexAttribPointer(locs.aPhase, 1, gl.FLOAT, false, 0, 0);
+
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.idxBuf);
+
+    gl.uniform1f(locs.uScale, scale);
+    gl.uniform1f(locs.uAlpha, alpha);
+    gl.uniform1f(locs.uShaderMode, shaderMode);
+    gl.uniform1f(locs.uPulseBoost, pulseBoost);
+    if (colorRgb) {
+      gl.uniform3fv(locs.uColor, colorRgb);
+    }
+
+    gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_INT, 0);
+  }
+
+  let lastShownZoomPct = -1;
+
+  function renderFrame() {
+    if (state.targetRotMat && !dragging) {
+      state.rotMat = lerpRotMatrix(state.rotMat, state.targetRotMat, 0.18);
+      let diff = 0;
+      for (let i = 0; i < 9; i++) diff += Math.abs(state.rotMat[i] - state.targetRotMat[i]);
+      if (diff < 0.005) {
+        state.rotMat = state.targetRotMat;
+        state.targetRotMat = null;
+      }
+    } else if (state.autoSpin && !dragging) {
+      state.rotMat = matMul(matRotY(0.006), state.rotMat);
+    }
+
+    if (Math.abs(state.targetZoom - state.zoom) > 0.0005) {
+      state.zoom += (state.targetZoom - state.zoom) * 0.16;
+    } else {
+      state.zoom = state.targetZoom;
+    }
+    const pct = Math.round(state.zoom * 100);
+    if (pct !== lastShownZoomPct) {
+      lastShownZoomPct = pct;
+      zoomReadout.textContent = pct + "%";
+    }
+
+    hudCtx.save();
+    hudCtx.scale(dpr, dpr);
+    hudCtx.clearRect(0, 0, width, height);
+
+    const cx = width * 0.5;
+    const cy = height * 0.5;
+    const focalPx = Math.min(width, height) * 1.48;
+    const m = state.rotMat;
+    const axisLen = Math.max(220, 220 / Math.max(0.22, state.zoom));
+
+    let maxR = 60;
+    state.subshells.forEach(s => {
+      if (s.electrons.some(e => e > 0) && s.visMode !== "hidden") {
+        maxR = Math.max(maxR, getSubshellOuterRadius(s));
+      }
+    });
+
+    // Subtle equatorial spatial reference ring around outermost active shell
+    if (maxR > 65) {
+      hudCtx.save();
+      hudCtx.beginPath();
+      const segs = 72;
+      for (let i = 0; i <= segs; i++) {
+        const ang = (i / segs) * Math.PI * 2;
+        const pt3 = [Math.cos(ang) * maxR * 0.98, Math.sin(ang) * maxR * 0.98, 0];
+        const p2 = projectPoint2D(transformVec(pt3, m), cx, cy, focalPx);
+        if (i === 0) hudCtx.moveTo(p2.sx, p2.sy);
+        else hudCtx.lineTo(p2.sx, p2.sy);
+      }
+      hudCtx.strokeStyle = state.theme === "light" ? "rgba(15, 23, 42, 0.08)" : "rgba(148, 163, 184, 0.12)";
+      hudCtx.setLineDash([3, 5]);
+      hudCtx.lineWidth = 1;
+      hudCtx.stroke();
+      hudCtx.restore();
+    }
+
+    if (state.cutaway) {
+      const cutR = Math.max(110, maxR);
+      hudCtx.save();
+      hudCtx.beginPath();
+      const segs = 64;
+      for (let i = 0; i <= segs; i++) {
+        const ang = (i / segs) * Math.PI * 2;
+        const pt3 = state.cutPlane === "x"
+          ? [0, Math.cos(ang) * cutR * 0.94, Math.sin(ang) * cutR * 0.94]
+          : [Math.cos(ang) * cutR * 0.94, 0, Math.sin(ang) * cutR * 0.94];
+        const p2 = projectPoint2D(transformVec(pt3, m), cx, cy, focalPx);
+        if (i === 0) hudCtx.moveTo(p2.sx, p2.sy);
+        else hudCtx.lineTo(p2.sx, p2.sy);
+      }
+      hudCtx.strokeStyle = state.theme === "light" ? "rgba(219, 39, 119, 0.35)" : "rgba(244, 114, 182, 0.38)";
+      hudCtx.setLineDash([5, 5]);
+      hudCtx.lineWidth = 1.3;
+      hudCtx.stroke();
+      hudCtx.restore();
+    }
+
+    const axisDefs = [
+      { dir: [axisLen, 0, 0], neg: [-axisLen, 0, 0], color: "#f87171", label: "X" },
+      { dir: [0, axisLen, 0], neg: [0, -axisLen, 0], color: "#4ade80", label: "Y" },
+      { dir: [0, 0, axisLen], neg: [0, 0, -axisLen], color: "#60a5fa", label: "Z" }
+    ];
+
+    if (state.showAxes) axisDefs.forEach(ax => {
+      const pPos = projectPoint2D(transformVec(ax.dir, m), cx, cy, focalPx);
+      const pNeg = projectPoint2D(transformVec(ax.neg, m), cx, cy, focalPx);
+      hudCtx.beginPath();
+      hudCtx.moveTo(pNeg.sx, pNeg.sy);
+      hudCtx.lineTo(pPos.sx, pPos.sy);
+      hudCtx.strokeStyle = ax.color;
+      hudCtx.globalAlpha = 0.48;
+      hudCtx.lineWidth = 1.4;
+      hudCtx.stroke();
+
+      hudCtx.globalAlpha = 0.95;
+      hudCtx.fillStyle = ax.color;
+      hudCtx.font = "bold 12px system-ui, sans-serif";
+      hudCtx.fillText(ax.label, pPos.sx + 5, pPos.sy + 4);
+      hudCtx.globalAlpha = 1.0;
+    });
+    hudCtx.restore();
+
+    if (gl && prog) {
+      gl.clearColor(0, 0, 0, 0);
+      gl.clearDepth(1.0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthFunc(gl.LESS);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+      const rotColMajor = new Float32Array([
+        m[0], m[3], m[6],
+        m[1], m[4], m[7],
+        m[2], m[5], m[8]
+      ]);
+
+      gl.uniformMatrix3fv(locs.uRot, false, rotColMajor);
+      gl.uniform1f(locs.uZoom, state.zoom);
+      gl.uniform2f(locs.uViewport, width, height);
+      gl.uniform1f(locs.uFocalPx, focalPx);
+      const cutModeVal = !state.cutaway ? 0.0 : (state.cutPlane === "x" ? 1.0 : 2.0);
+      gl.uniform1f(locs.uCutMode, cutModeVal);
+      gl.uniform1f(locs.uPhaseMode, state.showPhase ? 1.0 : 0.0);
+
+      gl.depthMask(true);
+      gl.enable(gl.CULL_FACE);
+      gl.cullFace(gl.BACK);
+
+      const nucScale = Math.max(7.5, 6.5 / Math.sqrt(Math.max(0.25, state.zoom)));
+      drawMesh(getGpuMesh("nucleus", 0), nucScale, 1.0, null, 1.0);
+
+      if (state.cutaway) {
+        gl.disable(gl.CULL_FACE);
+      } else {
+        gl.enable(gl.CULL_FACE);
+        gl.cullFace(gl.BACK);
+      }
+
+      if (state.appMode !== "full") {
+        renderLayeredModeWebGL();
+      } else {
+      const solidSubs = state.subshells.filter(s => s.electrons.some(e => e > 0) && s.visMode === "solid");
+      solidSubs.sort((a, b) => getSubshellOuterRadius(a) - getSubshellOuterRadius(b));
+      const solidAlpha = state.cutaway ? 0.96 : (state.showNodalPlanes ? 0.82 : 0.90);
+      solidSubs.forEach(sub => {
+        const shellRadius = getSubshellOuterRadius(sub);
+        const colorRgb = getSubColorInfo(sub).rgb;
+        sub.electrons.forEach((eCount, idx) => {
+          if (eCount <= 0) return;
+          let pulse = 0.0;
+          if (state.lastAdded && state.lastAdded.subId === sub.id && state.lastAdded.orbIdx === idx) {
+            const age = (performance.now() - state.lastAdded.time) / 1000.0;
+            if (age >= 0 && age < 1.3) {
+              pulse = Math.sin((1.0 - age / 1.3) * Math.PI) * 0.85;
+            }
+          }
+          drawMesh(getGpuMesh(sub.type, idx), shellRadius, solidAlpha, colorRgb, 0.0, pulse);
+        });
+      });
+
+      const ghostSubs = state.subshells.filter(s => s.electrons.some(e => e > 0) && s.visMode === "ghost");
+      if (ghostSubs.length > 0) {
+        ghostSubs.sort((a, b) => getSubshellOuterRadius(a) - getSubshellOuterRadius(b));
+        gl.depthMask(false);
+        gl.enable(gl.CULL_FACE);
+        ghostSubs.forEach(sub => {
+          const shellRadius = getSubshellOuterRadius(sub);
+          const colorRgb = getSubColorInfo(sub).rgb;
+          sub.electrons.forEach((eCount, idx) => {
+            if (eCount <= 0) return;
+            const mesh = getGpuMesh(sub.type, idx);
+            gl.cullFace(gl.FRONT);
+            drawMesh(mesh, shellRadius, 0.16, colorRgb, 0.0);
+            gl.cullFace(gl.BACK);
+            drawMesh(mesh, shellRadius, 0.25, colorRgb, 0.0);
+          });
+        });
+        gl.depthMask(true);
+      }
+
+      if (state.showNodalPlanes) {
+        const uniqueNodalDraws = new Map();
+        state.subshells.forEach(sub => {
+          if (sub.l === 0 || sub.visMode === "hidden") return;
+          const baseRadius = getSubshellOuterRadius(sub) * 1.14;
+          sub.electrons.forEach((eCount, idx) => {
+            if (eCount <= 0) return;
+            const def = NODAL_SURFACES[sub.type][idx];
+            if (!def || !def.surfaces) return;
+            def.surfaces.forEach(surf => {
+              const surfKey = surf.type === "plane"
+                ? `plane:${surf.n.map(v => v.toFixed(3)).join(",")}`
+                : `cone:${surf.halfAngle.toFixed(4)}`;
+              const prev = uniqueNodalDraws.get(surfKey);
+              if (!prev || baseRadius > prev.radius) {
+                uniqueNodalDraws.set(surfKey, { surf, radius: baseRadius });
+              }
+            });
+          });
+        });
+
+        if (uniqueNodalDraws.size > 0) {
+          const nodeRgb = state.theme === "light" ? [0.03, 0.57, 0.70] : [0.13, 0.83, 0.93];
+          const nodeAlpha = state.theme === "light" ? 0.24 : 0.22;
+          gl.depthMask(false);
+          gl.disable(gl.CULL_FACE);
+          uniqueNodalDraws.forEach(({ surf, radius }) => {
+            drawMesh(getNodalGpuMesh(surf), radius, nodeAlpha, nodeRgb, 2.0);
+          });
+          gl.depthMask(true);
+        }
+      }
+      } // end else (state.appMode === "full")
+    }
+
+    requestAnimationFrame(renderFrame);
+  }
+
+  renderColorLegend();
+  syncAll();
+  requestAnimationFrame(renderFrame);
+})();
+</script>
+</body>
+</html>
