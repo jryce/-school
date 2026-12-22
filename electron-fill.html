@@ -1,0 +1,4158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aufbau Bus Dispatch — Orbital Diagram Simulator</title>
+<style>
+  :root {
+    --bg-sky-top: #cfe8ff;
+    --bg-sky-bot: #eef7ff;
+    --surface: #ffffff;
+    --border: #cbd5e1;
+    --text-main: #0f172a;
+    --text-muted: #475569;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accent-bg: #eff6ff;
+    --bus-yellow: #facc15;
+    --bus-trim: #1e293b;
+    --ok: #16a34a;
+    --ok-bg: #dcfce7;
+    --ok-border: #86efac;
+    --warn: #d97706;
+    --warn-bg: #fef3c7;
+    --warn-border: #fcd34d;
+    --err: #dc2626;
+    --err-bg: #fee2e2;
+    --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-eq: "Outfit", ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-ui);
+    background: linear-gradient(180deg, var(--bg-sky-top) 0%, var(--bg-sky-bot) 52%, #d1fae5 100%);
+    color: var(--text-main);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 10px 14px;
+    transition: background 0.25s ease;
+  }
+
+  body[data-view="orbital"] {
+    background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 1200px;
+    min-height: calc(100dvh - 16px);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* Top Navigation Bar */
+  .topbar {
+    background: rgba(255, 255, 255, 0.97);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 7px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  }
+
+  .brand { display: flex; align-items: center; gap: 8px; }
+  .brand-badge {
+    background: var(--bus-yellow);
+    border: 2px solid var(--bus-trim);
+    border-radius: 8px;
+    padding: 3px 7px;
+    font-weight: 900;
+    font-size: 0.85rem;
+    box-shadow: 0 2px 0 var(--bus-trim);
+    transition: all 0.2s ease;
+  }
+  body[data-view="orbital"] .brand-badge {
+    background: #1e3a8a;
+    color: #ffffff;
+    border-color: #1e40af;
+    box-shadow: 0 2px 0 #0f172a;
+  }
+  .brand-title { font-weight: 800; font-size: 0.96rem; line-height: 1.1; }
+  .brand-sub { font-size: 0.69rem; color: var(--text-muted); font-weight: 600; }
+
+  .mode-tabs {
+    display: flex;
+    gap: 4px;
+    background: #f1f5f9;
+    padding: 3px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+  }
+  .mode-btn {
+    border: none;
+    background: transparent;
+    padding: 5px 9px;
+    border-radius: 7px;
+    font-size: 0.77rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    cursor: pointer;
+    min-height: 36px;
+    transition: all 0.15s ease;
+  }
+  .mode-btn:hover { color: var(--text-main); }
+  .mode-btn.active {
+    background: #ffffff;
+    color: var(--accent);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  }
+  .mode-btn.enrich-tab.active {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #f59e0b;
+  }
+
+  .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .pill-btn {
+    border: 1.5px solid var(--border);
+    background: #ffffff;
+    color: var(--text-main);
+    border-radius: 9px;
+    padding: 5px 9px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: transform 0.1s ease, background 0.15s ease;
+  }
+  .pill-btn:hover { background: #f8fafc; transform: translateY(-1px); }
+  .pill-btn.rules-btn { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+  .pill-btn.contract-btn { background: #fef9c3; border-color: #eab308; color: #854d0e; }
+  .pill-btn.chem-btn { background: #eff6ff; border-color: #93c5fd; color: #1e40af; }
+
+  /* Prominent Hero Perspective Switcher */
+  .world-switch-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    border: 2.5px solid #f59e0b;
+    border-radius: 13px;
+    padding: 3px 5px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.28), 0 0 0 2px rgba(250, 204, 21, 0.22);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  body[data-view="orbital"] .world-switch-wrap {
+    border-color: #38bdf8;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.35), 0 0 0 2px rgba(56, 189, 248, 0.28);
+  }
+  .world-switch-tag {
+    font-size: 0.62rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #fde047;
+    padding-left: 5px;
+    line-height: 1.05;
+    user-select: none;
+  }
+  body[data-view="orbital"] .world-switch-tag { color: #7dd3fc; }
+  .world-switch {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 9px;
+    padding: 2px;
+    gap: 3px;
+  }
+  .world-opt {
+    border: none;
+    background: transparent;
+    color: #e2e8f0;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    font-weight: 900;
+    cursor: pointer;
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.16s ease;
+  }
+  .world-opt:hover { color: #ffffff; background: rgba(255, 255, 255, 0.12); }
+  .world-opt.active.bus {
+    background: linear-gradient(180deg, #fef08a, #facc15);
+    color: #0f172a;
+    box-shadow: 0 2px 8px rgba(250, 204, 21, 0.45);
+  }
+  .world-opt.active.orbital {
+    background: linear-gradient(180deg, #7dd3fc, #38bdf8);
+    color: #0f172a;
+    box-shadow: 0 2px 8px rgba(56, 189, 248, 0.48);
+  }
+
+  /* Difficulty Toggle Pill */
+  .diff-toggle {
+    display: inline-flex;
+    background: #f1f5f9;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 9px;
+    padding: 2px;
+  }
+  .diff-opt {
+    border: none;
+    background: transparent;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 0.73rem;
+    font-weight: 800;
+    color: #475569;
+    cursor: pointer;
+    min-height: 30px;
+  }
+  .diff-opt.active.easy { background: #16a34a; color: #ffffff; }
+  .diff-opt.active.hard { background: #dc2626; color: #ffffff; }
+
+  /* Mission Strip */
+  .mission-bar {
+    background: rgba(255, 255, 255, 0.97);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 7px 13px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+  }
+
+  .target-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1 1 240px;
+    min-width: 0;
+  }
+  .element-tile {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #1e3a8a, #2563eb);
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-eq);
+    box-shadow: 0 3px 8px rgba(37, 99, 235, 0.25);
+    flex-shrink: 0;
+  }
+  .element-tile.enrich-tile {
+    background: linear-gradient(135deg, #92400e, #d97706);
+    box-shadow: 0 3px 8px rgba(217, 119, 6, 0.3);
+  }
+  .el-z { font-size: 0.66rem; font-weight: 700; opacity: 0.9; line-height: 1; }
+  .el-sym { font-size: 1.18rem; font-weight: 900; line-height: 1.1; }
+
+  .mission-info { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
+  .mission-title {
+    font-size: 0.9rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .step-pill {
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: var(--accent-bg);
+    color: var(--accent);
+    border: 1px solid #bfdbfe;
+  }
+  .step-pill.training {
+    background: #fef3c7;
+    color: #b45309;
+    border-color: #f59e0b;
+  }
+  .step-pill.phase2 { background: #dcfce7; color: #15803d; border-color: #86efac; }
+  .step-pill.enrich { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
+  .mission-prompt {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-weight: 500;
+    line-height: 1.32;
+    overflow-wrap: break-word;
+  }
+
+  .mission-metrics {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    flex: 0 0 auto;
+  }
+  .metric-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    padding: 3px 9px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    min-width: 84px;
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+  .metric-box.cap-match {
+    background: #dcfce7;
+    border-color: #16a34a;
+  }
+  .metric-box.cap-match .metric-val { color: #15803d; }
+  .metric-box.cap-over {
+    background: #fef3c7;
+    border-color: #f59e0b;
+  }
+  .metric-box.cap-over .metric-val { color: #b45309; }
+  .metric-label { font-size: 0.61rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; color: var(--text-muted); }
+  .metric-val { font-family: var(--font-eq); font-size: 0.92rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+  /* Playground & Enrichment Selector Strips */
+  .playground-strip {
+    display: none;
+    background: rgba(255, 255, 255, 0.97);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 6px 13px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .playground-strip.visible { display: flex; }
+  .pg-controls { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+  .pg-controls label { font-size: 0.8rem; font-weight: 700; }
+  .pg-slider { width: 175px; accent-color: var(--accent); cursor: pointer; }
+  .pg-select { font-size: 16px; padding: 3px 8px; border-radius: 8px; border: 1.5px solid var(--border); font-weight: 700; background: #fff; }
+
+  /* Enrichment Exception Pills */
+  .enrich-strip {
+    display: none;
+    background: #fffbeb;
+    border: 1.5px solid #f59e0b;
+    border-radius: 12px;
+    padding: 7px 13px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .enrich-strip.visible { display: flex; }
+  .enrich-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .ex-pill {
+    border: 1.5px solid #d97706;
+    background: #ffffff;
+    color: #92400e;
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+    min-height: 36px;
+    transition: all 0.15s ease;
+  }
+  .ex-pill:hover { background: #fef3c7; }
+  .ex-pill.active {
+    background: #d97706;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(217, 119, 6, 0.35);
+  }
+  .ex-pill.solved::after { content: " ✓"; }
+
+  /* Main Stage: Side-by-Side Kid Curbside Pool + Staggered Bus Yard */
+  .stage-split {
+    display: grid;
+    grid-template-columns: 222px 1fr;
+    gap: 10px;
+    align-items: stretch;
+    flex: 1 1 auto;
+  }
+
+  /* Left Curbside Waiting Pool */
+  .curb-pool {
+    background: linear-gradient(180deg, #fef9c3 0%, #dcfce7 32%, #bbf7d0 100%);
+    border: 2px solid #65a30d;
+    border-radius: 15px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.1);
+    min-height: clamp(365px, 54dvh, 720px);
+    height: 100%;
+    position: relative;
+  }
+  body[data-view="orbital"] .curb-pool {
+    background: #f8fafc;
+    border-color: #475569;
+  }
+  .curb-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1.5px dashed rgba(15, 23, 42, 0.2);
+    padding-bottom: 6px;
+  }
+  .curb-title {
+    font-size: 0.78rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #14532d;
+  }
+  body[data-view="orbital"] .curb-title { color: #0f172a; }
+  .curb-badge {
+    background: #14532d;
+    color: #fef08a;
+    font-family: var(--font-eq);
+    font-weight: 900;
+    font-size: 0.78rem;
+    padding: 2px 7px;
+    border-radius: 99px;
+  }
+  body[data-view="orbital"] .curb-badge { background: #1e293b; color: #ffffff; }
+
+  .curb-sub {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #365314;
+    line-height: 1.25;
+  }
+  body[data-view="orbital"] .curb-sub { color: #475569; }
+
+  .kids-crowd {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 6px;
+    padding: 6px;
+    background: rgba(255, 255, 255, 0.72);
+    border-radius: 10px;
+    border: 1px solid rgba(101, 163, 13, 0.3);
+  }
+  body[data-view="orbital"] .kids-crowd {
+    background: #ffffff;
+    border-color: #cbd5e1;
+  }
+
+  /* Draggable Little Kid Avatar Token with e- Badge in the Pool */
+  .waiting-kid {
+    width: 36px;
+    height: 40px;
+    border-radius: 9px;
+    background: #ffffff;
+    border: 1.5px solid #1e293b;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 0 #1e293b;
+    position: relative;
+
+    transition: transform 0.16s ease, opacity 0.25s ease, box-shadow 0.16s ease;
+    user-select: none;
+  }
+  .waiting-kid.can-drag {
+    cursor: grab;
+    touch-action: none;
+  }
+  .waiting-kid.can-drag:hover {
+    transform: translateY(-2px) scale(1.06);
+    box-shadow: 0 4px 0 #1e293b, 0 0 0 2px #38bdf8;
+    z-index: 5;
+  }
+  .waiting-kid.can-drag:active {
+    cursor: grabbing;
+  }
+  .waiting-kid.walking-out {
+    transform: translateX(35px) scale(0.75);
+    opacity: 0;
+  }
+  .kid-e-tag {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 0.56rem;
+    font-weight: 900;
+    padding: 0 3px;
+    border-radius: 5px;
+    border: 1px solid #0f172a;
+    line-height: 1.2;
+  }
+  body[data-view="orbital"] .waiting-kid {
+    background: #eff6ff;
+    border: 2px solid #2563eb;
+    box-shadow: 0 2px 0 #1e3a8a;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+  }
+  body[data-view="orbital"] .waiting-kid svg { display: none; }
+  body[data-view="orbital"] .waiting-kid .kid-e-tag {
+    position: static;
+    background: transparent;
+    color: #1e3a8a;
+    border: none;
+    font-size: 0.74rem;
+  }
+
+  /* Flying Little-Kid Electron Token from Pool into Bus */
+  .flying-kid-token {
+    position: fixed;
+    z-index: 250;
+    pointer-events: none;
+    width: 34px;
+    height: 36px;
+    border-radius: 9px;
+    background: #fef08a;
+    border: 2px solid #1e293b;
+    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.35);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: left 0.62s cubic-bezier(0.22, 1, 0.36, 1), top 0.62s cubic-bezier(0.22, 1, 0.36, 1), transform 0.62s ease;
+  }
+  .flying-kid-token.promotion-slide {
+    background: #fde047;
+    border: 2.5px solid #d97706;
+    box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.4), 0 12px 24px rgba(15, 23, 42, 0.42);
+    transition: left 1.05s cubic-bezier(0.22, 1, 0.36, 1), top 1.05s cubic-bezier(0.22, 1, 0.36, 1), transform 1.05s ease;
+  }
+  body[data-view="orbital"] .flying-kid-token.promotion-slide {
+    background: #dbeafe;
+    border-color: #2563eb;
+    border-radius: 50%;
+    font-family: var(--font-eq);
+    font-weight: 900;
+    color: #1e3a8a;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.4), 0 12px 24px rgba(15, 23, 42, 0.35);
+  }
+  .bench-box.promoted-highlight {
+    border-color: #f59e0b !important;
+    background: #fef3c7 !important;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.45) !important;
+  }
+  body[data-view="orbital"] .bench-box.promoted-highlight {
+    border-color: #2563eb !important;
+    background: #dbeafe !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.35) !important;
+  }
+
+  /* Dragging Kid/Electron Ghost */
+  .kid-drag-ghost {
+    position: fixed;
+    z-index: 260;
+    pointer-events: none;
+    width: 40px;
+    height: 42px;
+    border-radius: 10px;
+    background: #fef08a;
+    border: 2px solid #1e293b;
+    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.36);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+  body[data-view="orbital"] .kid-drag-ghost {
+    background: #dbeafe;
+    border-color: #1d4ed8;
+    border-radius: 50%;
+    font-family: var(--font-eq);
+    font-weight: 900;
+    color: #1e3a8a;
+    font-size: 0.9rem;
+  }
+
+  @keyframes popIn {
+    from { transform: scale(0.7); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  /* Right Stage: Staggered Bus Lot / Orbital Diagram */
+  .yard-wrapper {
+    position: relative;
+    background: #334155;
+    border: 2px solid #94a3b8;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+    display: flex;
+    flex-direction: column;
+    transition: background 0.25s ease, border-color 0.25s ease;
+  }
+
+  body[data-view="orbital"] .yard-wrapper {
+    background: #ffffff;
+    border-color: #475569;
+  }
+
+  .yard-sky-header {
+    padding: 7px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 100%);
+    border-bottom: 2px solid #64748b;
+  }
+  body[data-view="orbital"] .yard-sky-header {
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .sky-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .energy-axis-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.92);
+    padding: 4px 9px;
+    border-radius: 8px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #1e293b;
+    border: 1px solid rgba(148, 163, 184, 0.5);
+  }
+
+  /* Dual Configuration Strip: Full Electron Config + Noble Gas Abbreviation, each with "What's this?" button */
+  .configs-row {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 7px;
+    width: 100%;
+  }
+  .config-box {
+    background: rgba(15, 23, 42, 0.93);
+    color: #f8fafc;
+    padding: 5px 9px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px;
+    min-height: 36px;
+    max-height: 68px;
+  }
+  .config-box.noble {
+    background: rgba(30, 27, 75, 0.94);
+    border-color: rgba(165, 180, 252, 0.35);
+  }
+  .config-text {
+    font-family: var(--font-eq);
+    font-size: 0.81rem;
+    font-weight: 800;
+    line-height: 1.45;
+    overflow-y: auto;
+    max-height: 56px;
+    flex: 1;
+    word-break: break-word;
+  }
+  .config-text::-webkit-scrollbar { width: 5px; }
+  .config-text::-webkit-scrollbar-thumb { background: #475569; border-radius: 99px; }
+  .config-text sup {
+    color: #fde047;
+    font-size: 0.72em;
+    margin-left: 1px;
+    margin-right: 4px;
+  }
+  .config-box.noble .noble-bracket {
+    color: #93c5fd;
+    font-weight: 900;
+    margin-right: 4px;
+  }
+  .whats-this-btn {
+    border: 1px solid rgba(253, 224, 71, 0.55);
+    background: rgba(250, 204, 21, 0.16);
+    color: #fef08a;
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-size: 0.67rem;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    min-height: 26px;
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+  .whats-this-btn:hover {
+    background: rgba(250, 204, 21, 0.3);
+    transform: translateY(-1px);
+  }
+  .config-box.noble .whats-this-btn {
+    border-color: rgba(147, 197, 253, 0.55);
+    background: rgba(59, 130, 246, 0.22);
+    color: #dbeafe;
+  }
+  .config-box.noble .whats-this-btn:hover {
+    background: rgba(59, 130, 246, 0.38);
+  }
+
+  /* Scrollable Staggered Grid with Sticky Top Headers & Full-Height Gray Asphalt */
+  .lot-scroll {
+    width: 100%;
+    flex: 1 1 auto;
+    overflow-x: auto;
+    overflow-y: auto;
+    padding: 0 12px 12px;
+    min-height: clamp(325px, 48dvh, 660px);
+    max-height: clamp(420px, 60dvh, 720px);
+    background: linear-gradient(180deg, #475569 0%, #334155 100%);
+    display: block;
+    position: relative;
+  }
+  body[data-view="orbital"] .lot-scroll {
+    background: #ffffff;
+  }
+
+  .staggered-grid {
+    display: grid;
+    grid-template-columns: 44px minmax(112px, 1.12fr) minmax(216px, 2.16fr) minmax(320px, 3.2fr) minmax(424px, 4.24fr);
+    grid-auto-rows: minmax(48px, auto);
+    gap: 6px 9px;
+    width: 100%;
+    min-width: 1152px;
+    min-height: 100%;
+    align-content: end;
+    align-items: center;
+  }
+
+  .col-header {
+    position: sticky;
+    top: 0;
+    z-index: 25;
+    text-align: center;
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #f8fafc;
+    background: #1e293b;
+    padding: 6px 5px;
+    margin-top: 8px;
+    border-radius: 7px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.35);
+  }
+  body[data-view="orbital"] .col-header {
+    color: #1e293b;
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  }
+
+  .energy-marker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #cbd5e1;
+    font-size: 0.72rem;
+    font-weight: 800;
+    user-select: none;
+  }
+  body[data-view="orbital"] .energy-marker { color: #475569; }
+
+  .parking-bay {
+    min-height: 46px;
+    border-radius: 10px;
+    border: 1.5px dashed rgba(255, 255, 255, 0.22);
+    background: rgba(15, 23, 42, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    position: relative;
+    transition: all 0.18s ease;
+  }
+  body[data-view="orbital"] .parking-bay {
+    border-color: #cbd5e1;
+    background: #f8fafc;
+  }
+
+  .staggered-grid.hard-mode .parking-bay:not(.has-bus) {
+    border-color: transparent;
+    background: rgba(15, 23, 42, 0.06);
+  }
+  body[data-view="orbital"] .staggered-grid.hard-mode .parking-bay:not(.has-bus) {
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .staggered-grid.easy-mode .parking-bay.next-hint {
+    border-color: #fde047;
+    border-width: 2px;
+    background: rgba(250, 204, 21, 0.18);
+    box-shadow: inset 0 0 10px rgba(250, 204, 21, 0.18);
+  }
+  body[data-view="orbital"] .staggered-grid.easy-mode .parking-bay.next-hint {
+    border-color: #2563eb;
+    background: #eff6ff;
+  }
+
+  .parking-bay.drag-over {
+    border-style: solid !important;
+    border-color: #38bdf8 !important;
+    background: rgba(56, 189, 248, 0.24) !important;
+    transform: scale(1.01);
+  }
+
+  /* Bus Unit & Progressive Fleet Liveries */
+  .bus-unit {
+    width: 100%;
+    min-width: max-content;
+    background: linear-gradient(180deg, var(--bus-top, #fde047) 0%, var(--bus-mid, #facc15) 65%, var(--bus-bot, #eab308) 100%);
+    border: 2px solid #1e293b;
+    border-radius: 9px 15px 8px 8px;
+    padding: 4px 7px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: 0 4px 0 #0f172a, 0 6px 12px rgba(0, 0, 0, 0.25);
+    position: relative;
+  }
+  .bus-unit.newly-dispatched {
+    animation: busRollIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .bus-unit.fleet-s { --bus-top: #fef08a; --bus-mid: #facc15; --bus-bot: #eab308; }
+  .bus-unit.fleet-p { --bus-top: #fed7aa; --bus-mid: #fb923c; --bus-bot: #ea580c; }
+  .bus-unit.fleet-d { --bus-top: #bae6fd; --bus-mid: #38bdf8; --bus-bot: #0284c7; }
+  .bus-unit.fleet-f { --bus-top: #e9d5ff; --bus-mid: #c084fc; --bus-bot: #9333ea; }
+  .bus-unit.tier-high { border-width: 2.5px; box-shadow: 0 4px 0 #0f172a, 0 0 0 2px rgba(255,255,255,0.45) inset, 0 6px 12px rgba(0, 0, 0, 0.25); }
+  .bus-unit::after {
+    content: "";
+    position: absolute;
+    bottom: -5px;
+    left: 12px;
+    right: 12px;
+    height: 6px;
+    background: radial-gradient(circle at 8px 3px, #0f172a 4px, transparent 4.5px),
+                radial-gradient(circle at calc(100% - 8px) 3px, #0f172a 4px, transparent 4.5px);
+    pointer-events: none;
+  }
+
+  body[data-view="orbital"] .bus-unit {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 4px 4px;
+  }
+  body[data-view="orbital"] .bus-unit::after { display: none; }
+
+  @keyframes busRollIn {
+    from { opacity: 0; transform: translateX(-16px) scale(0.96); }
+    to { opacity: 1; transform: translateX(0) scale(1); }
+  }
+
+  .bus-route-tag {
+    background: #1e293b;
+    color: #fde047;
+    font-family: var(--font-eq);
+    font-weight: 900;
+    font-size: 0.76rem;
+    padding: 3px 5px;
+    border-radius: 6px;
+    min-width: 28px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  body[data-view="orbital"] .bus-route-tag {
+    background: #e2e8f0;
+    color: #0f172a;
+    border: 1px solid #94a3b8;
+  }
+
+  .benches-row { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+
+  /* Bench Box with Back-to-Back Center Divider (fixed dimensions so bus width never shifts) */
+  .bench-box {
+    display: flex;
+    align-items: center;
+    background: #ffffff;
+    border: 1.5px solid #334155;
+    border-radius: 6px;
+    overflow: hidden;
+    height: 34px;
+    width: 50px;
+    flex: 0 0 50px;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.12);
+    position: relative;
+  }
+  .bench-box::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 3px;
+    bottom: 3px;
+    width: 2px;
+    transform: translateX(-50%);
+    background: #94a3b8;
+    border-radius: 2px;
+    pointer-events: none;
+  }
+  body[data-view="orbital"] .bench-box {
+    border: 2px solid #0f172a;
+    border-radius: 2px;
+    box-shadow: none;
+    height: 34px;
+    width: 46px;
+    flex: 0 0 46px;
+  }
+  body[data-view="orbital"] .bench-box::after { display: none; }
+
+  .bench-box.has-violation {
+    border-color: #dc2626 !important;
+    background: #fef2f2 !important;
+  }
+  .bench-box.kid-drop-hover {
+    border-color: #2563eb !important;
+    box-shadow: 0 0 0 2.5px #38bdf8 !important;
+    background: #e0f2fe !important;
+  }
+  .bench-box.kid-refuse-shake {
+    border-color: #dc2626 !important;
+    background: #fef2f2 !important;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.35) !important;
+    animation: refuseShake 0.34s ease;
+  }
+  @keyframes refuseShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    50% { transform: translateX(4px); }
+    75% { transform: translateX(-3px); }
+  }
+
+  /* Live Little-Kid Speech Bubble Complaint */
+  .kid-complaint-bubble {
+    position: fixed;
+    z-index: 280;
+    max-width: 265px;
+    background: #fef2f2;
+    border: 2.5px solid #dc2626;
+    border-radius: 13px;
+    padding: 8px 11px;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.28);
+    color: #7f1d1d;
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.32;
+    pointer-events: none;
+    animation: popIn 0.2s ease;
+  }
+  .kid-complaint-head {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.69rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #b91c1c;
+    margin-bottom: 2px;
+  }
+
+  .seat-btn {
+    width: 50%;
+    height: 100%;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    transition: background 0.12s ease;
+    position: relative;
+  }
+  .seat-btn:hover { background: #e0f2fe; }
+  .seat-btn.kid-drop-hover {
+    background: #bae6fd !important;
+    box-shadow: inset 0 0 0 2px #0284c7;
+  }
+
+  /* Little-Kid Electron Rider Facing Away From Seatmate in Bus */
+  .kid-rider-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 23px;
+    height: 28px;
+    border-radius: 4px;
+  }
+  .kid-rider-wrap.just-seated {
+    animation: popIn 0.2s ease;
+  }
+  .kid-rider-wrap.kid-up { background: #dbeafe; }
+  .kid-rider-wrap.kid-down { background: #fce7f3; }
+
+  .orb-arrow {
+    display: none;
+    font-family: var(--font-eq);
+    font-weight: 900;
+    font-size: 1.15rem;
+    line-height: 1;
+  }
+  body[data-view="orbital"] .kid-rider-wrap { background: transparent; border: none; }
+  body[data-view="orbital"] .kid-rider-wrap svg { display: none; }
+  body[data-view="orbital"] .orb-arrow { display: inline; }
+  body[data-view="orbital"] .kid-up .orb-arrow { color: #0f172a; }
+  body[data-view="orbital"] .kid-down .orb-arrow { color: #2563eb; }
+
+  .seat-empty-dot { width: 5px; height: 5px; border-radius: 50%; background: #cbd5e1; }
+  body[data-view="orbital"] .seat-empty-dot { opacity: 0; }
+
+  /* Training Video Pointer & Speech Bubble Overlay */
+  .coach-pointer {
+    position: fixed;
+    z-index: 260;
+    max-width: 315px;
+    background: #fffbeb;
+    border: 3px solid #1e293b;
+    border-radius: 15px;
+    padding: 12px 14px;
+    box-shadow: 0 14px 32px rgba(15, 23, 42, 0.35);
+    transition: left 0.3s ease, top 0.3s ease;
+  }
+  body[data-view="orbital"] .coach-pointer {
+    background: #eff6ff;
+    border-color: #1d4ed8;
+  }
+  .coach-pointer.hidden { display: none; }
+  .coach-arrow-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #1e293b;
+    color: #fde047;
+    font-size: 0.7rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 3px 8px;
+    border-radius: 99px;
+    margin-bottom: 6px;
+  }
+  body[data-view="orbital"] .coach-arrow-badge {
+    background: #1d4ed8;
+    color: #ffffff;
+  }
+  .coach-text {
+    font-size: 0.84rem;
+    line-height: 1.4;
+    color: #0f172a;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .coach-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .coach-step-count {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #64748b;
+  }
+  .coach-next-btn {
+    background: #2563eb;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+    min-height: 36px;
+    box-shadow: 0 2px 0 #1e3a8a;
+  }
+  .coach-next-btn:hover { background: #1d4ed8; }
+  .coach-next-btn.finish { background: #16a34a; box-shadow: 0 2px 0 #14532d; }
+
+  .spotlight-ring {
+    outline: 3.5px solid #f59e0b !important;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.28) !important;
+    position: relative;
+    z-index: 40;
+  }
+  body[data-view="orbital"] .spotlight-ring {
+    outline-color: #38bdf8 !important;
+    box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.32) !important;
+  }
+
+  /* Bottom Fleet Dispatch & Boarding Bar */
+  .dock-bar {
+    background: rgba(255, 255, 255, 0.97);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 8px 13px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+  }
+
+  .fleet-buttons { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .fleet-label { font-size: 0.71rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+
+  .chart-dock-btn {
+    border: 1.5px solid #eab308;
+    background: #fef9c3;
+    color: #854d0e;
+    border-radius: 10px;
+    padding: 5px 10px;
+    min-height: 42px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: 0 2px 0 #ca8a04;
+    transition: transform 0.1s ease, background 0.15s ease;
+  }
+  .chart-dock-btn:hover { background: #fef08a; transform: translateY(-1px); }
+  body[data-view="orbital"] .chart-dock-btn {
+    background: #eff6ff;
+    border-color: #3b82f6;
+    color: #1e40af;
+    box-shadow: 0 2px 0 #1d4ed8;
+  }
+  body[data-view="orbital"] .chart-dock-btn:hover { background: #dbeafe; }
+
+  .dispatch-btn {
+    background: linear-gradient(180deg, #fef08a, #facc15);
+    border: 2px solid #1e293b;
+    border-radius: 9px 14px 8px 8px;
+    padding: 4px 9px;
+    min-height: 42px;
+    cursor: grab;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 0 #1e293b;
+    user-select: none;
+    touch-action: none;
+    transition: transform 0.1s ease, filter 0.12s ease;
+  }
+  body[data-view="orbital"] .dispatch-btn {
+    background: linear-gradient(180deg, #eff6ff, #dbeafe);
+    border-color: #1d4ed8;
+    border-radius: 8px;
+    box-shadow: 0 3px 0 #1e3a8a;
+  }
+  .dispatch-btn[data-type="s"] { min-width: 78px; }
+  .dispatch-btn[data-type="p"] { min-width: 100px; }
+  .dispatch-btn[data-type="d"] { min-width: 122px; }
+  .dispatch-btn[data-type="f"] { min-width: 144px; }
+
+  .dispatch-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.03); }
+  .dispatch-btn:active:not(:disabled) { cursor: grabbing; transform: translateY(1px); }
+  .dispatch-btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+
+  .db-top { font-family: var(--font-eq); font-weight: 900; font-size: 0.84rem; color: #0f172a; line-height: 1.1; }
+  .db-sub { font-size: 0.63rem; font-weight: 700; color: #334155; }
+
+  .action-cluster { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .primary-cta {
+    background: var(--accent);
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    padding: 7px 14px;
+    min-height: 42px;
+    font-size: 0.83rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #1e3a8a;
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+  .primary-cta:hover { background: var(--accent-hover); transform: translateY(-1px); }
+  .primary-cta.amber { background: #d97706; box-shadow: 0 3px 0 #78350f; }
+  .primary-cta.amber:hover { background: #b45309; }
+  .primary-cta.success { background: var(--ok); box-shadow: 0 3px 0 #14532d; }
+
+
+  .feedback-banner {
+    width: 100%;
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.35;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    color: #1e293b;
+  }
+  .feedback-banner.ok { background: var(--ok-bg); border-color: var(--ok-border); color: #14532d; }
+  .feedback-banner.warn { background: var(--warn-bg); border-color: var(--warn-border); color: #78350f; }
+  .feedback-banner.err { background: var(--err-bg); border-color: #fca5a5; color: #7f1d1d; font-weight: 700; }
+
+  .drag-ghost {
+    position: fixed;
+    pointer-events: none;
+    z-index: 200;
+    background: #fde047;
+    border: 2px solid #1e293b;
+    border-radius: 9px 14px 8px 8px;
+    padding: 6px 12px;
+    font-family: var(--font-eq);
+    font-weight: 900;
+    font-size: 0.88rem;
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.3);
+    transform: translate(-50%, -50%) rotate(-3deg);
+  }
+
+  /* Modals & Flippable Playbill */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.74);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+    overflow-y: auto;
+  }
+  .modal-overlay.hidden { display: none; }
+
+  /* 3D Flippable Playbill Card */
+  .playbill-flip-scene {
+    perspective: 1400px;
+    max-width: 600px;
+    width: 100%;
+    margin: auto;
+  }
+  .playbill-flip-inner {
+    position: relative;
+    width: 100%;
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    transform-style: preserve-3d;
+  }
+  .playbill-flip-inner.is-flipped {
+    transform: rotateY(180deg);
+  }
+  .playbill-face {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background: #fffbeb;
+    border: 3px solid #1e293b;
+    border-radius: 18px;
+    padding: 18px 22px;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+  }
+  .playbill-face.back {
+    position: absolute;
+    inset: 0;
+    transform: rotateY(180deg);
+    background: #eff6ff;
+    border-color: #1d4ed8;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .pb-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .training-badge {
+    background: #dc2626;
+    color: #ffffff;
+    font-size: 0.69rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 3px 9px;
+    border-radius: 99px;
+  }
+  .flip-pill-btn {
+    background: #1e293b;
+    color: #fde047;
+    border: none;
+    border-radius: 99px;
+    padding: 5px 11px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    cursor: pointer;
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .playbill-face.back .flip-pill-btn {
+    background: #1d4ed8;
+    color: #ffffff;
+  }
+
+  .pb-header {
+    text-align: center;
+    border-bottom: 2px dashed #d97706;
+    padding-bottom: 9px;
+    margin-bottom: 10px;
+  }
+  .playbill-face.back .pb-header { border-bottom-color: #60a5fa; }
+  .pb-kicker { font-size: 0.72rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.08em; color: #b45309; }
+  .playbill-face.back .pb-kicker { color: #1d4ed8; }
+  .pb-title { font-family: var(--font-eq); font-size: 1.28rem; font-weight: 900; color: #0f172a; margin-top: 2px; }
+  .pb-elevator {
+    margin-top: 6px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #78350f;
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    border-radius: 9px;
+    padding: 6px 10px;
+    line-height: 1.35;
+  }
+  .playbill-face.back .pb-elevator {
+    color: #1e3a8a;
+    background: #dbeafe;
+    border-color: #93c5fd;
+  }
+
+  .simple-rules {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 0.86rem;
+    line-height: 1.36;
+    color: #1e293b;
+  }
+  .simple-rule-item {
+    background: #ffffff;
+    border: 1.5px solid #fde68a;
+    border-radius: 10px;
+    padding: 7px 11px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .playbill-face.back .simple-rule-item {
+    border-color: #bfdbfe;
+  }
+  .rule-badge {
+    background: #1e293b;
+    color: #fde047;
+    font-family: var(--font-eq);
+    font-weight: 900;
+    font-size: 0.8rem;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .playbill-face.back .rule-badge {
+    background: #1d4ed8;
+    color: #ffffff;
+  }
+
+  .pb-footer-actions {
+    margin-top: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Standard Static Modals (Guide, Key, What's This?) */
+  .playbill-card {
+    background: #fffbeb;
+    border: 3px solid #1e293b;
+    border-radius: 18px;
+    max-width: 630px;
+    width: 100%;
+    padding: 18px 22px;
+    margin: auto;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+  }
+  .playbill-card.chem-card { background: #ffffff; border-color: #2563eb; max-width: 560px; }
+
+  .guide-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 12px;
+    align-items: start;
+  }
+  .fleet-cards { display: flex; flex-direction: column; gap: 7px; }
+  .fleet-card {
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 7px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .fc-head { display: flex; align-items: center; justify-content: space-between; font-weight: 900; font-size: 0.85rem; color: #0f172a; }
+  .fc-bus { color: #b45309; }
+  .fc-chem { color: #1d4ed8; font-size: 0.78rem; }
+  .fc-desc { font-size: 0.76rem; color: #334155; line-height: 1.3; }
+
+  .diagonal-chart-wrap {
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 9px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .chart-how-to {
+    background: #fef2f2;
+    border: 1.5px solid #fca5a5;
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-size: 0.73rem;
+    line-height: 1.33;
+    color: #7f1d1d;
+    margin-bottom: 6px;
+    width: 100%;
+  }
+  .chart-wink-readout {
+    margin-top: 5px;
+    background: #0f172a;
+    color: #fde047;
+    font-family: var(--font-eq);
+    font-size: 0.74rem;
+    font-weight: 800;
+    padding: 4px 8px;
+    border-radius: 7px;
+    width: 100%;
+    text-align: center;
+  }
+  .diag-node rect {
+    transition: transform 0.16s ease, fill 0.16s ease, stroke 0.16s ease, stroke-width 0.16s ease;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .diag-node.winking rect {
+    fill: #ef4444 !important;
+    stroke: #0f172a !important;
+    stroke-width: 2.6px !important;
+    transform: scale(1.22);
+  }
+  .diag-node.winking text {
+    fill: #ffffff !important;
+  }
+  .diag-node.visited rect {
+    stroke: #dc2626 !important;
+    stroke-width: 2px !important;
+  }
+
+  .dual-caption { margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 0.77rem; line-height: 1.35; }
+  .cap-box { padding: 8px 10px; border-radius: 9px; }
+  .cap-box.bus { background: #fef9c3; border: 1.5px solid #eab308; color: #713f12; }
+  .cap-box.chem { background: #eff6ff; border: 1.5px solid #93c5fd; color: #1e3a8a; }
+
+  .chem-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-top: 6px; }
+  .chem-table th, .chem-table td { border: 1px solid #cbd5e1; padding: 7px 9px; text-align: left; }
+  .chem-table th { background: #eff6ff; color: #1e3a8a; font-weight: 800; }
+
+  .whats-example-box {
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 11px;
+    padding: 10px 12px;
+    margin-top: 10px;
+    font-family: var(--font-eq);
+    font-size: 0.9rem;
+    color: #0f172a;
+    line-height: 1.45;
+  }
+  .whats-example-box sup { color: #2563eb; font-weight: 900; }
+
+  .pb-dismiss-hint {
+    text-align: center;
+    margin-top: 12px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #0f172a;
+    background: #fde047;
+    padding: 6px 12px;
+    border-radius: 9px;
+    border: 1.5px solid #1e293b;
+  }
+  .chem-card .pb-dismiss-hint {
+    background: #dbeafe;
+    border-color: #2563eb;
+    color: #1e3a8a;
+  }
+
+  #confettiCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 90; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bus-unit, .waiting-kid, .kid-rider-wrap, .playbill-flip-inner, .diag-node rect { animation: none; transition: none; }
+    .pill-btn, .dispatch-btn, .primary-cta { transition: none; }
+  }
+
+  @media (max-width: 780px) {
+    .stage-split { grid-template-columns: 1fr; }
+    .curb-pool { min-height: 120px; max-height: 160px; height: auto; }
+    .lot-scroll { min-height: 290px; }
+    .mission-metrics { flex: 1 1 auto; }
+    .configs-row { grid-template-columns: 1fr; }
+    .guide-grid, .dual-caption { grid-template-columns: 1fr; }
+    .brand-sub, .world-switch-tag { display: none; }
+  }
+</style>
+</head>
+<body data-view="bus">
+
+<canvas id="confettiCanvas"></canvas>
+
+<!-- Training Video Coach Pointer & Speech Bubble -->
+<aside class="coach-pointer hidden" id="coachPointer" role="status" aria-live="polite">
+  <div class="coach-arrow-badge" id="coachBadge">🎬 Training Video &bull; Step 1/5</div>
+  <div class="coach-text" id="coachText"></div>
+  <div class="coach-actions">
+    <span class="coach-step-count" id="coachStepLabel">Paused for explanation</span>
+    <button type="button" class="coach-next-btn" id="coachNextBtn" onclick="advanceTrainingStep()">Continue ▶</button>
+  </div>
+</aside>
+
+<div class="app-shell">
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge" id="brandBadge">BUS 118</div>
+      <div>
+        <div class="brand-title" id="brandTitle">Aufbau District Dispatch</div>
+        <div class="brand-sub" id="brandSub">Small-District Bus Yard &bull; 118 Little-Kid Electrons</div>
+      </div>
+    </div>
+
+    <nav class="mode-tabs" aria-label="Activity Mode">
+      <button class="mode-btn active" id="tabDemo" onclick="setMode('demo')">1. Training Video</button>
+      <button class="mode-btn" id="tabRoutes" onclick="setMode('routes')">2. Practice (4 Routes)</button>
+      <button class="mode-btn" id="tabPlayground" onclick="setMode('playground')">3. Any Number (1–118)</button>
+      <button class="mode-btn enrich-tab" id="tabEnrichment" onclick="setMode('enrichment')">4. ✨ Exceptions (Cr–Au)</button>
+    </nav>
+
+    <div class="top-actions">
+      <div class="world-switch-wrap" title="Flip the entire simulator between the Bus Yard analogy and standard Chemistry Orbital Diagrams">
+        <span class="world-switch-tag">Flip<br>View</span>
+        <div class="world-switch" role="group" aria-label="Switch Diagram Perspective">
+          <button type="button" class="world-opt active bus" id="btnViewBus" onclick="setDiagramView('bus')">
+            🚌 Bus Yard
+          </button>
+          <button type="button" class="world-opt" id="btnViewOrbital" onclick="setDiagramView('orbital')">
+            ⚛️ Orbital Diagram
+          </button>
+        </div>
+      </div>
+
+      <div class="diff-toggle" id="diffToggle" title="Easy Mode highlights the open slot; Hard Mode hides the scaffold">
+        <button type="button" class="diff-opt active easy" id="btnDiffEasy" onclick="setDifficulty('easy')">Easy</button>
+        <button type="button" class="diff-opt" id="btnDiffHard" onclick="setDifficulty('hard')">Hard</button>
+      </div>
+
+      <button type="button" class="pill-btn chem-btn" onclick="openModal('chemModal')">🧪 Key</button>
+      <button type="button" class="pill-btn" onclick="resetCurrent()" title="Clear Stage">↻ Reset</button>
+    </div>
+  </header>
+
+  <!-- Mission / Route Header -->
+  <section class="mission-bar">
+    <div class="target-card">
+      <div class="element-tile" id="elementTile">
+        <span class="el-z" id="targetZ">7</span>
+        <span class="el-sym" id="targetSym">N</span>
+      </div>
+      <div class="mission-info">
+        <div class="mission-title">
+          <span id="targetName">Nitrogen Route (7 Little-Kid Electrons)</span>
+          <span class="step-pill training" id="phasePill">🎬 Screen 1: Training Video</span>
+        </div>
+        <div class="mission-prompt" id="missionPrompt">
+          This first screen is the interactive Training Video! Watch the pointers &amp; bubbles before practicing the 4 routes yourself.
+        </div>
+      </div>
+    </div>
+
+    <div class="mission-metrics">
+      <div class="metric-box">
+        <span class="metric-label" id="stagedMetricLabel">Buses Staged</span>
+        <span class="metric-val" id="busesCounter">0 / 3</span>
+      </div>
+      <div class="metric-box" id="capacityMetricBox">
+        <span class="metric-label" id="capacityMetricLabel">Bus Capacity</span>
+        <span class="metric-val" id="capacityCounter">0 / 7 kids</span>
+      </div>
+      <div class="metric-box">
+        <span class="metric-label" id="curbMetricLabel">Waiting in Pool</span>
+        <span class="metric-val" id="curbCounter">7</span>
+      </div>
+      <div class="metric-box">
+        <span class="metric-label" id="boardedMetricLabel">Seated in Bus</span>
+        <span class="metric-val" id="kidsCounter">0 / 7</span>
+      </div>
+      <div class="metric-box" id="scoreBox">
+        <span class="metric-label" id="solvedMetricLabel">Routes Solved</span>
+        <span class="metric-val" id="solvedCounter">0 / 4</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Playground Selector Strip (Any Number 1-118) -->
+  <section class="playground-strip" id="playgroundStrip">
+    <div class="pg-controls">
+      <label for="zSlider" id="pgSliderLabel">Choose Any Electron Count (Z = 1 to 118):</label>
+      <input type="range" id="zSlider" class="pg-slider" min="1" max="118" value="26" oninput="setPlaygroundZ(this.value)">
+      <select id="elSelect" class="pg-select" aria-label="Select Element" onchange="setPlaygroundZ(this.value)"></select>
+    </div>
+    <div class="pg-controls">
+      <span id="pgHintText" style="font-size:0.76rem;color:#475569;font-weight:700;">Practice with any number of electrons! Stage buses, verify contract, then drag or click seats.</span>
+    </div>
+  </section>
+
+  <!-- Enrichment Strip: Most Common s -> d Promotion Exceptions (Cr, Mo, Cu, Ag, Au) -->
+  <section class="enrich-strip" id="enrichStrip">
+    <div class="enrich-pills" role="group" aria-label="Select Filling Exception Element">
+      <span style="font-size:0.78rem;font-weight:900;color:#92400e;">✨ Most Common Exceptions (s &rarr; d):</span>
+      <button type="button" class="ex-pill active" data-z="24" onclick="selectException(24)">Cr (24)</button>
+      <button type="button" class="ex-pill" data-z="42" onclick="selectException(42)">Mo (42)</button>
+      <button type="button" class="ex-pill" data-z="29" onclick="selectException(29)">Cu (29)</button>
+      <button type="button" class="ex-pill" data-z="47" onclick="selectException(47)">Ag (47)</button>
+      <button type="button" class="ex-pill" data-z="79" onclick="selectException(79)">Au (79)</button>
+    </div>
+    <span style="font-size:0.74rem;font-weight:700;color:#78350f;line-height:1.3;">
+      ⚠️ There are <b>LOTS of exceptions</b> to the filling order across the periodic table, but this <b>half-filled (d⁵) / full (d¹⁰)</b> shift is the most common one!
+    </span>
+  </section>
+
+  <!-- Hero Split Stage: Little-Kid Electron Pool + Staggered Bus Yard -->
+  <div class="stage-split">
+    <!-- Left: Curbside Little-Kid Electron Pool -->
+    <aside class="curb-pool" id="curbPoolBox" aria-label="Waiting Pool">
+      <div class="curb-header">
+        <span class="curb-title" id="curbPoolTitle">🚏 Curbside Electron Pool</span>
+        <span class="curb-badge" id="curbPoolBadge">7 waiting</span>
+      </div>
+      <div class="curb-sub" id="curbSubText">
+        All <b>7 little-kid electrons (e⁻)</b> are waiting in the pool until enough buses arrive!
+      </div>
+      <div class="kids-crowd" id="kidsCrowd"></div>
+    </aside>
+
+    <!-- Right: Staggered Bus Lot / Orbital Diagram -->
+    <main class="yard-wrapper" id="yardWrapper">
+      <div class="yard-sky-header">
+        <div class="sky-top-row">
+          <div class="energy-axis-tag" id="axisTag">⬆ Higher Energy = Higher Lot Tier (1s at Bottom)</div>
+        </div>
+        <div class="configs-row">
+          <div class="config-box" id="fullConfigBox">
+            <div class="config-text" id="configReadout">Electron Config: —</div>
+            <button type="button" class="whats-this-btn" onclick="openModal('whatsConfigModal')">What's this?</button>
+          </div>
+          <div class="config-box noble" id="nobleConfigBox">
+            <div class="config-text" id="nobleReadout">Noble Gas: —</div>
+            <button type="button" class="whats-this-btn" onclick="openModal('whatsNobleModal')">What's this?</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lot-scroll" id="lotScroll">
+        <div class="staggered-grid easy-mode" id="staggeredGrid"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Bottom Fleet Dispatch & Boarding Bar -->
+  <footer class="dock-bar">
+    <div class="fleet-buttons" id="fleetButtons">
+      <span class="fleet-label" id="fleetLabel">1. Dispatch Bus:</span>
+      <button type="button" class="dispatch-btn" data-type="s" id="btnBusS" onpointerdown="startBusDrag(event, 's')" onclick="handleBusClick('s')">
+        <span class="db-top" id="btnBusSTop">s-Bus</span>
+        <span class="db-sub" id="btnBusSSub">1 Bench &bull; 2 e⁻</span>
+      </button>
+      <button type="button" class="dispatch-btn" data-type="p" id="btnBusP" onpointerdown="startBusDrag(event, 'p')" onclick="handleBusClick('p')">
+        <span class="db-top" id="btnBusPTop">p-Bus</span>
+        <span class="db-sub" id="btnBusPSub">3 Benches &bull; 6 e⁻</span>
+      </button>
+      <button type="button" class="dispatch-btn" data-type="d" id="btnBusD" onpointerdown="startBusDrag(event, 'd')" onclick="handleBusClick('d')">
+        <span class="db-top" id="btnBusDTop">d-Bus</span>
+        <span class="db-sub" id="btnBusDSub">5 Benches &bull; 10 e⁻</span>
+      </button>
+      <button type="button" class="dispatch-btn" data-type="f" id="btnBusF" onpointerdown="startBusDrag(event, 'f')" onclick="handleBusClick('f')">
+        <span class="db-top" id="btnBusFTop">f-Bus</span>
+        <span class="db-sub" id="btnBusFSub">7 Benches &bull; 14 e⁻</span>
+      </button>
+      <button type="button" class="chart-dock-btn" id="chartDockBtn" onclick="openModal('guideModal')" title="See the 4 buses/subshells and animated diagonal filling order chart">
+        📋 4 Buses &amp; Filling Chart
+      </button>
+    </div>
+
+    <div class="action-cluster">
+      <button type="button" class="pill-btn" id="demoReplayBtn" onclick="startTrainingVideo()" style="display:none;">↻ Replay Training</button>
+      <button type="button" class="primary-cta success" id="demoSkipBtn" onclick="setMode('routes')" style="display:none;">Next Slide: Practice (4 Routes) →</button>
+
+      <!-- Step 2: Verify Bus Contract / Subshell Order -->
+      <button type="button" class="primary-cta amber" id="verifyContractBtn" onclick="verifyBusContract()" style="display:none;">
+        📋 2. Check Bus Contract
+      </button>
+
+      <button type="button" class="pill-btn" id="watchBoardBtn" onclick="animateKidsBoarding()" style="display:none;">
+        ▶ Step-by-Step Boarding
+      </button>
+      <button type="button" class="primary-cta" id="checkSeatsBtn" onclick="checkSeating()" style="display:none;">
+        ✓ Check Seats
+      </button>
+      <button type="button" class="primary-cta success" id="nextRouteBtn" onclick="nextChallenge()" style="display:none;">
+        Next Route →
+      </button>
+    </div>
+
+    <div class="feedback-banner" id="feedbackBanner">
+      <span id="feedbackText">🎬 Screen 1 is the Training Video! Watch how diverse little-kid electrons move from the pool into the buses before practicing the 4 routes yourself.</span>
+    </div>
+  </footer>
+</div>
+
+<!-- 1. Flippable Opening Playbill (Bus POV <-> Orbital Diagram POV + Training Video Notice) -->
+<div class="modal-overlay" id="rulesModal" onclick="handlePlaybillOverlayClick(event)">
+  <div class="playbill-flip-scene" onclick="handlePlaybillCardClick(event)">
+    <div class="playbill-flip-inner" id="playbillFlipInner">
+      <!-- FRONT: Point of View of Buses -->
+      <div class="playbill-face front">
+        <div class="pb-top-bar">
+          <span class="training-badge">🎬 Screen 1 = Training Video</span>
+          <button type="button" class="flip-pill-btn" onclick="flipPlaybill(event)">🔄 Flip to Orbital Diagram POV</button>
+        </div>
+        <div class="pb-header">
+          <div class="pb-kicker">🚌 You're the Transportation Director of a Very Small School District!</div>
+          <div class="pb-title">Welcome to Aufbau Bus Dispatch!</div>
+          <div class="pb-elevator">
+            Your tiny district only owns <b>1 bus of each size</b> per tier—and your little-kid electrons are super picky about seatmates. Dispatch the exact fleet and seat every kid by the rules!
+          </div>
+        </div>
+        <div class="simple-rules">
+          <div class="simple-rule-item">
+            <span class="rule-badge">1</span>
+            <div><b>Stage All Buses First:</b> Little-kid electrons (<b>e⁻</b>) wait in the pool until every bus needed for the route is parked in the lot.</div>
+          </div>
+          <div class="simple-rule-item">
+            <span class="rule-badge">2</span>
+            <div><b>Drag or Click to Board:</b> Drag little-kid electrons from the pool onto any bench seat—or just click the seat directly!</div>
+          </div>
+          <div class="simple-rule-item">
+            <span class="rule-badge">3</span>
+            <div><b>1 Kid per Bench First:</b> On multi-bench buses, each little kid claims an empty bench left-to-right before sharing.</div>
+          </div>
+          <div class="simple-rule-item">
+            <span class="rule-badge">4</span>
+            <div><b>Sit Back-to-Back (Facing Away):</b> Max 2 kids per bench, sitting back-to-back looking out opposite windows!</div>
+          </div>
+        </div>
+        <div class="pb-footer-actions">
+          <button type="button" class="primary-cta success" onclick="startFromPlaybill(event)" style="width:100%;">
+            🎬 Watch Screen 1 Training Video &rarr;
+          </button>
+        </div>
+      </div>
+
+      <!-- BACK: Point of View of Orbital Diagrams -->
+      <div class="playbill-face back">
+        <div>
+          <div class="pb-top-bar">
+            <span class="training-badge" style="background:#1e3a8a;">🎬 Screen 1 = Training Video</span>
+            <button type="button" class="flip-pill-btn" onclick="flipPlaybill(event)">🔄 Flip to Bus Director POV</button>
+          </div>
+          <div class="pb-header">
+            <div class="pb-kicker">⚛️ Quantum Chemistry &bull; Ground-State Electron Configurations</div>
+            <div class="pb-title">Building Orbital Energy Diagrams</div>
+            <div class="pb-elevator">
+              Map how electrons populate atomic orbitals from lowest energy upward—following the <b>Aufbau Principle</b>, <b>Hund's Rule</b>, and the <b>Pauli Exclusion Principle</b>!
+            </div>
+          </div>
+          <div class="simple-rules">
+            <div class="simple-rule-item">
+              <span class="rule-badge">1</span>
+              <div><b>Prepare All Subshells:</b> Stage complete degenerate orbital sets (<i>s</i> = 1 box, <i>p</i> = 3 boxes, <i>d</i> = 5 boxes, <i>f</i> = 7 boxes) in Aufbau order first.</div>
+            </div>
+            <div class="simple-rule-item">
+              <span class="rule-badge">2</span>
+              <div><b>Drag or Click Electrons:</b> Drag electrons from the pool onto an orbital box—or click an orbital directly.</div>
+            </div>
+            <div class="simple-rule-item">
+              <span class="rule-badge">3</span>
+              <div><b>Hund's Rule &amp; Spin Up First:</b> Place one electron with <b>spin up (&uarr;) first</b> in every orbital of a subshell left-to-right before pairing.</div>
+            </div>
+            <div class="simple-rule-item">
+              <span class="rule-badge">4</span>
+              <div><b>Pauli Exclusion Principle:</b> An orbital holds at most 2 electrons with opposite spins (<b>&uarr;&darr;</b>).</div>
+            </div>
+          </div>
+        </div>
+        <div class="pb-footer-actions">
+          <button type="button" class="primary-cta" onclick="startFromPlaybill(event)" style="width:100%;">
+            🎬 Watch Screen 1 Training Video &rarr;
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. Dual-Perspective Guide Modal (4 Buses + Animated Winking Diagonal Filling Chart) -->
+<div class="modal-overlay hidden" id="guideModal" onclick="closeModal('guideModal')">
+  <div class="playbill-card" role="dialog" aria-modal="true" aria-labelledby="guideHeading">
+    <div class="pb-header">
+      <div class="pb-kicker">Fleet &amp; Subshell Reference &bull; Both Perspectives</div>
+      <div class="pb-title" id="guideHeading">The 4 Buses &amp; Handy Order Filling Chart</div>
+    </div>
+
+    <div class="guide-grid">
+      <div class="fleet-cards">
+        <div class="fleet-card">
+          <div class="fc-head">
+            <span class="fc-bus">🚌 s-Bus (Sharp)</span>
+            <span class="fc-chem">⚛️ s-Subshell</span>
+          </div>
+          <div class="fc-desc"><b>1 bench</b> (1 orbital) &bull; holds up to <b>2 little-kid electrons</b>.</div>
+        </div>
+        <div class="fleet-card">
+          <div class="fc-head">
+            <span class="fc-bus">🚌 p-Bus (Principal)</span>
+            <span class="fc-chem">⚛️ p-Subshell</span>
+          </div>
+          <div class="fc-desc"><b>3 benches</b> (3 orbitals) &bull; holds up to <b>6 little-kid electrons</b>.</div>
+        </div>
+        <div class="fleet-card">
+          <div class="fc-head">
+            <span class="fc-bus">🚌 d-Bus (Diffuse)</span>
+            <span class="fc-chem">⚛️ d-Subshell</span>
+          </div>
+          <div class="fc-desc"><b>5 benches</b> (5 orbitals) &bull; holds up to <b>10 little-kid electrons</b>.</div>
+        </div>
+        <div class="fleet-card">
+          <div class="fc-head">
+            <span class="fc-bus">🚌 f-Bus (Fundamental)</span>
+            <span class="fc-chem">⚛️ f-Subshell</span>
+          </div>
+          <div class="fc-desc"><b>7 benches</b> (7 orbitals) &bull; holds up to <b>14 little-kid electrons</b>.</div>
+        </div>
+      </div>
+
+      <div class="diagonal-chart-wrap">
+        <div class="chart-how-to">
+          <b>How to Read This Chart:</b> Start at the top (<b>1s</b>) and trace each diagonal red arrow from <b>top-right &rarr; bottom-left</b>. When an arrow ends, jump to the tail of the next arrow down (that's why <b>4s</b> fills before <b>3d</b>!).
+        </div>
+        <svg id="diagonalChartSvg" viewBox="0 0 320 225" width="100%" style="max-width:300px;height:auto;" aria-label="Diagonal Aufbau Filling Chart">
+          <defs>
+            <marker id="diagArr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#dc2626"/>
+            </marker>
+          </defs>
+          <line x1="78" y1="12" x2="26" y2="44" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="4 2" marker-end="url(#diagArr)"/>
+          <line x1="78" y1="40" x2="26" y2="72" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="4 2" marker-end="url(#diagArr)"/>
+          <line x1="148" y1="34" x2="26" y2="102" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="4 2" marker-end="url(#diagArr)"/>
+          <line x1="148" y1="62" x2="26" y2="132" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="4 2" marker-end="url(#diagArr)"/>
+          <line x1="218" y1="58" x2="26" y2="162" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="4 2" marker-end="url(#diagArr)"/>
+          <line x1="218" y1="86" x2="26" y2="192" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="4 2" marker-end="url(#diagArr)"/>
+          <line x1="288" y1="84" x2="26" y2="220" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="4 2" marker-end="url(#diagArr)"/>
+          <line x1="288" y1="112" x2="72" y2="220" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="4 2" marker-end="url(#diagArr)"/>
+
+          <g font-family="system-ui, sans-serif" font-weight="800" font-size="13" text-anchor="middle">
+            <g class="diag-node" data-sub="1s"><rect x="34" y="16" width="38" height="22" rx="6" fill="#fef08a" stroke="#1e293b" stroke-width="1.5"/><text x="53" y="32">1s</text></g>
+            <g class="diag-node" data-sub="2s"><rect x="34" y="44" width="38" height="22" rx="6" fill="#fef08a" stroke="#1e293b" stroke-width="1.5"/><text x="53" y="60">2s</text></g>
+            <g class="diag-node" data-sub="3s"><rect x="34" y="72" width="38" height="22" rx="6" fill="#fef08a" stroke="#1e293b" stroke-width="1.5"/><text x="53" y="88">3s</text></g>
+            <g class="diag-node" data-sub="4s"><rect x="34" y="100" width="38" height="22" rx="6" fill="#fef08a" stroke="#1e293b" stroke-width="1.5"/><text x="53" y="116">4s</text></g>
+            <g class="diag-node" data-sub="5s"><rect x="34" y="128" width="38" height="22" rx="6" fill="#fef08a" stroke="#1e293b" stroke-width="1.5"/><text x="53" y="144">5s</text></g>
+            <g class="diag-node" data-sub="6s"><rect x="34" y="156" width="38" height="22" rx="6" fill="#fef08a" stroke="#1e293b" stroke-width="1.5"/><text x="53" y="172">6s</text></g>
+            <g class="diag-node" data-sub="7s"><rect x="34" y="184" width="38" height="22" rx="6" fill="#fef08a" stroke="#1e293b" stroke-width="1.5"/><text x="53" y="200">7s</text></g>
+
+            <g class="diag-node" data-sub="2p"><rect x="104" y="44" width="38" height="22" rx="6" fill="#dbeafe" stroke="#1e293b" stroke-width="1.5"/><text x="123" y="60">2p</text></g>
+            <g class="diag-node" data-sub="3p"><rect x="104" y="72" width="38" height="22" rx="6" fill="#dbeafe" stroke="#1e293b" stroke-width="1.5"/><text x="123" y="88">3p</text></g>
+            <g class="diag-node" data-sub="4p"><rect x="104" y="100" width="38" height="22" rx="6" fill="#dbeafe" stroke="#1e293b" stroke-width="1.5"/><text x="123" y="116">4p</text></g>
+            <g class="diag-node" data-sub="5p"><rect x="104" y="128" width="38" height="22" rx="6" fill="#dbeafe" stroke="#1e293b" stroke-width="1.5"/><text x="123" y="144">5p</text></g>
+            <g class="diag-node" data-sub="6p"><rect x="104" y="156" width="38" height="22" rx="6" fill="#dbeafe" stroke="#1e293b" stroke-width="1.5"/><text x="123" y="172">6p</text></g>
+            <g class="diag-node" data-sub="7p"><rect x="104" y="184" width="38" height="22" rx="6" fill="#dbeafe" stroke="#1e293b" stroke-width="1.5"/><text x="123" y="200">7p</text></g>
+
+            <g class="diag-node" data-sub="3d"><rect x="174" y="72" width="38" height="22" rx="6" fill="#dcfce7" stroke="#1e293b" stroke-width="1.5"/><text x="193" y="88">3d</text></g>
+            <g class="diag-node" data-sub="4d"><rect x="174" y="100" width="38" height="22" rx="6" fill="#dcfce7" stroke="#1e293b" stroke-width="1.5"/><text x="193" y="116">4d</text></g>
+            <g class="diag-node" data-sub="5d"><rect x="174" y="128" width="38" height="22" rx="6" fill="#dcfce7" stroke="#1e293b" stroke-width="1.5"/><text x="193" y="144">5d</text></g>
+            <g class="diag-node" data-sub="6d"><rect x="174" y="156" width="38" height="22" rx="6" fill="#dcfce7" stroke="#1e293b" stroke-width="1.5"/><text x="193" y="172">6d</text></g>
+
+            <g class="diag-node" data-sub="4f"><rect x="244" y="100" width="38" height="22" rx="6" fill="#fae8ff" stroke="#1e293b" stroke-width="1.5"/><text x="263" y="116">4f</text></g>
+            <g class="diag-node" data-sub="5f"><rect x="244" y="128" width="38" height="22" rx="6" fill="#fae8ff" stroke="#1e293b" stroke-width="1.5"/><text x="263" y="144">5f</text></g>
+          </g>
+        </svg>
+        <div class="chart-wink-readout" id="chartWinkReadout">Live Order: 1s &rarr; 2s &rarr; 2p &rarr; 3s &rarr; 3p &rarr; 4s &rarr; 3d...</div>
+      </div>
+    </div>
+
+    <div class="dual-caption">
+      <div class="cap-box bus">
+        <b>🚌 Bus Yard Perspective:</b> Dispatch buses in arrow order (<b>4s</b> before <b>3d</b>). Seat <b>1 kid per bench</b> first, then pair kids sitting back-to-back facing away from each other.
+      </div>
+      <div class="cap-box chem">
+        <b>⚛️ Electron Perspective:</b> Fill subshells in arrow order (<b>4s</b> before <b>3d</b>). Place <b>1 spin-up electron (&uarr;) first</b> per orbital (Hund's Rule), then pair spin-down (<b>&uarr;&darr;</b>).
+      </div>
+    </div>
+
+    <div class="pb-dismiss-hint">Click anywhere to close &rarr;</div>
+  </div>
+</div>
+
+<!-- 3. Chemistry Translation Key Modal -->
+<div class="modal-overlay hidden" id="chemModal" onclick="closeModal('chemModal')">
+  <div class="playbill-card chem-card" role="dialog" aria-modal="true" aria-labelledby="chemHeading">
+    <div class="pb-header">
+      <div class="pb-kicker">Bus Dispatch &harr; Quantum Chemistry</div>
+      <div class="pb-title" id="chemHeading">Bus Yard &harr; Orbital Diagram Translation Key</div>
+    </div>
+    <table class="chem-table">
+      <thead>
+        <tr>
+          <th>🚌 Bus Yard View</th>
+          <th>⚛️ Orbital Diagram View</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>118 Little-Kid Electrons (e⁻) in Pool</b></td>
+          <td><b>118 Electrons</b> (Atomic Number <i>Z</i> = 1 to 118)</td>
+        </tr>
+        <tr>
+          <td><b>s, p, d, f Buses</b> (1, 3, 5, 7 benches)</td>
+          <td><b>s, p, d, f Subshells</b> (1, 3, 5, 7 orbitals)</td>
+        </tr>
+        <tr>
+          <td><b>Diagonal Dispatch Chart (4s before 3d)</b></td>
+          <td><b>Aufbau Principle:</b> Lowest-energy subshells fill first</td>
+        </tr>
+        <tr>
+          <td><b>1 Kid per Empty Bench First</b></td>
+          <td><b>Hund's Rule:</b> 1 spin-up (&uarr;) electron per orbital first before pairing</td>
+        </tr>
+        <tr>
+          <td><b>2 Kids Sitting Back-to-Back Facing Away</b></td>
+          <td><b>Pauli Exclusion Principle:</b> Max 2 electrons per orbital with opposite spins (&uarr;&darr;)</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="pb-dismiss-hint">Click anywhere to return &rarr;</div>
+  </div>
+</div>
+
+<!-- 4. "What's This?" Modal: Full Electron Configuration -->
+<div class="modal-overlay hidden" id="whatsConfigModal" onclick="closeModal('whatsConfigModal')">
+  <div class="playbill-card chem-card" role="dialog" aria-modal="true" aria-labelledby="whatsConfigHeading">
+    <div class="pb-header">
+      <div class="pb-kicker">Notation Guide &bull; Roster Summary</div>
+      <div class="pb-title" id="whatsConfigHeading">What is an Electron Configuration?</div>
+    </div>
+    <div class="simple-rules">
+      <div class="simple-rule-item">
+        <span class="rule-badge">🚌</span>
+        <div><b>Bus Roster Shorthand:</b> Instead of drawing every bus and seat, chemists write a compact list of every occupied bus and how many kids are riding on it!</div>
+      </div>
+      <div class="simple-rule-item">
+        <span class="rule-badge">🔢</span>
+        <div><b>How to Read Each Term (e.g., 2p<sup>3</sup>):</b> The big number (<b>2</b>) is the energy tier, the letter (<b>p</b>) is the bus/subshell type, and the superscript (<b><sup>3</sup></b>) counts the electrons inside.</div>
+      </div>
+    </div>
+    <div class="whats-example-box">
+      <b>Example — Nitrogen (Z = 7):</b><br>
+      1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>3</sup> &nbsp;&rarr;&nbsp; 2 + 2 + 3 = <b>7 total electrons</b>!
+    </div>
+    <div class="pb-dismiss-hint">Click anywhere to close &rarr;</div>
+  </div>
+</div>
+
+<!-- 5. "What's This?" Modal: Noble Gas Abbreviation -->
+<div class="modal-overlay hidden" id="whatsNobleModal" onclick="closeModal('whatsNobleModal')">
+  <div class="playbill-card chem-card" role="dialog" aria-modal="true" aria-labelledby="whatsNobleHeading">
+    <div class="pb-header">
+      <div class="pb-kicker">Notation Guide &bull; Core Shortcut</div>
+      <div class="pb-title" id="whatsNobleHeading">What is Noble Gas Abbreviation?</div>
+    </div>
+    <div class="simple-rules">
+      <div class="simple-rule-item">
+        <span class="rule-badge">👑</span>
+        <div><b>Skip the Full Inner Buses:</b> Noble gases (<b>He, Ne, Ar, Kr, Xe, Rn, Og</b>) have completely filled outer p-buses. Chemists put the previous noble gas in brackets—like <b>[Ne]</b>—to stand for all those full inner buses!</div>
+      </div>
+      <div class="simple-rule-item">
+        <span class="rule-badge">⚡</span>
+        <div><b>Spotlight on Valence Electrons:</b> Only the outer buses beyond that noble gas core are written out, making it easy to spot the reactive outer electrons!</div>
+      </div>
+    </div>
+    <div class="whats-example-box">
+      <b>Example — Phosphorus (Z = 15):</b><br>
+      Full: <span style="color:#64748b;">1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup></span> 3s<sup>2</sup> 3p<sup>3</sup><br>
+      Noble Gas Core: <b>[Ne]</b> 3s<sup>2</sup> 3p<sup>3</sup> &nbsp;(since [Ne] = 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup>)
+    </div>
+    <div class="pb-dismiss-hint">Click anywhere to close &rarr;</div>
+  </div>
+</div>
+
+<script>
+const ELEMENTS = [
+  null,
+  ["H","Hydrogen"],["He","Helium"],["Li","Lithium"],["Be","Beryllium"],["B","Boron"],["C","Carbon"],["N","Nitrogen"],["O","Oxygen"],["F","Fluorine"],["Ne","Neon"],
+  ["Na","Sodium"],["Mg","Magnesium"],["Al","Aluminum"],["Si","Silicon"],["P","Phosphorus"],["S","Sulfur"],["Cl","Chlorine"],["Ar","Argon"],
+  ["K","Potassium"],["Ca","Calcium"],["Sc","Scandium"],["Ti","Titanium"],["V","Vanadium"],["Cr","Chromium"],["Mn","Manganese"],["Fe","Iron"],["Co","Cobalt"],["Ni","Nickel"],["Cu","Copper"],["Zn","Zinc"],
+  ["Ga","Gallium"],["Ge","Germanium"],["As","Arsenic"],["Se","Selenium"],["Br","Bromine"],["Kr","Krypton"],
+  ["Rb","Rubidium"],["Sr","Strontium"],["Y","Yttrium"],["Zr","Zirconium"],["Nb","Niobium"],["Mo","Molybdenum"],["Tc","Technetium"],["Ru","Ruthenium"],["Rh","Rhodium"],["Pd","Palladium"],["Ag","Silver"],["Cd","Cadmium"],
+  ["In","Indium"],["Sn","Tin"],["Sb","Antimony"],["Te","Tellurium"],["I","Iodine"],["Xe","Xenon"],
+  ["Cs","Cesium"],["Ba","Barium"],["La","Lanthanum"],["Ce","Cerium"],["Pr","Praseodymium"],["Nd","Neodymium"],["Pm","Promethium"],["Sm","Samarium"],["Eu","Europium"],["Gd","Gadolinium"],["Tb","Terbium"],["Dy","Dysprosium"],["Ho","Holmium"],["Er","Erbium"],["Tm","Thulium"],["Yb","Ytterbium"],["Lu","Lutetium"],
+  ["Hf","Hafnium"],["Ta","Tantalum"],["W","Tungsten"],["Re","Rhenium"],["Os","Osmium"],["Ir","Iridium"],["Pt","Platinum"],["Au","Gold"],["Hg","Mercury"],
+  ["Tl","Thallium"],["Pb","Lead"],["Bi","Bismuth"],["Po","Polonium"],["At","Astatine"],["Rn","Radon"],
+  ["Fr","Francium"],["Ra","Radium"],["Ac","Actinium"],["Th","Thorium"],["Pa","Protactinium"],["U","Uranium"],["Np","Neptunium"],["Pu","Plutonium"],["Am","Americium"],["Cm","Curium"],["Bk","Berkelium"],["Cf","Californium"],["Es","Einsteinium"],["Fm","Fermium"],["Md","Mendelevium"],["No","Nobelium"],["Lr","Lawrencium"],
+  ["Rf","Rutherfordium"],["Db","Dubnium"],["Sg","Seaborgium"],["Bh","Bohrium"],["Hs","Hassium"],["Mt","Meitnerium"],["Ds","Darmstadtium"],["Rg","Roentgenium"],["Cn","Copernicium"],
+  ["Nh","Nihonium"],["Fl","Flerovium"],["Mc","Moscovium"],["Lv","Livermorium"],["Ts","Tennessine"],["Og","Oganesson"]
+];
+
+const NOBLE_GASES = [
+  { z: 2, sym: "He", subCount: 1 },
+  { z: 10, sym: "Ne", subCount: 3 },
+  { z: 18, sym: "Ar", subCount: 5 },
+  { z: 36, sym: "Kr", subCount: 8 },
+  { z: 54, sym: "Xe", subCount: 11 },
+  { z: 86, sym: "Rn", subCount: 15 },
+  { z: 118, sym: "Og", subCount: 19 }
+];
+
+const AUFBAU_ORDER = [
+  { id: "1s", n: 1, type: "s", benches: 1, gridRow: 19, col: 2 },
+  { id: "2s", n: 2, type: "s", benches: 1, gridRow: 18, col: 2 },
+  { id: "2p", n: 2, type: "p", benches: 3, gridRow: 17, col: 3 },
+  { id: "3s", n: 3, type: "s", benches: 1, gridRow: 16, col: 2 },
+  { id: "3p", n: 3, type: "p", benches: 3, gridRow: 15, col: 3 },
+  { id: "4s", n: 4, type: "s", benches: 1, gridRow: 14, col: 2 },
+  { id: "3d", n: 3, type: "d", benches: 5, gridRow: 13, col: 4 },
+  { id: "4p", n: 4, type: "p", benches: 3, gridRow: 12, col: 3 },
+  { id: "5s", n: 5, type: "s", benches: 1, gridRow: 11, col: 2 },
+  { id: "4d", n: 4, type: "d", benches: 5, gridRow: 10, col: 4 },
+  { id: "5p", n: 5, type: "p", benches: 3, gridRow: 9,  col: 3 },
+  { id: "6s", n: 6, type: "s", benches: 1, gridRow: 8,  col: 2 },
+  { id: "4f", n: 4, type: "f", benches: 7, gridRow: 7,  col: 5 },
+  { id: "5d", n: 5, type: "d", benches: 5, gridRow: 6,  col: 4 },
+  { id: "6p", n: 6, type: "p", benches: 3, gridRow: 5,  col: 3 },
+  { id: "7s", n: 7, type: "s", benches: 1, gridRow: 4,  col: 2 },
+  { id: "5f", n: 5, type: "f", benches: 7, gridRow: 3,  col: 5 },
+  { id: "6d", n: 6, type: "d", benches: 5, gridRow: 2,  col: 4 },
+  { id: "7p", n: 7, type: "p", benches: 3, gridRow: 1,  col: 3 }
+];
+
+// Progressive 4-Route Practice Progression (each level adds more buses!)
+const CHALLENGES = [
+  {
+    z: 7,
+    busNote: "Route 1 of 4 • Nitrogen (7 e⁻, 3 Buses): Stage 1s, 2s, and 2p, then seat 1 kid per bench left-to-right on 2p!",
+    chemNote: "Route 1 of 4 • Nitrogen (Z = 7, 3 Subshells): Stage 1s, 2s, and 2p, then place 1 spin-up (↑) electron left-to-right in 2p."
+  },
+  {
+    z: 15,
+    busNote: "Route 2 of 4 • Phosphorus (15 e⁻, 5 Buses): Add 3s and 3p to reach 5 buses, and fill benches left-to-right!",
+    chemNote: "Route 2 of 4 • Phosphorus (Z = 15, 5 Subshells): Expand to 3s and 3p (5 subshells) and fill orbitals left-to-right."
+  },
+  {
+    z: 26,
+    busNote: "Route 3 of 4 • Iron (26 e⁻, 7 Buses): Dispatch 4s BEFORE the sky-blue 5-bench 3d bus, then fill 3d left-to-right!",
+    chemNote: "Route 3 of 4 • Iron (Z = 26, 7 Subshells): Add 4s BEFORE 3d (7 subshells), then fill all 5 3d orbitals left-to-right."
+  },
+  {
+    z: 58,
+    busNote: "Route 4 of 4 • Cerium (58 e⁻, 13 Buses): Full fleet up to the purple 7-bench 4f bus right after 6s!",
+    chemNote: "Route 4 of 4 • Cerium (Z = 58, 13 Subshells): Full subshell stack up to the 7-orbital 4f subshell right after 6s!"
+  }
+];
+
+// Enrichment: Most Common Exceptions to the Filling Order (Half-Filled d5 & Filled d10 Stability)
+const EXCEPTIONS = {
+  24: {
+    z: 24,
+    sId: "4s",
+    dId: "3d",
+    dTarget: 5,
+    dBenchIdx: 4,
+    dSideIdx: 0,
+    dSpin: 1,
+    label: "Most Common Exception: Half-Filled 3d⁵",
+    busWhy: "There are LOTS of exceptions to the filling order, and this is the most common one! Watch Chromium (24 e⁻) load normally to 4s² 3d⁴, then 1 kid slides from 4s to the last empty bench of 3d (4s¹ 3d⁵)!",
+    chemWhy: "There are LOTS of exceptions to the Aufbau filling order across the periodic table, but half-filled (d⁵) and filled (d¹⁰) promotions are the most common! Watch Cr (Z = 24) fill normally to [Ar] 4s² 3d⁴, then slide one 4s electron into 3d → [Ar] 4s¹ 3d⁵."
+  },
+  42: {
+    z: 42,
+    sId: "5s",
+    dId: "4d",
+    dTarget: 5,
+    dBenchIdx: 4,
+    dSideIdx: 0,
+    dSpin: 1,
+    label: "Most Common Exception: Half-Filled 4d⁵",
+    busWhy: "There are LOTS of exceptions to the filling order, and this is the most common one! Watch Molybdenum (42 e⁻) fill normally to 5s² 4d⁴, then 1 kid slides from 5s onto the 5th bench of 4d (5s¹ 4d⁵)!",
+    chemWhy: "Among the many exceptions to the Aufbau filling order, this d⁵ promotion is the most common pattern. Watch Mo (Z = 42) fill normally to [Kr] 5s² 4d⁴, then slide one 5s electron into 4d → [Kr] 5s¹ 4d⁵."
+  },
+  29: {
+    z: 29,
+    sId: "4s",
+    dId: "3d",
+    dTarget: 10,
+    dBenchIdx: 4,
+    dSideIdx: 1,
+    dSpin: -1,
+    label: "Most Common Exception: Filled 3d¹⁰",
+    busWhy: "There are LOTS of exceptions to the filling order, and this is the most common one! Watch Copper (29 e⁻) load normally to 4s² 3d⁹, then 1 kid slides from 4s into the last seat of 3d so every 3d bench is full (4s¹ 3d¹⁰)!",
+    chemWhy: "There are LOTS of exceptions to the Aufbau order, and completing a d¹⁰ subshell is one of the most common! Watch Cu (Z = 29) fill normally to [Ar] 4s² 3d⁹, then slide one 4s electron into 3d → [Ar] 4s¹ 3d¹⁰."
+  },
+  47: {
+    z: 47,
+    sId: "5s",
+    dId: "4d",
+    dTarget: 10,
+    dBenchIdx: 4,
+    dSideIdx: 1,
+    dSpin: -1,
+    label: "Most Common Exception: Filled 4d¹⁰",
+    busWhy: "There are LOTS of exceptions to the filling order, and this is the most common one! Watch Silver (47 e⁻) fill normally to 5s² 4d⁹, then 1 kid slides from 5s to complete the 4d bus (5s¹ 4d¹⁰)!",
+    chemWhy: "While many elements deviate from standard Aufbau order, this s → d¹⁰ shift is the most common exception. Watch Ag (Z = 47) fill normally to [Kr] 5s² 4d⁹, then slide one 5s electron into 4d → [Kr] 5s¹ 4d¹⁰."
+  },
+  79: {
+    z: 79,
+    sId: "6s",
+    dId: "5d",
+    dTarget: 10,
+    dBenchIdx: 4,
+    dSideIdx: 1,
+    dSpin: -1,
+    label: "Most Common Exception: Filled 5d¹⁰",
+    busWhy: "There are LOTS of exceptions to the filling order, and this is the most common one! Watch Gold (79 e⁻) fill normally to 6s² 4f¹⁴ 5d⁹, then 1 kid slides from 6s to fill the 5d bus (6s¹ 4f¹⁴ 5d¹⁰)!",
+    chemWhy: "There are LOTS of exceptions to the Aufbau order, and this s → d promotion is the most common one. Watch Au (Z = 79) fill normally to [Xe] 6s² 4f¹⁴ 5d⁹, then slide one 6s electron into 5d → [Xe] 6s¹ 4f¹⁴ 5d¹⁰."
+  }
+};
+
+// Diverse skin tones, hair styles/colors, and outfit palettes for the little-kid electrons!
+const KID_PALETTES = [
+  { skin: "#6f452c", hair: "#1c1917", shirt: "#ef4444", cap: "#b91c1c" },
+  { skin: "#f6c9a5", hair: "#78350f", shirt: "#2563eb", cap: "#1d4ed8" },
+  { skin: "#c68642", hair: "#0f172a", shirt: "#16a34a", cap: "#15803d" },
+  { skin: "#8d5524", hair: "#1e1b4b", shirt: "#f97316", cap: "#c2410c" },
+  { skin: "#fde0c2", hair: "#d97706", shirt: "#8b5cf6", cap: "#6d28d9" },
+  { skin: "#e0ac69", hair: "#27272a", shirt: "#ec4899", cap: "#be185d" },
+  { skin: "#4a2c18", hair: "#09090b", shirt: "#0ea5e9", cap: "#0369a1" },
+  { skin: "#f1c27d", hair: "#991b1b", shirt: "#eab308", cap: "#a16207" }
+];
+
+function getKidPalette(seed) {
+  return KID_PALETTES[Math.abs(seed) % KID_PALETTES.length];
+}
+
+function getPoolLittleKidSVG(idx) {
+  const p = getKidPalette(idx);
+  return `<svg viewBox="0 0 26 26" width="22" height="22" aria-hidden="true">
+    <circle cx="13" cy="8.5" r="5.2" fill="${p.skin}" stroke="#1e293b" stroke-width="1.4"/>
+    <path d="M8 7.5 Q13 2 18 7.5 Z" fill="${p.cap}" stroke="#1e293b" stroke-width="1.2"/>
+    <circle cx="11.4" cy="8.8" r="0.9" fill="#0f172a"/>
+    <circle cx="14.6" cy="8.8" r="0.9" fill="#0f172a"/>
+    <path d="M11.3 11 Q13 12.5 14.7 11" fill="none" stroke="#0f172a" stroke-width="1.1" stroke-linecap="round"/>
+    <rect x="8.5" y="14" width="9" height="7" rx="3" fill="${p.shirt}" stroke="#1e293b" stroke-width="1.3"/>
+    <line x1="10.5" y1="21" x2="10.5" y2="24.5" stroke="#1e293b" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="15.5" y1="21" x2="15.5" y2="24.5" stroke="#1e293b" stroke-width="1.6" stroke-linecap="round"/>
+  </svg>`;
+}
+
+// Clear side-profile seated kids with diverse skin/shirt/cap colors sitting back-to-back facing away from each other!
+function getSeatedLittleKidSVG(spin, seed = 0) {
+  const p = getKidPalette(seed);
+  if (spin === 1) {
+    return `<svg viewBox="0 0 24 28" width="22" height="26" aria-hidden="true">
+      <rect x="19" y="11" width="3" height="12" rx="1" fill="#cbd5e1"/>
+      <circle cx="12.5" cy="7.5" r="4.6" fill="${p.skin}" stroke="#1e293b" stroke-width="1.3"/>
+      <path d="M8.1 7.2 L6.3 8.3 L8.2 9.1" fill="${p.skin}" stroke="#1e293b" stroke-width="1.2" stroke-linejoin="round"/>
+      <circle cx="9.6" cy="7.2" r="0.95" fill="#0f172a"/>
+      <path d="M8.2 5.8 Q12.8 1.8 17 5.8 L3.8 5.8 Z" fill="${p.cap}" stroke="#1e293b" stroke-width="1.2" stroke-linejoin="round"/>
+      <rect x="10.5" y="12.6" width="6.5" height="7.4" rx="2.5" fill="${p.shirt}" stroke="#1e293b" stroke-width="1.3"/>
+      <rect x="16.5" y="13.4" width="2.5" height="5.5" rx="1" fill="#facc15" stroke="#1e293b" stroke-width="1.1"/>
+      <path d="M11.5 20 L6.5 20 L6.5 24.5 L4.2 24.5" fill="none" stroke="#1e293b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`;
+  } else {
+    return `<svg viewBox="0 0 24 28" width="22" height="26" aria-hidden="true">
+      <rect x="2" y="11" width="3" height="12" rx="1" fill="#cbd5e1"/>
+      <circle cx="11.5" cy="7.5" r="4.6" fill="${p.skin}" stroke="#1e293b" stroke-width="1.3"/>
+      <path d="M15.9 7.2 L17.7 8.3 L15.8 9.1" fill="${p.skin}" stroke="#1e293b" stroke-width="1.2" stroke-linejoin="round"/>
+      <circle cx="14.4" cy="7.2" r="0.95" fill="#0f172a"/>
+      <path d="M7 5.8 Q11.2 1.8 15.8 5.8 L20.2 5.8 Z" fill="${p.cap}" stroke="#1e293b" stroke-width="1.2" stroke-linejoin="round"/>
+      <rect x="7" y="12.6" width="6.5" height="7.4" rx="2.5" fill="${p.shirt}" stroke="#1e293b" stroke-width="1.3"/>
+      <rect x="5" y="13.4" width="2.5" height="5.5" rx="1" fill="#facc15" stroke="#1e293b" stroke-width="1.1"/>
+      <path d="M12.5 20 L17.5 20 L17.5 24.5 L19.8 24.5" fill="none" stroke="#1e293b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`;
+  }
+}
+
+let state = {
+  mode: "demo",
+  viewMode: "bus",
+  difficulty: "easy",
+  playbillFlipped: false,
+  trainingStepIdx: 0,
+  challengeIdx: 0,
+  solvedSet: new Set(),
+  solvedExceptions: new Set(),
+  exceptionZ: 24,
+  targetZ: 7,
+  deployedBuses: [],
+  contractVerified: false,
+  isAnimatingBoard: false,
+  timers: [],
+  playgroundZ: 26,
+  suppressNextClick: false,
+  lastMsgKey: null,
+  lastMsgArgs: null
+};
+
+let chartWinkTimer = null;
+
+function init() {
+  const sel = document.getElementById("elSelect");
+  for (let z = 1; z <= 118; z++) {
+    const opt = document.createElement("option");
+    opt.value = z;
+    opt.textContent = `${z} - ${ELEMENTS[z][1]} (${ELEMENTS[z][0]})`;
+    if (z === 26) opt.selected = true;
+    sel.appendChild(opt);
+  }
+  setMode("demo", true);
+}
+
+function flipPlaybill(e) {
+  if (e) e.stopPropagation();
+  state.playbillFlipped = !state.playbillFlipped;
+  document.getElementById("playbillFlipInner").classList.toggle("is-flipped", state.playbillFlipped);
+}
+
+function handlePlaybillCardClick(e) {
+  if (e.target.closest("button")) return;
+  flipPlaybill(e);
+}
+
+function handlePlaybillOverlayClick(e) {
+  if (e.target.id === "rulesModal") {
+    startFromPlaybill(e);
+  }
+}
+
+function startFromPlaybill(e) {
+  if (e) e.stopPropagation();
+  closeModal("rulesModal");
+  if (state.mode === "demo") {
+    startTrainingVideo();
+  }
+}
+
+function clearAllTimers() {
+  state.timers.forEach(t => clearTimeout(t));
+  state.timers = [];
+  state.isAnimatingBoard = false;
+  document.querySelectorAll(".flying-kid-token").forEach(el => el.remove());
+}
+
+function clearSpotlights() {
+  document.querySelectorAll(".spotlight-ring").forEach(el => el.classList.remove("spotlight-ring"));
+}
+
+function hideCoachPointer() {
+  document.getElementById("coachPointer").classList.add("hidden");
+  clearSpotlights();
+}
+
+function positionCoachNear(targetEl, badgeText, bodyText, btnText, isFinish) {
+  clearSpotlights();
+  const pointer = document.getElementById("coachPointer");
+  document.getElementById("coachBadge").textContent = badgeText;
+  document.getElementById("coachText").innerHTML = bodyText;
+  const btn = document.getElementById("coachNextBtn");
+  btn.textContent = btnText;
+  btn.classList.toggle("finish", Boolean(isFinish));
+
+  pointer.classList.remove("hidden");
+
+  if (targetEl) {
+    targetEl.classList.add("spotlight-ring");
+    const rect = targetEl.getBoundingClientRect();
+    const pRect = pointer.getBoundingClientRect();
+    let left = rect.right + 14;
+    let top = rect.top + 10;
+
+    // For wide elements like the right yard or bottom buttons, park the coach card cleanly in the left pool or upper-right sky so it NEVER covers filling buses!
+    if (rect.width > window.innerWidth * 0.45) {
+      const poolEl = document.getElementById("curbPoolBox");
+      if (poolEl && targetEl.id === "yardWrapper") {
+        const poolRect = poolEl.getBoundingClientRect();
+        left = Math.max(12, poolRect.left + 8);
+        top = Math.max(14, poolRect.top + 48);
+      } else {
+        left = Math.max(14, Math.min(window.innerWidth - pRect.width - 14, rect.left + 16));
+        top = rect.top > 230 ? rect.top - pRect.height - 14 : rect.bottom + 14;
+      }
+    } else {
+      if (left + pRect.width > window.innerWidth - 14) {
+        left = Math.max(14, rect.left - pRect.width - 14);
+      }
+      if (left < 14) {
+        left = Math.max(14, Math.min(window.innerWidth - pRect.width - 14, rect.left + 16));
+        top = rect.top > 230 ? rect.top - pRect.height - 14 : rect.bottom + 14;
+      }
+    }
+    top = Math.max(14, Math.min(window.innerHeight - pRect.height - 14, top));
+    pointer.style.left = left + "px";
+    pointer.style.top = top + "px";
+  } else {
+    pointer.style.left = Math.max(14, (window.innerWidth - 315) / 2) + "px";
+    pointer.style.top = "92px";
+  }
+}
+
+function getTrainingCoachContent(stepIdx) {
+  const isChem = state.viewMode === "orbital";
+  const stepLabel = `🎬 Training Video • Step ${stepIdx + 1} of 5`;
+
+  if (stepIdx === 0) {
+    return {
+      targetEl: document.getElementById("curbPoolBox"),
+      badge: stepLabel,
+      body: isChem
+        ? "<b>Welcome to Orbital Diagram Training!</b> Nitrogen (<i>Z</i> = 7) has <b>7 electrons</b> pooled on the left. We prepare all required subshells in Aufbau energy order before placing electrons."
+        : "<b>Welcome to the Training Video!</b> Notice the <b>7 little-kid electrons (e⁻)</b> waiting in the pool on the left. Nobody boards until all required buses are staged!",
+      btn: isChem ? "Next: Stage Subshells ▶" : "Next: Dispatch Buses ▶",
+      isFinish: false,
+      banner: isChem
+        ? "🎬 Training Video (Step 1/5): 7 electrons for Nitrogen (Z = 7) are pooled on the left before staging subshells."
+        : "🎬 Training Video (Step 1/5): Look at the 7 diverse little-kid electrons waiting in the pool!"
+    };
+  }
+  if (stepIdx === 1) {
+    return {
+      targetEl: document.getElementById("yardWrapper"),
+      badge: stepLabel,
+      body: isChem
+        ? "<b>Aufbau Principle:</b> We stage <b>1s</b>, <b>2s</b>, and the complete degenerate <b>2p subshell (3 orbitals)</b> from lowest energy upward. Even though 2p will hold 3 electrons, all 3 degenerate 2p orbitals appear together!"
+        : "We dispatched <b>1s</b>, <b>2s</b>, and the entire <b>3-bench 2p bus</b> in energy order. Even though 2p will only carry 3 kids, the whole 3-bench bus must arrive first!",
+      btn: isChem ? "Next: Fill 1s & 2s ▶" : "Next: Load 1s & 2s ▶",
+      isFinish: false,
+      banner: isChem
+        ? "🎬 Training Video (Step 2/5): 1s, 2s, and the 3-orbital 2p subshell are staged in Aufbau order."
+        : "🎬 Training Video (Step 2/5): All 3 buses (1s, 2s, and the whole 3-bench 2p bus) are staged in order!"
+    };
+  }
+  if (stepIdx === 2) {
+    return {
+      targetEl: document.querySelector('.parking-bay[data-sub-id="2s"] .bus-unit'),
+      badge: stepLabel,
+      body: isChem
+        ? "<b>Pauli Exclusion Principle:</b> Lower-energy <b>1s</b> and <b>2s</b> fill first. Each orbital holds at most <b>2 electrons with opposite spins</b>—always placing <b>spin-up (&uarr;) first</b>, then pairing with <b>spin-down (&darr;)</b>."
+        : "Watch the kids move into <b>1s</b> and <b>2s</b>! On each bench, seatmates sit <b>back-to-back facing completely away from each other</b> (spin-up <b>&uarr;</b> first, then spin-down <b>&darr;</b>).",
+      btn: isChem ? "Next: Fill 2p Orbitals ▶" : "Next: Fill 2p Bus ▶",
+      isFinish: false,
+      banner: isChem
+        ? "🎬 Training Video (Step 3/5): Pauli Exclusion Principle — each orbital holds 2 opposite-spin electrons (↑↓), spin-up first!"
+        : "🎬 Training Video (Step 3/5): Seatmates sit back-to-back facing away from each other (Pauli Exclusion, ↑↓)!"
+    };
+  }
+  if (stepIdx === 3) {
+    return {
+      targetEl: document.querySelector('.parking-bay[data-sub-id="2p"] .bus-unit'),
+      badge: stepLabel,
+      body: isChem
+        ? "<b>Hund's Rule:</b> Across degenerate orbitals of equal energy (<b>2p</b>), place <b>one electron with parallel spin (&uarr;) in each orbital left-to-right</b> before pairing any electrons. This minimizes electron-electron repulsion!"
+        : "On the 3-bench <b>2p bus</b>, each remaining kid claims <b>their own empty bench left-to-right first</b> (all spin-up <b>&uarr;</b> first) before anyone shares a bench!",
+      btn: "Next: Finish Tour ▶",
+      isFinish: false,
+      banner: isChem
+        ? "🎬 Training Video (Step 4/5): Hund's Rule — place 1 parallel spin-up (↑) electron in each 2p orbital left-to-right before pairing!"
+        : "🎬 Training Video (Step 4/5): Hund's Rule! Each kid takes their own empty bench left-to-right first (spin up ↑ first)!"
+    };
+  }
+  return {
+    targetEl: document.getElementById("demoSkipBtn"),
+    badge: "🎬 Training Complete • Step 5 of 5",
+    body: isChem
+      ? "<b>Ground-State Diagram Complete (1s² 2s² 2p³)!</b> Click <b>Next Slide: Practice (4 Routes) →</b> to build orbital diagrams from 3 subshells up to 13 subshells, or explore <b>Any Number (1–118)</b> and <b>✨ Exceptions (Cr–Au)</b>!"
+      : "You're ready! Click <b>Next Slide: Practice (4 Routes) →</b> to practice 4 routes that add more buses each level, then try <b>Any Number (1–118)</b> or <b>✨ Exceptions (Cr–Au)</b>!",
+    btn: isChem ? "Practice 4 Elements →" : "Practice 4 Routes →",
+    isFinish: true,
+    banner: isChem
+      ? "🎬 Training Video Complete! Click 'Next Slide: Practice (4 Routes) →' to build orbital diagrams yourself!"
+      : "🎬 Training Video Complete! Click 'Next Slide: Practice (4 Routes) →' to build routes from 3 buses up to 13 buses!"
+  };
+}
+
+function refreshTrainingCoachOverlay() {
+  if (state.mode !== "demo" || state.isAnimatingBoard) return;
+  if (document.getElementById("coachPointer").classList.contains("hidden")) return;
+  const info = getTrainingCoachContent(state.trainingStepIdx);
+  setFeedback(info.banner, state.trainingStepIdx >= 1 ? "ok" : "");
+  positionCoachNear(info.targetEl, info.badge, info.body, info.btn, info.isFinish);
+}
+
+const TRAINING_STEPS = [
+  {
+    run: () => {
+      state.deployedBuses = [];
+      state.contractVerified = false;
+      state.targetZ = 7;
+      renderYard();
+      updateCounters();
+      renderCurbPool();
+      updateMissionHeader();
+      const info = getTrainingCoachContent(0);
+      setFeedback(info.banner, "");
+      positionCoachNear(info.targetEl, info.badge, info.body, info.btn, info.isFinish);
+    }
+  },
+  {
+    run: () => {
+      state.deployedBuses = [
+        { subshellId: "1s", seats: [[0, 0]] },
+        { subshellId: "2s", seats: [[0, 0]] },
+        { subshellId: "2p", seats: [[0, 0], [0, 0], [0, 0]] }
+      ];
+      renderYard();
+      updateCounters();
+      const info = getTrainingCoachContent(1);
+      setFeedback(info.banner, "ok");
+      positionCoachNear(info.targetEl, info.badge, info.body, info.btn, info.isFinish);
+    }
+  },
+  {
+    run: () => {
+      hideCoachPointer();
+      animateSingleKidFromPoolToSeat(0, 0, 0, 1, () => {
+        animateSingleKidFromPoolToSeat(0, 0, 1, -1, () => {
+          animateSingleKidFromPoolToSeat(1, 0, 0, 1, () => {
+            animateSingleKidFromPoolToSeat(1, 0, 1, -1, () => {
+              const info = getTrainingCoachContent(2);
+              setFeedback(info.banner, "ok");
+              positionCoachNear(info.targetEl, info.badge, info.body, info.btn, info.isFinish);
+            });
+          });
+        });
+      });
+    }
+  },
+  {
+    run: () => {
+      hideCoachPointer();
+      animateSingleKidFromPoolToSeat(2, 0, 0, 1, () => {
+        animateSingleKidFromPoolToSeat(2, 1, 0, 1, () => {
+          animateSingleKidFromPoolToSeat(2, 2, 0, 1, () => {
+            const info = getTrainingCoachContent(3);
+            setFeedback(info.banner, "ok");
+            positionCoachNear(info.targetEl, info.badge, info.body, info.btn, info.isFinish);
+          });
+        });
+      });
+    }
+  },
+  {
+    run: () => {
+      const info = getTrainingCoachContent(4);
+      setFeedback(info.banner, "ok");
+      positionCoachNear(info.targetEl, info.badge, info.body, info.btn, info.isFinish);
+    }
+  }
+];
+
+function startTrainingVideo() {
+  clearAllTimers();
+  hideCoachPointer();
+  state.trainingStepIdx = 0;
+  TRAINING_STEPS[0].run();
+}
+
+function advanceTrainingStep() {
+  if (state.isAnimatingBoard) return;
+  if (state.trainingStepIdx < TRAINING_STEPS.length - 1) {
+    state.trainingStepIdx++;
+    TRAINING_STEPS[state.trainingStepIdx].run();
+  } else {
+    hideCoachPointer();
+    setMode("routes");
+  }
+}
+
+function animateSingleKidFromPoolToSeat(busIdx, benchIdx, sideIdx, spin, onDone) {
+  const poolTokens = document.querySelectorAll("#kidsCrowd .waiting-kid");
+  const sourceToken = poolTokens.length ? poolTokens[poolTokens.length - 1] : document.getElementById("kidsCrowd");
+  const subId = state.deployedBuses[busIdx].subshellId;
+  const targetBay = document.querySelector(`.parking-bay[data-sub-id="${subId}"]`);
+  const targetSeats = targetBay ? targetBay.querySelectorAll(".seat-btn") : [];
+  const targetSeat = targetSeats[benchIdx * 2 + sideIdx] || targetBay;
+
+  if (!sourceToken || !targetSeat || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    state.deployedBuses[busIdx].seats[benchIdx][sideIdx] = spin;
+    syncSeatsInPlace({ busIdx, benchIdx, sideIdx });
+    updateCounters();
+    syncCurbPoolInPlace();
+    if (onDone) onDone();
+    return;
+  }
+
+  state.isAnimatingBoard = true;
+  const sRect = sourceToken.getBoundingClientRect();
+  const tRect = targetSeat.getBoundingClientRect();
+
+  if (sourceToken.classList.contains("waiting-kid")) {
+    sourceToken.classList.add("walking-out");
+  }
+
+  const flyer = document.createElement("div");
+  flyer.className = "flying-kid-token";
+  flyer.style.left = sRect.left + "px";
+  flyer.style.top = sRect.top + "px";
+  flyer.innerHTML = state.viewMode === "orbital" ? "<b>e⁻</b>" : getPoolLittleKidSVG(getTotalKids() + 1);
+  document.body.appendChild(flyer);
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      flyer.style.left = (tRect.left - 4) + "px";
+      flyer.style.top = (tRect.top - 4) + "px";
+      flyer.style.transform = "scale(0.85)";
+    });
+  });
+
+  const t = setTimeout(() => {
+    flyer.remove();
+    state.deployedBuses[busIdx].seats[benchIdx][sideIdx] = spin;
+    syncSeatsInPlace({ busIdx, benchIdx, sideIdx });
+    updateCounters();
+    syncCurbPoolInPlace();
+    state.isAnimatingBoard = false;
+    if (onDone) onDone();
+  }, 660);
+  state.timers.push(t);
+}
+
+function setDifficulty(diff) {
+  state.difficulty = diff;
+  document.getElementById("btnDiffEasy").classList.toggle("active", diff === "easy");
+  document.getElementById("btnDiffEasy").classList.toggle("easy", diff === "easy");
+  document.getElementById("btnDiffHard").classList.toggle("active", diff === "hard");
+  document.getElementById("btnDiffHard").classList.toggle("hard", diff === "hard");
+  renderYard();
+  if (state.mode !== "demo") {
+    announce(diff === "easy" ? "DIFF_EASY" : "DIFF_HARD");
+  }
+}
+
+function setDiagramView(view) {
+  state.viewMode = view;
+  document.body.setAttribute("data-view", view);
+  const isChem = view === "orbital";
+
+  document.getElementById("btnViewBus").classList.toggle("active", !isChem);
+  document.getElementById("btnViewBus").classList.toggle("bus", !isChem);
+  document.getElementById("btnViewOrbital").classList.toggle("active", isChem);
+  document.getElementById("btnViewOrbital").classList.toggle("orbital", isChem);
+
+  document.getElementById("brandBadge").textContent = isChem ? "Z = 118" : "BUS 118";
+  document.getElementById("brandTitle").textContent = isChem ? "Aufbau Orbital Builder" : "Aufbau District Dispatch";
+  document.getElementById("brandSub").textContent = isChem
+    ? "118 Electrons • Subshell & Orbital Energy Diagram"
+    : "Small-District Bus Yard • 118 Little-Kid Electrons";
+
+  document.getElementById("axisTag").textContent = isChem
+    ? "⬆ Orbital Energy Diagram (1s Lowest Energy at Bottom)"
+    : "⬆ Higher Energy = Higher Lot Tier (1s at Bottom)";
+
+  document.getElementById("fleetLabel").textContent = isChem ? "1. Add Subshell:" : "1. Dispatch Bus:";
+  document.getElementById("btnBusSTop").textContent = isChem ? "s-Subshell" : "s-Bus";
+  document.getElementById("btnBusSSub").textContent = isChem ? "1 Orbital • 2 e⁻" : "1 Bench • 2 e⁻";
+  document.getElementById("btnBusPTop").textContent = isChem ? "p-Subshell" : "p-Bus";
+  document.getElementById("btnBusPSub").textContent = isChem ? "3 Orbitals • 6 e⁻" : "3 Benches • 6 e⁻";
+  document.getElementById("btnBusDTop").textContent = isChem ? "d-Subshell" : "d-Bus";
+  document.getElementById("btnBusDSub").textContent = isChem ? "5 Orbitals • 10 e⁻" : "5 Benches • 10 e⁻";
+  document.getElementById("btnBusFTop").textContent = isChem ? "f-Subshell" : "f-Bus";
+  document.getElementById("btnBusFSub").textContent = isChem ? "7 Orbitals • 14 e⁻" : "7 Benches • 14 e⁻";
+
+  const chartBtn = document.getElementById("chartDockBtn");
+  if (chartBtn) {
+    chartBtn.textContent = isChem ? "📋 Subshells & Aufbau Chart" : "📋 4 Buses & Filling Chart";
+  }
+
+  document.getElementById("pgSliderLabel").textContent = isChem ? "Choose Any Atomic Number (Z = 1 to 118):" : "Choose Any Electron Count (Z = 1 to 118):";
+  document.getElementById("pgHintText").textContent = isChem
+    ? "Practice with any element! Add subshells in Aufbau order, verify, then drag or click orbitals."
+    : "Practice with any number of electrons! Stage buses, verify contract, then drag or click seats.";
+
+  updateMissionHeader();
+  updateActionButtons();
+  renderCurbPool();
+  renderYard();
+
+  if (state.mode === "demo") {
+    refreshTrainingCoachOverlay();
+  } else if (state.lastMsgKey) {
+    announce(state.lastMsgKey, state.lastMsgArgs);
+  }
+}
+
+function announce(key, args = {}) {
+  state.lastMsgKey = key;
+  state.lastMsgArgs = args;
+  const isChem = state.viewMode === "orbital";
+  let text = "";
+  let tone = "";
+
+  switch (key) {
+    case "DIFF_EASY":
+      tone = "";
+      text = isChem
+        ? "Easy Scaffold ON: The next valid orbital slot is highlighted in blue."
+        : "Easy Mode ON: The open parking hole on the right is highlighted for your next bus.";
+      break;
+    case "DIFF_HARD":
+      tone = "warn";
+      text = isChem
+        ? "Hard Mode ON: Orbital slot hints hidden—place each subshell into the exact right column and energy level!"
+        : "Hard Mode ON: No open parking-hole scaffold! Pick the exact lane and tier yourself.";
+      break;
+    case "PHASE1_START":
+      tone = "";
+      text = isChem
+        ? `Your Turn! ${args.z} electrons are pooled on the left. Add all required subshells in Aufbau order before placing electrons.`
+        : `Your Turn! ${args.z} little-kid electrons are waiting in the pool! Dispatch enough buses in contract order before anyone boards.`;
+      break;
+    case "ENRICH_START":
+      tone = "warn";
+      text = isChem
+        ? `✨ Exception Challenge (${args.name}, Z = ${args.z}): Stage the subshells first, then promote 1 ${args.sId} electron into ${args.dId} (${args.sId}¹ ${args.dId}${args.dTarget})!`
+        : `✨ Exception Challenge (${args.name}, ${args.z} e⁻): Stage the buses first, then leave only 1 kid on ${args.sId} so ${args.dId} gets ${args.dTarget} kids (${args.sId}¹ ${args.dId}${args.dTarget})!`;
+      break;
+    case "DISPATCH_OK":
+      tone = "";
+      text = isChem
+        ? `Added ${args.id} subshell (${args.count} staged, holds ${args.cap}/${args.z} e⁻). ${args.cap >= args.z ? "Enough slots staged—click Verify Aufbau Order!" : "Keep adding subshells until capacity covers " + args.z + " e⁻."}`
+        : `Dispatched ${args.id} bus (${args.count} staged, holds ${args.cap}/${args.z} kids). ${args.cap >= args.z ? "Enough seats staged—click Check Bus Contract!" : "Keep sending buses until capacity covers " + args.z + " kids!"}`;
+      break;
+    case "ERR_WRONG_BUS_TYPE":
+      tone = "err";
+      text = isChem
+        ? `Aufbau Order Error: After your current subshells, the next lowest-energy subshell is ${args.expectedId} (${args.expectedType}-subshell, ${args.benches} orbital${args.benches>1?"s":""}), not a ${args.gotType}-subshell.`
+        : `🚌 BUS COMPANY DISPATCH ALARM: "HEY! You broke the contract! You sent a ${args.gotType}-bus when ${args.expectedId} (${args.expectedType}-bus, ${args.benches} bench${args.benches>1?"es":""}) is next in line!"`;
+      break;
+    case "ERR_WRONG_BAY_HARD":
+      tone = "err";
+      text = isChem
+        ? `Placement Error: ${args.expectedId} belongs in the ${args.expectedType}-column at tier ${args.expectedId}, not ${args.droppedId}.`
+        : `🚌 LOT SUPERVISOR YELLS: "WRONG PARKING HOLE! That ${args.expectedId} bus belongs in the ${args.expectedId} spot, not ${args.droppedId}!"`;
+      break;
+    case "ERR_CONTRACT_NOT_ENOUGH":
+      tone = "err";
+      text = isChem
+        ? `Subshell Capacity Shortfall: Your staged subshells only hold ${args.cap} electrons, but ${args.name} needs ${args.z} electrons. Add ${args.nextId} next!`
+        : `🚌 BUS COMPANY YELLS: "CONTRACT VIOLATION! You only sent ${args.cap} seats for ${args.z} little-kid electrons! Send ${args.nextId} next!"`;
+      break;
+    case "ERR_CONTRACT_TOO_MANY":
+      tone = "err";
+      text = isChem
+        ? `Extra Unoccupied Subshell: ${args.z} electrons only require ${args.neededCount} subshells (${args.neededCap} max capacity).`
+        : `🚌 BUS COMPANY YELLS: "CONTRACT VIOLATION! You ordered too many buses! ${args.z} little-kid electrons only need ${args.neededCount} buses!"`;
+      break;
+    case "CONTRACT_VERIFIED":
+      tone = "ok";
+      text = args.isEx
+        ? (isChem
+          ? `Aufbau Order Verified! Now apply the s → d promotion exception: place 1 electron in ${args.sId} and ${args.dTarget} electrons in ${args.dId} (${args.sId}¹ ${args.dId}${args.dTarget})!`
+          : `✅ Bus Contract Verified! Now apply the exception rule: put only 1 kid on ${args.sId} so ${args.dId} reaches ${args.dTarget} kids (${args.sId}¹ ${args.dId}${args.dTarget})!`)
+        : (isChem
+          ? `Aufbau Order Verified (${args.cap} slots for ${args.z} electrons)! Drag electrons from the pool onto orbitals or click any orbital (spin-up ↑ first!).`
+          : `✅ Bus Contract Verified (${args.cap} seats for ${args.z} little-kid electrons)! Drag kids from the pool onto seats or click any seat directly!`);
+      break;
+    case "ERR_BOARD_BEFORE_VERIFY":
+      tone = "err";
+      text = isChem
+        ? `Verify Aufbau Order First: Click "⚛️ 2. Verify Aufbau Order" before dragging or placing electrons into orbitals.`
+        : `🚌 DRIVER LOCKS DOORS: "Whoa there! Nobody leaves the pool until you click '📋 2. Check Bus Contract' to verify we have the right buses!"`;
+      break;
+    case "ANIMATING_BOARD":
+      tone = "";
+      text = isChem
+        ? `Moving electrons from the pool into orbitals from lowest energy up: 1 spin-up (↑) per orbital left-to-right first...`
+        : `Little-kid electrons moving from the pool into the buses: taking their own empty bench left-to-right first, then sitting back-to-back...`;
+      break;
+    case "BOARDING_COMPLETE":
+      tone = "ok";
+      text = args.exWhy
+        ? `✨ ${args.exWhy}`
+        : (isChem
+          ? `Electron Configuration Complete for ${args.name} (Z = ${args.z})! Click "What's this?" above to inspect the full or noble gas notation.`
+          : `All ${args.z} little-kid electrons moved from the pool into the buses for ${args.name}! Click "What's this?" above to learn the shorthand!`);
+      break;
+    case "ERR_COUNT_MISMATCH":
+      tone = "err";
+      text = isChem
+        ? `Electron Count Error: ${args.seated} electrons placed, but ${args.name} requires ${args.z}.`
+        : `🚌 BUS COMPANY YELLS: "HEADCOUNT MISMATCH! You seated ${args.seated} little-kid electrons, but ${args.z} were waiting in the pool!"`;
+      break;
+    case "ERR_PAULI":
+      tone = "err";
+      text = isChem
+        ? `Pauli Exclusion Violation in ${args.subId} orbital ${args.bench}: Two electrons in the same orbital must have opposite spins (↑↓).`
+        : `🚌 DRIVER YELLS ON ${args.subId.toUpperCase()} BENCH ${args.bench}: "CONTRACT VIOLATION! Seatmates cannot face the same way—they must sit back-to-back facing away from each other!"`;
+      break;
+    case "ERR_SPIN_UP_FIRST":
+      tone = "err";
+      text = isChem
+        ? `Spin-Up First Convention in ${args.subId} orbital ${args.bench}: Place the first electron in an orbital with spin up (↑) before using spin down (↓).`
+        : `🚌 DRIVER YELLS ON ${args.subId.toUpperCase()} BENCH ${args.bench}: "First kid on an empty bench sits in the left seat facing the left window (spin-up ↑ first)!"`;
+      break;
+    case "ERR_AUFBAU_FILL":
+      tone = "err";
+      text = isChem
+        ? `Aufbau / Promotion Rule: Subshell ${args.subId} should hold ${args.expected} electron(s) for ${args.name}.`
+        : `🚌 BUS COMPANY YELLS: "Check ${args.subId}! It should have ${args.expected} little-kid electron(s) for ${args.name}!"`;
+      break;
+    case "ERR_AUFBAU_EARLY_BOARD":
+      tone = "err";
+      text = isChem
+        ? `Aufbau Principle Violation: Fill lower-energy subshell ${args.prevId} (${args.prevCount}/${args.prevCap} e⁻) before placing electrons into ${args.targetId}!`
+        : `🧒 LITTLE-KID ELECTRON COMPLAINS: "Hey! We can't board the ${args.targetId} bus yet—the ${args.prevId} bus needs ${args.prevCap} kids first (${args.prevCount}/${args.prevCap} seated)!"`;
+      break;
+    case "ERR_LEFT_TO_RIGHT":
+      tone = "err";
+      text = isChem
+        ? `Left-to-Right Filling Order in ${args.subId}: Place a spin-up (↑) electron in orbital #${args.expectedBench} before skipping to orbital #${args.clickedBench}.`
+        : `🧒 FILL LEFT TO RIGHT: "Board bench #${args.expectedBench} on the ${args.subId} bus before skipping over to bench #${args.clickedBench}!"`;
+      break;
+    case "ERR_LEFT_TO_RIGHT_PAIR":
+      tone = "err";
+      text = isChem
+        ? `Left-to-Right Pairing Order in ${args.subId}: Pair orbital #${args.expectedBench} (↑↓) before pairing orbital #${args.clickedBench}.`
+        : `🧒 PAIR LEFT TO RIGHT: "Double up on bench #${args.expectedBench} of the ${args.subId} bus before bench #${args.clickedBench}!"`;
+      break;
+    case "ERR_HUND":
+      tone = "err";
+      text = isChem
+        ? `Hund's Rule Violation in ${args.subId}: Place one spin-up (↑) electron in every degenerate ${args.subId} orbital before pairing any electrons.`
+        : `🚌 BUS COMPANY YELLS ON ${args.subId.toUpperCase()}: "CONTRACT VIOLATION! Little-kid electrons must take their own empty bench first before doubling up!"`;
+      break;
+    case "ROUTE_VERIFIED":
+      tone = "ok";
+      text = args.exWhy
+        ? `🎉 Exception Mastered! ${args.exWhy}`
+        : (isChem
+          ? `Verified! ${args.name} (Z = ${args.z}) satisfies Aufbau, Hund's Rule (spin-up first), and Pauli Exclusion.`
+          : `🎉 Route Verified! ${args.name} (${args.z} little-kid electrons) followed every single bus contract rule!`);
+      break;
+  }
+
+  const banner = document.getElementById("feedbackBanner");
+  banner.className = "feedback-banner" + (tone ? " " + tone : "");
+  document.getElementById("feedbackText").textContent = text;
+}
+
+function setMode(newMode, skipAutoTour = false) {
+  clearAllTimers();
+  hideCoachPointer();
+  state.mode = newMode;
+  document.getElementById("tabDemo").classList.toggle("active", newMode === "demo");
+  document.getElementById("tabRoutes").classList.toggle("active", newMode === "routes");
+  document.getElementById("tabPlayground").classList.toggle("active", newMode === "playground");
+  document.getElementById("tabEnrichment").classList.toggle("active", newMode === "enrichment");
+
+  document.getElementById("playgroundStrip").classList.toggle("visible", newMode === "playground");
+  document.getElementById("enrichStrip").classList.toggle("visible", newMode === "enrichment");
+  document.getElementById("scoreBox").style.display = (newMode === "routes" || newMode === "enrichment") ? "flex" : "none";
+
+  if (newMode === "demo") {
+    state.targetZ = 7;
+    resetYard();
+    if (!skipAutoTour) {
+      startTrainingVideo();
+    }
+  } else if (newMode === "routes") {
+    state.targetZ = CHALLENGES[state.challengeIdx].z;
+    resetYard();
+    announce("PHASE1_START", { z: state.targetZ });
+  } else if (newMode === "playground") {
+    state.targetZ = state.playgroundZ;
+    resetYard();
+    announce("PHASE1_START", { z: state.targetZ });
+  } else if (newMode === "enrichment") {
+    state.targetZ = state.exceptionZ;
+    updateExceptionPills();
+    playExceptionDemo(state.exceptionZ);
+  }
+}
+
+function selectException(z) {
+  state.exceptionZ = z;
+  state.targetZ = z;
+  updateExceptionPills();
+  playExceptionDemo(z);
+}
+
+function updateExceptionPills() {
+  document.querySelectorAll("#enrichStrip .ex-pill").forEach(btn => {
+    const pz = parseInt(btn.dataset.z, 10);
+    btn.classList.toggle("active", pz === state.exceptionZ);
+    btn.classList.toggle("solved", state.solvedExceptions.has(pz));
+  });
+}
+
+function resetYard() {
+  clearAllTimers();
+  document.querySelectorAll(".kid-complaint-bubble").forEach(el => el.remove());
+  state.deployedBuses = [];
+  state.contractVerified = false;
+  renderYard();
+  updateCounters();
+  renderCurbPool();
+  updateActionButtons();
+  updateMissionHeader();
+}
+
+function resetCurrent() {
+  if (state.mode === "demo") {
+    resetYard();
+    startTrainingVideo();
+  } else if (state.mode === "enrichment") {
+    playExceptionDemo(state.exceptionZ);
+  } else {
+    resetYard();
+    announce("PHASE1_START", { z: state.targetZ });
+  }
+}
+
+function setPlaygroundZ(val) {
+  const z = Math.max(1, Math.min(118, parseInt(val, 10) || 1));
+  state.playgroundZ = z;
+  state.targetZ = z;
+  document.getElementById("zSlider").value = z;
+  document.getElementById("elSelect").value = z;
+  resetYard();
+  announce("PHASE1_START", { z });
+}
+
+function getNeededSubshells(z) {
+  const needed = [];
+  let rem = z;
+  for (const sub of AUFBAU_ORDER) {
+    if (rem <= 0) break;
+    needed.push(sub);
+    rem -= sub.benches * 2;
+  }
+  return needed;
+}
+
+function getExpectedSubshellCounts(z, isExceptionMode) {
+  const needed = getNeededSubshells(z);
+  const counts = new Map();
+  let rem = z;
+  for (const sub of needed) {
+    const c = Math.min(sub.benches * 2, Math.max(0, rem));
+    counts.set(sub.id, c);
+    rem -= c;
+  }
+  if (isExceptionMode && EXCEPTIONS[z]) {
+    const ex = EXCEPTIONS[z];
+    counts.set(ex.sId, 1);
+    counts.set(ex.dId, ex.dTarget);
+  }
+  return counts;
+}
+
+function getStagedCapacity() {
+  return state.deployedBuses.reduce((acc, b) => acc + b.seats.length * 2, 0);
+}
+
+function updateActionButtons() {
+  const isDemo = state.mode === "demo";
+  const isChem = state.viewMode === "orbital";
+  document.getElementById("demoReplayBtn").style.display = isDemo ? "inline-flex" : "none";
+  document.getElementById("demoSkipBtn").style.display = isDemo ? "inline-flex" : "none";
+
+  const verifyBtn = document.getElementById("verifyContractBtn");
+  const watchBtn = document.getElementById("watchBoardBtn");
+  const checkSeatsBtn = document.getElementById("checkSeatsBtn");
+  const nextBtn = document.getElementById("nextRouteBtn");
+
+  verifyBtn.textContent = isChem ? "⚛️ 2. Verify Aufbau Order" : "📋 2. Check Bus Contract";
+  watchBtn.textContent = state.mode === "enrichment"
+    ? (isChem ? "↻ Replay Electron Slide" : "↻ Replay Kid Slide")
+    : (isChem ? "▶ Aufbau Step-by-Step Fill" : "▶ Step-by-Step Boarding");
+  checkSeatsBtn.textContent = isChem ? "✓ Check Orbital Diagram" : "✓ Check Seats";
+  nextBtn.textContent = state.mode === "enrichment"
+    ? "Next Exception →"
+    : (isChem ? "Next Element →" : "Next Route →");
+
+  if (isDemo) {
+    verifyBtn.style.display = "none";
+    watchBtn.style.display = "none";
+    checkSeatsBtn.style.display = "none";
+    nextBtn.style.display = "none";
+  } else if (!state.contractVerified) {
+    verifyBtn.style.display = "inline-flex";
+    watchBtn.style.display = "none";
+    checkSeatsBtn.style.display = "none";
+    nextBtn.style.display = "none";
+  } else {
+    verifyBtn.style.display = "none";
+    watchBtn.style.display = "inline-flex";
+    checkSeatsBtn.style.display = "inline-flex";
+  }
+}
+
+function updateMissionHeader() {
+  const z = state.targetZ;
+  const [sym, name] = ELEMENTS[z];
+  const isChem = state.viewMode === "orbital";
+  const tile = document.getElementById("elementTile");
+  tile.classList.toggle("enrich-tile", state.mode === "enrichment");
+
+  document.getElementById("targetZ").textContent = z;
+  document.getElementById("targetSym").textContent = sym;
+  document.getElementById("targetName").textContent = isChem
+    ? `${name} (${z} ${z === 1 ? "Electron" : "Electrons"})`
+    : `${name} Route (${z} Little-Kid ${z === 1 ? "Electron" : "Electrons"})`;
+
+  if (state.mode === "enrichment") {
+    document.getElementById("solvedMetricLabel").textContent = "Exceptions";
+    document.getElementById("solvedCounter").textContent = `${state.solvedExceptions.size} / 5`;
+  } else {
+    document.getElementById("solvedMetricLabel").textContent = isChem ? "Solved" : "Routes Solved";
+    document.getElementById("solvedCounter").textContent = `${state.solvedSet.size} / ${CHALLENGES.length}`;
+  }
+
+  const pill = document.getElementById("phasePill");
+  const prompt = document.getElementById("missionPrompt");
+
+  if (state.mode === "demo") {
+    pill.className = "step-pill training";
+    pill.textContent = "🎬 Screen 1: Training Video";
+    prompt.textContent = isChem
+      ? "Interactive Orbital Diagram Tour: Watch how Aufbau, Pauli Exclusion, and Hund's Rule build Nitrogen (Z = 7)."
+      : "This first screen is the Training Video! Follow the paused pointers & bubbles before practicing the 4 routes yourself.";
+  } else if (state.mode === "enrichment") {
+    const ex = EXCEPTIONS[z];
+    pill.className = "step-pill enrich";
+    pill.textContent = `✨ ${ex.label}`;
+    prompt.textContent = isChem ? ex.chemWhy : ex.busWhy;
+  } else if (!state.contractVerified) {
+    pill.className = "step-pill";
+    pill.textContent = isChem ? "Step 1: Add Subshells" : "Step 1: Dispatch Buses";
+    if (state.mode === "routes") {
+      prompt.textContent = isChem ? CHALLENGES[state.challengeIdx].chemNote : CHALLENGES[state.challengeIdx].busNote;
+    } else {
+      prompt.textContent = isChem
+        ? `Add all required subshells in Aufbau order for ${name} (${z} electrons), then click Verify Aufbau Order.`
+        : `Send out enough buses in order for ${name} (${z} little-kid electrons), then click Check Bus Contract.`;
+    }
+  } else {
+    pill.className = "step-pill phase2";
+    pill.textContent = isChem ? "Step 2: Drag or Click Orbitals" : "Step 2: Drag or Click Seats";
+    prompt.textContent = isChem
+      ? "Order verified! Drag electrons from the pool onto orbital boxes or click any orbital directly (spin-up ↑ first!)."
+      : "Contract verified! Drag little-kid electrons from the pool onto bench seats or click any seat directly (back-to-back!).";
+  }
+  updateCounters();
+}
+
+function handleBusClick(type) {
+  if (state.suppressNextClick) {
+    state.suppressNextClick = false;
+    return;
+  }
+  dispatchBus(type, null);
+}
+
+function dispatchBus(type, targetSubId) {
+  if (state.mode === "demo" || state.isAnimatingBoard) return;
+
+  if (state.contractVerified) {
+    announce("ERR_CONTRACT_TOO_MANY", {
+      z: state.targetZ,
+      neededCount: getNeededSubshells(state.targetZ).length,
+      neededCap: getStagedCapacity()
+    });
+    return;
+  }
+
+  const nextIdx = state.deployedBuses.length;
+  if (nextIdx >= AUFBAU_ORDER.length) return;
+  const expected = AUFBAU_ORDER[nextIdx];
+
+  if (targetSubId && targetSubId !== expected.id) {
+    announce("ERR_WRONG_BAY_HARD", {
+      expectedId: expected.id,
+      expectedType: expected.type,
+      droppedId: targetSubId
+    });
+    return;
+  }
+
+  if (type !== expected.type) {
+    announce("ERR_WRONG_BUS_TYPE", {
+      expectedId: expected.id,
+      expectedType: expected.type,
+      benches: expected.benches,
+      gotType: type
+    });
+    return;
+  }
+
+  const seats = Array.from({ length: expected.benches }, () => [0, 0]);
+  state.deployedBuses.push({ subshellId: expected.id, seats });
+  renderYard(expected.id);
+  updateCounters();
+  announce("DISPATCH_OK", {
+    id: expected.id,
+    count: state.deployedBuses.length,
+    cap: getStagedCapacity(),
+    z: state.targetZ
+  });
+}
+
+function verifyBusContract() {
+  if (state.mode === "demo") return;
+  const z = state.targetZ;
+  const needed = getNeededSubshells(z);
+  const stagedCount = state.deployedBuses.length;
+  const stagedCap = getStagedCapacity();
+
+  if (stagedCount < needed.length) {
+    const nextBus = AUFBAU_ORDER[stagedCount];
+    announce("ERR_CONTRACT_NOT_ENOUGH", {
+      cap: stagedCap,
+      name: ELEMENTS[z][1],
+      z,
+      nextId: nextBus.id
+    });
+    return;
+  }
+
+  if (stagedCount > needed.length) {
+    announce("ERR_CONTRACT_TOO_MANY", {
+      z,
+      neededCount: needed.length,
+      neededCap: needed.reduce((a, s) => a + s.benches * 2, 0)
+    });
+    return;
+  }
+
+  state.contractVerified = true;
+  updateActionButtons();
+  updateMissionHeader();
+  renderCurbPool();
+  renderYard();
+
+  const isEx = state.mode === "enrichment" && Boolean(EXCEPTIONS[z]);
+  const ex = EXCEPTIONS[z];
+  announce("CONTRACT_VERIFIED", {
+    cap: stagedCap,
+    z,
+    isEx,
+    sId: ex ? ex.sId : "",
+    dId: ex ? ex.dId : "",
+    dTarget: ex ? ex.dTarget : 0
+  });
+}
+
+function buildBoardingSequence(z) {
+  const needed = getNeededSubshells(z);
+  const isEx = state.mode === "enrichment" && Boolean(EXCEPTIONS[z]);
+  const expectedCounts = getExpectedSubshellCounts(z, isEx);
+  const seq = [];
+  for (let busIdx = 0; busIdx < needed.length; busIdx++) {
+    const sub = needed[busIdx];
+    let remOnBus = expectedCounts.get(sub.id) || 0;
+    for (let b = 0; b < sub.benches && remOnBus > 0; b++) {
+      seq.push({ busIdx, benchIdx: b, sideIdx: 0, spin: 1 });
+      remOnBus--;
+    }
+    for (let b = 0; b < sub.benches && remOnBus > 0; b++) {
+      seq.push({ busIdx, benchIdx: b, sideIdx: 1, spin: -1 });
+      remOnBus--;
+    }
+  }
+  return seq;
+}
+
+function populateNormalAufbauState(z) {
+  const needed = getNeededSubshells(z);
+  state.deployedBuses = needed.map(sub => ({
+    subshellId: sub.id,
+    seats: Array.from({ length: sub.benches }, () => [0, 0])
+  }));
+  state.contractVerified = true;
+  const normalCounts = getExpectedSubshellCounts(z, false);
+  for (let busIdx = 0; busIdx < needed.length; busIdx++) {
+    const sub = needed[busIdx];
+    let rem = normalCounts.get(sub.id) || 0;
+    for (let b = 0; b < sub.benches && rem > 0; b++) {
+      state.deployedBuses[busIdx].seats[b][0] = 1;
+      rem--;
+    }
+    for (let b = 0; b < sub.benches && rem > 0; b++) {
+      state.deployedBuses[busIdx].seats[b][1] = -1;
+      rem--;
+    }
+  }
+}
+
+function playExceptionDemo(z) {
+  clearAllTimers();
+  document.querySelectorAll(".kid-complaint-bubble").forEach(el => el.remove());
+  document.querySelectorAll(".promoted-highlight").forEach(el => el.classList.remove("promoted-highlight"));
+  const ex = EXCEPTIONS[z];
+  if (!ex) return;
+
+  const isChem = state.viewMode === "orbital";
+  const name = ELEMENTS[z][1];
+
+  populateNormalAufbauState(z);
+  renderYard();
+  updateCounters();
+  renderCurbPool();
+  updateActionButtons();
+  updateMissionHeader();
+
+  state.isAnimatingBoard = true;
+  setFeedback(
+    isChem
+      ? `Step 1 (Normal Aufbau Fill): ${name} (Z = ${z}) first fills normally to ${ex.sId}² ${ex.dId}${ex.dTarget - 1}. Watch 1 electron slide from ${ex.sId} into ${ex.dId}...`
+      : `Step 1 (Normal Fill): ${name} (${z} e⁻) loads normally first (${ex.sId}² ${ex.dId}${ex.dTarget - 1}). Watch 1 kid slide from ${ex.sId} onto ${ex.dId}...`,
+    "warn"
+  );
+
+  const t1 = setTimeout(() => {
+    const sBusIdx = state.deployedBuses.findIndex(b => b.subshellId === ex.sId);
+    const dBusIdx = state.deployedBuses.findIndex(b => b.subshellId === ex.dId);
+    const sBay = document.querySelector(`.parking-bay[data-sub-id="${ex.sId}"]`);
+    const dBay = document.querySelector(`.parking-bay[data-sub-id="${ex.dId}"]`);
+    const sSeats = sBay ? sBay.querySelectorAll(".seat-btn") : [];
+    const dSeats = dBay ? dBay.querySelectorAll(".seat-btn") : [];
+    const dBenches = dBay ? dBay.querySelectorAll(".bench-box") : [];
+
+    const sourceSeat = sSeats[1] || sBay;
+    const targetSeat = dSeats[ex.dBenchIdx * 2 + ex.dSideIdx] || dBay;
+    const targetBench = dBenches[ex.dBenchIdx];
+
+    if (sBusIdx !== -1) {
+      state.deployedBuses[sBusIdx].seats[0][1] = 0;
+      syncSeatsInPlace(null);
+      updateCounters();
+    }
+
+    if (!sourceSeat || !targetSeat || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (dBusIdx !== -1) {
+        state.deployedBuses[dBusIdx].seats[ex.dBenchIdx][ex.dSideIdx] = ex.dSpin;
+        syncSeatsInPlace({ busIdx: dBusIdx, benchIdx: ex.dBenchIdx, sideIdx: ex.dSideIdx });
+        updateCounters();
+      }
+      if (targetBench) targetBench.classList.add("promoted-highlight");
+      state.isAnimatingBoard = false;
+      finishSuccessFlow();
+      return;
+    }
+
+    const sRect = sourceSeat.getBoundingClientRect();
+    const tRect = targetSeat.getBoundingClientRect();
+
+    const flyer = document.createElement("div");
+    flyer.className = "flying-kid-token promotion-slide";
+    flyer.style.left = (sRect.left - 4) + "px";
+    flyer.style.top = (sRect.top - 4) + "px";
+    const kidSeed = sBusIdx * 13 + 2;
+    flyer.innerHTML = isChem ? "<b>&uarr;</b>" : getSeatedLittleKidSVG(1, kidSeed);
+    document.body.appendChild(flyer);
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        flyer.style.left = (tRect.left - 4) + "px";
+        flyer.style.top = (tRect.top - 4) + "px";
+        flyer.style.transform = "scale(1.08)";
+      });
+    });
+
+    const t2 = setTimeout(() => {
+      flyer.remove();
+      if (dBusIdx !== -1) {
+        state.deployedBuses[dBusIdx].seats[ex.dBenchIdx][ex.dSideIdx] = ex.dSpin;
+        syncSeatsInPlace({ busIdx: dBusIdx, benchIdx: ex.dBenchIdx, sideIdx: ex.dSideIdx });
+        updateCounters();
+      }
+      if (targetBench) targetBench.classList.add("promoted-highlight");
+      state.isAnimatingBoard = false;
+      finishSuccessFlow();
+    }, 1080);
+    state.timers.push(t2);
+  }, 1600);
+  state.timers.push(t1);
+}
+
+function animateKidsBoarding() {
+  if (!state.contractVerified || state.isAnimatingBoard) return;
+  if (state.mode === "enrichment" && EXCEPTIONS[state.targetZ]) {
+    playExceptionDemo(state.targetZ);
+    return;
+  }
+  clearAllTimers();
+
+  state.deployedBuses.forEach(b => {
+    b.seats = b.seats.map(() => [0, 0]);
+  });
+  syncSeatsInPlace(null);
+  updateCounters();
+  renderCurbPool();
+
+  const seq = buildBoardingSequence(state.targetZ);
+  announce("ANIMATING_BOARD");
+
+  let idx = 0;
+  function stepNext() {
+    if (idx >= seq.length) {
+      finishSuccessFlow();
+      return;
+    }
+    const step = seq[idx++];
+    if (seq.length <= 15) {
+      animateSingleKidFromPoolToSeat(step.busIdx, step.benchIdx, step.sideIdx, step.spin, () => {
+        const pause = setTimeout(stepNext, 160);
+        state.timers.push(pause);
+      });
+    } else {
+      state.deployedBuses[step.busIdx].seats[step.benchIdx][step.sideIdx] = step.spin;
+      syncSeatsInPlace({ busIdx: step.busIdx, benchIdx: step.benchIdx, sideIdx: step.sideIdx });
+      updateCounters();
+      syncCurbPoolInPlace();
+      const delay = seq.length <= 30 ? 165 : 115;
+      const t = setTimeout(stepNext, delay);
+      state.timers.push(t);
+    }
+  }
+  stepNext();
+}
+
+function finishSuccessFlow() {
+  const z = state.targetZ;
+  const isChem = state.viewMode === "orbital";
+  const isEx = state.mode === "enrichment" && Boolean(EXCEPTIONS[z]);
+  const exWhy = isEx ? (isChem ? EXCEPTIONS[z].chemWhy : EXCEPTIONS[z].busWhy) : null;
+
+  announce("BOARDING_COMPLETE", { name: ELEMENTS[z][1], z, exWhy });
+
+  if (state.mode === "routes") {
+    state.solvedSet.add(z);
+    document.getElementById("solvedCounter").textContent = `${state.solvedSet.size} / ${CHALLENGES.length}`;
+    document.getElementById("nextRouteBtn").style.display = "inline-flex";
+    launchConfetti();
+  } else if (state.mode === "enrichment") {
+    state.solvedExceptions.add(z);
+    document.getElementById("solvedCounter").textContent = `${state.solvedExceptions.size} / 5`;
+    updateExceptionPills();
+    document.getElementById("nextRouteBtn").style.display = "inline-flex";
+    launchConfetti();
+  }
+}
+
+/* Unified Pointer Drag for Buses */
+function startBusDrag(e, type) {
+  if (state.mode === "demo" || state.isAnimatingBoard) return;
+  if (e.button !== undefined && e.button !== 0) return;
+
+  const startX = e.clientX;
+  const startY = e.clientY;
+  let dragging = false;
+  let ghost = null;
+  let hoveredBay = null;
+
+  const isChem = state.viewMode === "orbital";
+  const labels = isChem
+    ? { s: "s-Subshell (1 Orbital)", p: "p-Subshell (3 Orbitals)", d: "d-Subshell (5 Orbitals)", f: "f-Subshell (7 Orbitals)" }
+    : { s: "s-Bus (1 Bench)", p: "p-Bus (3 Benches)", d: "d-Bus (5 Benches)", f: "f-Bus (7 Benches)" };
+
+  function onMove(ev) {
+    const dx = ev.clientX - startX;
+    const dy = ev.clientY - startY;
+    if (!dragging && Math.hypot(dx, dy) > 6) {
+      dragging = true;
+      state.suppressNextClick = true;
+      ghost = document.createElement("div");
+      ghost.className = "drag-ghost";
+      ghost.textContent = labels[type];
+      document.body.appendChild(ghost);
+    }
+    if (dragging && ghost) {
+      ghost.style.left = ev.clientX + "px";
+      ghost.style.top = ev.clientY + "px";
+
+      const el = document.elementFromPoint(ev.clientX, ev.clientY);
+      const bay = el ? el.closest(".parking-bay") : null;
+      if (hoveredBay && hoveredBay !== bay) hoveredBay.classList.remove("drag-over");
+      hoveredBay = bay;
+      if (hoveredBay) hoveredBay.classList.add("drag-over");
+    }
+  }
+
+  function cleanup() {
+    window.removeEventListener("pointermove", onMove);
+    window.removeEventListener("pointerup", onUp);
+    window.removeEventListener("pointercancel", cleanup);
+    window.removeEventListener("blur", cleanup);
+    if (hoveredBay) hoveredBay.classList.remove("drag-over");
+    if (ghost) ghost.remove();
+  }
+
+  function onUp(ev) {
+    const wasDragging = dragging;
+    const targetBay = hoveredBay;
+    cleanup();
+    if (wasDragging) {
+      const lotEl = document.elementFromPoint(ev.clientX, ev.clientY);
+      if (targetBay) {
+        dispatchBus(type, targetBay.dataset.subId);
+      } else if (lotEl && lotEl.closest(".yard-wrapper")) {
+        dispatchBus(type, null);
+      }
+      setTimeout(() => { state.suppressNextClick = false; }, 50);
+    }
+  }
+
+  window.addEventListener("pointermove", onMove);
+  window.addEventListener("pointerup", onUp);
+  window.addEventListener("pointercancel", cleanup);
+  window.addEventListener("blur", cleanup);
+}
+
+/* Unified Pointer Drag for Kids / Electrons from Curbside Pool directly onto Bench Seats / Orbitals */
+function startKidDrag(e, kidNumber) {
+  if (state.mode === "demo" || state.isAnimatingBoard) return;
+  if (e.button !== undefined && e.button !== 0) return;
+
+  if (!state.contractVerified) {
+    announce("ERR_BOARD_BEFORE_VERIFY");
+    return;
+  }
+
+  const startX = e.clientX;
+  const startY = e.clientY;
+  let dragging = false;
+  let ghost = null;
+  let hoveredTarget = null;
+
+  function clearHoverHighlight() {
+    if (hoveredTarget) {
+      hoveredTarget.classList.remove("kid-drop-hover");
+      hoveredTarget = null;
+    }
+  }
+
+  function onMove(ev) {
+    const dx = ev.clientX - startX;
+    const dy = ev.clientY - startY;
+    if (!dragging && Math.hypot(dx, dy) > 5) {
+      dragging = true;
+      ghost = document.createElement("div");
+      ghost.className = "kid-drag-ghost";
+      ghost.innerHTML = state.viewMode === "orbital" ? "e⁻" : getPoolLittleKidSVG(kidNumber);
+      document.body.appendChild(ghost);
+    }
+    if (dragging && ghost) {
+      ghost.style.left = ev.clientX + "px";
+      ghost.style.top = ev.clientY + "px";
+
+      const el = document.elementFromPoint(ev.clientX, ev.clientY);
+      const seatBtn = el ? el.closest(".seat-btn") : null;
+      const benchBox = !seatBtn && el ? el.closest(".bench-box") : null;
+      const target = seatBtn || benchBox;
+      if (hoveredTarget !== target) {
+        clearHoverHighlight();
+        hoveredTarget = target;
+        if (hoveredTarget) hoveredTarget.classList.add("kid-drop-hover");
+      }
+    }
+  }
+
+  function cleanup() {
+    window.removeEventListener("pointermove", onMove);
+    window.removeEventListener("pointerup", onUp);
+    window.removeEventListener("pointercancel", cleanup);
+    window.removeEventListener("blur", cleanup);
+    clearHoverHighlight();
+    if (ghost) ghost.remove();
+  }
+
+  function onUp(ev) {
+    const wasDragging = dragging;
+    cleanup();
+    if (!wasDragging) return;
+
+    const el = document.elementFromPoint(ev.clientX, ev.clientY);
+    const seatBtn = el ? el.closest(".seat-btn") : null;
+    const benchBox = el ? el.closest(".bench-box") : null;
+
+    if (seatBtn) {
+      const busIdx = parseInt(seatBtn.dataset.busIdx, 10);
+      const benchIdx = parseInt(seatBtn.dataset.benchIdx, 10);
+      const sideIdx = parseInt(seatBtn.dataset.sideIdx, 10);
+      placeKidInSeat(busIdx, benchIdx, sideIdx, true);
+    } else if (benchBox) {
+      const busIdx = parseInt(benchBox.dataset.busIdx, 10);
+      const benchIdx = parseInt(benchBox.dataset.benchIdx, 10);
+      const bus = state.deployedBuses[busIdx];
+      if (bus) {
+        const targetSide = bus.seats[benchIdx][0] === 0 ? 0 : (bus.seats[benchIdx][1] === 0 ? 1 : 0);
+        placeKidInSeat(busIdx, benchIdx, targetSide, true);
+      }
+    }
+  }
+
+  window.addEventListener("pointermove", onMove);
+  window.addEventListener("pointerup", onUp);
+  window.addEventListener("pointercancel", cleanup);
+  window.addEventListener("blur", cleanup);
+}
+
+let complaintBubbleTimer = null;
+
+function showKidComplaintBubble(busIdx, benchIdx, headline, message) {
+  document.querySelectorAll(".kid-complaint-bubble").forEach(el => el.remove());
+  if (complaintBubbleTimer) clearTimeout(complaintBubbleTimer);
+
+  const bus = state.deployedBuses[busIdx];
+  const bay = bus ? document.querySelector(`.parking-bay[data-sub-id="${bus.subshellId}"]`) : null;
+  const benches = bay ? bay.querySelectorAll(".bench-box") : [];
+  const targetBenchEl = benches[benchIdx] || bay;
+
+  if (targetBenchEl) {
+    targetBenchEl.classList.remove("kid-refuse-shake");
+    void targetBenchEl.offsetWidth;
+    targetBenchEl.classList.add("kid-refuse-shake");
+    setTimeout(() => targetBenchEl.classList.remove("kid-refuse-shake"), 700);
+  }
+
+  const bubble = document.createElement("div");
+  bubble.className = "kid-complaint-bubble";
+  bubble.innerHTML = `<div class="kid-complaint-head">${headline}</div><div>${message}</div>`;
+  document.body.appendChild(bubble);
+
+  if (targetBenchEl) {
+    const r = targetBenchEl.getBoundingClientRect();
+    const bRect = bubble.getBoundingClientRect();
+    let left = r.left + r.width / 2 - bRect.width / 2;
+    let top = r.top - bRect.height - 10;
+    if (top < 12) top = r.bottom + 10;
+    left = Math.max(12, Math.min(window.innerWidth - bRect.width - 12, left));
+    top = Math.max(12, Math.min(window.innerHeight - bRect.height - 12, top));
+    bubble.style.left = left + "px";
+    bubble.style.top = top + "px";
+  } else {
+    bubble.style.left = "24px";
+    bubble.style.top = "96px";
+  }
+
+  complaintBubbleTimer = setTimeout(() => {
+    bubble.remove();
+  }, 3600);
+}
+
+function getBusOccupantCount(bus) {
+  let count = 0;
+  for (const b of bus.seats) {
+    if (b[0] !== 0) count++;
+    if (b[1] !== 0) count++;
+  }
+  return count;
+}
+
+/* Place or Toggle a Kid / Electron in a Seat with Immediate Aufbau & Hund's Rule Enforcement */
+function placeKidInSeat(busIdx, benchIdx, sideIdx, fromDrag = false) {
+  if (state.mode === "demo" || state.isAnimatingBoard) return;
+
+  if (!state.contractVerified) {
+    announce("ERR_BOARD_BEFORE_VERIFY");
+    return;
+  }
+
+  const bus = state.deployedBuses[busIdx];
+  if (!bus) return;
+  const bench = bus.seats[benchIdx];
+  const cur = bench[sideIdx];
+  const isChem = state.viewMode === "orbital";
+  const isEx = state.mode === "enrichment" && Boolean(EXCEPTIONS[state.targetZ]);
+  const expectedCounts = getExpectedSubshellCounts(state.targetZ, isEx);
+
+  if (cur === 0) {
+    if (getTotalKids() >= state.targetZ) {
+      announce("ERR_COUNT_MISMATCH", {
+        seated: getTotalKids() + 1,
+        name: ELEMENTS[state.targetZ][1],
+        z: state.targetZ
+      });
+      return;
+    }
+
+    // Rule 1 (Aufbau Principle, respecting s->d promotion target in Enrichment mode!):
+    for (let prevIdx = 0; prevIdx < busIdx; prevIdx++) {
+      const prevBus = state.deployedBuses[prevIdx];
+      const prevTarget = expectedCounts.get(prevBus.subshellId) || (prevBus.seats.length * 2);
+      const prevCount = getBusOccupantCount(prevBus);
+      if (prevCount < prevTarget) {
+        announce("ERR_AUFBAU_EARLY_BOARD", {
+          prevId: prevBus.subshellId,
+          prevCount,
+          prevCap: prevTarget,
+          targetId: bus.subshellId
+        });
+        showKidComplaintBubble(
+          busIdx,
+          benchIdx,
+          isChem ? "⚛️ Fill Lower Energy First!" : "🧒 Kid Refuses to Board!",
+          isChem
+            ? `Place ${prevTarget} electron(s) in <b>${prevBus.subshellId}</b> (${prevCount}/${prevTarget} e⁻) before adding electrons to <b>${bus.subshellId}</b>!`
+            : `"I can't get on the <b>${bus.subshellId}</b> bus yet—<b>${prevBus.subshellId}</b> needs ${prevTarget} kid(s) first (${prevCount}/${prevTarget})!"`
+        );
+        return;
+      }
+    }
+
+    // Rule 2 (Hund's Rule + Left-to-Right Order):
+    const firstEmptyBenchIdx = bus.seats.findIndex(b => b[0] === 0 && b[1] === 0);
+    if (firstEmptyBenchIdx !== -1 && benchIdx !== firstEmptyBenchIdx) {
+      announce("ERR_LEFT_TO_RIGHT", {
+        subId: bus.subshellId,
+        expectedBench: firstEmptyBenchIdx + 1,
+        clickedBench: benchIdx + 1
+      });
+      showKidComplaintBubble(
+        busIdx,
+        benchIdx,
+        isChem ? "⚛️ Fill Left to Right!" : "🧒 Fill Left to Right!",
+        isChem
+          ? `Fill <b>${bus.subshellId}</b> orbitals from left to right—place an electron in orbital <b>#${firstEmptyBenchIdx + 1}</b> before #${benchIdx + 1}!`
+          : `"Fill benches from left to right! Bench <b>#${firstEmptyBenchIdx + 1}</b> on the <b>${bus.subshellId}</b> bus is still empty!"`
+      );
+      return;
+    }
+
+    if (firstEmptyBenchIdx === -1) {
+      const firstSingleBenchIdx = bus.seats.findIndex(b => (b[0] !== 0) !== (b[1] !== 0));
+      if (firstSingleBenchIdx !== -1 && benchIdx !== firstSingleBenchIdx) {
+        announce("ERR_LEFT_TO_RIGHT_PAIR", {
+          subId: bus.subshellId,
+          expectedBench: firstSingleBenchIdx + 1,
+          clickedBench: benchIdx + 1
+        });
+        showKidComplaintBubble(
+          busIdx,
+          benchIdx,
+          isChem ? "⚛️ Pair Left to Right!" : "🧒 Pair Left to Right!",
+          isChem
+            ? `Pair <b>${bus.subshellId}</b> orbitals from left to right—pair orbital <b>#${firstSingleBenchIdx + 1}</b> before #${benchIdx + 1}!`
+            : `"Pair benches from left to right! Bench <b>#${firstSingleBenchIdx + 1}</b> on the <b>${bus.subshellId}</b> gets a seatmate before #${benchIdx + 1}!"`
+        );
+        return;
+      }
+    }
+
+    let actualSide = sideIdx;
+    let desiredSpin = sideIdx === 0 ? 1 : -1;
+    if (bench[0] === 0 && bench[1] === 0) {
+      actualSide = 0;
+      desiredSpin = 1;
+    } else if (bench[0] !== 0 && bench[1] === 0) {
+      actualSide = 1;
+      desiredSpin = bench[0] === 1 ? -1 : 1;
+    } else if (bench[0] === 0 && bench[1] !== 0) {
+      actualSide = 0;
+      desiredSpin = bench[1] === -1 ? 1 : -1;
+    }
+
+    if (fromDrag) {
+      bus.seats[benchIdx][actualSide] = desiredSpin;
+      syncSeatsInPlace({ busIdx, benchIdx, sideIdx: actualSide });
+      updateCounters();
+      syncCurbPoolInPlace();
+    } else {
+      animateSingleKidFromPoolToSeat(busIdx, benchIdx, actualSide, desiredSpin, null);
+    }
+  } else if (!fromDrag) {
+    if (cur === 1) {
+      bus.seats[benchIdx][sideIdx] = -1;
+    } else {
+      bus.seats[benchIdx][sideIdx] = 0;
+    }
+    syncSeatsInPlace({ busIdx, benchIdx, sideIdx });
+    updateCounters();
+    syncCurbPoolInPlace();
+  }
+}
+
+function getTotalKids() {
+  let total = 0;
+  for (const b of state.deployedBuses) {
+    for (const bench of b.seats) {
+      if (bench[0] !== 0) total++;
+      if (bench[1] !== 0) total++;
+    }
+  }
+  return total;
+}
+
+function renderCurbPool() {
+  const z = state.targetZ;
+  const boarded = getTotalKids();
+  const waiting = Math.max(0, z - boarded);
+  const isChem = state.viewMode === "orbital";
+  const canDrag = state.contractVerified && state.mode !== "demo";
+
+  document.getElementById("curbPoolTitle").textContent = isChem ? "⚛️ Unplaced Electrons" : "🚏 Curbside Electron Pool";
+  document.getElementById("curbPoolBadge").textContent = `${waiting} waiting`;
+
+  const sub = document.getElementById("curbSubText");
+  if (waiting === 0) {
+    sub.innerHTML = isChem
+      ? `All <b>${z} electrons</b> are placed in orbitals!`
+      : `All <b>${z} little-kid electrons</b> have boarded their buses!`;
+  } else if (!state.contractVerified && state.mode !== "demo") {
+    sub.innerHTML = isChem
+      ? `<b>${waiting} electrons</b> pooled. Stage subshells and verify Aufbau order first.`
+      : `<b>${waiting} little-kid electrons (e⁻)</b> waiting in the pool. Stage buses &amp; verify contract first!`;
+  } else {
+    sub.innerHTML = isChem
+      ? `<b>${waiting} electrons</b> ready—<b>drag</b> onto an orbital or <b>click</b> an orbital directly (spin-up &uarr; first)!`
+      : `<b>${waiting} little-kid electrons (e⁻)</b> ready—<b>drag</b> onto a bench seat or <b>click</b> any seat directly!`;
+  }
+
+  const crowd = document.getElementById("kidsCrowd");
+  crowd.innerHTML = "";
+  for (let i = 1; i <= waiting; i++) {
+    const kidNum = boarded + i;
+    const token = document.createElement("div");
+    token.className = "waiting-kid" + (canDrag ? " can-drag" : "");
+    token.title = isChem
+      ? `Drag electron #${kidNum} onto an orbital (or click an orbital)`
+      : `Drag little-kid electron #${kidNum} onto a bus seat (or click any seat)`;
+    token.innerHTML = `${getPoolLittleKidSVG(kidNum)}<span class="kid-e-tag">e⁻</span>`;
+    token.onpointerdown = (ev) => startKidDrag(ev, kidNum);
+    crowd.appendChild(token);
+  }
+}
+
+function updateCounters() {
+  const total = getTotalKids();
+  const waiting = Math.max(0, state.targetZ - total);
+  const neededCount = getNeededSubshells(state.targetZ).length;
+  const stagedCap = getStagedCapacity();
+  const isChem = state.viewMode === "orbital";
+
+  document.getElementById("stagedMetricLabel").textContent = isChem ? "Subshells" : "Buses Staged";
+  document.getElementById("busesCounter").textContent = `${state.deployedBuses.length} / ${neededCount}`;
+
+  // Running total capacity readout so user knows when to stop dispatching buses!
+  document.getElementById("capacityMetricLabel").textContent = isChem ? "Slot Capacity" : "Buses Hold";
+  document.getElementById("capacityCounter").textContent = isChem
+    ? `${stagedCap} / ${state.targetZ} e⁻`
+    : `${stagedCap} / ${state.targetZ} kids`;
+
+  const capBox = document.getElementById("capacityMetricBox");
+  const isExactFleet = state.deployedBuses.length === neededCount && stagedCap >= state.targetZ;
+  const isOverFleet = state.deployedBuses.length > neededCount;
+  capBox.classList.toggle("cap-match", isExactFleet);
+  capBox.classList.toggle("cap-over", isOverFleet);
+
+  document.getElementById("curbMetricLabel").textContent = isChem ? "Unplaced e⁻" : "Waiting in Pool";
+  document.getElementById("boardedMetricLabel").textContent = isChem ? "Placed e⁻" : "Seated in Bus";
+  document.getElementById("curbCounter").textContent = `${waiting}`;
+  document.getElementById("kidsCounter").textContent = `${total} / ${state.targetZ}`;
+
+  const parts = [];
+  const subCounts = new Map();
+  for (const b of state.deployedBuses) {
+    let count = 0;
+    for (const bench of b.seats) {
+      if (bench[0] !== 0) count++;
+      if (bench[1] !== 0) count++;
+    }
+    subCounts.set(b.subshellId, count);
+    if (count > 0) {
+      parts.push(`${b.subshellId}<sup>${count}</sup>`);
+    }
+  }
+
+  const label = isChem ? "Electron Config" : "Config";
+  const cfgEl = document.getElementById("configReadout");
+  cfgEl.innerHTML = parts.length ? `${label}: ${parts.join(" ")}` : `${label}: —`;
+  cfgEl.scrollTop = cfgEl.scrollHeight;
+
+  // Live Noble Gas Abbreviation Readout
+  const nobleEl = document.getElementById("nobleReadout");
+  let bestNoble = null;
+  for (const ng of NOBLE_GASES) {
+    if (state.targetZ > ng.z && state.deployedBuses.length >= ng.subCount) {
+      let coreFull = true;
+      for (let i = 0; i < ng.subCount; i++) {
+        const sub = AUFBAU_ORDER[i];
+        if ((subCounts.get(sub.id) || 0) !== sub.benches * 2) {
+          coreFull = false;
+          break;
+        }
+      }
+      if (coreFull) bestNoble = ng;
+    }
+  }
+
+  if (bestNoble) {
+    const outerParts = [];
+    for (let i = bestNoble.subCount; i < state.deployedBuses.length; i++) {
+      const b = state.deployedBuses[i];
+      const c = subCounts.get(b.subshellId) || 0;
+      if (c > 0) outerParts.push(`${b.subshellId}<sup>${c}</sup>`);
+    }
+    nobleEl.innerHTML = `Noble Gas: <span class="noble-bracket">[${bestNoble.sym}]</span>${outerParts.join(" ")}`;
+  } else if (state.targetZ <= 2 && parts.length) {
+    nobleEl.innerHTML = `Noble Gas: ${parts.join(" ")} <span style="color:#94a3b8;font-size:0.72em;">(no inner core)</span>`;
+  } else {
+    nobleEl.innerHTML = `Noble Gas: —`;
+  }
+}
+
+function syncCurbPoolInPlace() {
+  const z = state.targetZ;
+  const boarded = getTotalKids();
+  const waiting = Math.max(0, z - boarded);
+  const isChem = state.viewMode === "orbital";
+  const canDrag = state.contractVerified && state.mode !== "demo";
+
+  document.getElementById("curbPoolBadge").textContent = `${waiting} waiting`;
+  const sub = document.getElementById("curbSubText");
+  if (waiting === 0) {
+    sub.innerHTML = isChem
+      ? `All <b>${z} electrons</b> are placed in orbitals!`
+      : `All <b>${z} little-kid electrons</b> have boarded their buses!`;
+  } else if (!state.contractVerified && state.mode !== "demo") {
+    sub.innerHTML = isChem
+      ? `<b>${waiting} electrons</b> pooled. Stage subshells and verify Aufbau order first.`
+      : `<b>${waiting} little-kid electrons (e⁻)</b> waiting in the pool. Stage buses &amp; verify contract first!`;
+  } else {
+    sub.innerHTML = isChem
+      ? `<b>${waiting} electrons</b> ready—<b>drag</b> onto an orbital or <b>click</b> an orbital directly (spin-up &uarr; first)!`
+      : `<b>${waiting} little-kid electrons (e⁻)</b> ready—<b>drag</b> onto a bench seat or <b>click</b> any seat directly!`;
+  }
+
+  const crowd = document.getElementById("kidsCrowd");
+  crowd.querySelectorAll(".walking-out").forEach(el => el.remove());
+  while (crowd.children.length > waiting) {
+    crowd.lastElementChild.remove();
+  }
+  while (crowd.children.length < waiting) {
+    const kidNum = boarded + crowd.children.length + 1;
+    const token = document.createElement("div");
+    token.className = "waiting-kid" + (canDrag ? " can-drag" : "");
+    token.title = isChem
+      ? `Drag electron #${kidNum} onto an orbital (or click an orbital)`
+      : `Drag little-kid electron #${kidNum} onto a bus seat (or click any seat)`;
+    token.innerHTML = `${getPoolLittleKidSVG(kidNum)}<span class="kid-e-tag">e⁻</span>`;
+    token.onpointerdown = (ev) => startKidDrag(ev, kidNum);
+    crowd.appendChild(token);
+  }
+}
+
+function syncSeatsInPlace(justSeated) {
+  state.deployedBuses.forEach((bus, idx) => {
+    const bay = document.querySelector(`.parking-bay[data-sub-id="${bus.subshellId}"]`);
+    if (!bay) return;
+    const benchBoxes = bay.querySelectorAll(".bench-box");
+    bus.seats.forEach((bench, bIdx) => {
+      const benchBox = benchBoxes[bIdx];
+      if (!benchBox) return;
+      benchBox.classList.toggle("has-violation", bench[0] !== 0 && bench[1] !== 0 && bench[0] === bench[1]);
+      const seatBtns = benchBox.querySelectorAll(".seat-btn");
+      [0, 1].forEach(side => {
+        const btn = seatBtns[side];
+        if (!btn) return;
+        const val = bench[side];
+        const isNew = justSeated && justSeated.busIdx === idx && justSeated.benchIdx === bIdx && justSeated.sideIdx === side && val !== 0;
+        const kidSeed = idx * 13 + bIdx * 3 + side + 1;
+        if (val === 1) {
+          btn.innerHTML = `<span class="kid-rider-wrap kid-up${isNew ? " just-seated" : ""}">${getSeatedLittleKidSVG(1, kidSeed)}<span class="orb-arrow">&uarr;</span></span>`;
+        } else if (val === -1) {
+          btn.innerHTML = `<span class="kid-rider-wrap kid-down${isNew ? " just-seated" : ""}">${getSeatedLittleKidSVG(-1, kidSeed)}<span class="orb-arrow">&darr;</span></span>`;
+        } else {
+          btn.innerHTML = `<span class="seat-empty-dot"></span>`;
+        }
+      });
+    });
+  });
+}
+
+function renderYard(newlyDispatchedSubId = null) {
+  const grid = document.getElementById("staggeredGrid");
+  grid.innerHTML = "";
+  grid.className = "staggered-grid " + (state.difficulty === "hard" ? "hard-mode" : "easy-mode");
+
+  let maxRowUsed = 17;
+  for (const b of state.deployedBuses) {
+    const info = AUFBAU_ORDER.find(s => s.id === b.subshellId);
+    if (info && info.gridRow < maxRowUsed) maxRowUsed = info.gridRow;
+  }
+  const nextIdx = state.deployedBuses.length;
+  if (nextIdx < AUFBAU_ORDER.length && AUFBAU_ORDER[nextIdx].gridRow < maxRowUsed) {
+    maxRowUsed = AUFBAU_ORDER[nextIdx].gridRow;
+  }
+
+  const minGridRow = maxRowUsed;
+  const rowOffset = 2 - minGridRow;
+
+  const headers = state.viewMode === "orbital"
+    ? ["Level", "s (1 Orbital)", "p (3 Orbitals)", "d (5 Orbitals)", "f (7 Orbitals)"]
+    : ["Tier", "s-Lane (1 Bench)", "p-Lane (3 Benches)", "d-Lane (5 Benches)", "f-Lane (7 Benches)"];
+
+  headers.forEach((label, idx) => {
+    const h = document.createElement("div");
+    h.className = "col-header";
+    h.style.gridRow = "1";
+    h.style.gridColumn = String(idx + 1);
+    h.textContent = label;
+    grid.appendChild(h);
+  });
+
+  const deployedMap = new Map();
+  state.deployedBuses.forEach((b, idx) => deployedMap.set(b.subshellId, { bus: b, idx }));
+
+  const needed = getNeededSubshells(state.targetZ);
+  const nextExpected = (!state.contractVerified && state.deployedBuses.length < needed.length)
+    ? needed[state.deployedBuses.length]
+    : null;
+
+  for (const sub of AUFBAU_ORDER) {
+    if (sub.gridRow < minGridRow) continue;
+    const r = sub.gridRow + rowOffset;
+
+    const tag = document.createElement("div");
+    tag.className = "energy-marker";
+    tag.style.gridRow = String(r);
+    tag.style.gridColumn = "1";
+    tag.textContent = sub.id;
+    grid.appendChild(tag);
+
+    const bay = document.createElement("div");
+    bay.className = "parking-bay";
+    bay.dataset.subId = sub.id;
+    bay.style.gridRow = String(r);
+    bay.style.gridColumn = String(sub.col);
+
+    if (nextExpected && nextExpected.id === sub.id && state.mode !== "demo") {
+      bay.classList.add("next-hint");
+    }
+
+    const entry = deployedMap.get(sub.id);
+    if (entry) {
+      bay.classList.add("has-bus");
+      const { bus, idx } = entry;
+      const busEl = document.createElement("div");
+      busEl.className = `bus-unit fleet-${sub.type}` + (sub.n >= 4 ? " tier-high" : "") + (newlyDispatchedSubId === sub.id ? " newly-dispatched" : "");
+
+      const routeTag = document.createElement("div");
+      routeTag.className = "bus-route-tag";
+      routeTag.textContent = sub.id;
+      busEl.appendChild(routeTag);
+
+      const benchesRow = document.createElement("div");
+      benchesRow.className = "benches-row";
+
+      bus.seats.forEach((bench, bIdx) => {
+        const benchBox = document.createElement("div");
+        benchBox.className = "bench-box";
+        benchBox.dataset.busIdx = String(idx);
+        benchBox.dataset.benchIdx = String(bIdx);
+
+        if (bench[0] !== 0 && bench[1] !== 0 && bench[0] === bench[1]) {
+          benchBox.classList.add("has-violation");
+        }
+
+        [0, 1].forEach(side => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "seat-btn";
+          btn.dataset.busIdx = String(idx);
+          btn.dataset.benchIdx = String(bIdx);
+          btn.dataset.sideIdx = String(side);
+          btn.setAttribute("aria-label", `${sub.id} slot ${bIdx + 1} ${side === 0 ? "left" : "right"}`);
+          btn.onclick = () => placeKidInSeat(idx, bIdx, side, false);
+
+          const val = bench[side];
+          const kidSeed = idx * 13 + bIdx * 3 + side + 1;
+          if (val === 1) {
+            btn.innerHTML = `<span class="kid-rider-wrap kid-up">${getSeatedLittleKidSVG(1, kidSeed)}<span class="orb-arrow">&uarr;</span></span>`;
+          } else if (val === -1) {
+            btn.innerHTML = `<span class="kid-rider-wrap kid-down">${getSeatedLittleKidSVG(-1, kidSeed)}<span class="orb-arrow">&darr;</span></span>`;
+          } else {
+            btn.innerHTML = `<span class="seat-empty-dot"></span>`;
+          }
+          benchBox.appendChild(btn);
+        });
+
+        benchesRow.appendChild(benchBox);
+      });
+
+      busEl.appendChild(benchesRow);
+      bay.appendChild(busEl);
+    }
+
+    grid.appendChild(bay);
+  }
+
+  const scroller = document.getElementById("lotScroll");
+  scroller.scrollTop = scroller.scrollHeight;
+}
+
+function checkSeating() {
+  const z = state.targetZ;
+  const totalKids = getTotalKids();
+  if (totalKids !== z) {
+    announce("ERR_COUNT_MISMATCH", { seated: totalKids, name: ELEMENTS[z][1], z });
+    return;
+  }
+
+  const isEx = state.mode === "enrichment" && Boolean(EXCEPTIONS[z]);
+  const expectedCounts = getExpectedSubshellCounts(z, isEx);
+
+  for (let i = 0; i < state.deployedBuses.length; i++) {
+    const bus = state.deployedBuses[i];
+    const expectedOnBus = expectedCounts.get(bus.subshellId) || 0;
+
+    let actualOnBus = 0;
+    let occupiedBenches = 0;
+    let doubledBenches = 0;
+
+    for (let b = 0; b < bus.seats.length; b++) {
+      const [l, r] = bus.seats[b];
+      if (l !== 0 && r !== 0 && l === r) {
+        announce("ERR_PAULI", { subId: bus.subshellId, bench: b + 1 });
+        return;
+      }
+      const c = (l !== 0 ? 1 : 0) + (r !== 0 ? 1 : 0);
+      if (c === 1 && (l === -1 || r === -1)) {
+        announce("ERR_SPIN_UP_FIRST", { subId: bus.subshellId, bench: b + 1 });
+        return;
+      }
+      actualOnBus += c;
+      if (c >= 1) occupiedBenches++;
+      if (c === 2) doubledBenches++;
+    }
+
+    if (actualOnBus !== expectedOnBus) {
+      announce("ERR_AUFBAU_FILL", { subId: bus.subshellId, expected: expectedOnBus, name: ELEMENTS[z][1] });
+      return;
+    }
+
+    if (doubledBenches > 0 && occupiedBenches < bus.seats.length) {
+      announce("ERR_HUND", { subId: bus.subshellId });
+      return;
+    }
+    for (let b = 1; b < bus.seats.length; b++) {
+      const prevCount = (bus.seats[b - 1][0] !== 0 ? 1 : 0) + (bus.seats[b - 1][1] !== 0 ? 1 : 0);
+      const curCount = (bus.seats[b][0] !== 0 ? 1 : 0) + (bus.seats[b][1] !== 0 ? 1 : 0);
+      if (curCount > prevCount) {
+        announce("ERR_LEFT_TO_RIGHT", { subId: bus.subshellId, expectedBench: b, clickedBench: b + 1 });
+        return;
+      }
+    }
+  }
+
+  launchConfetti();
+  const isChem = state.viewMode === "orbital";
+  const exWhy = isEx ? (isChem ? EXCEPTIONS[z].chemWhy : EXCEPTIONS[z].busWhy) : null;
+
+  if (state.mode === "routes") {
+    state.solvedSet.add(z);
+    document.getElementById("solvedCounter").textContent = `${state.solvedSet.size} / ${CHALLENGES.length}`;
+    document.getElementById("nextRouteBtn").style.display = "inline-flex";
+  } else if (state.mode === "enrichment") {
+    state.solvedExceptions.add(z);
+    document.getElementById("solvedCounter").textContent = `${state.solvedExceptions.size} / 5`;
+    updateExceptionPills();
+    document.getElementById("nextRouteBtn").style.display = "inline-flex";
+  }
+  announce("ROUTE_VERIFIED", { name: ELEMENTS[z][1], z, exWhy });
+}
+
+function nextChallenge() {
+  if (state.mode === "enrichment") {
+    const order = [24, 42, 29, 47, 79];
+    const nextIdx = (order.indexOf(state.exceptionZ) + 1) % order.length;
+    selectException(order[nextIdx]);
+    return;
+  }
+  state.challengeIdx = (state.challengeIdx + 1) % CHALLENGES.length;
+  state.targetZ = CHALLENGES[state.challengeIdx].z;
+  resetYard();
+  announce("PHASE1_START", { z: state.targetZ });
+}
+
+function setFeedback(msg, tone) {
+  state.lastMsgKey = null;
+  const banner = document.getElementById("feedbackBanner");
+  banner.className = "feedback-banner" + (tone ? " " + tone : "");
+  document.getElementById("feedbackText").textContent = msg;
+}
+
+/* Animated Winking Diagonal Chart Sequence */
+function startChartWinkAnimation() {
+  stopChartWinkAnimation();
+  const svg = document.getElementById("diagonalChartSvg");
+  const readout = document.getElementById("chartWinkReadout");
+  if (!svg || !readout) return;
+
+  const nodes = Array.from(svg.querySelectorAll(".diag-node"));
+  nodes.forEach(n => n.classList.remove("winking", "visited"));
+
+  let idx = 0;
+  function winkNext() {
+    if (document.getElementById("guideModal").classList.contains("hidden")) {
+      stopChartWinkAnimation();
+      return;
+    }
+    nodes.forEach(n => n.classList.remove("winking"));
+    if (idx === 0) {
+      nodes.forEach(n => n.classList.remove("visited"));
+    }
+    const sub = AUFBAU_ORDER[idx];
+    const targetNode = svg.querySelector(`.diag-node[data-sub="${sub.id}"]`);
+    if (targetNode) {
+      targetNode.classList.add("winking", "visited");
+    }
+    const trail = AUFBAU_ORDER.slice(Math.max(0, idx - 6), idx + 1).map(s => s.id).join(" → ");
+    readout.textContent = `Step ${idx + 1}/19: ${trail}`;
+
+    idx = (idx + 1) % AUFBAU_ORDER.length;
+    chartWinkTimer = setTimeout(winkNext, idx === 0 ? 1300 : 520);
+  }
+  winkNext();
+}
+
+function stopChartWinkAnimation() {
+  if (chartWinkTimer) {
+    clearTimeout(chartWinkTimer);
+    chartWinkTimer = null;
+  }
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.remove("hidden");
+  if (id === "guideModal") {
+    startChartWinkAnimation();
+  }
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.add("hidden");
+  if (id === "guideModal") {
+    stopChartWinkAnimation();
+  }
+}
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    if (!document.getElementById("rulesModal").classList.contains("hidden")) {
+      startFromPlaybill(e);
+    }
+    closeModal("guideModal");
+    closeModal("chemModal");
+    closeModal("whatsConfigModal");
+    closeModal("whatsNobleModal");
+  }
+});
+
+function launchConfetti() {
+  const canvas = document.getElementById("confettiCanvas");
+  const ctx = canvas.getContext("2d");
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const pieces = Array.from({ length: 55 }, () => ({
+    x: Math.random() * canvas.width,
+    y: -10 - Math.random() * 80,
+    w: 7 + Math.random() * 5,
+    h: 5 + Math.random() * 4,
+    vy: 2.5 + Math.random() * 3.5,
+    vx: (Math.random() - 0.5) * 2.5,
+    color: ["#facc15", "#2563eb", "#16a34a", "#ec4899", "#f97316"][Math.floor(Math.random() * 5)],
+    rot: Math.random() * Math.PI
+  }));
+  let frames = 0;
+  function step() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += 0.08;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    });
+    frames++;
+    if (frames < 85) requestAnimationFrame(step);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  requestAnimationFrame(step);
+}
+
+init();
+</script>
+</body>
+</html>
