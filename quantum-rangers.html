@@ -1,0 +1,3918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Quantum Rangers — Electron Quantum Numbers</title>
+<style>
+  :root {
+    --bg-app: #050a08;
+    --bg-panel: #0a1410;
+    --bg-card: #101f19;
+    --bg-card-elevated: #152921;
+    --bg-card-hover: #1b342a;
+    --border: #213c31;
+    --border-bright: #345d4c;
+    --text-main: #f3faf6;
+    --text-muted: #9eb7ac;
+    --text-dim: #658175;
+
+    --tactical: #38e584;
+    --tactical-strong: #15803d;
+    --tactical-bg: rgba(56, 229, 132, 0.13);
+    --tactical-border: rgba(56, 229, 132, 0.52);
+
+    --gold: #f5b942;
+    --gold-strong: #b45309;
+    --gold-bg: rgba(245, 185, 66, 0.14);
+    --gold-border: rgba(245, 185, 66, 0.55);
+
+    --cyan: #38bdf8;
+    --cyan-bg: rgba(56, 189, 248, 0.13);
+    --cyan-border: rgba(56, 189, 248, 0.48);
+
+    --violet: #c084fc;
+    --violet-bg: rgba(192, 132, 252, 0.13);
+    --violet-border: rgba(192, 132, 252, 0.48);
+
+    --rose: #fb7185;
+    --rose-bg: rgba(251, 113, 133, 0.14);
+    --rose-border: rgba(251, 113, 133, 0.5);
+
+    --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-eq: "Outfit", ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+    --shadow-card: 0 20px 44px rgba(0, 0, 0, 0.62);
+  }
+
+  [data-theme="light"] {
+    --bg-app: #e8f0ec;
+    --bg-panel: #fafdfc;
+    --bg-card: #eff6f2;
+    --bg-card-elevated: #e4eee8;
+    --bg-card-hover: #d7e5dd;
+    --border: #b8cdc3;
+    --border-bright: #779588;
+    --text-main: #0c1914;
+    --text-muted: #374e44;
+    --text-dim: #5d766b;
+
+    --tactical: #0b8a43;
+    --tactical-strong: #066931;
+    --tactical-bg: rgba(11, 138, 67, 0.11);
+    --tactical-border: rgba(11, 138, 67, 0.46);
+
+    --gold: #b45309;
+    --gold-strong: #853b06;
+    --gold-bg: rgba(180, 83, 9, 0.11);
+    --gold-border: rgba(180, 83, 9, 0.46);
+
+    --cyan: #0284c7;
+    --cyan-bg: rgba(2, 132, 199, 0.11);
+    --cyan-border: rgba(2, 132, 199, 0.44);
+
+    --violet: #7e22ce;
+    --violet-bg: rgba(126, 34, 206, 0.11);
+    --violet-border: rgba(126, 34, 206, 0.44);
+
+    --rose: #be123c;
+    --rose-bg: rgba(190, 18, 60, 0.11);
+    --rose-border: rgba(190, 18, 60, 0.44);
+
+    --shadow-card: 0 10px 28px rgba(12, 25, 20, 0.07);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: var(--font-ui);
+    background-color: var(--bg-app);
+    background-image: radial-gradient(circle at 24% 18%, rgba(56, 229, 132, 0.06), transparent 52%);
+    color: var(--text-main);
+    min-height: 100dvh;
+    line-height: 1.46;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app-shell {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 12px 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 8px 14px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .brand-cluster {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .ranger-crest {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: var(--bg-card-elevated);
+    border: 1px solid var(--gold-border);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-size: 0.94rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .rank-pill {
+    font-family: var(--font-mono);
+    font-size: 0.67rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: var(--gold-bg);
+    color: var(--gold);
+    border: 1px solid var(--gold-border);
+    white-space: nowrap;
+  }
+
+  .rank-pill.promoted {
+    background: var(--tactical-bg);
+    color: var(--tactical);
+    border-color: var(--tactical-border);
+  }
+
+  .stage-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .stage-btn {
+    min-height: 34px;
+    padding: 4px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-muted);
+    font-family: var(--font-ui);
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.16s ease;
+    position: relative;
+  }
+
+  .stage-btn::after {
+    content: "";
+    position: absolute;
+    inset: -5px 0;
+  }
+
+  .stage-btn:hover:not(:disabled) {
+    border-color: var(--gold-border);
+    color: var(--text-main);
+  }
+
+  .stage-btn.active {
+    background: var(--gold-bg);
+    border-color: var(--gold);
+    color: var(--text-main);
+  }
+
+  .stage-btn.cleared {
+    border-color: var(--tactical-border);
+    color: var(--tactical);
+  }
+
+  .stage-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .util-cluster {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .icon-btn {
+    min-height: 34px;
+    min-width: 34px;
+    padding: 4px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-muted);
+    font-family: var(--font-ui);
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: all 0.15s ease;
+  }
+
+  .icon-btn:hover {
+    border-color: var(--border-bright);
+    color: var(--text-main);
+  }
+
+  button:focus-visible {
+    outline: 2px solid var(--tactical);
+    outline-offset: 2px;
+  }
+
+  /* SERGEANT SCHRÖDINGER COMMS BAR — LARGER & PROMINENT */
+  .sarge-comms-bar {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    background: linear-gradient(90deg, var(--bg-card-elevated), var(--bg-panel));
+    border: 1.5px solid var(--gold-border);
+    border-left: 6px solid var(--gold);
+    border-radius: 14px;
+    padding: 13px 18px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34);
+    transition: border-color 0.25s ease, background 0.25s ease;
+  }
+
+  .sarge-comms-bar.mood-ok {
+    border-color: var(--tactical-border);
+    border-left-color: var(--tactical);
+  }
+
+  .sarge-comms-bar.mood-err {
+    border-color: var(--rose-border);
+    border-left-color: var(--rose);
+  }
+
+  .sarge-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 13px;
+    background: var(--bg-panel);
+    border: 2px solid var(--gold-border);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .sarge-comms-bar.mood-ok .sarge-avatar {
+    border-color: var(--tactical);
+  }
+
+  .sarge-comms-bar.mood-err .sarge-avatar {
+    border-color: var(--rose);
+  }
+
+  .sarge-live-dot {
+    position: absolute;
+    bottom: -3px;
+    right: -3px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--tactical);
+    border: 2px solid var(--bg-panel);
+  }
+
+  .sarge-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .sarge-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .sarge-callsign {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .sarge-comms-bar.mood-ok .sarge-callsign {
+    color: var(--tactical);
+  }
+
+  .sarge-comms-bar.mood-err .sarge-callsign {
+    color: var(--rose);
+  }
+
+  .sarge-wave {
+    display: inline-flex;
+    align-items: center;
+    gap: 2.5px;
+    height: 13px;
+  }
+
+  .sarge-wave span {
+    width: 3px;
+    height: 6px;
+    border-radius: 2px;
+    background: var(--gold);
+    opacity: 0.7;
+  }
+
+  .sarge-comms-bar.talking .sarge-wave span {
+    animation: eqPulse 0.42s ease-in-out infinite alternate;
+  }
+
+  .sarge-comms-bar.talking .sarge-wave span:nth-child(2) { animation-delay: 0.12s; }
+  .sarge-comms-bar.talking .sarge-wave span:nth-child(3) { animation-delay: 0.24s; }
+  .sarge-comms-bar.talking .sarge-wave span:nth-child(4) { animation-delay: 0.08s; }
+
+  @keyframes eqPulse {
+    0% { height: 4px; opacity: 0.45; }
+    100% { height: 14px; opacity: 1; }
+  }
+
+  .sarge-quote {
+    font-size: 1.03rem;
+    font-weight: 700;
+    color: var(--text-main);
+    line-height: 1.42;
+  }
+
+  .sarge-quote strong {
+    color: var(--gold);
+    font-weight: 900;
+  }
+
+  .sarge-comms-bar.mood-ok .sarge-quote strong { color: var(--tactical); }
+  .sarge-comms-bar.mood-err .sarge-quote strong { color: var(--rose); }
+
+  .sarge-ping-btn {
+    min-height: 40px;
+    padding: 6px 13px;
+    border-radius: 9px;
+    border: 1.5px solid var(--border-bright);
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+  }
+
+  .sarge-ping-btn:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  /* MAIN SPLIT WORKSPACE */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1.24fr 1fr;
+    gap: 15px;
+    align-items: stretch;
+  }
+
+  .panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 15px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .panel.focus-brief {
+    border-color: var(--gold-border);
+  }
+
+  .panel.focus-drill {
+    border-color: var(--tactical-border);
+    box-shadow: 0 0 0 1px var(--tactical-border), var(--shadow-card);
+  }
+
+  .panel.focus-quiz {
+    border-color: var(--rose-border);
+  }
+
+  .panel.focus-lockin {
+    border-color: var(--cyan-border);
+    box-shadow: 0 0 0 1px var(--cyan-border), var(--shadow-card);
+  }
+
+  /* LEFT VISUAL STAGE */
+  .radar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 9px;
+  }
+
+  .micro-label {
+    font-family: var(--font-mono);
+    font-size: 0.71rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+  }
+
+  .orbital-tag {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.83rem;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 99px;
+    background: var(--tactical-bg);
+    color: var(--tactical);
+    border: 1px solid var(--tactical-border);
+    min-width: 175px;
+    text-align: center;
+  }
+
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: clamp(285px, 44dvh, 365px);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border-bright);
+    background: #020806;
+  }
+
+  canvas#radarCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: pointer;
+    touch-action: none;
+  }
+
+  .canvas-legend {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+    gap: 8px;
+  }
+
+  .legend-pill {
+    font-family: var(--font-mono);
+    background: rgba(3, 11, 8, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #e4f7ee;
+    font-size: 0.69rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 99px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .dot-swatch {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .ring-swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid #f5b942;
+    background: transparent;
+    display: inline-block;
+  }
+
+  /* CASCADING DIAL DECK */
+  .cascade-deck {
+    margin-top: 11px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 9px;
+  }
+
+  .q-slot {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    border-radius: 11px;
+    padding: 8px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    transition: all 0.2s ease;
+    position: relative;
+  }
+
+  .q-slot.target-dial {
+    border-color: var(--tactical);
+    background: var(--bg-card-elevated);
+    box-shadow: 0 0 18px rgba(56, 229, 132, 0.16);
+  }
+
+  .q-slot.lockin-active {
+    border-color: var(--cyan);
+    background: var(--bg-card-elevated);
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.16);
+  }
+
+  .q-slot.classified {
+    opacity: 0.32;
+    pointer-events: none;
+  }
+
+  .q-slot.just-unlocked {
+    animation: slotBurst 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes slotBurst {
+    0% {
+      transform: scale(0.92);
+      border-color: #ffffff;
+      box-shadow: 0 0 0 0 rgba(245, 185, 66, 0.9), 0 0 32px rgba(56, 229, 132, 0.85);
+    }
+    40% {
+      transform: scale(1.06);
+      border-color: var(--gold);
+      box-shadow: 0 0 0 12px rgba(245, 185, 66, 0), 0 0 28px rgba(245, 185, 66, 0.65);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  .q-slot.highlight-err {
+    border-color: var(--rose);
+    background: var(--rose-bg);
+  }
+
+  .q-slot.highlight-ok {
+    border-color: var(--tactical);
+    background: var(--tactical-bg);
+  }
+
+  .q-slot-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .q-symbol {
+    font-family: var(--font-eq);
+    font-size: 1.16rem;
+    font-weight: 900;
+    color: var(--tactical);
+  }
+
+  .q-codename {
+    font-size: 0.69rem;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .q-rule {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--text-dim);
+    min-height: 15px;
+  }
+
+  .q-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    min-height: 32px;
+    align-items: center;
+  }
+
+  .classified-stamp {
+    font-family: var(--font-mono);
+    font-size: 0.67rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--text-dim);
+    padding: 4px 0;
+    width: 100%;
+    text-align: center;
+  }
+
+  .q-pill {
+    min-width: 31px;
+    min-height: 31px;
+    padding: 2px 6px;
+    border-radius: 7px;
+    border: 1px solid var(--border-bright);
+    background: var(--bg-panel);
+    color: var(--text-main);
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.79rem;
+    font-weight: 800;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.14s ease;
+  }
+
+  .q-pill::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+  }
+
+  .q-pill:hover {
+    border-color: var(--tactical);
+    background: var(--bg-card-hover);
+  }
+
+  .q-pill.selected {
+    background: var(--tactical);
+    border-color: var(--tactical);
+    color: #03150b;
+    font-weight: 900;
+  }
+
+  .q-pill.scanner-val {
+    width: 100%;
+    font-size: 1.12rem;
+    padding: 4px;
+    text-align: center;
+    cursor: default;
+  }
+
+  /* RIGHT COLUMN: SINGLE-FOCUS STAGE */
+  .command-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .stage-header-block {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .stage-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .stage-heading {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--text-main);
+    line-height: 1.2;
+  }
+
+  .phase-track {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .phase-chip {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-align: center;
+    padding: 5px 6px;
+    border-radius: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    transition: all 0.2s ease;
+  }
+
+  .phase-chip.active-brief {
+    background: var(--gold-bg);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .phase-chip.active-drill {
+    background: var(--tactical-bg);
+    border-color: var(--tactical);
+    color: var(--tactical);
+  }
+
+  .phase-chip.active-quiz {
+    background: var(--rose-bg);
+    border-color: var(--rose);
+    color: var(--rose);
+  }
+
+  .phase-chip.active-lockin {
+    background: var(--cyan-bg);
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+
+  .phase-chip.done {
+    border-color: var(--tactical-border);
+    color: var(--tactical);
+  }
+
+  /* PHASE 1: INTEL BRIEFING */
+  .brief-view {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .intel-dossier-card {
+    background: linear-gradient(165deg, var(--bg-card-elevated), var(--bg-card));
+    border: 1.5px solid var(--gold-border);
+    border-radius: 13px;
+    padding: 15px 17px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .intel-badge {
+    align-self: flex-start;
+    font-family: var(--font-mono);
+    font-size: 0.69rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold);
+    background: var(--gold-bg);
+    border: 1px solid var(--gold-border);
+    padding: 3px 10px;
+    border-radius: 99px;
+  }
+
+  .intel-hero-lead {
+    font-size: 0.98rem;
+    font-weight: 500;
+    color: var(--text-main);
+    line-height: 1.52;
+  }
+
+  .intel-hero-lead strong {
+    color: var(--gold);
+    font-weight: 800;
+  }
+
+  .intel-rule-banner {
+    padding: 10px 12px;
+    border-radius: 9px;
+    background: rgba(56, 229, 132, 0.09);
+    border: 1px solid var(--tactical-border);
+    border-left: 4px solid var(--tactical);
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--text-main);
+    line-height: 1.46;
+  }
+
+  .intel-rule-banner strong {
+    color: var(--tactical);
+    font-weight: 800;
+  }
+
+  .cascade-callout-strip {
+    padding: 9px 12px;
+    border-radius: 9px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-bright);
+    font-size: 0.83rem;
+    color: var(--text-muted);
+    line-height: 1.46;
+  }
+
+  .cascade-callout-strip strong {
+    color: var(--gold);
+    font-weight: 800;
+  }
+
+  /* PHASE 2: HANDS-ON RADAR DRILL */
+  .drill-view {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .drill-terminal-box {
+    background: var(--bg-card);
+    border: 1.5px solid var(--tactical-border);
+    border-radius: 13px;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .drill-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .drill-task-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-bright);
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    transition: all 0.2s ease;
+  }
+
+  .drill-task-item.done {
+    border-color: var(--tactical);
+    background: var(--tactical-bg);
+    color: var(--text-main);
+  }
+
+  .task-box {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 2px solid var(--tactical-border);
+    display: grid;
+    place-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 900;
+    flex-shrink: 0;
+    color: transparent;
+  }
+
+  .drill-task-item.done .task-box {
+    background: var(--tactical);
+    border-color: var(--tactical);
+    color: #03150b;
+  }
+
+  .live-intel-strip {
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: var(--bg-panel);
+    border-left: 3px solid var(--cyan);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--cyan);
+  }
+
+  /* PHASE 3: 6-QUESTION CHECK / SCANNER / TARGET LOCK */
+  .quiz-view {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .quiz-progress-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-bright);
+    border-radius: 10px;
+    padding: 8px 13px;
+  }
+
+  .q-dots {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+  }
+
+  .q-dot {
+    width: 24px;
+    height: 6px;
+    border-radius: 99px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-bright);
+  }
+
+  .q-dot.done {
+    background: var(--tactical);
+    border-color: var(--tactical);
+  }
+
+  .q-dot.current {
+    background: var(--rose);
+    border-color: var(--rose);
+  }
+
+  .quiz-card-surface {
+    background: var(--bg-card-elevated);
+    border: 1.5px solid var(--border-bright);
+    border-radius: 13px;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .q-type-tag {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--rose);
+  }
+
+  .check-q {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--text-main);
+    line-height: 1.42;
+  }
+
+  .choices-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .choices-grid.yn-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .choice-btn {
+    min-height: 46px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border-bright);
+    background: var(--bg-panel);
+    color: var(--text-main);
+    font-family: var(--font-ui);
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    transition: all 0.14s ease;
+  }
+
+  .choices-grid.yn-grid .choice-btn {
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 0.98rem;
+    font-weight: 900;
+    min-height: 52px;
+  }
+
+  .choice-btn:hover {
+    border-color: var(--gold);
+    background: var(--bg-card-hover);
+  }
+
+  .choice-btn.correct {
+    border-color: var(--tactical);
+    background: var(--tactical-bg);
+    color: var(--tactical);
+    box-shadow: 0 0 0 1px var(--tactical-border);
+  }
+
+  .choice-btn.wrong {
+    border-color: var(--rose);
+    background: var(--rose-bg);
+    color: var(--rose);
+  }
+
+  /* SCANNER MODE */
+  .suspect-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-bright);
+    border-radius: 10px;
+    padding: 10px 14px;
+  }
+
+  .suspect-id-code {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 1.22rem;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    color: var(--gold);
+  }
+
+  .verdict-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .verdict-btn {
+    min-height: 48px;
+    border-radius: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.89rem;
+    font-weight: 900;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    transition: all 0.14s ease;
+  }
+
+  .btn-legit {
+    background: var(--tactical-bg);
+    border-color: var(--tactical-border);
+    color: var(--tactical);
+  }
+
+  .btn-legit:hover {
+    background: var(--tactical);
+    color: #03150b;
+  }
+
+  .btn-fake {
+    background: var(--rose-bg);
+    border-color: var(--rose-border);
+    color: var(--rose);
+  }
+
+  .btn-fake:hover {
+    background: var(--rose);
+    color: #1f0409;
+  }
+
+  /* LEVEL 7: TARGET LOCK-IN EXAM */
+  .target-order-card {
+    background: var(--bg-panel);
+    border: 1.5px solid var(--cyan-border);
+    border-radius: 11px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .target-order-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .target-tuple-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+  }
+
+  .target-cell {
+    background: var(--bg-card-elevated);
+    border: 1px solid var(--border-bright);
+    border-radius: 8px;
+    padding: 6px 8px;
+    text-align: center;
+    transition: all 0.2s ease;
+  }
+
+  .target-cell.matched {
+    border-color: var(--tactical);
+    background: var(--tactical-bg);
+  }
+
+  .target-cell-lbl {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: var(--text-dim);
+  }
+
+  .target-cell-val {
+    font-family: var(--font-eq);
+    font-size: 1.24rem;
+    font-weight: 900;
+    color: var(--cyan);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .target-cell.matched .target-cell-val {
+    color: var(--tactical);
+  }
+
+  .dial-telemetry-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--bg-panel);
+    border: 1px dashed var(--border-bright);
+    font-family: var(--font-mono);
+    font-size: 0.77rem;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  /* SHARED FOOTER FEEDBACK + CTA */
+  .feedback-box {
+    min-height: 50px;
+    padding: 9px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    font-size: 0.83rem;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    line-height: 1.42;
+  }
+
+  .feedback-box.ok {
+    border-color: var(--tactical-border);
+    background: var(--tactical-bg);
+    color: var(--text-main);
+  }
+
+  .feedback-box.err {
+    border-color: var(--rose-border);
+    background: var(--rose-bg);
+    color: var(--text-main);
+  }
+
+  .cta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .secondary-btn {
+    min-height: 42px;
+    padding: 6px 13px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .secondary-btn:hover {
+    border-color: var(--gold-border);
+    color: var(--gold);
+  }
+
+  .primary-btn {
+    min-height: 44px;
+    padding: 8px 18px;
+    border-radius: 10px;
+    border: none;
+    background: var(--gold);
+    color: #140d02;
+    font-family: var(--font-ui);
+    font-size: 0.86rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    margin-left: auto;
+    transition: filter 0.15s ease;
+  }
+
+  .primary-btn.tactical-cta {
+    background: var(--tactical);
+    color: #03150b;
+  }
+
+  .primary-btn.cyan-cta {
+    background: var(--cyan);
+    color: #03131d;
+  }
+
+  .primary-btn:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+
+  .primary-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  /* INTRO & GRADUATION OVERLAYS */
+  .intro-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 6, 5, 0.86);
+    backdrop-filter: blur(8px);
+    display: flex;
+    padding: 16px;
+    overflow-y: auto;
+    z-index: 50;
+    cursor: pointer;
+  }
+
+  .intro-overlay.hidden {
+    display: none;
+  }
+
+  .grad-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 8, 6, 0.88);
+    backdrop-filter: blur(10px);
+    display: flex;
+    padding: 16px;
+    overflow-y: auto;
+    z-index: 55;
+  }
+
+  .grad-overlay.hidden {
+    display: none;
+  }
+
+  .intro-card,
+  .grad-card {
+    margin: auto;
+    max-width: 540px;
+    width: 100%;
+    background: var(--bg-panel);
+    border: 1.5px solid var(--gold-border);
+    border-radius: 18px;
+    padding: 25px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.82);
+    text-align: center;
+  }
+
+  .grad-card {
+    border: 2px solid var(--tactical);
+    background: linear-gradient(170deg, var(--bg-card-elevated), var(--bg-panel));
+  }
+
+  .intro-card h1,
+  .grad-card h1 {
+    font-size: 1.38rem;
+    font-weight: 900;
+    margin: 10px 0 8px;
+  }
+
+  .intro-card p,
+  .grad-card p {
+    font-size: 0.92rem;
+    color: var(--text-muted);
+    margin-bottom: 15px;
+    line-height: 1.5;
+  }
+
+  .sarge-intro-quote {
+    background: var(--bg-card);
+    border: 1px solid var(--gold-border);
+    border-left: 4px solid var(--gold);
+    border-radius: 10px;
+    padding: 11px 14px;
+    text-align: left;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-main);
+    margin-bottom: 16px;
+    line-height: 1.46;
+  }
+
+  .sarge-intro-quote strong {
+    color: var(--gold);
+    font-weight: 900;
+  }
+
+  .grad-patch-emblem {
+    width: 78px;
+    height: 78px;
+    margin: 0 auto 10px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgba(56, 229, 132, 0.28), rgba(245, 185, 66, 0.16));
+    border: 2.5px solid var(--gold);
+    box-shadow: 0 0 28px rgba(56, 229, 132, 0.35);
+    display: grid;
+    place-items: center;
+  }
+
+  .grad-stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .grad-stat-box {
+    background: var(--bg-card);
+    border: 1px solid var(--tactical-border);
+    border-radius: 10px;
+    padding: 9px 6px;
+  }
+
+  .grad-stat-num {
+    font-family: var(--font-eq);
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: var(--tactical);
+  }
+
+  .grad-stat-lbl {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 800;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  .grad-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .dossier-strip {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 17px;
+    flex-wrap: wrap;
+  }
+
+  .preview-chip {
+    font-family: var(--font-mono);
+    padding: 5px 10px;
+    border-radius: 7px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-bright);
+    font-size: 0.75rem;
+    font-weight: 800;
+  }
+
+  #confettiCanvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 60;
+  }
+
+  @media (max-width: 920px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+    .canvas-wrap {
+      height: clamp(250px, 38dvh, 310px);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .cascade-deck {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .brand-title {
+      font-size: 0.86rem;
+    }
+    .sarge-ping-btn {
+      display: none;
+    }
+    .grad-actions {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="confettiCanvas"></canvas>
+
+<!-- INTRO OVERLAY -->
+<div class="intro-overlay" id="introOverlay" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+  <div class="intro-card">
+    <span class="rank-pill">Quantum Rangers · Basic Training</span>
+    <h1 id="introTitle">Master the 4-Number Electron ID</h1>
+    <p>Every electron in an atom carries a 4-number address: <strong>Ring (n)</strong>, <strong>Building Type (l)</strong>, <strong>Which Building (m<sub>l</sub>)</strong>, and <strong>Where Inside (m<sub>s</sub>)</strong>.</p>
+    <div class="sarge-intro-quote">
+      <strong>SGT. SCHRÖDINGER:</strong> "Listen up, Recruit! Electrons aren't billiard balls—they're standing probability waves! Seven stages stand between you and your Quantum Ranger patch, from solo ring scans to live orbital lock-in. Eyes on the radar and keep your hands steady!"
+    </div>
+    <div class="dossier-strip" aria-hidden="true">
+      <span class="preview-chip" style="color:var(--tactical)">1: n (Ring)</span>
+      <span>→</span>
+      <span class="preview-chip" style="color:var(--gold)">2: l (Bldg Type)</span>
+      <span>→</span>
+      <span class="preview-chip" style="color:var(--violet)">3: m<sub>l</sub> (Which Bldg)</span>
+      <span>→</span>
+      <span class="preview-chip" style="color:var(--cyan)">4: m<sub>s</sub> (Where Inside)</span>
+    </div>
+    <button type="button" class="primary-btn" id="startBootcampBtn" style="width:100%;">Report for Duty (Click Anywhere)</button>
+  </div>
+</div>
+
+<!-- GRADUATION CELEBRATION MODAL -->
+<div class="grad-overlay hidden" id="gradOverlay" role="dialog" aria-modal="true" aria-labelledby="gradTitle">
+  <div class="grad-card">
+    <div class="grad-patch-emblem" aria-hidden="true">
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--gold)">
+        <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z" fill="rgba(56,229,132,0.18)"></path>
+        <polygon points="12 6.2 13.6 9.5 17.2 10 14.6 12.5 15.2 16 12 14.3 8.8 16 9.4 12.5 6.8 10 10.4 9.5 12 6.2" fill="currentColor"></polygon>
+      </svg>
+    </div>
+    <span class="rank-pill promoted">★ Official Promotion · Quantum Ranger</span>
+    <h1 id="gradTitle">Boot Camp Completed!</h1>
+    <p>You mastered energy rings, orbital geometries, spatial orientations, electron spin, badge audits, and live target lock-in.</p>
+    <div class="sarge-intro-quote" style="border-left-color:var(--tactical); border-color:var(--tactical-border);">
+      <strong style="color:var(--tactical);">SGT. SCHRÖDINGER:</strong> "Ten-hut! You collapsed every probability cloud right onto the bullseye, Ranger! Wear your Quantum Ranger patch with pride—or step back onto the range anytime for a fresh randomized run!"
+    </div>
+    <div class="grad-stats-row">
+      <div class="grad-stat-box">
+        <div class="grad-stat-num">7 / 7</div>
+        <div class="grad-stat-lbl">Stages Cleared</div>
+      </div>
+      <div class="grad-stat-box">
+        <div class="grad-stat-num" id="gradScannerStat">6 / 6</div>
+        <div class="grad-stat-lbl">Badge Audit</div>
+      </div>
+      <div class="grad-stat-box">
+        <div class="grad-stat-num">3 / 3</div>
+        <div class="grad-stat-lbl">Targets Locked</div>
+      </div>
+    </div>
+    <div class="grad-actions">
+      <button type="button" class="secondary-btn" id="gradStayBtn" style="width:100%;">Inspect Radar Freeplay</button>
+      <button type="button" class="primary-btn tactical-cta" id="gradReplayBtn" style="width:100%; margin-left:0;">↻ Run New Shuffled Course</button>
+    </div>
+  </div>
+</div>
+
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand-cluster">
+      <div class="ranger-crest" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--gold)">
+          <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"></path>
+          <polygon points="12 6.5 13.4 9.5 16.7 10 14.3 12.2 14.9 15.5 12 13.9 9.1 15.5 9.7 12.2 7.3 10 10.6 9.5 12 6.5" fill="currentColor"></polygon>
+        </svg>
+      </div>
+      <div class="brand-title">
+        Quantum Rangers
+        <span class="rank-pill" id="rankBadge">Private · E-1</span>
+      </div>
+    </div>
+
+    <nav class="stage-nav" aria-label="Boot camp levels" id="stageNav"></nav>
+
+    <div class="util-cluster">
+      <button type="button" class="icon-btn" id="soundToggle" title="Toggle audio" aria-pressed="false">🔇 Audio</button>
+      <button type="button" class="icon-btn" id="themeToggle" title="Switch light or dark theme">☀️ Light</button>
+      <button type="button" class="icon-btn" id="resetBtn" title="Restart with fresh shuffled questions">↻ Reset</button>
+    </div>
+  </header>
+
+  <!-- SERGEANT SCHRÖDINGER COMMS BAR -->
+  <section class="sarge-comms-bar" id="sargeBar" aria-label="Sergeant Schrödinger Radio Comms">
+    <div class="sarge-avatar" aria-hidden="true">
+      <svg width="38" height="38" viewBox="0 0 32 32" fill="none">
+        <!-- Tactical Ranger Beret / Visor -->
+        <path d="M5.5 12C5.5 7.2 10.2 4.5 16.5 4.5C22.8 4.5 26.5 7.2 26.5 11.5H5.5V12Z" fill="#f5b942"/>
+        <rect x="5.5" y="10.8" width="21" height="2.8" rx="1.4" fill="#0a1410"/>
+        <!-- Face -->
+        <path d="M8.5 13.5H23.5V19.5C23.5 23.6 20.1 27 16 27C11.9 27 8.5 23.6 8.5 19.5V13.5Z" fill="#e2cbb0"/>
+        <!-- Round Tactical Spectacles (Schrödinger nod) -->
+        <circle cx="12.2" cy="16.8" r="3.1" fill="#0f291e" stroke="#38e584" stroke-width="1.25"/>
+        <circle cx="19.8" cy="16.8" r="3.1" fill="#0f291e" stroke="#38e584" stroke-width="1.25"/>
+        <line x1="15.3" y1="16.8" x2="16.7" y2="16.8" stroke="#38e584" stroke-width="1.25"/>
+        <!-- Stern Drill Sergeant Brow & Mustache -->
+        <line x1="9.6" y1="13.8" x2="14.4" y2="14.6" stroke="#3f2c1d" stroke-width="1.4" stroke-linecap="round"/>
+        <line x1="22.4" y1="13.8" x2="17.6" y2="14.6" stroke="#3f2c1d" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M12.2 22C13.6 21 18.4 21 19.8 22" stroke="#4a3321" stroke-width="1.9" stroke-linecap="round"/>
+      </svg>
+      <span class="sarge-live-dot"></span>
+    </div>
+    <div class="sarge-body">
+      <div class="sarge-meta">
+        <span class="sarge-callsign">SGT. SCHRÖDINGER · FIELD COMMS</span>
+        <span class="sarge-wave" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      </div>
+      <div class="sarge-quote" id="sargeQuote">"Eyes front, Recruit! Every electron wave cloud has a 4-number address. Start with the energy ring."</div>
+    </div>
+    <button type="button" class="sarge-ping-btn" id="sargePingBtn" title="Ask Sgt. Schrödinger for a tactical tip">💬 Sarge Tip</button>
+  </section>
+
+  <main class="main-grid">
+    <!-- LEFT: ATOMIC RADAR & CASCADING CONTROLS -->
+    <section class="panel" id="radarPanel" aria-label="Atomic Radar and Quantum Controls">
+      <div class="radar-header">
+        <span class="micro-label" id="radarModeLabel">LEVEL 1 // ATOMIC RADAR</span>
+        <span class="orbital-tag" id="orbitalTag">RING n = 1</span>
+      </div>
+
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="radarCanvas" aria-label="Atomic radar displaying energy zones, orbital shapes, orientations, and electron spin"></canvas>
+        <div class="canvas-legend">
+          <span class="legend-pill" id="legendRing"><span class="dot-swatch" style="background:#38e584;"></span>Green Zone = Energy Level (n)</span>
+          <span class="legend-pill" id="legendOrbital"><span class="ring-swatch"></span>Gold Outline = Orbital Shape</span>
+        </div>
+      </div>
+
+      <div class="cascade-deck" id="cascadeDeck">
+        <div class="q-slot" id="slot-n">
+          <div class="q-slot-head">
+            <span class="q-symbol">n</span>
+            <span class="q-codename">Ring</span>
+          </div>
+          <div class="q-rule" id="rule-n">1, 2, 3, 4, 5…</div>
+          <div class="q-pills" id="pills-n"></div>
+        </div>
+
+        <div class="q-slot" id="slot-l">
+          <div class="q-slot-head">
+            <span class="q-symbol" style="color:var(--gold)">l</span>
+            <span class="q-codename">Bldg Type</span>
+          </div>
+          <div class="q-rule" id="rule-l">0 to n − 1</div>
+          <div class="q-pills" id="pills-l"></div>
+        </div>
+
+        <div class="q-slot" id="slot-ml">
+          <div class="q-slot-head">
+            <span class="q-symbol" style="color:var(--violet)">m<sub>l</sub></span>
+            <span class="q-codename">Which Bldg</span>
+          </div>
+          <div class="q-rule" id="rule-ml">−l to +l</div>
+          <div class="q-pills" id="pills-ml"></div>
+        </div>
+
+        <div class="q-slot" id="slot-ms">
+          <div class="q-slot-head">
+            <span class="q-symbol" style="color:var(--cyan)">m<sub>s</sub></span>
+            <span class="q-codename">Where Inside</span>
+          </div>
+          <div class="q-rule" id="rule-ms">+½ or −½</div>
+          <div class="q-pills" id="pills-ms"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: SINGLE-FOCUS STAGE -->
+    <aside class="panel command-col" id="commandPanel" aria-label="Briefing, Drill, and Field Check">
+      <div class="stage-header-block">
+        <div class="stage-title-row">
+          <h2 class="stage-heading" id="stageTitle">1st Number: Ring (n)</h2>
+          <span class="micro-label" id="stageKicker">LEVEL 1 OF 7</span>
+        </div>
+
+        <div class="phase-track" id="phaseTrack">
+          <div class="phase-chip active-brief" id="stepPillBrief">1. Intel Brief</div>
+          <div class="phase-chip" id="stepPillDrill">2. Radar Drill</div>
+          <div class="phase-chip" id="stepPillQuiz">3. 6-Q Check</div>
+        </div>
+      </div>
+
+      <!-- PHASE 1: INTEL BRIEFING -->
+      <div class="brief-view" id="briefView">
+        <div class="intel-dossier-card">
+          <span class="intel-badge">Field Intel Briefing</span>
+          <div class="intel-hero-lead" id="stageBody"></div>
+          <div class="intel-rule-banner" id="stageAnalogy"></div>
+          <div class="cascade-callout-strip" id="stageCascadeNote" style="display:none;"></div>
+        </div>
+      </div>
+
+      <!-- PHASE 2: HANDS-ON RADAR DRILL -->
+      <div class="drill-view" id="drillView" style="display:none;">
+        <div class="drill-terminal-box">
+          <div class="drill-top">
+            <span class="micro-label" style="color:var(--tactical);" id="drillBadge">DEMONSTRATE ON RADAR</span>
+            <span class="micro-label" style="color:var(--tactical);" id="drillProgressPill">0 / 2 COMPLETE</span>
+          </div>
+          <div id="drillTasksList" style="display:flex; flex-direction:column; gap:8px;"></div>
+          <div class="live-intel-strip" id="liveDiscoveryBar">Use the controls on the left to complete both radar checks.</div>
+        </div>
+      </div>
+
+      <!-- PHASE 3: 6-QUESTION CHECK / SCANNER / TARGET LOCK -->
+      <div class="quiz-view" id="quizView" style="display:none;">
+        <div class="quiz-progress-header" id="quizProgressHeader">
+          <span class="micro-label" style="color:var(--rose);" id="quizCounterLabel">QUESTION 1 OF 6</span>
+          <div class="q-dots" id="quizDots"></div>
+        </div>
+
+        <!-- Standard MC / YN Check -->
+        <div class="quiz-card-surface" id="mcCardSurface">
+          <div class="q-type-tag" id="qTypeTag">MULTIPLE CHOICE (1 OF 2)</div>
+          <p class="check-q" id="checkQuestion"></p>
+          <div class="choices-grid" id="choicesGrid"></div>
+        </div>
+
+        <!-- Level 6: Badge Scanner -->
+        <div class="quiz-card-surface" id="scannerCardSurface" style="display:none;">
+          <div class="suspect-banner">
+            <div>
+              <div class="micro-label">INTERCEPTED ELECTRON ID</div>
+              <div class="suspect-id-code" id="suspectBadgeText">[ 2, 1, -1, +½ ]</div>
+            </div>
+            <span class="rank-pill" id="suspectCountPill">BADGE 1 OF 6</span>
+          </div>
+          <p class="check-q" style="font-size:0.89rem;">Audit all 4 numbers left-to-right on your radar. Is this badge <strong>LEGIT</strong> or <strong>FAKE</strong>?</p>
+          <div class="verdict-row">
+            <button type="button" class="verdict-btn btn-legit" id="btnLegit">✓ LEGIT</button>
+            <button type="button" class="verdict-btn btn-fake" id="btnFake">✕ FAKE</button>
+          </div>
+        </div>
+
+        <!-- Level 7: Final Target Lock-In Exam (3 Targets) -->
+        <div class="quiz-card-surface" id="lockinCardSurface" style="display:none;">
+          <div class="target-order-card">
+            <div class="target-order-top">
+              <span class="micro-label" style="color:var(--cyan);" id="targetMissionTag">TARGET TRANSMISSION 1 OF 3</span>
+              <span class="rank-pill" id="lockinScorePill">0 / 3 LOCKED</span>
+            </div>
+            <p class="check-q" id="targetPromptText" style="font-size:0.93rem;">Dial in the exact 4-number coordinates on the radar controls to the left:</p>
+            <div class="target-tuple-grid" id="targetTupleGrid">
+              <div class="target-cell" id="tcell-n">
+                <div class="target-cell-lbl">RING (n)</div>
+                <div class="target-cell-val" id="tval-n">3</div>
+              </div>
+              <div class="target-cell" id="tcell-l">
+                <div class="target-cell-lbl">BLDG (l)</div>
+                <div class="target-cell-val" id="tval-l">2</div>
+              </div>
+              <div class="target-cell" id="tcell-ml">
+                <div class="target-cell-lbl">WHICH (m<sub>l</sub>)</div>
+                <div class="target-cell-val" id="tval-ml">−1</div>
+              </div>
+              <div class="target-cell" id="tcell-ms">
+                <div class="target-cell-lbl">INSIDE (m<sub>s</sub>)</div>
+                <div class="target-cell-val" id="tval-ms">+½</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="dial-telemetry-strip" id="dialTelemetryStrip">
+            <span>YOUR DIALS: <strong id="currentDialReadout" style="color:var(--text-main);">[ 1, 0, 0, +½ ]</strong></span>
+            <span id="dialMatchStatus" style="color:var(--gold);">ADJUST DIALS LEFT</span>
+          </div>
+
+          <button type="button" class="primary-btn cyan-cta" id="btnVerifyLock" style="width:100%; margin-left:0;">
+            🎯 Lock In Coordinates
+          </button>
+        </div>
+      </div>
+
+      <!-- SHARED FOOTER FEEDBACK + ACTION ROW -->
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div class="feedback-box" id="feedbackBox" aria-live="polite">
+          Read your Intel Briefing above, then click "Start Radar Drill →".
+        </div>
+
+        <div class="cta-row">
+          <button type="button" class="secondary-btn" id="leftActionBtn" style="display:none;">← Intel Brief</button>
+          <button type="button" class="primary-btn" id="primaryActionBtn">Start Radar Drill →</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const SUBSHELL_LETTERS = ["s", "p", "d", "f"];
+  const BUILDING_LABELS = [
+    "s-Building (1 sphere)",
+    "p-Building (3 dumbbells)",
+    "d-Building (5 shapes)",
+    "f-Building (7 shapes)"
+  ];
+
+  const ORBITAL_ORIENTATION_NAMES = {
+    "0_0": "s (Sphere)",
+    "1_-1": "p (Horizontal dumbbell)",
+    "1_0": "p (Vertical dumbbell)",
+    "1_1": "p (Diagonal dumbbell)",
+    "2_-2": "d (4-lobe clover)",
+    "2_-1": "d (Tilted 4-lobe)",
+    "2_0": "d (Dumbbell + donut)",
+    "2_1": "d (Angled 4-lobe)",
+    "2_2": "d (Axis 4-lobe)",
+    "3_-3": "f (6-lobe flower)",
+    "3_-2": "f (Tilted 6-lobe)",
+    "3_-1": "f (6-lobe cross)",
+    "3_0": "f (Dumbbell + 2 rings)",
+    "3_1": "f (Angled 6-lobe)",
+    "3_2": "f (6-lobe rosette)",
+    "3_3": "f (6-lobe star)"
+  };
+
+  const SARGE_STAGE_LINES = {
+    0: {
+      brief: `"First rule of wave mechanics: <strong>n</strong> is your principal energy ring. Counting numbers only—1, 2, 3, 4, 5… Zero doesn't exist out here!"`,
+      drill: `"Sweep all four rings on the radar, Recruit! Click directly on the green rings or tap the <strong>n</strong> buttons below."`,
+      quiz: `"Intel check time! Six randomized questions on Ring <strong>n</strong>—don't let a zero or negative slip past you!"`
+    },
+    1: {
+      brief: `"New dial unlocked: <strong>l</strong> defines the orbital wave shape. Remember—Ring <strong>n</strong> caps <strong>l</strong> at <strong>n − 1</strong>!"`,
+      drill: `"Test the cap! Lock into Ring 1 to see <strong>s</strong> stand alone, then jump to Ring 3 and pull up a <strong>d-building (l = 2)</strong>."`,
+      quiz: `"Show me your orbital codes: 0 = s, 1 = p, 2 = d, 3 = f. Keep <strong>l ≤ n − 1</strong>!"`
+    },
+    2: {
+      brief: `"Now we orient the wave in 3D space! <strong>m<sub>l</sub></strong> runs from <strong>−l to +l</strong>—giving 1, 3, 5, or 7 distinct buildings."`,
+      drill: `"Cycle through all three <strong>p-buildings</strong>, then check out that wild <strong>d-building at m<sub>l</sub> = 0</strong> with the center donut!"`,
+      quiz: `"Watch those spatial boundaries! If <strong>l = 1</strong>, there is no +2 building on that block."`
+    },
+    3: {
+      brief: `"Final coordinate unlocked: <strong>m<sub>s</sub></strong>! Only two spin states inside each orbital: spin-up <strong>+½</strong> or spin-down <strong>−½</strong>."`,
+      drill: `"Flip the electron spin between <strong>+½ ↑</strong> and <strong>−½ ↓</strong> on the control deck and watch the bunk indicator respond."`,
+      quiz: `"Pauli Exclusion is ironclad, Ranger—no two electrons in an atom ever share the exact same 4-number wave address!"`
+    },
+    4: {
+      brief: `"All four dials are live! Read every electron badge strictly left-to-right: <strong>n → l → m<sub>l</sub> → m<sub>s</sub></strong>."`,
+      drill: `"Dial in a <strong>4d</strong> electron at <strong>m<sub>l</sub> = −1</strong> with spin-down <strong>−½</strong>. Precision counts!"`,
+      quiz: `"Full-code diagnostics! If one number breaks the rule set to its left, the whole badge is bogus."`
+    },
+    5: {
+      brief: `"Gate duty, Ranger! Six intercepted badges—spot the <strong>LEGIT</strong> troopers and flag the <strong>FAKE</strong> impostors."`,
+      drill: `"Audit each 4-number badge left-to-right on your radar. Check every rule before stamping your verdict!"`,
+      quiz: `"Gate duty, Ranger! Six intercepted badges—spot the <strong>LEGIT</strong> troopers and flag the <strong>FAKE</strong> impostors."`
+    },
+    6: {
+      brief: `"Final graduation test, Recruit! Command is beaming 3 live electron coordinates—dial each one into your radar and lock it in!"`,
+      drill: `"Use all four controls on the left to match the incoming coordinates, then hit <strong>Lock In Coordinates</strong>!"`,
+      quiz: `"Final graduation test, Recruit! Command is beaming 3 live electron coordinates—dial each one into your radar and lock it in!"`
+    }
+  };
+
+  const SARGE_TIPS = [
+    `"Golden rule: <strong>n</strong> must be at least 1, <strong>l</strong> must be smaller than <strong>n</strong>, and <strong>m<sub>l</sub></strong> stays inside <strong>−l to +l</strong>!"`,
+    `"Quick decoder: <strong>l = 0 → s</strong> (1 bldg), <strong>l = 1 → p</strong> (3 bldgs), <strong>l = 2 → d</strong> (5 bldgs), <strong>l = 3 → f</strong> (7 bldgs)."`,
+    `"Stuck on a dial? Adjust <strong>n</strong> first, then <strong>l</strong>, then <strong>m<sub>l</sub></strong>, then <strong>m<sub>s</sub></strong>—left to right, just like reading a wave function!"`,
+    `"Remember: <strong>m<sub>s</sub></strong> is NEVER 0 or +1. Only <strong>+½</strong> or <strong>−½</strong>!"`,
+    `"You can click directly on the green concentric rings inside the radar screen to jump between energy levels!"`
+  ];
+
+  /* EXPANDED QUESTION POOLS SO EVERY RETRY / RESET DELIVERS VARIETY */
+  const STAGE_QUESTION_POOLS = {
+    0: {
+      mc: [
+        {
+          type: "mc",
+          q: "An electron moves from Ring n = 1 out to Ring n = 5. What changes?",
+          choices: [
+            { text: "It sits farther from the nucleus and has higher energy", ok: true },
+            { text: "It moves closer to the nucleus and has lower energy", ok: false },
+            { text: "Invalid—rings stop at n = 4", ok: false }
+          ],
+          explain: "Higher n means farther from the nucleus and higher energy—and rings keep going past 4!"
+        },
+        {
+          type: "mc",
+          q: "Which value of n is valid for an electron?",
+          choices: [
+            { text: "n = 5", ok: true },
+            { text: "n = 0", ok: false },
+            { text: "n = 2.5", ok: false }
+          ],
+          explain: "n can be any positive whole number: 1, 2, 3, 4, 5…"
+        },
+        {
+          type: "mc",
+          q: "An electron drops from Ring n = 4 down to Ring n = 2. What happens?",
+          choices: [
+            { text: "It moves closer to the nucleus and has lower energy", ok: true },
+            { text: "It moves farther from the nucleus and gains energy", ok: false },
+            { text: "Its principal quantum number becomes negative", ok: false }
+          ],
+          explain: "Smaller n means closer to the nucleus and lower energy."
+        },
+        {
+          type: "mc",
+          q: "Which set shows ONLY valid values for the principal quantum number n?",
+          choices: [
+            { text: "1, 2, 3, 6", ok: true },
+            { text: "0, 1, 2, 3", ok: false },
+            { text: "−1, 1, 2, 3", ok: false }
+          ],
+          explain: "n starts at 1 and uses positive whole numbers only (1, 2, 3, 4, 5…)."
+        }
+      ],
+      yn: [
+        { type: "yn", q: "Can n = 5?", answer: true, explain: "Yes! Rings continue 1, 2, 3, 4, 5… and never stop at 4." },
+        { type: "yn", q: "Can n = 0?", answer: false, explain: "No! Energy rings start at n = 1." },
+        { type: "yn", q: "Can n = 2?", answer: true, explain: "Yes! 2 is a positive whole number." },
+        { type: "yn", q: "Can n = −1?", answer: false, explain: "No! n can never be negative." },
+        { type: "yn", q: "Can n = 7?", answer: true, explain: "Yes! Any positive integer (1, 2, 3, 4, 5, 6, 7…) is valid for n." },
+        { type: "yn", q: "Can n = 1.5?", answer: false, explain: "No! Principal quantum number n must be a whole number." },
+        { type: "yn", q: "Can n = 1?", answer: true, explain: "Yes! n = 1 is the ground-state ring closest to the nucleus." },
+        { type: "yn", q: "Can n = −3?", answer: false, explain: "No! n must always be positive (≥ 1)." }
+      ]
+    },
+    1: {
+      mc: [
+        {
+          type: "mc",
+          q: "Because l runs from 0 to n − 1, which building types exist in Ring n = 3?",
+          choices: [
+            { text: "l = 0, 1, and 2 (s, p, and d)", ok: true },
+            { text: "l = 0, 1, 2, and 3 (s, p, d, and f)", ok: false },
+            { text: "l = 3 only (f)", ok: false }
+          ],
+          explain: "For n = 3, the maximum l is n − 1 = 2 (3d). You need n = 4 to unlock l = 3 (4f)."
+        },
+        {
+          type: "mc",
+          q: "What letter code corresponds to building type l = 2?",
+          choices: [
+            { text: "d", ok: true },
+            { text: "p", ok: false },
+            { text: "f", ok: false }
+          ],
+          explain: "The building codes are 0 = s, 1 = p, 2 = d, 3 = f."
+        },
+        {
+          type: "mc",
+          q: "What is the lowest energy ring (n) that contains an f-building (l = 3)?",
+          choices: [
+            { text: "n = 4", ok: true },
+            { text: "n = 3", ok: false },
+            { text: "n = 1", ok: false }
+          ],
+          explain: "Since l ≤ n − 1, l = 3 requires n − 1 ≥ 3, so n = 4 is the first ring with 4f."
+        },
+        {
+          type: "mc",
+          q: "What letter code corresponds to building type l = 1?",
+          choices: [
+            { text: "p (dumbbell shape)", ok: true },
+            { text: "s (sphere shape)", ok: false },
+            { text: "d (clover shape)", ok: false }
+          ],
+          explain: "0 = s (sphere), 1 = p (dumbbell), 2 = d, 3 = f."
+        }
+      ],
+      yn: [
+        { type: "yn", q: "If n = 2, can l = 2?", answer: false, explain: "No! n = 2 caps l at n − 1 = 1 (only s and p exist in Ring 2)." },
+        { type: "yn", q: "If n = 3, can l = 2?", answer: true, explain: "Yes! 2 is within 0 to n − 1 (3 − 1 = 2)." },
+        { type: "yn", q: "If n = 1, can l = 0?", answer: true, explain: "Yes! Every ring includes l = 0 (an s-building)." },
+        { type: "yn", q: "If n = 4, can l = 3?", answer: true, explain: "Yes! Ring 4 is the first ring high enough to unlock l = 3 (4f)." },
+        { type: "yn", q: "If n = 3, can l = 3?", answer: false, explain: "No! l can never equal n; for n = 3, max l is 2." },
+        { type: "yn", q: "If n = 2, can l = 1?", answer: true, explain: "Yes! Ring 2 has l = 0 (2s) and l = 1 (2p)." },
+        { type: "yn", q: "If n = 1, can l = 1?", answer: false, explain: "No! Ring 1 only has l = 0 (1s)." },
+        { type: "yn", q: "If n = 5, can l = 3?", answer: true, explain: "Yes! 3 is well within 0 to n − 1 (5 − 1 = 4)." }
+      ]
+    },
+    2: {
+      mc: [
+        {
+          type: "mc",
+          q: "Whenever a d-building type (l = 2) appears, how many d-buildings are always in that set?",
+          choices: [
+            { text: "5 buildings (mₗ = −2, −1, 0, +1, +2)", ok: true },
+            { text: "3 buildings (mₗ = −1, 0, +1)", ok: false },
+            { text: "7 buildings (mₗ = −3 to +3)", ok: false }
+          ],
+          explain: "s has 1, p has 3, d has 5, and f has 7 buildings (2l + 1)."
+        },
+        {
+          type: "mc",
+          q: "Which building ID (mₗ) is impossible inside a p-building set (l = 1)?",
+          choices: [
+            { text: "mₗ = +2", ok: true },
+            { text: "mₗ = −1", ok: false },
+            { text: "mₗ = 0", ok: false }
+          ],
+          explain: "For l = 1, mₗ only runs from −1 to +1. +2 is out of bounds."
+        },
+        {
+          type: "mc",
+          q: "How many distinct f-buildings (l = 3) exist in a 4f subshell?",
+          choices: [
+            { text: "7 buildings (mₗ = −3, −2, −1, 0, +1, +2, +3)", ok: true },
+            { text: "5 buildings (mₗ = −2 to +2)", ok: false },
+            { text: "3 buildings (mₗ = −1 to +1)", ok: false }
+          ],
+          explain: "From −3 to +3 in whole numbers gives 7 orientations (2l + 1 = 7)."
+        },
+        {
+          type: "mc",
+          q: "Which building ID (mₗ) is impossible inside a d-building set (l = 2)?",
+          choices: [
+            { text: "mₗ = −3", ok: true },
+            { text: "mₗ = −2", ok: false },
+            { text: "mₗ = +1", ok: false }
+          ],
+          explain: "For l = 2, mₗ runs from −2 to +2. −3 requires l ≥ 3."
+        }
+      ],
+      yn: [
+        { type: "yn", q: "If l = 1, can mₗ = −1?", answer: true, explain: "Yes! Valid mₗ values for l = 1 are −1, 0, +1." },
+        { type: "yn", q: "If l = 1, can mₗ = +2?", answer: false, explain: "No! mₗ cannot exceed +l (+1)." },
+        { type: "yn", q: "If l = 0, can mₗ = 0?", answer: true, explain: "Yes! An s-building set has 1 building: mₗ = 0." },
+        { type: "yn", q: "If l = 2, can mₗ = −2?", answer: true, explain: "Yes! The 5 d-buildings are numbered −2, −1, 0, +1, +2." },
+        { type: "yn", q: "If l = 0, can mₗ = −1?", answer: false, explain: "No! When l = 0, mₗ can only be 0." },
+        { type: "yn", q: "If l = 3, can mₗ = +3?", answer: true, explain: "Yes! For l = 3, mₗ runs from −3 to +3." },
+        { type: "yn", q: "If l = 2, can mₗ = +3?", answer: false, explain: "No! +3 is outside −2 to +2." },
+        { type: "yn", q: "If l = 3, can mₗ = 0?", answer: true, explain: "Yes! Every l value includes mₗ = 0 in the middle." }
+      ]
+    },
+    3: {
+      mc: [
+        {
+          type: "mc",
+          q: "Two electrons occupy the exact same building (same n, l, and mₗ). What must be true about their mₛ values?",
+          choices: [
+            { text: "One must be +½ and the other must be −½", ok: true },
+            { text: "Both must be +½", ok: false },
+            { text: "One must be 0 and the other +1", ok: false }
+          ],
+          explain: "Two electrons in the same orbital must have opposite spins (+½ and −½)."
+        },
+        {
+          type: "mc",
+          q: "What is the maximum number of electrons that fit in a single building (one specific mₗ)?",
+          choices: [
+            { text: "2 electrons", ok: true },
+            { text: "6 electrons", ok: false },
+            { text: "1 electron", ok: false }
+          ],
+          explain: "Each individual orbital holds at most 2 electrons: one +½ and one −½."
+        },
+        {
+          type: "mc",
+          q: "Why can't a third electron enter an orbital that already holds a +½ and a −½ electron?",
+          choices: [
+            { text: "There are no other valid mₛ values—a third electron would duplicate a 4-number ID", ok: true },
+            { text: "Because mₛ = 0 is reserved for neutrons", ok: false },
+            { text: "Because n would have to become negative", ok: false }
+          ],
+          explain: "Pauli Exclusion forbids two electrons in an atom from having the exact same 4 quantum numbers."
+        },
+        {
+          type: "mc",
+          q: "Which value of mₛ represents a spin-down electron?",
+          choices: [
+            { text: "mₛ = −½", ok: true },
+            { text: "mₛ = −1", ok: false },
+            { text: "mₛ = 0", ok: false }
+          ],
+          explain: "Electron spin mₛ is always either +½ (spin-up) or −½ (spin-down)."
+        }
+      ],
+      yn: [
+        { type: "yn", q: "Can mₛ = +½?", answer: true, explain: "Yes! +½ is spin-up." },
+        { type: "yn", q: "Can mₛ = 0?", answer: false, explain: "No! mₛ is only ever +½ or −½." },
+        { type: "yn", q: "Can mₛ = −½?", answer: true, explain: "Yes! −½ is spin-down." },
+        { type: "yn", q: "Can two electrons in the same atom share all 4 numbers?", answer: false, explain: "No! Pauli Exclusion forbids identical 4-number IDs." },
+        { type: "yn", q: "Can mₛ = +1?", answer: false, explain: "No! Only half-integers +½ and −½ are valid for mₛ." },
+        { type: "yn", q: "Can a single orbital hold 2 electrons with opposite spins?", answer: true, explain: "Yes! One +½ and one −½." },
+        { type: "yn", q: "Can mₛ = −1?", answer: false, explain: "No! Spin quantum number mₛ is never −1." },
+        { type: "yn", q: "Does mₛ depend on the value of n or l?", answer: false, explain: "No! Regardless of ring or orbital, mₛ is always +½ or −½." }
+      ]
+    },
+    4: {
+      mc: [
+        {
+          type: "mc",
+          q: "Which 4-number ID represents a valid 4d electron?",
+          choices: [
+            { text: "[ n = 4, l = 2, mₗ = −1, mₛ = −½ ]", ok: true },
+            { text: "[ n = 4, l = 3, mₗ = −1, mₛ = −½ ]", ok: false },
+            { text: "[ n = 4, l = 2, mₗ = +3, mₛ = +½ ]", ok: false }
+          ],
+          explain: "4d means n = 4 and l = 2, and mₗ = −1 sits inside [−2, +2]."
+        },
+        {
+          type: "mc",
+          q: "Why is [ n = 2, l = 2, mₗ = 0, mₛ = +½ ] invalid?",
+          choices: [
+            { text: "Ring n = 2 caps l at n − 1 = 1 (no 2d exists)", ok: true },
+            { text: "mₗ cannot be 0", ok: false },
+            { text: "mₛ must be negative when n = 2", ok: false }
+          ],
+          explain: "l can never equal n; Ring n = 2 only unlocks l = 0 and l = 1."
+        },
+        {
+          type: "mc",
+          q: "Which 4-number ID represents a valid 3p electron?",
+          choices: [
+            { text: "[ n = 3, l = 1, mₗ = 0, mₛ = +½ ]", ok: true },
+            { text: "[ n = 3, l = 0, mₗ = 0, mₛ = +½ ]", ok: false },
+            { text: "[ n = 3, l = 1, mₗ = −2, mₛ = −½ ]", ok: false }
+          ],
+          explain: "3p means n = 3 and l = 1, with mₗ in [−1, +1] and mₛ = ±½."
+        },
+        {
+          type: "mc",
+          q: "Why is [ n = 4, l = 1, mₗ = −2, mₛ = −½ ] invalid?",
+          choices: [
+            { text: "When l = 1, mₗ only ranges from −1 to +1", ok: true },
+            { text: "Ring n = 4 does not allow l = 1", ok: false },
+            { text: "mₛ cannot be −½ when mₗ is negative", ok: false }
+          ],
+          explain: "mₗ is bounded by −l to +l; for l = 1, −2 is out of bounds."
+        }
+      ],
+      yn: [
+        { type: "yn", q: "Is [ 3, 1, +1, −½ ] valid?", answer: true, explain: "Yes! n=3, l=1 (≤2), mₗ=+1 (in −1..+1), mₛ=−½." },
+        { type: "yn", q: "Is [ 2, 0, −1, +½ ] valid?", answer: false, explain: "No! When l = 0, mₗ can only be 0." },
+        { type: "yn", q: "Is [ 5, 3, −3, +½ ] valid?", answer: true, explain: "Yes! n = 5 is valid (rings go past 4!) and unlocks l = 3 (5f)." },
+        { type: "yn", q: "Is [ 1, 0, 0, +1 ] valid?", answer: false, explain: "No! mₛ must be +½ or −½, never +1." },
+        { type: "yn", q: "Is [ 4, 2, +2, −½ ] valid?", answer: true, explain: "Yes! Valid 4d electron." },
+        { type: "yn", q: "Is [ 3, 3, 0, +½ ] valid?", answer: false, explain: "No! l cannot equal n (max l for n = 3 is 2)." },
+        { type: "yn", q: "Is [ 2, 1, 0, −½ ] valid?", answer: true, explain: "Yes! Valid 2p electron." },
+        { type: "yn", q: "Is [ 0, 0, 0, −½ ] valid?", answer: false, explain: "No! n must be ≥ 1." }
+      ]
+    }
+  };
+
+  function drawStageQuestions(stageIdx) {
+    const pool = STAGE_QUESTION_POOLS[stageIdx];
+    if (!pool) return [];
+    const mcs = [...pool.mc].sort(() => Math.random() - 0.5).slice(0, 2).map(q => ({
+      ...q,
+      choices: [...q.choices].sort(() => Math.random() - 0.5)
+    }));
+    const yns = [...pool.yn].sort(() => Math.random() - 0.5).slice(0, 4);
+    return [...mcs, ...yns];
+  }
+
+  const STAGES = [
+    {
+      id: 0,
+      short: "1. Ring (n)",
+      kicker: "LEVEL 1 OF 7",
+      title: "1st Number: Ring (n)",
+      body: "<strong>n</strong> tells you which <strong>energy ring</strong> the electron occupies. Ring 1 sits closest to the nucleus; higher rings sit farther out and carry more energy.",
+      analogy: "<strong>Rule for n:</strong> Any positive counting number starting at <strong>1</strong> (<strong>1, 2, 3, 4, 5…</strong>). Zero, negatives, and decimals are invalid.",
+      cascadeNote: "<strong>Note:</strong> Our radar displays Rings 1–4 plus an outer <strong>n = 5…</strong> ring because energy levels keep going past 4.",
+      unlockedSlots: ["n"],
+      targetDial: "n",
+      drillTasks: [
+        { id: "n_all", label: "Scan all 4 rings (n = 1, 2, 3, and 4) on the radar" },
+        { id: "n_outer", label: "Lock onto the outer ring (n = 4)" }
+      ],
+      questions: drawStageQuestions(0)
+    },
+    {
+      id: 1,
+      short: "2. Bldg Type (l)",
+      kicker: "LEVEL 2 OF 7",
+      title: "2nd Number: Type of Building (l)",
+      body: "<strong>l</strong> identifies the <strong>type of building</strong> (orbital shape) inside a ring: <strong>0 = s</strong> (sphere), <strong>1 = p</strong> (dumbbell), <strong>2 = d</strong>, <strong>3 = f</strong>.",
+      analogy: "<strong>Rule for l (0 to n − 1):</strong> Your 1st number <strong>n</strong> sets the cap on <strong>l</strong>. Each new ring unlocks one additional building type up to <strong>n − 1</strong>.",
+      cascadeNote: "<strong>How n limits l:</strong><br>• <strong>n = 1</strong> → <strong>0</strong> only (1s)<br>• <strong>n = 2</strong> → <strong>0, 1</strong> (2s, 2p)<br>• <strong>n = 3</strong> → <strong>0, 1, 2</strong> (3s, 3p, 3d)<br>• <strong>n = 4</strong> → <strong>0, 1, 2, 3</strong> (4s, 4p, 4d, 4f)",
+      unlockedSlots: ["n", "l"],
+      targetDial: "l",
+      drillTasks: [
+        { id: "l_n1", label: "Set n = 1 and observe that only l = 0 (s) is available" },
+        { id: "l_n3_d2", label: "Set n = 3 and select building type l = 2 (d)" }
+      ],
+      questions: drawStageQuestions(1)
+    },
+    {
+      id: 2,
+      short: "3. Which Bldg (mₗ)",
+      kicker: "LEVEL 3 OF 7",
+      title: "3rd Number: Which Building (mₗ)",
+      body: "Whenever a building type appears in a ring, it always comes in the same group size: <strong>1</strong> (s), <strong>3</strong> (p), <strong>5</strong> (d), or <strong>7</strong> (f). <strong>mₗ</strong> tells you <strong>which specific building</strong> the electron is in.",
+      analogy: "<strong>Rule for mₗ (−l to +l):</strong> Your 2nd number <strong>l</strong> sets the range of <strong>mₗ</strong> in whole numbers from <strong>−l to +l</strong>.",
+      cascadeNote: "<strong>Orbital Shapes:</strong> Click through the 5 d-buildings (l = 2) on the radar—four are 4-lobe clovers, while <strong>mₗ = 0</strong> is a vertical dumbbell with a center donut.",
+      unlockedSlots: ["n", "l", "ml"],
+      targetDial: "ml",
+      drillTasks: [
+        { id: "ml_p_sweep", label: "Select l = 1 (p) and inspect all 3 p-buildings: −1, 0, and +1" },
+        { id: "ml_d_zero", label: "Select l = 2 (d) and inspect mₗ = 0 (the dumbbell + donut)" }
+      ],
+      questions: drawStageQuestions(2)
+    },
+    {
+      id: 3,
+      short: "4. Where Inside (mₛ)",
+      kicker: "LEVEL 4 OF 7",
+      title: "4th Number: Where Inside (mₛ)",
+      body: "Each individual building holds at most <strong>2 electrons</strong>. <strong>mₛ</strong> tells you <strong>where inside that building</strong> the electron is—spin-up (<strong>+½</strong>) or spin-down (<strong>−½</strong>).",
+      analogy: "<strong>Rule for mₛ (+½ or −½):</strong> Only <strong>+½</strong> or <strong>−½</strong> are allowed. Two electrons in the same building must have opposite spins so no two electrons ever share the same 4-number ID.",
+      cascadeNote: "<strong>Pauli Exclusion:</strong> Same n, same l, and same mₗ means the same building—one electron takes <strong>+½ ↑</strong> and the other takes <strong>−½ ↓</strong>.",
+      unlockedSlots: ["n", "l", "ml", "ms"],
+      targetDial: "ms",
+      drillTasks: [
+        { id: "ms_up", label: "Set spin to +½ ↑ on the left controls" },
+        { id: "ms_down", label: "Switch spin to −½ ↓ on the left controls" }
+      ],
+      questions: drawStageQuestions(3)
+    },
+    {
+      id: 4,
+      short: "5. Full Code",
+      kicker: "LEVEL 5 OF 7",
+      title: "Putting All 4 Numbers Together",
+      body: "Read every 4-number ID left-to-right: <strong>n</strong> (Ring) → <strong>l</strong> (0 to n − 1) → <strong>mₗ</strong> (−l to +l) → <strong>mₛ</strong> (+½ or −½).",
+      analogy: "<strong>Example:</strong> A <strong>4d</strong> electron sits in Ring <strong>n = 4</strong> and Building Type <strong>l = 2</strong> (0 = s, 1 = p, 2 = d, 3 = f).",
+      cascadeNote: "<strong>Cascade Check:</strong> If any number breaks the rule set by the number to its left, the entire 4-number ID is invalid.",
+      unlockedSlots: ["n", "l", "ml", "ms"],
+      targetDial: "all",
+      drillTasks: [
+        { id: "code_4d", label: "Select Ring n = 4 and Building Type l = 2 (4d)" },
+        { id: "code_ml_neg", label: "Select Which Building mₗ = −1 and Where Inside mₛ = −½" }
+      ],
+      questions: drawStageQuestions(4)
+    },
+    {
+      id: 5,
+      short: "6. Scanner",
+      kicker: "LEVEL 6 OF 7",
+      title: "Badge Scanner: Legit or Fake?",
+      body: "Inspect <strong>6 randomized electron IDs</strong> left-to-right on your radar and classify each one as <strong>LEGIT</strong> or <strong>FAKE</strong>.",
+      analogy: "<strong>4-Step Check:</strong> 1) n ≥ 1 (1, 2, 3, 4, 5…)  •  2) 0 ≤ l ≤ n − 1  •  3) −l ≤ mₗ ≤ +l  •  4) mₛ = +½ or −½",
+      unlockedSlots: ["n", "l", "ml", "ms"],
+      isScanner: true
+    },
+    {
+      id: 6,
+      short: "7. Target Lock",
+      kicker: "LEVEL 7 OF 7 · FINAL EXAM",
+      title: "Final Field Exam: Target Lock-In",
+      body: "Dial in <strong>3 incoming electron quantum number sets</strong> directly onto your radar display and lock each one in to earn your full <strong>Quantum Ranger</strong> patch.",
+      analogy: "<strong>Cascade Sequence:</strong> Set <strong>n</strong> first → then <strong>l</strong> → then <strong>mₗ</strong> → then <strong>mₛ</strong>, then hit <strong>Lock In Coordinates</strong>.",
+      unlockedSlots: ["n", "l", "ml", "ms"],
+      isLockin: true
+    }
+  ];
+
+  const SUSPECT_POOL = [
+    { vals: [2, 1, -1, "+½"], numVals: [2, 1, -1, 0.5], legit: true, badSlot: null, reason: "LEGIT: n = 2 unlocks l = 1 (2p), mₗ = −1 is inside [−1, +1], mₛ = +½." },
+    { vals: [3, 2, -2, "−½"], numVals: [3, 2, -2, -0.5], legit: true, badSlot: null, reason: "LEGIT: Valid 3d electron—all 4 numbers obey the rules." },
+    { vals: [4, 3, -2, "+½"], numVals: [4, 3, -2, 0.5], legit: true, badSlot: null, reason: "LEGIT: Valid 4f electron—n = 4 unlocks l = 3, mₗ = −2 is inside [−3, +3]." },
+    { vals: [5, 2, +1, "−½"], numVals: [4, 2, 1, -0.5], legit: true, badSlot: null, reason: "LEGIT: Rings go past 4! n = 5 is valid and unlocks l = 2 (5d)." },
+    { vals: [1, 0, 0, "−½"], numVals: [1, 0, 0, -0.5], legit: true, badSlot: null, reason: "LEGIT: Valid 1s electron." },
+    { vals: [3, 1, +1, "+½"], numVals: [3, 1, 1, 0.5], legit: true, badSlot: null, reason: "LEGIT: Valid 3p electron." },
+    { vals: [3, 3, -1, "−½"], numVals: [3, 3, -1, -0.5], legit: false, badSlot: "l", reason: "FAKE: l cannot equal n! Ring n = 3 caps l at 2 (no 3f exists)." },
+    { vals: [2, 2, -1, "+½"], numVals: [2, 2, -1, 0.5], legit: false, badSlot: "l", reason: "FAKE: Ring n = 2 caps l at 1 (no 2d exists)." },
+    { vals: [4, 2, -3, "+½"], numVals: [4, 2, -3, 0.5], legit: false, badSlot: "ml", reason: "FAKE: mₗ = −3 is out of bounds for l = 2 (valid mₗ: −2 to +2)." },
+    { vals: [2, 1, +2, "−½"], numVals: [2, 1, 2, -0.5], legit: false, badSlot: "ml", reason: "FAKE: For l = 1, mₗ only runs from −1 to +1." },
+    { vals: [3, 0, +1, "+½"], numVals: [3, 0, 1, 0.5], legit: false, badSlot: "ml", reason: "FAKE: When l = 0 (s-building), mₗ can only be 0." },
+    { vals: [1, 0, 0, "0"], numVals: [1, 0, 0, 0], legit: false, badSlot: "ms", reason: "FAKE: mₛ can never be 0—only +½ or −½." },
+    { vals: [3, 2, 1, "+1"], numVals: [3, 2, 1, 1], legit: false, badSlot: "ms", reason: "FAKE: mₛ must be +½ or −½, never +1." },
+    { vals: [0, 0, 0, "+½"], numVals: [0, 0, 0, 0.5], legit: false, badSlot: "n", reason: "FAKE: Ring n starts at 1! There is no n = 0 ring." },
+    { vals: [-2, 1, 0, "−½"], numVals: [-2, 1, 0, -0.5], legit: false, badSlot: "n", reason: "FAKE: Ring n must be a positive whole number (1, 2, 3, 4, 5…)." },
+    { vals: [2, -1, 0, "+½"], numVals: [2, -1, 0, 0.5], legit: false, badSlot: "l", reason: "FAKE: Building type l starts at 0 and cannot be negative." }
+  ];
+
+  const LOCKIN_POOL = [
+    { n: 2, l: 1, ml: -1, ms: 0.5, tag: "2p orbital, horizontal dumbbell, spin-up" },
+    { n: 3, l: 2, ml: 0, ms: -0.5, tag: "3d orbital, vertical dumbbell + donut, spin-down" },
+    { n: 4, l: 3, ml: -2, ms: 0.5, tag: "4f orbital, tilted 6-lobe flower, spin-up" },
+    { n: 1, l: 0, ml: 0, ms: -0.5, tag: "1s ground-state sphere, spin-down" },
+    { n: 3, l: 1, ml: 1, ms: 0.5, tag: "3p orbital, diagonal dumbbell, spin-up" },
+    { n: 4, l: 2, ml: 2, ms: -0.5, tag: "4d orbital, axis 4-lobe clover, spin-down" },
+    { n: 2, l: 0, ml: 0, ms: 0.5, tag: "2s spherical shell, spin-up" },
+    { n: 4, l: 1, ml: 0, ms: -0.5, tag: "4p orbital, vertical dumbbell, spin-down" },
+    { n: 3, l: 2, ml: -2, ms: 0.5, tag: "3d orbital, 4-lobe clover, spin-up" },
+    { n: 4, l: 3, ml: 3, ms: -0.5, tag: "4f orbital, 6-lobe star, spin-down" }
+  ];
+
+  function drawShuffledSuspects() {
+    const legits = SUSPECT_POOL.filter(s => s.legit).sort(() => Math.random() - 0.5);
+    const fakes = SUSPECT_POOL.filter(s => !s.legit).sort(() => Math.random() - 0.5);
+    return [...legits.slice(0, 2), ...fakes.slice(0, 4)].sort(() => Math.random() - 0.5);
+  }
+
+  function drawShuffledLockins() {
+    return [...LOCKIN_POOL].sort(() => Math.random() - 0.5).slice(0, 3);
+  }
+
+  const state = {
+    stage: 0,
+    unlockedStage: 0,
+    clearedStages: new Set(),
+    drillProgress: new Set(),
+    visitedN: new Set(),
+    visitedMlP: new Set(),
+    phase: "brief",
+    qIndex: 0,
+    qAnswered: false,
+    n: 1,
+    l: 0,
+    ml: 0,
+    ms: 0.5,
+    activeSuspects: drawShuffledSuspects(),
+    suspectIdx: 0,
+    suspectAnswered: false,
+    suspectScore: 0,
+    activeLockins: drawShuffledLockins(),
+    lockinIdx: 0,
+    lockinLocked: false,
+    lockinScore: 0,
+    sargeLine: `"Eyes front, Recruit! Every electron wave cloud has a 4-number address. Start with the energy ring."`,
+    sargeMood: "neutral",
+    sargeTipIdx: 0,
+    soundOn: false,
+    theme: "dark",
+    animTime: 0,
+    confetti: [],
+    radarParticles: [],
+    shockwaves: [],
+    blips: [],
+    justUnlockedDial: null
+  };
+
+  const el = {
+    introOverlay: document.getElementById("introOverlay"),
+    gradOverlay: document.getElementById("gradOverlay"),
+    gradScannerStat: document.getElementById("gradScannerStat"),
+    gradStayBtn: document.getElementById("gradStayBtn"),
+    gradReplayBtn: document.getElementById("gradReplayBtn"),
+    stageNav: document.getElementById("stageNav"),
+    rankBadge: document.getElementById("rankBadge"),
+    soundToggle: document.getElementById("soundToggle"),
+    themeToggle: document.getElementById("themeToggle"),
+    resetBtn: document.getElementById("resetBtn"),
+    sargeBar: document.getElementById("sargeBar"),
+    sargeQuote: document.getElementById("sargeQuote"),
+    sargePingBtn: document.getElementById("sargePingBtn"),
+    stepPillBrief: document.getElementById("stepPillBrief"),
+    stepPillDrill: document.getElementById("stepPillDrill"),
+    stepPillQuiz: document.getElementById("stepPillQuiz"),
+    radarPanel: document.getElementById("radarPanel"),
+    commandPanel: document.getElementById("commandPanel"),
+    radarModeLabel: document.getElementById("radarModeLabel"),
+    orbitalTag: document.getElementById("orbitalTag"),
+    canvasWrap: document.getElementById("canvasWrap"),
+    radarCanvas: document.getElementById("radarCanvas"),
+    legendRing: document.getElementById("legendRing"),
+    legendOrbital: document.getElementById("legendOrbital"),
+    slotN: document.getElementById("slot-n"),
+    slotL: document.getElementById("slot-l"),
+    slotMl: document.getElementById("slot-ml"),
+    slotMs: document.getElementById("slot-ms"),
+    ruleN: document.getElementById("rule-n"),
+    ruleL: document.getElementById("rule-l"),
+    ruleMl: document.getElementById("rule-ml"),
+    ruleMs: document.getElementById("rule-ms"),
+    pillsN: document.getElementById("pills-n"),
+    pillsL: document.getElementById("pills-l"),
+    pillsMl: document.getElementById("pills-ml"),
+    pillsMs: document.getElementById("pills-ms"),
+    stageKicker: document.getElementById("stageKicker"),
+    stageTitle: document.getElementById("stageTitle"),
+    briefView: document.getElementById("briefView"),
+    stageBody: document.getElementById("stageBody"),
+    stageAnalogy: document.getElementById("stageAnalogy"),
+    stageCascadeNote: document.getElementById("stageCascadeNote"),
+    drillView: document.getElementById("drillView"),
+    drillBadge: document.getElementById("drillBadge"),
+    drillProgressPill: document.getElementById("drillProgressPill"),
+    drillTasksList: document.getElementById("drillTasksList"),
+    liveDiscoveryBar: document.getElementById("liveDiscoveryBar"),
+    quizView: document.getElementById("quizView"),
+    quizProgressHeader: document.getElementById("quizProgressHeader"),
+    quizCounterLabel: document.getElementById("quizCounterLabel"),
+    quizDots: document.getElementById("quizDots"),
+    mcCardSurface: document.getElementById("mcCardSurface"),
+    qTypeTag: document.getElementById("qTypeTag"),
+    checkQuestion: document.getElementById("checkQuestion"),
+    choicesGrid: document.getElementById("choicesGrid"),
+    scannerCardSurface: document.getElementById("scannerCardSurface"),
+    suspectBadgeText: document.getElementById("suspectBadgeText"),
+    suspectCountPill: document.getElementById("suspectCountPill"),
+    btnLegit: document.getElementById("btnLegit"),
+    btnFake: document.getElementById("btnFake"),
+    lockinCardSurface: document.getElementById("lockinCardSurface"),
+    targetMissionTag: document.getElementById("targetMissionTag"),
+    lockinScorePill: document.getElementById("lockinScorePill"),
+    targetPromptText: document.getElementById("targetPromptText"),
+    tcellN: document.getElementById("tcell-n"),
+    tcellL: document.getElementById("tcell-l"),
+    tcellMl: document.getElementById("tcell-ml"),
+    tcellMs: document.getElementById("tcell-ms"),
+    tvalN: document.getElementById("tval-n"),
+    tvalL: document.getElementById("tval-l"),
+    tvalMl: document.getElementById("tval-ml"),
+    tvalMs: document.getElementById("tval-ms"),
+    currentDialReadout: document.getElementById("currentDialReadout"),
+    dialMatchStatus: document.getElementById("dialMatchStatus"),
+    btnVerifyLock: document.getElementById("btnVerifyLock"),
+    feedbackBox: document.getElementById("feedbackBox"),
+    leftActionBtn: document.getElementById("leftActionBtn"),
+    primaryActionBtn: document.getElementById("primaryActionBtn"),
+    confettiCanvas: document.getElementById("confettiCanvas")
+  };
+
+  let sargeTalkTimer = null;
+  function setSargeComms(htmlText, mood = "neutral") {
+    state.sargeLine = htmlText;
+    state.sargeMood = mood;
+    el.sargeQuote.innerHTML = htmlText;
+    el.sargeBar.classList.remove("mood-ok", "mood-err", "talking");
+    if (mood === "ok") el.sargeBar.classList.add("mood-ok");
+    if (mood === "err") el.sargeBar.classList.add("mood-err");
+    void el.sargeBar.offsetWidth;
+    el.sargeBar.classList.add("talking");
+    clearTimeout(sargeTalkTimer);
+    sargeTalkTimer = setTimeout(() => {
+      el.sargeBar.classList.remove("talking");
+    }, 1800);
+  }
+
+  function syncSargeForCurrentContext() {
+    const lines = SARGE_STAGE_LINES[state.stage];
+    if (!lines) return;
+    const text = lines[state.phase] || lines.brief;
+    setSargeComms(text, "neutral");
+  }
+
+  let audioCtx = null;
+  function playTone(type) {
+    if (!state.soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === "tick") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(640, now);
+        gain.gain.setValueAtTime(0.04, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+        osc.start(now);
+        osc.stop(now + 0.045);
+      } else if (type === "drill") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(587.33, now);
+        osc.frequency.setValueAtTime(880, now + 0.07);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.start(now);
+        osc.stop(now + 0.16);
+      } else if (type === "unlock") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.28);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+        osc.start(now);
+        osc.stop(now + 0.38);
+
+        const osc2 = audioCtx.createOscillator();
+        const gain2 = audioCtx.createGain();
+        osc2.connect(gain2);
+        gain2.connect(audioCtx.destination);
+        osc2.type = "triangle";
+        osc2.frequency.setValueAtTime(523.25, now + 0.12);
+        osc2.frequency.setValueAtTime(1046.5, now + 0.24);
+        gain2.gain.setValueAtTime(0.08, now + 0.12);
+        gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        osc2.start(now + 0.12);
+        osc2.stop(now + 0.45);
+      } else if (type === "graduate") {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.connect(g);
+          g.connect(audioCtx.destination);
+          o.type = "triangle";
+          o.frequency.setValueAtTime(freq, now + idx * 0.11);
+          g.gain.setValueAtTime(0.09, now + idx * 0.11);
+          g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.42);
+          o.start(now + idx * 0.11);
+          o.stop(now + idx * 0.11 + 0.42);
+        });
+      } else if (type === "ok") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.08);
+        osc.frequency.setValueAtTime(783.99, now + 0.16);
+        gain.gain.setValueAtTime(0.085, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      } else if (type === "err") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(195, now);
+        osc.frequency.linearRampToValueAtTime(145, now + 0.16);
+        gain.gain.setValueAtTime(0.055, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.start(now);
+        osc.stop(now + 0.18);
+      }
+    } catch (e) {}
+  }
+
+  function triggerQuantumUnlockFanfare(dialKey) {
+    state.justUnlockedDial = dialKey;
+    setTimeout(() => {
+      if (state.justUnlockedDial === dialKey) {
+        state.justUnlockedDial = null;
+        renderCascadeDeck();
+      }
+    }, 950);
+
+    playTone("unlock");
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    state.shockwaves.push({ r: 8, alpha: 1.0, color: "#38e584" });
+    state.shockwaves.push({ r: 2, alpha: 0.95, color: "#f5b942" });
+
+    const sparkColors = ["#38e584", "#f5b942", "#ffffff", "#38bdf8", "#c084fc"];
+    for (let i = 0; i < 64; i++) {
+      const ang = (Math.PI * 2 * i) / 64 + (Math.random() - 0.5) * 0.15;
+      const spd = 75 + Math.random() * 210;
+      state.radarParticles.push({
+        x: 0,
+        y: 0,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        life: 0.75 + Math.random() * 0.45,
+        maxLife: 1.2,
+        size: 2 + Math.random() * 3.5,
+        color: sparkColors[i % sparkColors.length]
+      });
+    }
+
+    const slotMap = { n: el.slotN, l: el.slotL, ml: el.slotMl, ms: el.slotMs };
+    const targetEl = slotMap[dialKey];
+    if (targetEl) {
+      const rect = targetEl.getBoundingClientRect();
+      const ox = rect.left + rect.width / 2;
+      const oy = rect.top + rect.height / 2;
+      for (let i = 0; i < 42; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const speed = 2.5 + Math.random() * 6.5;
+        state.confetti.push({
+          x: ox,
+          y: oy,
+          vx: Math.cos(a) * speed,
+          vy: Math.sin(a) * speed - 1.5,
+          size: 5 + Math.random() * 5,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.22,
+          color: sparkColors[i % sparkColors.length]
+        });
+      }
+    }
+  }
+
+  function launchConfetti() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const colors = ["#38e584", "#f5b942", "#38bdf8", "#c084fc", "#fb7185"];
+    state.confetti = [];
+    for (let i = 0; i < 120; i++) {
+      state.confetti.push({
+        x: Math.random() * window.innerWidth,
+        y: -15 - Math.random() * 180,
+        vx: (Math.random() - 0.5) * 4.2,
+        vy: 2.3 + Math.random() * 3.9,
+        size: 6 + Math.random() * 5,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.18,
+        color: colors[i % colors.length]
+      });
+    }
+    state.shockwaves.push({ r: 10, alpha: 1.0, color: "#38e584" });
+    state.shockwaves.push({ r: 4, alpha: 0.95, color: "#f5b942" });
+  }
+
+  function renderConfetti() {
+    const c = el.confettiCanvas;
+    if (c.width !== window.innerWidth || c.height !== window.innerHeight) {
+      c.width = window.innerWidth;
+      c.height = window.innerHeight;
+    }
+    const ctx = c.getContext("2d");
+    ctx.clearRect(0, 0, c.width, c.height);
+    if (!state.confetti.length) return;
+    for (let i = state.confetti.length - 1; i >= 0; i--) {
+      const p = state.confetti[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.08;
+      p.rot += p.vrot;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+      ctx.restore();
+      if (p.y > c.height + 20) state.confetti.splice(i, 1);
+    }
+  }
+
+  function clampCascade() {
+    if (state.l >= state.n) state.l = state.n - 1;
+    if (state.l < 0) state.l = 0;
+    if (state.ml < -state.l) state.ml = -state.l;
+    if (state.ml > state.l) state.ml = state.l;
+  }
+
+  function isStageDrillComplete(stageIdx) {
+    const st = STAGES[stageIdx];
+    if (!st || !st.drillTasks) return true;
+    return st.drillTasks.every(t => state.drillProgress.has(t.id));
+  }
+
+  function evaluateDrillInteraction() {
+    if (state.phase !== "drill") return;
+
+    const prevDone = isStageDrillComplete(state.stage);
+    let newlyEarned = false;
+
+    const markTask = (id) => {
+      if (!state.drillProgress.has(id)) {
+        state.drillProgress.add(id);
+        newlyEarned = true;
+      }
+    };
+
+    if (state.stage === 0) {
+      state.visitedN.add(state.n);
+      if (state.visitedN.size >= 4) markTask("n_all");
+      if (state.n === 4) markTask("n_outer");
+    } else if (state.stage === 1) {
+      if (state.n === 1 && state.l === 0) markTask("l_n1");
+      if (state.n === 3 && state.l === 2) markTask("l_n3_d2");
+    } else if (state.stage === 2) {
+      if (state.l === 1) {
+        state.visitedMlP.add(state.ml);
+        if (state.visitedMlP.has(-1) && state.visitedMlP.has(0) && state.visitedMlP.has(1)) {
+          markTask("ml_p_sweep");
+        }
+      }
+      if (state.l === 2 && state.ml === 0) {
+        markTask("ml_d_zero");
+      }
+    } else if (state.stage === 3) {
+      if (state.ms === 0.5) markTask("ms_up");
+      if (state.ms === -0.5) markTask("ms_down");
+    } else if (state.stage === 4) {
+      if (state.n === 4 && state.l === 2) markTask("code_4d");
+      if (state.n === 4 && state.l === 2 && state.ml === -1 && state.ms === -0.5) markTask("code_ml_neg");
+    }
+
+    const nowDone = isStageDrillComplete(state.stage);
+    if (newlyEarned) {
+      playTone(nowDone && !prevDone ? "ok" : "drill");
+      if (nowDone && !prevDone) {
+        setSargeComms(`"Outstanding radar work, Recruit! Both drill checks verified—step into your <strong>6-Q Check</strong>!"`, "ok");
+      } else {
+        setSargeComms(`"Good copy—one radar check locked in. Finish the second task!"`, "ok");
+      }
+    }
+  }
+
+  function updateLiveDiscoveryText() {
+    const st = STAGES[state.stage];
+    if (st.isScanner || st.isLockin) return;
+    if (state.stage === 0) {
+      el.liveDiscoveryBar.textContent = "Ring n = " + state.n + " active (" + state.visitedN.size + "/4 scanned). Rings continue 1, 2, 3, 4, 5…";
+    } else if (state.stage === 1) {
+      el.liveDiscoveryBar.textContent = "Ring n = " + state.n + " unlocks l = 0.." + (state.n - 1) + ". Active: " + BUILDING_LABELS[state.l] + ".";
+    } else if (state.stage === 2) {
+      const key = state.l + "_" + state.ml;
+      const orbName = ORBITAL_ORIENTATION_NAMES[key] || "";
+      el.liveDiscoveryBar.textContent = BUILDING_LABELS[state.l] + " → mₗ = " + (state.ml > 0 ? "+" + state.ml : state.ml) + " [" + orbName + "]";
+    } else if (state.stage === 3) {
+      const spinLabel = state.ms > 0 ? "+½ (Spin-Up ↑)" : "−½ (Spin-Down ↓)";
+      el.liveDiscoveryBar.textContent = state.n + SUBSHELL_LETTERS[state.l] + " (mₗ=" + state.ml + ") → " + spinLabel;
+    } else if (state.stage === 4) {
+      const mlTxt = state.ml > 0 ? "+" + state.ml : state.ml;
+      const msTxt = state.ms > 0 ? "+½" : "−½";
+      el.liveDiscoveryBar.textContent = "Current ID: [ n=" + state.n + ", l=" + state.l + " (" + SUBSHELL_LETTERS[state.l] + "), mₗ=" + mlTxt + ", mₛ=" + msTxt + " ]";
+    }
+  }
+
+  function renderPhaseIndicators() {
+    const st = STAGES[state.stage];
+    const drillDone = isStageDrillComplete(state.stage);
+    const quizDone = state.clearedStages.has(state.stage);
+
+    el.radarPanel.classList.remove("focus-brief", "focus-drill", "focus-quiz", "focus-lockin");
+    el.commandPanel.classList.remove("focus-brief", "focus-drill", "focus-quiz", "focus-lockin");
+
+    if (st.isScanner) {
+      el.stepPillBrief.className = "phase-chip done";
+      el.stepPillBrief.textContent = "✓ Intel";
+      el.stepPillDrill.className = "phase-chip done";
+      el.stepPillDrill.textContent = "✓ Drills";
+      el.stepPillQuiz.className = "phase-chip active-quiz";
+      el.stepPillQuiz.textContent = "Patrol (" + state.suspectScore + "/6)";
+      el.commandPanel.classList.add("focus-quiz");
+      return;
+    }
+
+    if (st.isLockin) {
+      const total = state.activeLockins.length;
+      el.stepPillBrief.className = "phase-chip done";
+      el.stepPillBrief.textContent = "✓ Scanner";
+      el.stepPillDrill.className = "phase-chip active-lockin";
+      el.stepPillDrill.textContent = "Dial Radar";
+      el.stepPillQuiz.className = quizDone ? "phase-chip done" : "phase-chip active-lockin";
+      el.stepPillQuiz.textContent = "Locked (" + state.lockinScore + "/" + total + ")";
+      el.radarPanel.classList.add("focus-lockin");
+      el.commandPanel.classList.add("focus-lockin");
+      return;
+    }
+
+    if (state.phase === "brief") {
+      el.stepPillBrief.className = "phase-chip active-brief";
+      el.stepPillBrief.textContent = "1. Intel Brief";
+      el.stepPillDrill.className = drillDone ? "phase-chip done" : "phase-chip";
+      el.stepPillDrill.textContent = drillDone ? "✓ 2. Radar Drill" : "2. Radar Drill";
+      el.stepPillQuiz.className = quizDone ? "phase-chip done" : "phase-chip";
+      el.stepPillQuiz.textContent = quizDone ? "✓ 3. 6-Q Check" : "3. 6-Q Check";
+      el.commandPanel.classList.add("focus-brief");
+    } else if (state.phase === "drill") {
+      el.stepPillBrief.className = "phase-chip done";
+      el.stepPillBrief.textContent = "✓ 1. Intel Brief";
+      el.stepPillDrill.className = drillDone ? "phase-chip done" : "phase-chip active-drill";
+      el.stepPillDrill.textContent = drillDone ? "✓ 2. Radar Drill" : "2. Radar Drill";
+      el.stepPillQuiz.className = quizDone ? "phase-chip done" : "phase-chip";
+      el.stepPillQuiz.textContent = quizDone ? "✓ 3. 6-Q Check" : "3. 6-Q Check";
+      if (!drillDone) el.radarPanel.classList.add("focus-drill");
+      else el.commandPanel.classList.add("focus-quiz");
+    } else {
+      el.stepPillBrief.className = "phase-chip done";
+      el.stepPillBrief.textContent = "✓ 1. Intel Brief";
+      el.stepPillDrill.className = "phase-chip done";
+      el.stepPillDrill.textContent = "✓ 2. Radar Drill";
+      el.stepPillQuiz.className = quizDone ? "phase-chip done" : "phase-chip active-quiz";
+      el.stepPillQuiz.textContent = quizDone ? "✓ 3. 6-Q Check" : "3. Q " + (state.qIndex + 1) + "/6";
+      el.commandPanel.classList.add("focus-quiz");
+    }
+  }
+
+  function renderNav() {
+    el.stageNav.innerHTML = "";
+    STAGES.forEach((st, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "stage-btn";
+      if (idx === state.stage) btn.classList.add("active");
+      if (state.clearedStages.has(idx)) btn.classList.add("cleared");
+      btn.disabled = idx > state.unlockedStage;
+      const prefix = state.clearedStages.has(idx) ? "✓ " : (idx > state.unlockedStage ? "🔒 " : "");
+      btn.textContent = prefix + st.short;
+      btn.addEventListener("click", () => {
+        playTone("tick");
+        state.stage = idx;
+        state.phase = (st.isScanner || st.isLockin) ? "quiz" : "brief";
+        state.qIndex = 0;
+        state.qAnswered = false;
+        syncSargeForCurrentContext();
+        renderAll();
+      });
+      el.stageNav.appendChild(btn);
+    });
+
+    const stripes = state.clearedStages.size;
+    if (state.clearedStages.has(6)) {
+      el.rankBadge.textContent = "★ Quantum Ranger";
+      el.rankBadge.classList.add("promoted");
+    } else if (state.clearedStages.has(5)) {
+      el.rankBadge.textContent = "Lieutenant · O-1";
+      el.rankBadge.classList.remove("promoted");
+    } else if (stripes >= 4) {
+      el.rankBadge.textContent = "Sergeant · E-5";
+      el.rankBadge.classList.remove("promoted");
+    } else if (stripes >= 2) {
+      el.rankBadge.textContent = "Corporal · E-4";
+      el.rankBadge.classList.remove("promoted");
+    } else if (stripes >= 1) {
+      el.rankBadge.textContent = "PFC · E-3";
+      el.rankBadge.classList.remove("promoted");
+    } else {
+      el.rankBadge.textContent = "Private · E-1";
+      el.rankBadge.classList.remove("promoted");
+    }
+  }
+
+  function renderCascadeDeck() {
+    const st = STAGES[state.stage];
+    const slots = [
+      { key: "n", dom: el.slotN, pills: el.pillsN, rule: el.ruleN },
+      { key: "l", dom: el.slotL, pills: el.pillsL, rule: el.ruleL },
+      { key: "ml", dom: el.slotMl, pills: el.pillsMl, rule: el.ruleMl },
+      { key: "ms", dom: el.slotMs, pills: el.pillsMs, rule: el.ruleMs }
+    ];
+
+    slots.forEach(item => {
+      item.dom.classList.remove("classified", "highlight-err", "highlight-ok", "target-dial", "just-unlocked", "lockin-active");
+      if (state.justUnlockedDial === item.key) {
+        item.dom.classList.add("just-unlocked");
+      }
+    });
+
+    if (st.isScanner) {
+      const sc = state.activeSuspects[state.suspectIdx];
+      el.radarModeLabel.textContent = "LEVEL 6 // BADGE SCANNER";
+      el.orbitalTag.textContent = sc.legit
+        ? "TARGET: " + sc.vals[0] + (SUBSHELL_LETTERS[sc.vals[1]] || "?")
+        : "AUDIT ID";
+      el.ruleN.textContent = "1, 2, 3, 4, 5…";
+      el.ruleL.textContent = "0 to " + Math.max(0, sc.vals[0] - 1);
+      el.ruleMl.textContent = sc.vals[1] >= 0 ? ("−" + sc.vals[1] + " to +" + sc.vals[1]) : "Invalid l";
+      el.ruleMs.textContent = "+½ or −½";
+
+      const mlDisplay = sc.vals[2] > 0 ? "+" + sc.vals[2] : sc.vals[2];
+      el.pillsN.innerHTML = '<div class="q-pill scanner-val">' + sc.vals[0] + '</div>';
+      el.pillsL.innerHTML = '<div class="q-pill scanner-val">' + sc.vals[1] + '</div>';
+      el.pillsMl.innerHTML = '<div class="q-pill scanner-val">' + mlDisplay + '</div>';
+      el.pillsMs.innerHTML = '<div class="q-pill scanner-val">' + sc.vals[3] + '</div>';
+
+      if (state.suspectAnswered) {
+        if (sc.legit) {
+          slots.forEach(s => s.dom.classList.add("highlight-ok"));
+        } else if (sc.badSlot) {
+          const target = slots.find(s => s.key === sc.badSlot);
+          if (target) target.dom.classList.add("highlight-err");
+        }
+      }
+      return;
+    }
+
+    if (st.isLockin) {
+      slots.forEach(s => s.dom.classList.add(state.lockinLocked ? "highlight-ok" : "lockin-active"));
+      el.radarModeLabel.textContent = "LEVEL 7 // TARGET LOCK-IN";
+      const orbKey = state.l + "_" + state.ml;
+      el.orbitalTag.textContent = state.n + (ORBITAL_ORIENTATION_NAMES[orbKey] || SUBSHELL_LETTERS[state.l]);
+    } else {
+      const drillDone = isStageDrillComplete(state.stage);
+      if (!drillDone && state.phase === "drill" && st.targetDial) {
+        if (st.targetDial === "all") {
+          slots.forEach(s => s.dom.classList.add("target-dial"));
+        } else {
+          const target = slots.find(s => s.key === st.targetDial);
+          if (target) target.dom.classList.add("target-dial");
+        }
+      }
+
+      const unlocked = st.unlockedSlots;
+      el.radarModeLabel.textContent = "LEVEL " + (state.stage + 1) + " // ATOMIC RADAR";
+
+      if (unlocked.length === 1) {
+        el.orbitalTag.textContent = "RING n = " + state.n;
+      } else if (unlocked.length === 2) {
+        el.orbitalTag.textContent = state.n + SUBSHELL_LETTERS[state.l] + " · " + BUILDING_LABELS[state.l].split(" ")[0];
+      } else {
+        const orbKey = state.l + "_" + state.ml;
+        el.orbitalTag.textContent = state.n + (ORBITAL_ORIENTATION_NAMES[orbKey] || SUBSHELL_LETTERS[state.l]);
+      }
+    }
+
+    const unlocked = st.unlockedSlots;
+    const onDialChange = () => {
+      evaluateDrillInteraction();
+      renderAll();
+    };
+
+    el.ruleN.textContent = "1, 2, 3, 4, 5…";
+    el.pillsN.innerHTML = "";
+    [1, 2, 3, 4].forEach(val => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "q-pill" + (state.n === val ? " selected" : "");
+      b.textContent = val;
+      b.setAttribute("aria-label", "Ring n equals " + val);
+      b.addEventListener("click", () => {
+        state.n = val;
+        clampCascade();
+        playTone("tick");
+        onDialChange();
+      });
+      el.pillsN.appendChild(b);
+    });
+
+    if (!unlocked.includes("l")) {
+      el.slotL.classList.add("classified");
+      el.ruleL.textContent = "Locked";
+      el.pillsL.innerHTML = '<div class="classified-stamp">LOCKED</div>';
+    } else {
+      el.ruleL.textContent = "0 to " + (state.n - 1);
+      el.pillsL.innerHTML = "";
+      for (let val = 0; val < state.n; val++) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "q-pill" + (state.l === val ? " selected" : "");
+        b.textContent = val + "(" + SUBSHELL_LETTERS[val] + ")";
+        b.setAttribute("aria-label", "Building type l equals " + val + ", " + SUBSHELL_LETTERS[val]);
+        b.addEventListener("click", () => {
+          state.l = val;
+          if (val >= 2 && state.ml === 0 && !st.isLockin) {
+            state.ml = -2;
+          }
+          clampCascade();
+          playTone("tick");
+          onDialChange();
+        });
+        el.pillsL.appendChild(b);
+      }
+    }
+
+    if (!unlocked.includes("ml")) {
+      el.slotMl.classList.add("classified");
+      el.ruleMl.textContent = "Locked";
+      el.pillsMl.innerHTML = '<div class="classified-stamp">LOCKED</div>';
+    } else {
+      const count = 2 * state.l + 1;
+      el.ruleMl.textContent = count === 1 ? "1 bldg (0)" : (count + " bldgs (−" + state.l + "..+" + state.l + ")");
+      el.pillsMl.innerHTML = "";
+      for (let val = -state.l; val <= state.l; val++) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "q-pill" + (state.ml === val ? " selected" : "");
+        b.textContent = val > 0 ? "+" + val : String(val);
+        b.setAttribute("aria-label", "Which building m l equals " + val);
+        b.addEventListener("click", () => {
+          state.ml = val;
+          playTone("tick");
+          onDialChange();
+        });
+        el.pillsMl.appendChild(b);
+      }
+    }
+
+    if (!unlocked.includes("ms")) {
+      el.slotMs.classList.add("classified");
+      el.ruleMs.textContent = "Locked";
+      el.pillsMs.innerHTML = '<div class="classified-stamp">LOCKED</div>';
+    } else {
+      el.ruleMs.textContent = "+½ or −½";
+      el.pillsMs.innerHTML = "";
+      [
+        { val: 0.5, label: "+½ ↑" },
+        { val: -0.5, label: "−½ ↓" }
+      ].forEach(item => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "q-pill" + (state.ms === item.val ? " selected" : "");
+        b.textContent = item.label;
+        b.setAttribute("aria-label", "Where inside m s equals " + item.label);
+        b.addEventListener("click", () => {
+          state.ms = item.val;
+          playTone("tick");
+          onDialChange();
+        });
+        el.pillsMs.appendChild(b);
+      });
+    }
+  }
+
+  function advanceQuizStep() {
+    const st = STAGES[state.stage];
+    const totalQ = st.questions.length;
+    if (state.qIndex < totalQ - 1) {
+      state.qIndex++;
+      state.qAnswered = false;
+      playTone("tick");
+      renderAll();
+    } else if (state.stage < STAGES.length - 1) {
+      const prevStage = state.stage;
+      state.stage++;
+      const nextSt = STAGES[state.stage];
+      state.phase = (nextSt.isScanner || nextSt.isLockin) ? "quiz" : "brief";
+      state.qIndex = 0;
+      state.qAnswered = false;
+
+      if (state.stage === 1) {
+        if (state.n === 1) { state.n = 2; state.l = 0; }
+        if (prevStage === 0) triggerQuantumUnlockFanfare("l");
+      } else if (state.stage === 2) {
+        if (state.l === 0) { state.n = 2; state.l = 1; state.ml = 0; }
+        if (prevStage === 1) triggerQuantumUnlockFanfare("ml");
+      } else if (state.stage === 3) {
+        if (prevStage === 2) triggerQuantumUnlockFanfare("ms");
+      } else {
+        playTone("tick");
+      }
+
+      clampCascade();
+      syncSargeForCurrentContext();
+      renderAll();
+    }
+  }
+
+  function renderRightPanel() {
+    const st = STAGES[state.stage];
+    el.stageKicker.textContent = st.kicker;
+    el.stageTitle.textContent = st.title;
+
+    if (st.isScanner) {
+      el.briefView.style.display = "none";
+      el.drillView.style.display = "none";
+      el.quizView.style.display = "flex";
+      el.quizProgressHeader.style.display = "none";
+      el.mcCardSurface.style.display = "none";
+      el.scannerCardSurface.style.display = "flex";
+      el.lockinCardSurface.style.display = "none";
+      el.leftActionBtn.style.display = "none";
+      renderScannerCase();
+      return;
+    }
+
+    if (st.isLockin) {
+      el.briefView.style.display = "none";
+      el.drillView.style.display = "none";
+      el.quizView.style.display = "flex";
+      el.quizProgressHeader.style.display = "none";
+      el.mcCardSurface.style.display = "none";
+      el.scannerCardSurface.style.display = "none";
+      el.lockinCardSurface.style.display = "flex";
+      el.leftActionBtn.style.display = "none";
+      renderLockinCase();
+      return;
+    }
+
+    el.quizProgressHeader.style.display = "flex";
+    el.mcCardSurface.style.display = "flex";
+    el.scannerCardSurface.style.display = "none";
+    el.lockinCardSurface.style.display = "none";
+
+    const drillDone = isStageDrillComplete(state.stage);
+    const stageCleared = state.clearedStages.has(state.stage);
+
+    if (state.phase === "brief") {
+      el.briefView.style.display = "flex";
+      el.drillView.style.display = "none";
+      el.quizView.style.display = "none";
+      el.leftActionBtn.style.display = "none";
+
+      el.stageBody.innerHTML = st.body;
+      el.stageAnalogy.innerHTML = st.analogy;
+      if (st.cascadeNote) {
+        el.stageCascadeNote.style.display = "block";
+        el.stageCascadeNote.innerHTML = st.cascadeNote;
+      } else {
+        el.stageCascadeNote.style.display = "none";
+      }
+
+      el.primaryActionBtn.className = "primary-btn";
+      el.primaryActionBtn.disabled = false;
+      el.primaryActionBtn.textContent = drillDone ? "Review Radar Drill →" : "Start Radar Drill →";
+
+      el.feedbackBox.className = "feedback-box";
+      el.feedbackBox.textContent = "Read the Intel Briefing above, then click \"Start Radar Drill →\" to demonstrate your skills.";
+      return;
+    }
+
+    if (state.phase === "drill") {
+      el.briefView.style.display = "none";
+      el.drillView.style.display = "flex";
+      el.quizView.style.display = "none";
+      el.leftActionBtn.style.display = "inline-flex";
+      el.leftActionBtn.textContent = "← Intel Brief";
+
+      const tasks = st.drillTasks || [];
+      const doneCount = tasks.filter(t => state.drillProgress.has(t.id)).length;
+      el.drillBadge.textContent = drillDone ? "✓ SKILLS VERIFIED" : "DEMONSTRATE ON RADAR";
+      el.drillProgressPill.textContent = doneCount + " / " + tasks.length + " COMPLETE";
+
+      el.drillTasksList.innerHTML = "";
+      tasks.forEach(t => {
+        const done = state.drillProgress.has(t.id);
+        const row = document.createElement("div");
+        row.className = "drill-task-item" + (done ? " done" : "");
+        row.innerHTML = '<span class="task-box">' + (done ? "✓" : "") + '</span><span>' + t.label + '</span>';
+        el.drillTasksList.appendChild(row);
+      });
+
+      updateLiveDiscoveryText();
+
+      el.primaryActionBtn.className = "primary-btn tactical-cta";
+      el.primaryActionBtn.disabled = !drillDone;
+      el.primaryActionBtn.textContent = stageCleared ? "Review 6-Q Check →" : "Start 6-Q Check →";
+
+      if (!drillDone) {
+        el.feedbackBox.className = "feedback-box";
+        el.feedbackBox.textContent = "Use the controls on the left to complete both radar checks.";
+      } else {
+        el.feedbackBox.className = "feedback-box ok";
+        el.feedbackBox.textContent = "✓ Both radar checks verified! Click \"Start 6-Q Check →\" to begin.";
+      }
+      return;
+    }
+
+    el.briefView.style.display = "none";
+    el.drillView.style.display = "none";
+    el.quizView.style.display = "flex";
+    el.leftActionBtn.style.display = "inline-flex";
+    el.leftActionBtn.textContent = "← Intel Brief";
+
+    const qList = st.questions;
+    const totalQ = qList.length;
+    const currQ = qList[state.qIndex];
+
+    el.quizCounterLabel.textContent = "QUESTION " + (state.qIndex + 1) + " OF " + totalQ;
+    el.quizDots.innerHTML = "";
+    for (let i = 0; i < totalQ; i++) {
+      const dot = document.createElement("span");
+      dot.className = "q-dot";
+      if (stageCleared || i < state.qIndex || (i === state.qIndex && state.qAnswered)) {
+        dot.classList.add("done");
+      } else if (i === state.qIndex) {
+        dot.classList.add("current");
+      }
+      el.quizDots.appendChild(dot);
+    }
+
+    if (currQ.type === "mc") {
+      el.qTypeTag.textContent = "MULTIPLE CHOICE (" + (state.qIndex + 1) + " OF 2)";
+      el.choicesGrid.className = "choices-grid";
+    } else {
+      el.qTypeTag.textContent = "YES / NO (" + (state.qIndex - 1) + " OF 4)";
+      el.choicesGrid.className = "choices-grid yn-grid";
+    }
+
+    el.checkQuestion.textContent = currQ.q;
+    el.choicesGrid.innerHTML = "";
+
+    const options = currQ.type === "mc"
+      ? currQ.choices
+      : [
+          { text: "YES", ok: currQ.answer === true },
+          { text: "NO", ok: currQ.answer === false }
+        ];
+
+    options.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "choice-btn";
+      btn.textContent = opt.text;
+
+      if ((state.qAnswered || stageCleared) && opt.ok) {
+        btn.classList.add("correct");
+      }
+
+      btn.addEventListener("click", () => {
+        if (state.qAnswered && opt.ok) {
+          advanceQuizStep();
+          return;
+        }
+        if (state.qAnswered) return;
+
+        Array.from(el.choicesGrid.children).forEach(c => c.classList.remove("wrong", "correct"));
+        if (opt.ok) {
+          btn.classList.add("correct");
+          state.qAnswered = true;
+          playTone("ok");
+          if (state.qIndex === totalQ - 1) {
+            state.clearedStages.add(state.stage);
+            state.unlockedStage = Math.max(state.unlockedStage, state.stage + 1);
+            renderNav();
+            el.feedbackBox.className = "feedback-box ok";
+            el.feedbackBox.textContent = "✓ " + currQ.explain + " Level " + (state.stage + 1) + " cleared!";
+            setSargeComms(`"Bullseye! Level ${state.stage + 1} cleared—you're moving up the ranks, Ranger!"`, "ok");
+          } else {
+            el.feedbackBox.className = "feedback-box ok";
+            el.feedbackBox.textContent = "✓ " + currQ.explain;
+            setSargeComms(`"Direct hit! Keep that wave function steady into Question ${state.qIndex + 2}."`, "ok");
+          }
+          renderPhaseIndicators();
+          updateQuizPrimaryButton();
+        } else {
+          btn.classList.add("wrong");
+          playTone("err");
+          el.feedbackBox.className = "feedback-box err";
+          el.feedbackBox.textContent = "✕ " + currQ.explain + " Try again!";
+          setSargeComms(`"Hold fire, Recruit! Check the rule on the radar controls and try that shot again."`, "err");
+        }
+      });
+      el.choicesGrid.appendChild(btn);
+    });
+
+    if (!state.qAnswered && !stageCleared) {
+      el.feedbackBox.className = "feedback-box";
+      el.feedbackBox.textContent = "Select an answer above. You can use the radar controls on the left to check.";
+    } else if (stageCleared && !state.qAnswered) {
+      el.feedbackBox.className = "feedback-box ok";
+      el.feedbackBox.textContent = "✓ Level already cleared! Click Next whenever you're ready.";
+    }
+
+    updateQuizPrimaryButton();
+  }
+
+  function updateQuizPrimaryButton() {
+    const st = STAGES[state.stage];
+    const totalQ = st.questions.length;
+    const stageCleared = state.clearedStages.has(state.stage);
+
+    el.primaryActionBtn.className = "primary-btn";
+    if (state.qIndex < totalQ - 1) {
+      el.primaryActionBtn.disabled = !(state.qAnswered || stageCleared);
+      el.primaryActionBtn.textContent = "Next Question (" + (state.qIndex + 2) + "/" + totalQ + ") →";
+    } else {
+      el.primaryActionBtn.disabled = !(state.qAnswered || stageCleared);
+      el.primaryActionBtn.textContent = state.stage === 4 ? "Go to Badge Scanner →" : "Next Level →";
+    }
+  }
+
+  function renderScannerCase() {
+    const sc = state.activeSuspects[state.suspectIdx];
+    const mlStr = sc.vals[2] > 0 ? "+" + sc.vals[2] : sc.vals[2];
+    el.suspectBadgeText.textContent = "[ " + sc.vals[0] + ",  " + sc.vals[1] + ",  " + mlStr + ",  " + sc.vals[3] + " ]";
+    el.suspectCountPill.textContent = "BADGE " + (state.suspectIdx + 1) + " OF " + state.activeSuspects.length;
+
+    el.primaryActionBtn.className = "primary-btn";
+    if (!state.suspectAnswered) {
+      el.feedbackBox.className = "feedback-box";
+      el.feedbackBox.textContent = "Inspect n, l, mₗ, and mₛ left-to-right on your radar, then click LEGIT or FAKE.";
+      el.primaryActionBtn.disabled = true;
+      el.primaryActionBtn.textContent = state.suspectIdx < state.activeSuspects.length - 1 ? "Next Badge →" : "Go to Final Target Lock →";
+    } else {
+      el.primaryActionBtn.disabled = false;
+      if (state.suspectIdx < state.activeSuspects.length - 1) {
+        el.primaryActionBtn.textContent = "Next Badge →";
+      } else {
+        el.primaryActionBtn.className = "primary-btn cyan-cta";
+        el.primaryActionBtn.textContent = "Proceed to Final Target Lock →";
+      }
+    }
+    renderCascadeDeck();
+  }
+
+  function handleScannerGuess(guessedLegit) {
+    if (state.suspectAnswered) {
+      if (state.suspectIdx < state.activeSuspects.length - 1) {
+        state.suspectIdx++;
+        state.suspectAnswered = false;
+        playTone("tick");
+        renderScannerCase();
+      }
+      return;
+    }
+
+    const sc = state.activeSuspects[state.suspectIdx];
+    state.suspectAnswered = true;
+    const isRight = guessedLegit === sc.legit;
+    if (isRight) {
+      state.suspectScore++;
+      playTone("ok");
+      el.feedbackBox.className = "feedback-box ok";
+      el.feedbackBox.textContent = "✓ " + sc.reason;
+      setSargeComms(`"Sharp eyes, Ranger! Badge ${state.suspectIdx + 1} properly classified."`, "ok");
+    } else {
+      playTone("err");
+      el.feedbackBox.className = "feedback-box err";
+      el.feedbackBox.textContent = "✕ " + sc.reason;
+      setSargeComms(`"Watch the cascade rule! Look at the red highlighted slot on your control deck."`, "err");
+    }
+
+    if (state.suspectIdx === state.activeSuspects.length - 1) {
+      state.clearedStages.add(5);
+      state.unlockedStage = Math.max(state.unlockedStage, 6);
+      renderNav();
+      el.feedbackBox.textContent += " — Scanner Cleared (" + state.suspectScore + "/6)! Final Target Lock unlocked!";
+      setSargeComms(`"Gate sweep complete! Three final orbital targets stand between you and your Quantum Ranger patch!"`, "ok");
+    }
+    renderPhaseIndicators();
+    renderScannerCase();
+  }
+
+  /* LEVEL 7: FINAL TARGET LOCK-IN EXAM (3 TARGETS, STRICT LOCK-IN GATE) */
+  function renderLockinCase() {
+    const target = state.activeLockins[state.lockinIdx];
+    const total = state.activeLockins.length;
+
+    el.targetMissionTag.textContent = "TARGET TRANSMISSION " + (state.lockinIdx + 1) + " OF " + total;
+    el.lockinScorePill.textContent = state.lockinScore + " / " + total + " LOCKED";
+    el.targetPromptText.textContent = "Dial in: " + target.tag;
+
+    const tMlStr = target.ml > 0 ? "+" + target.ml : String(target.ml);
+    const tMsStr = target.ms > 0 ? "+½" : "−½";
+    el.tvalN.textContent = target.n;
+    el.tvalL.textContent = target.l + " (" + SUBSHELL_LETTERS[target.l] + ")";
+    el.tvalMl.textContent = tMlStr;
+    el.tvalMs.textContent = tMsStr;
+
+    const matchN = state.n === target.n;
+    const matchL = state.l === target.l;
+    const matchMl = state.ml === target.ml;
+    const matchMs = state.ms === target.ms;
+    const allMatch = matchN && matchL && matchMl && matchMs;
+
+    el.tcellN.classList.toggle("matched", matchN);
+    el.tcellL.classList.toggle("matched", matchL);
+    el.tcellMl.classList.toggle("matched", matchMl);
+    el.tcellMs.classList.toggle("matched", matchMs);
+
+    const curMlStr = state.ml > 0 ? "+" + state.ml : String(state.ml);
+    const curMsStr = state.ms > 0 ? "+½" : "−½";
+    el.currentDialReadout.textContent = "[ " + state.n + ", " + state.l + ", " + curMlStr + ", " + curMsStr + " ]";
+
+    if (state.lockinLocked) {
+      el.dialMatchStatus.textContent = "✓ COORDINATES LOCKED";
+      el.dialMatchStatus.style.color = "var(--tactical)";
+    } else if (allMatch) {
+      el.dialMatchStatus.textContent = "● SIGNAL ALIGNED — HIT LOCK IN";
+      el.dialMatchStatus.style.color = "var(--tactical)";
+    } else {
+      const matchedCount = [matchN, matchL, matchMl, matchMs].filter(Boolean).length;
+      el.dialMatchStatus.textContent = matchedCount + "/4 DIALS MATCHED";
+      el.dialMatchStatus.style.color = "var(--gold)";
+    }
+
+    el.btnVerifyLock.disabled = state.lockinLocked;
+    el.btnVerifyLock.textContent = state.lockinLocked ? "✓ Coordinates Locked" : "🎯 Lock In Coordinates";
+
+    if (!state.lockinLocked) {
+      if (state.feedbackBox.className === "feedback-box") {
+        el.feedbackBox.textContent = "Match all 4 target boxes above using your radar controls on the left, then click Lock In Coordinates.";
+      }
+      el.primaryActionBtn.disabled = true;
+      el.primaryActionBtn.style.visibility = "hidden";
+    } else {
+      el.primaryActionBtn.disabled = false;
+      el.primaryActionBtn.style.visibility = "visible";
+      el.primaryActionBtn.className = "primary-btn tactical-cta";
+      el.primaryActionBtn.textContent = state.lockinIdx < total - 1
+        ? "Next Target (" + (state.lockinIdx + 2) + "/" + total + ") →"
+        : "★ Claim Quantum Ranger Patch →";
+    }
+    renderCascadeDeck();
+  }
+
+  function handleVerifyLockin() {
+    if (state.lockinLocked) return;
+    const target = state.activeLockins[state.lockinIdx];
+    const total = state.activeLockins.length;
+
+    const diffs = [];
+    if (state.n !== target.n) diffs.push("Ring n should be " + target.n);
+    if (state.l !== target.l) diffs.push("Bldg Type l should be " + target.l + " (" + SUBSHELL_LETTERS[target.l] + ")");
+    if (state.ml !== target.ml) diffs.push("Which Bldg mₗ should be " + (target.ml > 0 ? "+" + target.ml : target.ml));
+    if (state.ms !== target.ms) diffs.push("Where Inside mₛ should be " + (target.ms > 0 ? "+½" : "−½"));
+
+    if (diffs.length === 0) {
+      state.lockinLocked = true;
+      state.lockinScore++;
+      const tMlStr = target.ml > 0 ? "+" + target.ml : target.ml;
+      const tMsStr = target.ms > 0 ? "+½" : "−½";
+
+      if (state.lockinIdx === total - 1) {
+        state.clearedStages.add(6);
+        playTone("graduate");
+        launchConfetti();
+        renderNav();
+        el.feedbackBox.className = "feedback-box ok";
+        el.feedbackBox.textContent = "★ TARGET LOCKED: [ " + target.n + ", " + target.l + ", " + tMlStr + ", " + tMsStr + " ] — ALL 7 LEVELS CLEARED! You are officially a Quantum Ranger!";
+        setSargeComms(`"Dismissed, <strong>Quantum Ranger</strong>! Every ring, orbital wave, and spin locked on target. Outstanding work out there!"`, "ok");
+        el.gradScannerStat.textContent = state.suspectScore + " / " + state.activeSuspects.length;
+        setTimeout(() => {
+          el.gradOverlay.classList.remove("hidden");
+        }, 650);
+      } else {
+        playTone("ok");
+        el.feedbackBox.className = "feedback-box ok";
+        el.feedbackBox.textContent = "✓ Coordinates [ " + target.n + ", " + target.l + ", " + tMlStr + ", " + tMsStr + " ] locked on radar! Advance to Target " + (state.lockinIdx + 2) + ".";
+        setSargeComms(`"Dead-on target lock! ${total - state.lockinIdx - 1} transmission(s) remaining—stay sharp!"`, "ok");
+      }
+      renderPhaseIndicators();
+      renderLockinCase();
+    } else {
+      playTone("err");
+      el.feedbackBox.className = "feedback-box err";
+      el.feedbackBox.textContent = "✕ Off target: " + diffs.join(" • ") + ".";
+      setSargeComms(`"Check your telemetry! ${diffs[0]}."`, "err");
+    }
+  }
+
+  function resetFullBootcamp(closeGrad = false) {
+    if (closeGrad) el.gradOverlay.classList.add("hidden");
+    STAGES.forEach((st, idx) => {
+      if (STAGE_QUESTION_POOLS[idx]) {
+        st.questions = drawStageQuestions(idx);
+      }
+    });
+    state.stage = 0;
+    state.unlockedStage = 0;
+    state.clearedStages.clear();
+    state.drillProgress.clear();
+    state.visitedN = new Set();
+    state.visitedMlP.clear();
+    state.phase = "brief";
+    state.qIndex = 0;
+    state.qAnswered = false;
+    state.n = 1;
+    state.l = 0;
+    state.ml = 0;
+    state.ms = 0.5;
+    state.activeSuspects = drawShuffledSuspects();
+    state.suspectIdx = 0;
+    state.suspectAnswered = false;
+    state.suspectScore = 0;
+    state.activeLockins = drawShuffledLockins();
+    state.lockinIdx = 0;
+    state.lockinLocked = false;
+    state.lockinScore = 0;
+    state.confetti = [];
+    state.radarParticles = [];
+    state.shockwaves = [];
+    el.primaryActionBtn.style.visibility = "visible";
+    playTone("tick");
+    syncSargeForCurrentContext();
+    renderAll();
+  }
+
+  /* ORBITAL GEOMETRY CALIBRATED SO OUTER TIPS REACH THE EXACT RING RADIUS (orbR) */
+  function drawAccurateOrbital(ctx, cx, cy, orbR, l, ml, strokeColor, fillColor, animTime) {
+    const pulse = 1 + Math.sin(animTime * 2.2) * 0.012;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(pulse, pulse);
+
+    ctx.strokeStyle = strokeColor;
+    ctx.fillStyle = fillColor;
+    ctx.lineWidth = 2.6;
+    ctx.shadowColor = strokeColor;
+    ctx.shadowBlur = 10;
+
+    const drawLobe = (angle, rx, ry) => {
+      const dist = orbR - rx;
+      ctx.save();
+      ctx.rotate(angle);
+      ctx.beginPath();
+      ctx.ellipse(dist, 0, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    if (l === 0) {
+      ctx.beginPath();
+      ctx.arc(0, 0, orbR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else if (l === 1) {
+      const angle = ml === -1 ? 0 : (ml === 0 ? Math.PI / 2 : -Math.PI / 4);
+      drawLobe(angle, orbR * 0.50, orbR * 0.24);
+      drawLobe(angle + Math.PI, orbR * 0.50, orbR * 0.24);
+    } else if (l === 2) {
+      if (ml === 0) {
+        drawLobe(Math.PI / 2, orbR * 0.49, orbR * 0.21);
+        drawLobe(-Math.PI / 2, orbR * 0.49, orbR * 0.21);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, orbR * 0.52, orbR * 0.16, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        const baseRot = ml === -2 ? Math.PI / 4
+          : ml === -1 ? Math.PI / 8
+          : ml === 1 ? -Math.PI / 8
+          : 0;
+        for (let k = 0; k < 4; k++) {
+          drawLobe(baseRot + (k * Math.PI) / 2, orbR * 0.48, orbR * 0.17);
+        }
+      }
+    } else {
+      if (ml === 0) {
+        drawLobe(Math.PI / 2, orbR * 0.49, orbR * 0.19);
+        drawLobe(-Math.PI / 2, orbR * 0.49, orbR * 0.19);
+        ctx.beginPath();
+        ctx.ellipse(0, -orbR * 0.17, orbR * 0.46, orbR * 0.11, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(0, orbR * 0.17, orbR * 0.46, orbR * 0.11, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        const rotOffset = (ml * Math.PI) / 12;
+        for (let k = 0; k < 6; k++) {
+          drawLobe(rotOffset + (k * Math.PI) / 3, orbR * 0.48, orbR * 0.13);
+        }
+      }
+    }
+
+    ctx.restore();
+  }
+
+  let shellHitboxes = [];
+  let lastSweepAngle = 0;
+
+  function drawRadar(dt) {
+    state.animTime += dt;
+    const canvas = el.radarCanvas;
+    const rect = el.canvasWrap.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(260, Math.floor(rect.width));
+    const h = Math.max(200, Math.floor(rect.height));
+
+    if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+    }
+
+    const ctx = canvas.getContext("2d");
+    ctx.save();
+    ctx.scale(dpr, dpr);
+
+    const bgGrad = ctx.createRadialGradient(w * 0.42, h * 0.5, 10, w * 0.42, h * 0.5, Math.max(w, h) * 0.78);
+    bgGrad.addColorStop(0, "#0b2419");
+    bgGrad.addColorStop(0.55, "#04110c");
+    bgGrad.addColorStop(1, "#010604");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    const st = STAGES[state.stage];
+    const showStreetsPanel = st.unlockedSlots.includes("ml");
+    const cx = showStreetsPanel ? w * 0.37 : w * 0.5;
+    const cy = h * 0.48;
+    const maxR = Math.min(cx - 28, cy - 22);
+    const stepR = maxR / 4.25;
+    const outerScopeR = 4.35 * stepR;
+
+    const sc = state.activeSuspects[state.suspectIdx];
+    const activeN = st.isScanner ? Math.max(1, Math.min(4, sc.numVals[0])) : state.n;
+    const activeL = st.isScanner ? Math.max(0, Math.min(3, sc.numVals[1])) : state.l;
+    const activeMl = st.isScanner ? sc.numVals[2] : state.ml;
+    const activeMs = st.isScanner ? sc.numVals[3] : state.ms;
+
+    const activeR = activeN * stepR;
+    const zoneGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, activeR);
+    zoneGrad.addColorStop(0, "rgba(56, 229, 132, 0.28)");
+    zoneGrad.addColorStop(0.78, "rgba(56, 229, 132, 0.20)");
+    zoneGrad.addColorStop(1, "rgba(56, 229, 132, 0.34)");
+    ctx.beginPath();
+    ctx.arc(cx, cy, activeR, 0, Math.PI * 2);
+    ctx.fillStyle = zoneGrad;
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    for (let deg = 0; deg < 360; deg += 15) {
+      const rad = (deg * Math.PI) / 180;
+      const isMajor = deg % 45 === 0;
+      const innerTick = outerScopeR - (isMajor ? 8 : 4);
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(rad) * innerTick, Math.sin(rad) * innerTick);
+      ctx.lineTo(Math.cos(rad) * outerScopeR, Math.sin(rad) * outerScopeR);
+      ctx.strokeStyle = isMajor ? "rgba(56, 229, 132, 0.34)" : "rgba(56, 229, 132, 0.16)";
+      ctx.lineWidth = isMajor ? 1.2 : 0.8;
+      ctx.stroke();
+
+      if (deg % 30 === 0 && deg !== 330) {
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(rad) * outerScopeR, Math.sin(rad) * outerScopeR);
+        ctx.strokeStyle = "rgba(56, 229, 132, 0.08)";
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, outerScopeR, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(56, 229, 132, 0.28)";
+    ctx.lineWidth = 1.1;
+    ctx.setLineDash([2, 5]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "rgba(158, 183, 172, 0.82)";
+    ctx.font = "700 9px monospace";
+    ctx.fillText("n=5…", cx + Math.cos(-Math.PI / 6) * outerScopeR + 4, cy + Math.sin(-Math.PI / 6) * outerScopeR - 2);
+
+    shellHitboxes = [];
+    for (let ring = 4; ring >= 1; ring--) {
+      const r = ring * stepR;
+      const isSelected = ring === activeN;
+      shellHitboxes.push({ n: ring, cx, cy, r });
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.lineWidth = isSelected ? 2.4 : 1.0;
+      ctx.strokeStyle = isSelected ? "#38e584" : "rgba(56, 229, 132, 0.28)";
+      ctx.setLineDash(isSelected ? [] : [3, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const labelAngle = -Math.PI / 6;
+      const lx = cx + Math.cos(labelAngle) * r;
+      const ly = cy + Math.sin(labelAngle) * r;
+      ctx.fillStyle = isSelected ? "#38e584" : "rgba(158, 183, 172, 0.65)";
+      ctx.font = isSelected ? "800 10px monospace" : "600 9px monospace";
+      ctx.fillText("n=" + ring, lx + 4, ly - 2);
+    }
+
+    if (st.unlockedSlots.includes("l")) {
+      const orbR = activeN * stepR;
+      const hasError = st.isScanner && state.suspectAnswered && !sc.legit;
+      const isTargetAligned = st.isLockin && state.lockinLocked;
+      const lobeStroke = hasError ? "#fb7185" : (isTargetAligned ? "#38e584" : "#f5b942");
+      const lobeFill = hasError ? "rgba(251, 113, 133, 0.14)" : "rgba(245, 185, 66, 0.06)";
+      const safeMl = Math.max(-activeL, Math.min(activeL, activeMl));
+      drawAccurateOrbital(ctx, cx, cy, orbR, activeL, safeMl, lobeStroke, lobeFill, state.animTime);
+    } else {
+      const orbitAngle = state.animTime * 1.65;
+      const rBlip = activeN * stepR;
+      const bx = cx + Math.cos(orbitAngle) * rBlip;
+      const by = cy + Math.sin(orbitAngle) * rBlip;
+
+      ctx.beginPath();
+      ctx.arc(bx, by, 6, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(245, 185, 66, 0.15)";
+      ctx.fill();
+      ctx.strokeStyle = "#f5b942";
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+    }
+
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const sweepAngle = (state.animTime * 1.45) % (Math.PI * 2);
+
+      if (Math.floor(sweepAngle * 3) !== Math.floor(lastSweepAngle * 3) && Math.random() < 0.55) {
+        const pingR = (0.3 + Math.random() * 0.68) * activeR;
+        state.blips.push({
+          x: cx + Math.cos(sweepAngle) * pingR,
+          y: cy + Math.sin(sweepAngle) * pingR,
+          alpha: 0.9
+        });
+      }
+      lastSweepAngle = sweepAngle;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(sweepAngle);
+
+      const fanSpan = 0.62;
+      const slices = 14;
+      for (let s = 0; s < slices; s++) {
+        const frac0 = s / slices;
+        const frac1 = (s + 1) / slices;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, outerScopeR, -fanSpan * (1 - frac0), -fanSpan * (1 - frac1));
+        ctx.closePath();
+        ctx.fillStyle = "rgba(56, 229, 132, " + (0.28 * Math.pow(frac1, 2.1)).toFixed(3) + ")";
+        ctx.fill();
+      }
+
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(outerScopeR, 0);
+      ctx.strokeStyle = "rgba(180, 255, 215, 0.85)";
+      ctx.lineWidth = 1.8;
+      ctx.shadowColor = "#38e584";
+      ctx.shadowBlur = 10;
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    for (let i = state.blips.length - 1; i >= 0; i--) {
+      const b = state.blips[i];
+      b.alpha -= dt * 0.75;
+      if (b.alpha <= 0) {
+        state.blips.splice(i, 1);
+        continue;
+      }
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, 2.4, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(167, 243, 208, " + b.alpha.toFixed(2) + ")";
+      ctx.fill();
+    }
+
+    for (let i = state.shockwaves.length - 1; i >= 0; i--) {
+      const sw = state.shockwaves[i];
+      sw.r += dt * 260;
+      sw.alpha -= dt * 1.15;
+      if (sw.alpha <= 0) {
+        state.shockwaves.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, sw.r, 0, Math.PI * 2);
+      ctx.strokeStyle = sw.color;
+      ctx.globalAlpha = Math.max(0, sw.alpha);
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    for (let i = state.radarParticles.length - 1; i >= 0; i--) {
+      const p = state.radarParticles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vx *= 0.96;
+      p.vy *= 0.96;
+      p.life -= dt;
+      if (p.life <= 0) {
+        state.radarParticles.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.shadowColor = p.color;
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      ctx.arc(cx + p.x, cy + p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    const nucGrad = ctx.createRadialGradient(cx - 2, cy - 2, 1, cx, cy, 8);
+    nucGrad.addColorStop(0, "#ffffff");
+    nucGrad.addColorStop(0.5, "#38e584");
+    nucGrad.addColorStop(1, "#0d9448");
+    ctx.beginPath();
+    ctx.arc(cx, cy, 6.5, 0, Math.PI * 2);
+    ctx.fillStyle = nucGrad;
+    ctx.fill();
+
+    if (showStreetsPanel) {
+      const panelX = w * 0.72;
+      const panelW = w * 0.25;
+      const safeL = Math.max(0, Math.min(3, activeL));
+      const numBldgs = 2 * safeL + 1;
+      const boxSize = Math.min(28, (h - 68) / Math.max(3, numBldgs));
+      const totalStackH = numBldgs * (boxSize + 4);
+      const startY = Math.max(24, (h - totalStackH) / 2);
+
+      ctx.fillStyle = "rgba(155, 181, 170, 0.9)";
+      ctx.font = "800 9px monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(numBldgs + " BLDG(S)", panelX + panelW / 2, startY - 8);
+
+      for (let idx = 0; idx < numBldgs; idx++) {
+        const mVal = -safeL + idx;
+        const by = startY + idx * (boxSize + 4);
+        const bx = panelX + (panelW - boxSize * 1.48) / 2;
+        const bw = boxSize * 1.48;
+        const isCurrentBldg = mVal === activeMl;
+
+        ctx.fillStyle = isCurrentBldg ? "rgba(192, 132, 252, 0.25)" : "rgba(11, 22, 17, 0.8)";
+        ctx.strokeStyle = isCurrentBldg ? "#c084fc" : "rgba(155, 181, 170, 0.32)";
+        ctx.lineWidth = isCurrentBldg ? 2 : 1;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bw, boxSize, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = isCurrentBldg ? "#f3e8ff" : "#9bb5aa";
+        ctx.font = "700 10px monospace";
+        ctx.textAlign = "right";
+        ctx.fillText(mVal > 0 ? "+" + mVal : String(mVal), bx - 6, by + boxSize / 2 + 3.5);
+
+        if (isCurrentBldg && st.unlockedSlots.includes("ms")) {
+          ctx.textAlign = "center";
+          ctx.font = "900 14px system-ui, sans-serif";
+          if (activeMs === 0.5) {
+            ctx.fillStyle = "#38e584";
+            ctx.fillText("↑", bx + bw * 0.36, by + boxSize / 2 + 5);
+          } else if (activeMs === -0.5) {
+            ctx.fillStyle = "#38bdf8";
+            ctx.fillText("↓", bx + bw * 0.64, by + boxSize / 2 + 5);
+          } else {
+            ctx.fillStyle = "#fb7185";
+            ctx.fillText("?", bx + bw * 0.5, by + boxSize / 2 + 5);
+          }
+        }
+      }
+    }
+
+    ctx.textAlign = "left";
+    ctx.restore();
+
+    el.legendRing.innerHTML = '<span class="dot-swatch" style="background:#38e584;"></span>Green Zone = Ring n=' + activeN;
+    if (!st.unlockedSlots.includes("l")) {
+      el.legendOrbital.innerHTML = '<span class="ring-swatch"></span>Gold Ring = Electron';
+    } else {
+      el.legendOrbital.innerHTML = '<span class="ring-swatch"></span>Gold Outline = ' + SUBSHELL_LETTERS[activeL] + '-Building';
+    }
+  }
+
+  el.radarCanvas.addEventListener("pointerdown", (e) => {
+    if (STAGES[state.stage].isScanner) return;
+    const rect = el.radarCanvas.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+    if (!shellHitboxes.length) return;
+    const cx = shellHitboxes[0].cx;
+    const cy = shellHitboxes[0].cy;
+    const dist = Math.hypot(px - cx, py - cy);
+    const sorted = [...shellHitboxes].sort((a, b) => a.r - b.r);
+    for (const hb of sorted) {
+      if (dist <= hb.r) {
+        state.n = hb.n;
+        clampCascade();
+        playTone("tick");
+        evaluateDrillInteraction();
+        renderAll();
+        break;
+      }
+    }
+  });
+
+  el.introOverlay.addEventListener("click", () => {
+    el.introOverlay.classList.add("hidden");
+    playTone("tick");
+    syncSargeForCurrentContext();
+  });
+
+  el.gradStayBtn.addEventListener("click", () => {
+    el.gradOverlay.classList.add("hidden");
+    playTone("tick");
+  });
+
+  el.gradReplayBtn.addEventListener("click", () => {
+    resetFullBootcamp(true);
+  });
+
+  el.sargePingBtn.addEventListener("click", () => {
+    const tip = SARGE_TIPS[state.sargeTipIdx % SARGE_TIPS.length];
+    state.sargeTipIdx++;
+    playTone("tick");
+    setSargeComms(tip, "neutral");
+  });
+
+  el.soundToggle.addEventListener("click", () => {
+    state.soundOn = !state.soundOn;
+    el.soundToggle.textContent = state.soundOn ? "🔊 Audio" : "🔇 Audio";
+    el.soundToggle.setAttribute("aria-pressed", String(state.soundOn));
+    if (state.soundOn) playTone("tick");
+  });
+
+  el.themeToggle.addEventListener("click", () => {
+    state.theme = state.theme === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", state.theme);
+    el.themeToggle.textContent = state.theme === "dark" ? "☀️ Light" : "🌙 Dark";
+    playTone("tick");
+  });
+
+  el.resetBtn.addEventListener("click", () => {
+    resetFullBootcamp(true);
+  });
+
+  el.leftActionBtn.addEventListener("click", () => {
+    if (state.phase === "drill" || state.phase === "quiz") {
+      state.phase = "brief";
+      playTone("tick");
+      syncSargeForCurrentContext();
+      renderAll();
+    }
+  });
+
+  el.primaryActionBtn.addEventListener("click", () => {
+    const st = STAGES[state.stage];
+    el.primaryActionBtn.style.visibility = "visible";
+
+    if (st.isScanner) {
+      if (state.suspectIdx < state.activeSuspects.length - 1) {
+        state.suspectIdx++;
+        state.suspectAnswered = false;
+        playTone("tick");
+        renderScannerCase();
+      } else {
+        state.stage = 6;
+        state.phase = "quiz";
+        state.lockinIdx = 0;
+        state.lockinLocked = false;
+        el.feedbackBox.className = "feedback-box";
+        playTone("tick");
+        syncSargeForCurrentContext();
+        renderAll();
+      }
+      return;
+    }
+
+    if (st.isLockin) {
+      if (!state.lockinLocked) return;
+      if (state.lockinIdx < state.activeLockins.length - 1) {
+        state.lockinIdx++;
+        state.lockinLocked = false;
+        el.feedbackBox.className = "feedback-box";
+        playTone("tick");
+        renderLockinCase();
+      } else {
+        el.gradScannerStat.textContent = state.suspectScore + " / " + state.activeSuspects.length;
+        el.gradOverlay.classList.remove("hidden");
+        launchConfetti();
+        playTone("graduate");
+      }
+      return;
+    }
+
+    if (state.phase === "brief") {
+      state.phase = "drill";
+      if (state.stage === 0) state.visitedN.add(state.n);
+      playTone("tick");
+      syncSargeForCurrentContext();
+      renderAll();
+      return;
+    }
+
+    if (state.phase === "drill") {
+      state.phase = "quiz";
+      state.qIndex = 0;
+      state.qAnswered = false;
+      playTone("tick");
+      syncSargeForCurrentContext();
+      renderAll();
+      return;
+    }
+
+    advanceQuizStep();
+  });
+
+  el.btnLegit.addEventListener("click", () => handleScannerGuess(true));
+  el.btnFake.addEventListener("click", () => handleScannerGuess(false));
+  el.btnVerifyLock.addEventListener("click", () => handleVerifyLockin());
+
+  function renderAll() {
+    renderNav();
+    renderPhaseIndicators();
+    renderCascadeDeck();
+    renderRightPanel();
+  }
+
+  let lastTs = performance.now();
+  function loop(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    drawRadar(dt);
+    renderConfetti();
+    requestAnimationFrame(loop);
+  }
+
+  renderAll();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
